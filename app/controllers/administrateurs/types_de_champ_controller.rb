@@ -59,32 +59,6 @@ module Administrateurs
       end
     end
 
-    def piece_justificative_template
-      type_de_champ = draft.find_and_ensure_exclusive_use(params[:stable_id])
-
-      if type_de_champ.piece_justificative_template.attach(params[:blob_signed_id])
-        edited(type_de_champ)
-        @morphed = [champ_component_from(type_de_champ)]
-
-        render :create
-      else
-        render json: { errors: type_de_champ.errors.full_messages }, status: 422
-      end
-    end
-
-    def notice_explicative
-      type_de_champ = draft.find_and_ensure_exclusive_use(params[:stable_id])
-
-      if type_de_champ.notice_explicative.attach(params[:blob_signed_id])
-        edited(type_de_champ)
-        @morphed = [champ_component_from(type_de_champ)]
-
-        render :create
-      else
-        render json: { errors: type_de_champ.errors.full_messages }, status: 422
-      end
-    end
-
     def move_and_morph
       from = draft.type_de_champ(params[:stable_id])&.then { it.flat_siblings.index(it) }
       type_de_champ = draft.move_type_de_champ_after(params[:stable_id], params[:target_stable_id])
@@ -237,10 +211,17 @@ module Administrateurs
         .permit(:type_champ, :parent_stable_id, :private, :libelle, :after_stable_id)
     end
 
+    # Uploaded through direct upload, then submitted with the form as a blob
+    # signed id. An untouched file input submits a blank value, which would
+    # otherwise purge the attachment on every autosave.
+    ATTACHMENT_ATTRIBUTES = ['piece_justificative_template', 'notice_explicative']
+
     def type_de_champ_update_params(type_de_champ)
       permitted = params.required(:type_de_champ).permit(:type_champ,
         :numeric_type_champ,
         :temporal_type_champ,
+        :piece_justificative_template,
+        :notice_explicative,
         :libelle,
         :description,
         :mandatory,
@@ -296,6 +277,7 @@ module Administrateurs
           :zones_humides,
           :znieff,
         ])
+        .reject { |key, value| key.in?(ATTACHMENT_ATTRIBUTES) && value.blank? }
       permitted[:type_champ] = resolved_type_champ(permitted[:type_champ], type_de_champ) if permitted.key?(:type_champ)
       permitted
     end
