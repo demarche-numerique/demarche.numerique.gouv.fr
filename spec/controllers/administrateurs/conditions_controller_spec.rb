@@ -53,6 +53,7 @@ describe Administrateurs::ConditionsController, type: :controller do
         expect(response.body).to have_css("turbo-stream[action='update'][target='sticky-header']")
         expect(response.body).to have_css("turbo-stream[action='replace'][target='errors-summary']")
         expect(replaced_condition_block).to be_present
+        expect(response.body).to have_css("turbo-stream[action='replace'][target='#{dom_id(procedure.draft_revision, :estimated_fill_duration)}']")
       end
 
       context 'when procedure is published' do

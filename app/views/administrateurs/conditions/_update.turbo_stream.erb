@@ -12,4 +12,8 @@
   <%= turbo_stream.remove dom_id(@tdc, :condition) %>
 <% end %>
 
+<%= turbo_stream.replace dom_id(@procedure.draft_revision, :estimated_fill_duration) do %>
+  <%= render TypesDeChampEditor::EstimatedFillDurationComponent.new(revision: @procedure.draft_revision, is_annotation: @tdc.private?) %>
+<% end %>
+
 <%= render AutosaveNoticeTurboStreamComponent.new %>
