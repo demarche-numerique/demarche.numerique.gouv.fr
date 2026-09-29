@@ -13,7 +13,7 @@ module Instructeurs
       if @contact_information.save
         redirect_to instructeur_groupe_path(@procedure, @groupe_instructeur), notice: t("shared.groupe_instructeurs.contact_information_flash.created")
       else
-        flash[:alert] = @contact_information.errors.full_messages
+        flash.now.alert = @contact_information.errors.full_messages
         render :new, status: :unprocessable_content
       end
     end
@@ -29,7 +29,7 @@ module Instructeurs
       if @contact_information.update(contact_information_params)
         redirect_to instructeur_groupe_path(@procedure, @groupe_instructeur), notice: t("shared.groupe_instructeurs.contact_information_flash.updated")
       else
-        flash[:alert] = @contact_information.errors.full_messages
+        flash.now.alert = @contact_information.errors.full_messages
         render :edit, status: :unprocessable_content
       end
     end
