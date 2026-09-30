@@ -30,6 +30,46 @@ const CREDITS = {
   patrinat: credit('https://inpn.mnhn.fr/', 'PatriNat (OFB-MNHN-CNRS-IRD)')
 };
 
+// The parcelle layers, mirroring CarteTypeDeChamp::PARCELLE_LAYERS: a champ
+// enables at most one of them, which is why their layers share their ids. The
+// parcelles of a dossier are never drawn from their geometry: the tiles'
+// parcelles are highlighted through the filter of the `parcelle-highlighted`
+// layer, by the id property below.
+export const PARCELLE_LAYERS = {
+  cadastres: {
+    source: 'cadastre',
+    url: 'https://openmaptiles.geo.data.gouv.fr/data/cadastre.json',
+    attribution: CREDITS.dinum,
+    idProperty: 'id',
+    layers: cadastreLayers
+  },
+  rpg: {
+    source: 'rpg',
+    url: 'pmtiles://https://pmtiles-data.s3.rbx.io.cloud.ovh.net/rpg_2023.pmtiles',
+    attribution: CREDITS.ign,
+    idProperty: 'ID_PARCEL',
+    layers: rpgLayers
+  }
+} as const;
+
+export const PARCELLE_HIGHLIGHTED_LAYER = 'parcelle-highlighted';
+
+export type ParcelleLayer = keyof typeof PARCELLE_LAYERS;
+
+export function isParcelleLayer(id: string): id is ParcelleLayer {
+  return id in PARCELLE_LAYERS;
+}
+
+// The parcelle layer among the enabled ones, if any.
+export function getParcelleLayer(ids: string[]): ParcelleLayer | undefined {
+  const parcelleLayers = ids.filter(isParcelleLayer);
+  invariant(
+    parcelleLayers.length <= 1,
+    `A map shows one parcelle layer at most, got ${parcelleLayers.join(', ')}`
+  );
+  return parcelleLayers[0];
+}
+
 function ignServiceURL(layer: string, style: string, format = 'image/png') {
   const url = `https://data.geopf.fr/wmts`;
   const query =
@@ -166,19 +206,10 @@ export function buildOptionalSources(
 ): StyleSpecification['sources'] {
   const sources: StyleSpecification['sources'] = {};
 
-  if (ids.includes('cadastres')) {
-    sources.cadastre = {
-      type: 'vector',
-      url: 'https://openmaptiles.geo.data.gouv.fr/data/cadastre.json',
-      attribution: CREDITS.dinum
-    };
-  }
-  if (ids.includes('rpg')) {
-    sources.rpg = {
-      type: 'vector',
-      url: 'pmtiles://https://pmtiles-data.s3.rbx.io.cloud.ovh.net/rpg_2023.pmtiles',
-      attribution: CREDITS.ign
-    };
+  const parcelleLayer = getParcelleLayer(ids);
+  if (parcelleLayer) {
+    const { source, url, attribution } = PARCELLE_LAYERS[parcelleLayer];
+    sources[source] = { type: 'vector', url, attribution };
   }
 
   return sources;
@@ -186,7 +217,7 @@ export function buildOptionalSources(
 
 function buildSources() {
   return Object.fromEntries(
-    OPTIONAL_LAYERS.filter(({ id }) => id != 'cadastres' && id != 'rpg')
+    OPTIONAL_LAYERS.filter(({ id }) => !isParcelleLayer(id))
       .flatMap(({ layers }) => layers)
       .map(([, code, style]) => [
         getLayerCode(code),
@@ -221,22 +252,41 @@ function rasterLayer(
   };
 }
 
+// `highlighted` holds the ids of the parcelles to highlight; without it, the
+// filter of `parcelle-highlighted` is left to the caller (the editor sets it).
 export function buildOptionalLayers(
   ids: string[],
-  opacity: Record<string, number>
+  opacity: Record<string, number>,
+  highlighted?: string[]
 ): LayerSpecification[] {
-  return OPTIONAL_LAYERS.filter(({ id }) => ids.includes(id))
-    .flatMap(({ layers, id }) =>
-      layers.map(([, code]) => [code, opacity[id] / 100] as const)
-    )
-    .flatMap(([code, opacity]) => {
-      if (code == 'CADASTRE') {
-        return cadastreLayers;
-      } else if (code == 'RPG') {
-        return rpgLayers;
-      }
-      return [rasterLayer(getLayerCode(code), opacity)];
-    });
+  // Refuses both parcelle layers at once.
+  getParcelleLayer(ids);
+
+  return OPTIONAL_LAYERS.filter(({ id }) => ids.includes(id)).flatMap(
+    ({ id, layers }) =>
+      isParcelleLayer(id)
+        ? parcelleLayers(PARCELLE_LAYERS[id], highlighted)
+        : layers.map(([, code]) =>
+            rasterLayer(getLayerCode(code), opacity[id] / 100)
+          )
+  );
+}
+
+function parcelleLayers(
+  { idProperty, layers }: (typeof PARCELLE_LAYERS)[ParcelleLayer],
+  highlighted?: string[]
+): LayerSpecification[] {
+  if (!highlighted) {
+    return layers;
+  }
+  return layers.map((layer) =>
+    layer.id == PARCELLE_HIGHLIGHTED_LAYER
+      ? {
+          ...layer,
+          filter: ['in', ['get', idProperty], ['literal', highlighted]]
+        }
+      : layer
+  );
 }
 
 export const NBS = ' ' as const;
