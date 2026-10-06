@@ -52,6 +52,10 @@ class RIB
   # "M OU MME DUPONT", "MONSIEUR ET MADAME DUPONT"
   JOINT_ACCOUNT = /\b(?:#{CIVILITIES.join('|')})\b.*\b(?:ou|et) (?:#{CIVILITIES.join('|')})\b/i
 
+  # account_holder_matches? as stored on the champ. The column filter matches
+  # a substring, so no value contains another: "match" would find "mismatch".
+  ACCOUNT_HOLDER_MATCH_VALUES = { true => 'matches', false => 'differs', nil => 'unknown' }.freeze
+
   def to_h
     { account_holder:, bank_name:, bic:, iban: }
   end

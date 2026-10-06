@@ -228,6 +228,16 @@ module DossierChampsConcern
     end
   end
 
+  # Every stream: a buffer holds its own copy of the RIB. Each champ loads its
+  # dossier afresh (no inverse), so it reads the identity just saved.
+  def rematch_rib_account_holders
+    stable_ids = revision.type_de_champs.filter { it.piece_justificative? && it.rib_account_holder_match? }.map(&:stable_id)
+    return if stable_ids.empty?
+
+    Champs::PieceJustificativeChamp.where(dossier_id: id, stable_id: stable_ids).where.not(value_json: nil)
+      .find_each(&:rematch_rib_account_holder!)
+  end
+
   def user_changed_columns
     changed_columns_for(champ_data_on_user_buffer_stream)
   end
