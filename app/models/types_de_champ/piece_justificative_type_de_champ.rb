@@ -196,6 +196,20 @@ class TypesDeChamp::PieceJustificativeTypeDeChamp < TypeDeChamp
          mandatory: mandatory?
        )
       end
+
+      if rib_account_holder_match?
+        cs << Columns::JSONPathColumn.new(
+          procedure_id:,
+          stable_id:,
+          tdc_type: type_champ,
+          label: "#{libelle_with_prefix(prefix)} – #{RIB.human_attribute_name(:account_holder_match)}",
+          type: :enum,
+          jsonpath: '$.account_holder_match',
+          options_for_select: RIB::ACCOUNT_HOLDER_MATCH_VALUES.values.map { [I18n.t(it, scope: 'activemodel.attributes.rib.account_holder_match_values'), it] },
+          displayable: true,
+          mandatory: mandatory?
+        )
+      end
     elsif justificatif_domicile?
       cs += [
         [:beneficiary, :text],
