@@ -1,6 +1,6 @@
 ---
 name: criticite-pr
-description: Évalue la criticité d'une PR de demarche.numerique.gouv.fr (haute / moyenne / faible), pose le label criticité:* et un commentaire qui argumente le choix, et la réévalue si elle a reçu de nouveaux commits. S'appelle avec le numéro de la PR. À utiliser quand l'utilisateur demande la criticité, le niveau de risque ou le niveau de relecture d'une PR, ou lance /criticite-pr <numéro>.
+description: Évalue la criticité d'une PR de demarche-numerique (haute / moyenne / faible), pose le label criticité:* et un commentaire qui argumente le choix, et la réévalue si elle a reçu de nouveaux commits. S'appelle avec le numéro de la PR. À utiliser quand l'utilisateur demande la criticité, le niveau de risque ou le niveau de relecture d'une PR, ou lance /criticite-pr <numéro>.
 ---
 
 # Criticité des PR

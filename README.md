@@ -1,15 +1,15 @@
-# demarche.numerique.gouv.fr
+# demarche-numerique
 
 > [!NOTE]
 > [Lire la version française du README](README.fr.md)
 
 ## Context
 
-[demarche.numerique.gouv.fr](https://demarche.numerique.gouv.fr) is a web platform designed to address the French government's urgent need to comply with the directive for 100% digitization of administrative procedures.
+[demarche-numerique](https://demarche.numerique.gouv.fr) is a web platform designed to address the French government's urgent need to comply with the directive for 100% digitization of administrative procedures.
 
 ## How to contribute?
 
-demarche.numerique.gouv.fr is [open source](https://en.wikipedia.org/wiki/Open-source_software) software under the AGPL license.
+demarche-numerique is [open source](https://en.wikipedia.org/wiki/Open-source_software) software under the AGPL license.
 
 The French State design system (`@gouvfr/dsfr`) and the State brand assets bundled in this repository are the exception to the AGPL. Up to version 1.14.3 the DSFR was published under the MIT licence, and its terms expressly authorised users outside the administration to reuse its source code. That is no longer true: since 1.15.1 the code is under the [Etalab 2.0 licence](https://github.com/GouvernementFR/dsfr/blob/main/LICENSE.md), which states that the DSFR "must not be used by entities outside the administration, and limits its replicability outside a `.gouv.fr` domain name", and its use is governed by [terms of use](https://github.com/GouvernementFR/dsfr/blob/main/doc/legal/cgu.md) that you accept by the sole act of downloading and using it, and from which we cannot exempt you.
 
