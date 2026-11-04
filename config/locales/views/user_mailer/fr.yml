@@ -88,3 +88,5 @@ fr:
       sign_in_again: Vous pouvez désormais vous connecter à nouveau en cliquant sur le bouton ci-dessous.
       sign_in: Se connecter
       questions: Si vous avez des questions, veuillez contacter le support.
+    pro_connect_migration_code:
+      subject: Code de sécurité pour finaliser la migration vers ProConnect
