@@ -16,6 +16,12 @@ describe Logic::PossibleValues::Geo do
     expect(values.restrict(Logic::InDepartementOperator, '01').restrict(Logic::NotInDepartementOperator, '01')).to be_empty
   end
 
+  # left by a type change
+  it 'answers operators that do not apply to departements as Logic#compute does' do
+    expect(values.restrict(Logic::GreaterThan, 5)).to be_empty
+    expect(values.restrict(Logic::IncludeOperator, '75')).to eq(described_class.new(['75', '975']))
+  end
+
   it 'narrows with regions' do
     expect(values.restrict(Logic::InRegionOperator, '84').restrict(Logic::InRegionOperator, '11')).to be_empty
     expect(values.restrict(Logic::InRegionOperator, '84').restrict(Logic::NotInRegionOperator, '84')).to be_empty
@@ -41,6 +47,11 @@ describe Logic::PossibleValues::Geo do
 
   describe '#regions' do
     include_examples 'possible values regions', [[Logic::InDepartementOperator, '01'], [Logic::NotInDepartementOperator, '75'], [Logic::InRegionOperator, '84'], [Logic::NotInRegionOperator, '11'], [Logic::InRegionOperator, '75'], [Logic::Eq, '69']]
+
+    # left by a type change
+    context 'with an operator the departements do not take' do
+      include_examples 'possible values regions', [[Logic::InRegionOperator, '11'], [Logic::IncludeOperator, '7']]
+    end
 
     it 'isolates departements, then the rest of the regions, then the rest' do
       regions = values.regions([[Logic::InDepartementOperator, '01'], [Logic::InRegionOperator, '84']])
