@@ -20,12 +20,17 @@ class TypesDeChampEditor::EditorComponent < ApplicationComponent
     }
   end
 
+  # the top of the tree: a header section and a repetition list what they hold
   def type_de_champs
     if annotations?
-      @revision.private_root_type_de_champs
+      @revision.private_type_de_champs
     else
-      @revision.public_root_type_de_champs
+      @revision.public_type_de_champs
     end
+  end
+
+  def select_template
+    TypesDeChampEditor::SelectChampTemplatePositionComponent.new(block: @revision, is_annotation: annotations?)
   end
 
   def errors_summary

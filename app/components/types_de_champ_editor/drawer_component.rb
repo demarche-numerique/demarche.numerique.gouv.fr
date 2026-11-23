@@ -5,7 +5,7 @@
 # It stays in the page from a type de champ to the next, so the autosave it
 # carries is never cut short by the drawer closing.
 class TypesDeChampEditor::DrawerComponent < ApplicationComponent
-  ID = TypesDeChampEditor::CardComponent::DRAWER_ID
+  ID = 'type-de-champ-drawer'
   FRAME_ID = 'type-de-champ-properties'
   NOTICE_ID = 'type-de-champ-drawer-notice'
 

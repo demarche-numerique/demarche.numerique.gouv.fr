@@ -1,16 +1,5 @@
 fr:
   header_section_type: "%{label} (niveau %{level})"
-  position: "Position"
-  properties: "Propriétés"
-  properties_of: "du champ « %{libelle} »"
-  fold: "Contenu du bloc"
-  fold_of: "« %{libelle} »"
-  move_up_title: "Déplacer le champ vers le haut"
-  move_down_title: "Déplacer le champ vers le bas"
-  confirm_prefilled_removal: "Vous avez configuré un pré remplissage de ce champ à partir des données du référentiel du champ « %{libelle} ». Voulez-vous vraiment le supprimer ?"
-  confirm_removal: "Êtes vous sûr de vouloir supprimer ce champ ?"
-  delete_title: "Supprimer le champ"
-  delete_label: "Supprimer"
   infos:
     decimal_number: "Ce nombre peut comprendre des chiffres après la virgule (décimal)"
     datetime: "Cette date comprend aussi un horaire (date et heure)"

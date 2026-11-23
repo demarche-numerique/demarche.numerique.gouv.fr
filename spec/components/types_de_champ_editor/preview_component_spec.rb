@@ -30,19 +30,20 @@ describe TypesDeChampEditor::PreviewComponent, type: :component do
   end
 
   context 'with a header section' do
-    let(:type_de_champ_attributes) { { type: :header_section, libelle: 'Identité', level: } }
-    let(:level) { 1 }
+    let(:type_de_champ_attributes) { { type: :header_section, libelle: 'Identité' } }
 
     it { expect(preview).to have_css('.type-de-champ-preview--title .type-de-champ-preview__title.fr-h3', text: 'Identité') }
 
-    context 'of a lower level' do
-      let(:level) { 2 }
+    context 'held by another one' do
+      let(:type_de_champ_attributes) { { type: :header_section, libelle: 'Formulaire', children: [{ type: :header_section, libelle: 'Identité' }] } }
+      let(:type_de_champ) { procedure.draft_revision.public_root_type_de_champs.second }
 
       it { expect(preview).to have_css('.type-de-champ-preview__title.fr-h4', text: 'Identité') }
     end
 
-    context 'of the lowest level' do
-      let(:level) { 3 }
+    context 'held by two' do
+      let(:type_de_champ_attributes) { { type: :header_section, libelle: 'Formulaire', children: [{ type: :header_section, libelle: 'Vous', children: [{ type: :header_section, libelle: 'Identité' }] }] } }
+      let(:type_de_champ) { procedure.draft_revision.public_root_type_de_champs.third }
 
       it { expect(preview).to have_css('.type-de-champ-preview__title.fr-h6', text: 'Identité') }
     end

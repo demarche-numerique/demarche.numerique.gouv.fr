@@ -1,21 +1,19 @@
 # frozen_string_literal: true
 
-# The card of a type de champ in the editor: what it is and how it will look,
-# what its options ask, and what moves or removes it. Its properties are edited
-# in the drawer (PropertiesComponent); the list item around it is NodeComponent.
+# The face of the card of a type de champ in the editor: what it is, how it
+# will look and what its options ask. NodeComponent draws the card around it,
+# with what it holds and what moves or removes it (CardFooterComponent). Its
+# properties are edited in the drawer (PropertiesComponent).
 class TypesDeChampEditor::CardComponent < ApplicationComponent
   include ChampHintsHelper
-
-  DRAWER_ID = 'type-de-champ-drawer'
 
   attr_reader :type_de_champ
 
   # a type de champ of the draft, laid out: it knows what it sits with
   # editor_errors: what the draft holds against its types de champ, by stable
   # id (Procedure::ErrorsSummary#type_de_champ_messages)
-  def initialize(type_de_champ:, focused: false, editor_errors: {})
+  def initialize(type_de_champ:, editor_errors: {})
     @type_de_champ = type_de_champ
-    @focused = focused
     @editor_errors = editor_errors
   end
 
@@ -29,19 +27,11 @@ class TypesDeChampEditor::CardComponent < ApplicationComponent
 
   def errors_dom_id = self.class.errors_dom_id(type_de_champ.stable_id)
 
-  def siblings
-    @siblings ||= type_de_champ.flat_siblings
-  end
-
-  def index
-    @index ||= siblings.index(type_de_champ)
-  end
-
   def type_label
     label = t(type_de_champ.type_champ, scope: 'activerecord.attributes.type_de_champ.type_champs', app_name: APPLICATION_NAME)
 
     if type_de_champ.header_section?
-      t('.header_section_type', label:, level: type_de_champ.header_section_level_value)
+      t('.header_section_type', label:, level: type_de_champ.block_level)
     else
       label
     end
@@ -188,39 +178,5 @@ class TypesDeChampEditor::CardComponent < ApplicationComponent
     return t('.warnings.referentiel_link') if referentiel_type_de_champ.nil?
 
     link_to(t('.warnings.referentiel_link'), edit_admin_procedure_referentiel_path(procedure, referentiel_type_de_champ.stable_id), data: { turbo: false })
-  end
-
-  def move_button(direction)
-    title = t(".move_#{direction}_title")
-
-    button_to(
-      send(:"move_#{direction}_admin_procedure_type_de_champ_path", procedure, type_de_champ.stable_id),
-      method: :patch,
-      class: "fr-btn fr-btn--tertiary-no-outline fr-icon-arrow-#{direction}-line move-#{direction}",
-      title:
-    ) { tag.span(title, class: 'fr-sr-only') }
-  end
-
-  def properties_button_options
-    {
-      type: 'button',
-      class: 'fr-btn fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-settings-5-line',
-      aria: { controls: DRAWER_ID, haspopup: 'dialog' },
-      data: {
-        fr_opened: 'false',
-        action: 'type-de-champ-drawer#load',
-        type_de_champ_drawer_url_param: edit_admin_procedure_type_de_champ_path(procedure, type_de_champ.stable_id),
-        type_de_champ_drawer_stable_id_param: type_de_champ.stable_id,
-        controller: (@focused ? 'autofocus' : nil),
-      }.compact,
-    }
-  end
-
-  def turbo_confirm
-    if (prefilled_by = type_de_champ.prefilled_by_type_de_champ)
-      t('.confirm_prefilled_removal', libelle: prefilled_by.libelle)
-    else
-      t('.confirm_removal')
-    end
   end
 end

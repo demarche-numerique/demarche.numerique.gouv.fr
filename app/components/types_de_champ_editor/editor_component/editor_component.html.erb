@@ -1,7 +1,12 @@
 <%= tag.div(**root_options) do %>
-  <div class="types-de-champ-editor editor-root">
+  <div
+    class="types-de-champ-editor editor-root"
+    data-controller="select-champ-position-template"
+    data-select-champ-position-template-template-id-value="<%= select_template.block_id %>"
+  >
     <%= render errors_summary %>
     <%= render TypesDeChampEditor::BlockComponent.new(block: @revision, type_de_champs:, editor_errors: errors_summary.type_de_champ_messages) %>
+    <%= render select_template %>
   </div>
 
   <%= tag.div(id: 'empty-coordinates', hidden: type_de_champs.present?) do %>
