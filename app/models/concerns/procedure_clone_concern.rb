@@ -118,6 +118,7 @@ module ProcedureCloneConcern
       clone_type_de_champs(procedure, options, admin)
       clone_attestation_templates(procedure, options)
       clone_email_templates(procedure) if options[:clone_email_templates]
+      APIToken.receive_clone(source: self, clone: procedure)
     end
 
     procedure.labels = [] if !options[:clone_labels]

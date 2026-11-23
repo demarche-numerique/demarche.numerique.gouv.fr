@@ -123,6 +123,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_100000) do
     t.string "encrypted_token", null: false
     t.date "expiration_notices_sent_at", default: [], array: true
     t.date "expires_at"
+    t.boolean "follows_clones", default: false, null: false
     t.datetime "last_v1_authenticated_at"
     t.datetime "last_v2_authenticated_at"
     t.string "name", null: false
