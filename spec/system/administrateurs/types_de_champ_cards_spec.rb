@@ -6,7 +6,7 @@ describe 'As an administrateur I can edit types de champ as cards', js: true do
   let(:administrateur) { procedure.administrateurs.first }
   let(:procedure) do
     create(:procedure, public_type_de_champs: [
-      { type: :header_section, libelle: 'Informations préliminaires' },
+      { type: :header_section, libelle: 'Informations préliminaires', children: [] },
       { type: :text, libelle: 'Intitulé du projet', description: 'Renseignez le nom de votre projet', mandatory: true },
       { type: :textarea, libelle: 'Description du projet' },
       { type: :drop_down_list, libelle: 'Ville', options: ['Paris', 'Lyon'] },
@@ -168,7 +168,8 @@ describe 'As an administrateur I can edit types de champ as cards', js: true do
 
       all(:button, text: /Ajouter/, visible: true).last.click
       expect(page).to have_css(children, count: 2)
-      expect(moves.call).to eq([[false, true, true], [true, false, false]])
+      # the second moves to the top of the repetition as well
+      expect(moves.call).to eq([[false, true, true], [true, false, true]])
 
       all(:button, text: /Ajouter/, visible: true).last.click
       expect(page).to have_css(children, count: 3)
@@ -287,6 +288,125 @@ describe 'As an administrateur I can edit types de champ as cards', js: true do
     end
     expect(page).to have_css('.type-de-champ-card', count: 5)
     wait_until { libelles.exclude?('Description du projet') }
+  end
+
+  context 'with header sections holding types de champ' do
+    let(:procedure) do
+      create(:procedure, public_type_de_champs: [
+        { type: :text, libelle: 'Nom' },
+        {
+          type: :header_section, libelle: 'Identité', children: [
+            { type: :text, libelle: 'Prénom' },
+            { type: :header_section, libelle: 'Naissance', children: [{ type: :date, libelle: 'Date' }] },
+          ],
+        },
+        { type: :header_section, libelle: 'Divers', children: [] },
+        { type: :text, libelle: 'Remarques' },
+      ])
+    end
+
+    # the form as the draft lays it out: what holds types de champ as { libelle => [...] }
+    def layout(type_de_champs = draft.reload.public_type_de_champs)
+      type_de_champs.map { it.header_section? ? { it.libelle => layout(it.children) } : it.libelle }
+    end
+
+    def type_de_champ(libelle) = draft.reload.type_de_champs.find { it.libelle == libelle }
+    def move_select(libelle) = find("##{dom_id(type_de_champ(libelle), :move_to_place)}")
+    def move(libelle, to:) = move_select(libelle).tap(&:click).select(to)
+
+    # the places its select lists, once it took them from the ones of the form
+    def places(libelle)
+      select = move_select(libelle)
+      select.click
+      expect(select).to have_css('option[disabled]')
+      select.all('option').map(&:text)
+    end
+
+    scenario 'a header section holds its types de champ in its card, numbered along the form' do
+      identite, naissance, divers = ['Identité', 'Naissance', 'Divers'].map { type_de_champ(it) }
+
+      expect(page).to have_css("##{dom_id(identite, :children)} > ul > li", count: 2)
+      expect(page).to have_css("##{dom_id(naissance, :children)} > ul > li", count: 1)
+      expect(page).to have_css('.type-de-champ-card__type', text: 'Titre de section (niveau 2)')
+      expect(all('.type-de-champ-card__footer').map { it.find('.type-de-champ-card__position').text(normalize_ws: true)[/\d+/] })
+        .to eq(['1', '3', '5', '4', '2', '6', '7'])
+
+      # an empty one takes its first type de champ from its own button
+      within("##{dom_id(divers, :type_de_champ_add_button)}") { add_champ }
+      expect(page).to have_css("##{dom_id(divers, :children)} > ul > li", count: 1)
+      expect(page).to have_css("##{dom_id(divers, :type_de_champ_add_button)}", visible: :hidden)
+      wait_until { layout.third == { 'Divers' => ['Texte court'] } }
+      expect(page).to have_css("##{dom_id(type_de_champ('Remarques'), :card_footer)} .type-de-champ-card__position", text: '8')
+
+      # folded, it counts all it holds
+      fold = find_button("Contenu de la section «\u00a0Identité\u00a0»")
+      fold.click
+      expect(fold['aria-expanded']).to eq('false')
+      expect(page).to have_css("##{dom_id(identite, :children_count)}", text: '3 champs', visible: true)
+      expect(page).to have_no_css("##{dom_id(identite, :children)} .type-de-champ-card", visible: true)
+      expect(page).to be_axe_clean.within('.types-de-champ-editor')
+    end
+
+    scenario 'arrows move a type de champ within what holds it, a header section with what it holds' do
+      prenom, identite = type_de_champ('Prénom'), type_de_champ('Identité')
+
+      within(champ_card('Prénom')) { click_on 'Déplacer le champ vers le bas' }
+      wait_until { layout.second == { 'Identité' => [{ 'Naissance' => ['Date'] }, 'Prénom'] } }
+      # last of the header section: the only way is back
+      expect(page).to have_css("##{dom_id(prenom, :move_up)}:focus")
+      expect(page).to have_css("##{dom_id(prenom, :move_down)}", visible: :hidden)
+
+      find("##{dom_id(identite, :move_up)}").click
+      wait_until { layout == [{ 'Identité' => [{ 'Naissance' => ['Date'] }, 'Prénom'] }, 'Nom', { 'Divers' => [] }, 'Remarques'] }
+      expect(page).to have_css('.types-de-champ-editor > ul > li:first-child', text: 'Naissance')
+      expect(page).to have_css("##{dom_id(identite, :move_down)}:focus")
+      expect(page).to have_css("##{dom_id(type_de_champ('Nom'), :card_footer)} .type-de-champ-card__position", text: '5')
+    end
+
+    scenario 'a type de champ moves after one of its kind or to the top of a header section, where the levels allow' do
+      expect(places('Nom')).to eq(['1 - Nom', '— Au début de « 1. Identité »', '— 3 - Prénom', '— — Au début de « 1.1. Naissance »', '— — 5 - Date', '— Au début de « 2. Divers »', '7 - Remarques'])
+      expect(places('Naissance')).to eq(['Au début', '2 - 1. Identité', '— Au début de « 1. Identité »', '— 4 - 1.1. Naissance', '6 - 2. Divers', '— Au début de « 2. Divers »'])
+      # with the header section it holds, it fits nowhere below the first level but in an empty one
+      expect(places('Identité')).to eq(['Au début', '2 - 1. Identité', '6 - 2. Divers', '— Au début de « 2. Divers »'])
+
+      move('Identité', to: "— Au début de «\u00a02. Divers\u00a0»")
+      wait_until { layout == ['Nom', { 'Divers' => [{ 'Identité' => ['Prénom', { 'Naissance' => ['Date'] }] }] }, 'Remarques'] }
+      expect(page).to have_css("##{dom_id(type_de_champ('Naissance'), :editor_error)} .type-de-champ-card__type", text: 'Titre de section (niveau 3)')
+      expect(page).to have_css("##{dom_id(type_de_champ('Divers'), :children)} ##{dom_id(type_de_champ('Date'), :type_de_champ_editor)}")
+      expect(places('Divers')).to eq(['Au début', '2 - 1. Divers'])
+
+      move('Date', to: '1 - Nom')
+      wait_until { layout.first(2) == ['Nom', 'Date'] }
+      expect(page).to have_css('.types-de-champ-editor > ul > li:nth-child(2)', text: 'Date')
+      expect(page).to have_css("##{dom_id(type_de_champ('Date'), :move_to_place)}:focus")
+
+      # no header section under the third level
+      within("##{dom_id(type_de_champ('Naissance'), :type_de_champ_add_button)}") { add_champ }
+      wait_until { type_de_champ('Naissance').children.one? }
+      open_champ_properties('Texte court')
+      find_by_id(dom_id(type_de_champ('Texte court'), :type_champ)).click
+      expect(page.document).to have_css('.select-popover [role=option][aria-disabled=true]', text: 'Titre de section')
+    end
+
+    scenario 'a type de champ becomes an empty header section, and one that is no more leaves what it held where it was' do
+      open_champ_properties('Prénom')
+      select_type_de_champ('Titre de section')
+      wait_until { layout.second == { 'Identité' => [{ 'Prénom' => [] }, { 'Naissance' => ['Date'] }] } }
+      expect(page).to have_css("##{dom_id(type_de_champ('Prénom'), :type_de_champ_add_button)}", visible: true)
+
+      open_champ_properties('Identité')
+      select_type_de_champ('Texte court')
+      wait_until { layout == ['Nom', 'Identité', { 'Prénom' => [] }, { 'Naissance' => ['Date'] }, { 'Divers' => [] }, 'Remarques'] }
+      close_champ_properties
+      expect(page).to have_css('.types-de-champ-editor > ul > li', count: 6)
+      expect(page).to have_css("##{dom_id(type_de_champ('Naissance'), :editor_error)} .type-de-champ-card__type", text: 'Titre de section (niveau 1)')
+      expect(page).to have_no_css("##{dom_id(type_de_champ('Identité'), :children)}")
+
+      # removed, a header section leaves what it holds as well
+      within(champ_card('Naissance')) { accept_alert { find("##{dom_id(type_de_champ('Naissance'), :card_footer)}").click_on('Supprimer') } }
+      wait_until { layout == ['Nom', 'Identité', { 'Prénom' => [] }, 'Date', { 'Divers' => [] }, 'Remarques'] }
+      expect(page).to have_css('.types-de-champ-editor > ul > li:nth-child(4)', text: 'Date')
+    end
   end
 
   context 'with a type de champ the routing reads' do

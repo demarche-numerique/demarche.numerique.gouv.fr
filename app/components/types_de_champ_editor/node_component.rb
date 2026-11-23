@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
-# A type de champ in the list of its block: its card, and the button adding a
-# type de champ after it.
+# A type de champ in the list of what holds it: its card, and the button adding
+# a type de champ after it. The card of a header section or of a repetition
+# holds the list of what they hold, which folds.
 class TypesDeChampEditor::NodeComponent < ApplicationComponent
   attr_reader :type_de_champ
 
@@ -17,10 +18,26 @@ class TypesDeChampEditor::NodeComponent < ApplicationComponent
 
   delegate :revision, to: :type_de_champ
 
+  def holder? = type_de_champ.header_section? || type_de_champ.repetition?
+
   def html_options
     {
       id: dom_id(type_de_champ, :type_de_champ_editor),
       class: class_names('flex column justify-start fr-mb-5v type-de-champ-item', 'type-header-section': type_de_champ.header_section?),
+    }
+  end
+
+  # a repetition is a block: the places its types de champ move to are its own
+  def children_options
+    template = TypesDeChampEditor::SelectChampTemplatePositionComponent.new(block: type_de_champ) if type_de_champ.repetition?
+
+    {
+      class: 'type-de-champ-card__children',
+      data: {
+        controller: class_names('expand', 'select-champ-position-template': template),
+        action: 'click@document->expand#reveal',
+        select_champ_position_template_template_id_value: template&.block_id,
+      }.compact,
     }
   end
 end
