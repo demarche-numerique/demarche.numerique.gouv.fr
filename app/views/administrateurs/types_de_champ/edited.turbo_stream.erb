@@ -1,0 +1,106 @@
+<%# set by the edit (TypesDeChampController#edited): @changes is nil when nothing was edited %>
+<% draft = @procedure.draft_revision %>
+<% block = @repetition || draft %>
+<% refused = @errors || {} %>
+
+<% if @changes %>
+  <% c = TypesDeChampEditor::SelectChampTemplatePositionComponent.new(block:, is_annotation: @private) %>
+  <%= turbo_stream.replace c.block_id, render(c) %>
+<% end %>
+
+<% errors_summary = Procedure::ErrorsSummary.new(procedure: @procedure, validation_context: @private ? :private_type_de_champs_editor : :public_type_de_champs_editor) %>
+<%= turbo_stream.replace 'errors-summary', render(errors_summary) %>
+
+<%= turbo_stream.replace 'summary', render(TypesDeChampEditor::HeaderSectionsSummaryComponent.new(procedure: @procedure, is_private: @private)) %>
+
+<% unless flash.alert %>
+  <%= render AutosaveNoticeTurboStreamComponent.new(success: !@refused) %>
+
+  <%# the drawer covers the page: it says so itself %>
+  <% if @properties %>
+    <%= render AutosaveNoticeTurboStreamComponent.new(success: !@refused, target: TypesDeChampEditor::DrawerComponent::NOTICE_ID) %>
+  <% end %>
+<% end %>
+
+<% if @changes %>
+  <% editor_errors = errors_summary.type_de_champ_messages %>
+  <% node = -> (stable_id) { TypesDeChampEditor::NodeComponent.new(type_de_champ: draft.type_de_champ(stable_id), focused: stable_id == @focused&.stable_id, editor_errors:) } %>
+  <%# what a list holds: the block itself, or one of its header sections %>
+  <% list = -> (stable_id) { stable_id.nil? ? block : draft.type_de_champ(stable_id) } %>
+  <% top = @repetition ? @repetition.children : (@private ? draft.private_type_de_champs : draft.public_type_de_champs) %>
+
+  <% @changes.removed.each do |stable_id| %>
+    <%= turbo_stream.remove dom_id(TypeDeChamp.new(stable_id:), :type_de_champ_editor) %>
+  <% end %>
+
+  <% @changes.replaced_lists.each do |stable_id| %>
+    <%= turbo_stream.replace dom_id(list.(stable_id), :types_de_champ_editor_block), render(TypesDeChampEditor::BlockComponent.new(block: list.(stable_id), type_de_champs: stable_id.nil? ? top : list.(stable_id).children, editor_errors:)) %>
+  <% end %>
+
+  <% @changes.replaced.each do |stable_id| %>
+    <%= turbo_stream.replace dom_id(draft.type_de_champ(stable_id), :type_de_champ_editor), render(node.(stable_id)) %>
+  <% end %>
+
+  <% @changes.inserted.each do |stable_id| %>
+    <% type_de_champ = draft.type_de_champ(stable_id) %>
+
+    <% if type_de_champ.previous_sibling %>
+      <%= turbo_stream.after dom_id(type_de_champ.previous_sibling, :type_de_champ_editor), render(node.(stable_id)) %>
+    <% else %>
+      <%= turbo_stream.prepend dom_id(type_de_champ.parent || block, :types_de_champ_editor_block), render(node.(stable_id)) %>
+    <% end %>
+  <% end %>
+
+  <%# a card left where it was: its foot tells where it sits, its face is shown again only when it changed %>
+  <% touched = [*@touched, *@touched_elsewhere].to_h { [it.stable_id, it] } %>
+
+  <% @changes.cards.each do |stable_id| %>
+    <% type_de_champ = draft.type_de_champ(stable_id) %>
+    <%= turbo_stream.replace dom_id(type_de_champ, :card_footer), render(TypesDeChampEditor::CardFooterComponent.new(type_de_champ:)) %>
+  <% end %>
+
+  <% touched.slice(*@changes.cards, *@touched_elsewhere.map(&:stable_id)).each_value do |type_de_champ| %>
+    <%= turbo_stream.replace dom_id(type_de_champ, :editor_error), render(TypesDeChampEditor::CardComponent.new(type_de_champ:, editor_errors:)) %>
+
+    <% if type_de_champ.header_section? || type_de_champ.repetition? %>
+      <% c = TypesDeChampEditor::FoldLabelComponent.new(type_de_champ:) %>
+      <%= turbo_stream.replace c.id, render(c) %>
+    <% end %>
+  <% end %>
+
+  <%# an edit can change the number of any header section of the form %>
+  <% unless @repetition %>
+    <% (@private ? draft.private_root_type_de_champs : draft.public_root_type_de_champs).filter(&:header_section?).each do |header_section| %>
+      <% c = TypesDeChampEditor::PreviewComponent.new(type_de_champ: header_section) %>
+      <%= turbo_stream.replace c.id, render(c) %>
+    <% end %>
+  <% end %>
+
+  <%# the button adding the first of a list shows while it is empty %>
+  <% @changes.emptied.each do |stable_id| %>
+    <%= turbo_stream.show(list.(stable_id).is_a?(TypeDeChamp) ? dom_id(list.(stable_id), :type_de_champ_add_button) : 'empty-coordinates') %>
+  <% end %>
+
+  <% @changes.filled.each do |stable_id| %>
+    <%= turbo_stream.hide(list.(stable_id).is_a?(TypeDeChamp) ? dom_id(list.(stable_id), :type_de_champ_add_button) : 'empty-coordinates') %>
+  <% end %>
+
+  <% [*@repetition, *@recounted].each do |holder| %>
+    <% c = TypesDeChampEditor::ChildrenCountComponent.new(holder:) %>
+    <%= turbo_stream.replace c.id, render(c) %>
+  <% end %>
+
+  <% if @focused_control %>
+    <%= turbo_stream.focus @focused_control %>
+  <% end %>
+
+  <%= turbo_stream.replace dom_id(draft, :estimated_fill_duration), render(TypesDeChampEditor::EstimatedFillDurationComponent.new(revision: draft, is_annotation: @private)) %>
+<% end %>
+
+<% if @properties %>
+  <%= turbo_stream.replace dom_id(@properties.type_de_champ, :properties), render(@properties) %>
+<% end %>
+
+<%= render partial: 'administrateurs/types_de_champ/card_errors', formats: :turbo_stream, locals: { errors_summary:, refused: } %>
+
+<%= turbo_stream.update 'sticky-header', render(partial: 'administrateurs/procedures/unpublished_changes_sticky_header', locals: { procedure: @procedure }) %>

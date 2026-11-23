@@ -13,24 +13,19 @@ describe Administrateurs::TypesDeChampController, type: :controller do
            ])
   end
 
-  def first_type_de_champ = procedure.draft_revision.reload.public_root_type_de_champs.first
-  def second_type_de_champ = procedure.draft_revision.reload.public_root_type_de_champs.second
-  def third_type_de_champ = procedure.draft_revision.reload.public_root_type_de_champs.third
+  def first_type_de_champ = procedure.draft_revision.reload.public_type_de_champs.first
+  def second_type_de_champ = procedure.draft_revision.reload.public_type_de_champs.second
+  def third_type_de_champ = procedure.draft_revision.reload.public_type_de_champs.third
 
-  def extract_libelle(champ_component)
-    type_de_champ = champ_component.type_de_champ
-    [type_de_champ.libelle, type_de_champ.upper_type_de_champs.map(&:libelle)]
-  end
-
-  def siblings = assigns(:siblings)&.map(&:libelle)
-
+  # what the stream brings up to date: the block edited, the list items it
+  # removes and inserts, the cards it renders again
+  def siblings = assigns(:type_de_champs)&.map(&:libelle)
+  def libelles(stable_ids) = TypeDeChamp.where(procedure:, stable_id: stable_ids).pluck(:stable_id, :libelle).to_h.values_at(*stable_ids)
+  def removed = libelles(assigns(:changes).removed)
+  def inserted = libelles(assigns(:changes).inserted)
+  def cards = libelles(assigns(:changes).cards)
   # why an edit was refused, as the drawer says it
   def refusal = assigns(:properties)&.errors
-
-  def morpheds
-    assigns(:morphed)
-      .map { |component| extract_libelle(component) }.to_a
-  end
 
   before { sign_in(procedure.administrateurs.first.user) }
 
@@ -64,13 +59,15 @@ describe Administrateurs::TypesDeChampController, type: :controller do
       let(:type_champ) { TypeDeChamp.type_champs.fetch(:text) }
 
       # l1, l2, l3 => l1, l1.5, l2, l3
-      # created: (l1.5, [l1]), morphed: (l2, [l1, l1.5]), (l3, [l1, l1.5, l2])
+      # inserted: l1.5, cards: l2 and l3, which sit further
       it do
         is_expected.to have_http_status(:ok)
         expect(flash.alert).to eq(nil)
         expect(siblings).to eq(['l1', 'l1.5', 'l2', 'l3'])
-        expect(extract_libelle(assigns(:created))).to eq(['l1.5', ['l1']])
-        expect(morpheds).to eq([['l2', ['l1', 'l1.5']], ['l3', ['l1', 'l1.5', 'l2']]])
+        expect(removed).to be_empty
+        expect(inserted).to eq(['l1.5'])
+        expect(cards).to eq(['l2', 'l3'])
+        expect(assigns(:focused).libelle).to eq('l1.5')
       end
     end
 
@@ -81,6 +78,16 @@ describe Administrateurs::TypesDeChampController, type: :controller do
       it "leaves the page breadcrumb alone" do
         subject
         expect(response.body).not_to have_css("turbo-stream[target='breadcrumbs']")
+      end
+    end
+
+    context 'with a type which does not exist' do
+      let(:type_champ) { 'unknown' }
+
+      it do
+        is_expected.to have_http_status(:ok)
+        expect(siblings).to be_nil
+        expect(flash.alert).to eq(["Ce type de champ n’existe pas."])
       end
     end
 
@@ -100,19 +107,6 @@ describe Administrateurs::TypesDeChampController, type: :controller do
         expect(assigns(:private)).to be(true)
       end
     end
-
-    context "after a type de champ removed since (double click, another tab)" do
-      let(:type_champ) { TypeDeChamp.type_champs.fetch(:text) }
-
-      before { procedure.draft_revision.remove_type_de_champ(params.dig(:type_de_champ, :after_stable_id)) }
-
-      it 'adds nothing, and tells why' do
-        is_expected.to have_http_status(:ok)
-        expect(siblings).to be_nil
-        expect(flash.alert).to eq([I18n.t('activerecord.errors.type_de_champ.not_added.place_gone')])
-        expect(procedure.draft_revision.reload.public_root_type_de_champs.map(&:libelle)).to eq(['l2', 'l3'])
-      end
-    end
   end
 
   describe '#update' do
@@ -130,14 +124,48 @@ describe Administrateurs::TypesDeChampController, type: :controller do
     subject { post :update, params: params, format: :turbo_stream }
 
     # l1, l2, l3 => l1, updated, l3
-    # morphed: (updated, [l1]), its card only: the ones after it say nothing of it
+    # cards: updated, and l3 whose condition may read it
     it do
       is_expected.to have_http_status(:ok)
       expect(flash.alert).to eq(nil)
       expect(second_type_de_champ.libelle).to eq('updated')
 
       expect(siblings).to eq(['l1', 'updated', 'l3'])
-      expect(morpheds).to eq([['updated', ['l1']]])
+      expect([removed, inserted]).to all(be_empty)
+      expect(cards).to eq(['updated', 'l3'])
+    end
+
+    context 'with repetitions around' do
+      let(:procedure) do
+        create(:procedure, public_type_de_champs: [
+          { type: :repetition, libelle: 'before', children: [{ libelle: 'b1' }] },
+          { libelle: 'l2' },
+          { type: :repetition, libelle: 'after', children: [{ libelle: 'a1' }, { libelle: 'a2' }] },
+        ])
+      end
+
+      render_views
+
+      def cards_elsewhere = assigns(:touched_elsewhere).map(&:libelle)
+
+      # their cards show nothing of what comes before the repetition
+      it 'renders again the cards after it, not the ones the repetitions hold' do
+        subject
+
+        expect(cards).to eq(['updated', 'after'])
+        expect(cards_elsewhere).to be_empty
+        expect(response.body).to have_css("turbo-stream[action=replace][target='#{ActionView::RecordIdentifier.dom_id(third_type_de_champ, :editor_error)}']")
+        third_type_de_champ.children.each do |child|
+          expect(response.body).to have_no_css("turbo-stream[target='#{ActionView::RecordIdentifier.dom_id(child, :editor_error)}']")
+        end
+      end
+
+      it 'leaves alone what a repetition holds when the repetition itself is updated' do
+        post :update, params: default_params.merge(stable_id: third_type_de_champ.stable_id), format: :turbo_stream
+
+        expect(cards).to eq(['updated'])
+        expect(cards_elsewhere).to be_empty
+      end
     end
 
     context 'when the champ was already removed (replayed autosave)' do
@@ -158,7 +186,7 @@ describe Administrateurs::TypesDeChampController, type: :controller do
 
       it do
         is_expected.to have_http_status(:ok)
-        expect(assigns(:siblings).map(&:stable_id)).to include(second_type_de_champ.stable_id)
+        expect(assigns(:type_de_champs).map(&:stable_id)).to include(second_type_de_champ.stable_id)
         expect(flash.alert).to be_nil
       end
     end
@@ -169,7 +197,7 @@ describe Administrateurs::TypesDeChampController, type: :controller do
 
       it 'ignores the unknown option' do
         is_expected.to have_http_status(:ok)
-        type_de_champ = second_type_de_champ.reload
+        type_de_champ = second_type_de_champ
         expect(type_de_champ.libelle).to eq('updated')
         expect(type_de_champ.options['pre_rempli_hidden']).to be_nil
       end
@@ -178,18 +206,15 @@ describe Administrateurs::TypesDeChampController, type: :controller do
     context 'changing the type to header section' do
       let(:params) { default_params.deep_merge(type_de_champ: { type_champ: 'header_section' }) }
 
-      it 'stores the tree holding what follows within the section' do
+      render_views
+
+      it 'makes an empty header section of it, its list item rendered again' do
         is_expected.to have_http_status(:ok)
 
-        tree = procedure.draft_revision.reload.read_attribute(:type_de_champ_tree)
-        expect(tree.public_children.map(&:stable_id)).to eq([first_type_de_champ.stable_id, second_type_de_champ.stable_id])
-        expect(tree.public_children.second.children.map(&:stable_id)).to eq([third_type_de_champ.stable_id])
-      end
-
-      it 'renders the cards after it again: one may say what its type did for it' do
-        subject
-
-        expect(morpheds.map(&:first)).to eq(['updated', 'l3'])
+        expect(procedure.draft_revision.reload.public_type_de_champs.map { [it.libelle, it.type_champ, it.children.size] })
+          .to eq([['l1', 'integer_number', 0], ['updated', 'header_section', 0], ['l3', 'drop_down_list', 0]])
+        expect(libelles(assigns(:changes).replaced)).to eq(['updated'])
+        expect(response.body).to have_css("turbo-stream[action=replace][target='#{ActionView::RecordIdentifier.dom_id(second_type_de_champ, :type_de_champ_editor)}']")
       end
     end
 
@@ -434,7 +459,6 @@ describe Administrateurs::TypesDeChampController, type: :controller do
       it 'leaves it as it is, and shows why' do
         is_expected.to have_http_status(:ok)
         expect(refusal).to eq(I18n.t("activerecord.errors.type_de_champ.locked.update.repetition_holding_champs", type_de_champ: 'held'))
-        expect(assigns(:refused)).to eq(stable_id => refusal)
         expect(procedure.draft_revision.reload.type_de_champs.map(&:libelle)).to eq(['held', 'child', 'empty'])
         expect(first_type_de_champ).to be_repetition
       end
@@ -475,9 +499,8 @@ describe Administrateurs::TypesDeChampController, type: :controller do
 
       it 'renders the mentioned field unlocked' do
         is_expected.to have_http_status(:ok)
-        mentioned = assigns(:morphed).find { it.type_de_champ.stable_id == 100 }
-        expect(mentioned).to be_present
-        expect(mentioned.type_de_champ.type_champ_locked?).to be(false)
+        expect(cards).to include('l1')
+        expect(procedure.draft_revision.reload.type_de_champ(100).type_champ_locked?).to be(false)
       end
     end
 
@@ -562,7 +585,6 @@ describe Administrateurs::TypesDeChampController, type: :controller do
         end
 
         it 'verifies the file size limitation' do
-          expect(refusal).to be_present
           expect(refusal).to eq("Importation impossible : le poids du fichier est supérieur à 1 Mo.")
         end
       end
@@ -573,7 +595,6 @@ describe Administrateurs::TypesDeChampController, type: :controller do
         before { subject }
 
         it 'checks file format acceptance' do
-          expect(refusal).to be_present
           expect(refusal).to eq("Importation impossible : veuillez importer un fichier CSV.")
         end
       end
@@ -603,7 +624,6 @@ describe Administrateurs::TypesDeChampController, type: :controller do
         before { subject }
 
         it 'catches smarter csv error' do
-          expect(refusal).to be_present
           expect(refusal).to eq("Importation impossible : les colonnes doivent être séparées par un point-virgule (;) ou une virgule (,).")
         end
       end
@@ -668,7 +688,6 @@ describe Administrateurs::TypesDeChampController, type: :controller do
       let(:multiple_drop_down_list_type_de_champ) do
         procedure.draft_revision.public_root_type_de_champs.first
       end
-
       let(:params) do
         {
           procedure_id: procedure.id,
@@ -696,7 +715,7 @@ describe Administrateurs::TypesDeChampController, type: :controller do
   end
 
   # l1, l2, l3 => l1, l3, l2
-  # destroyed: l3, created: (l3, [l1]), morphed: (l2, [l1, l3])
+  # removed then inserted: l3, cards: l2 which sits further
   describe '#move_up' do
     let(:params) do
       { procedure_id: procedure.id, stable_id: third_type_de_champ.stable_id }
@@ -709,14 +728,14 @@ describe Administrateurs::TypesDeChampController, type: :controller do
       expect(flash.alert).to eq(nil)
       expect(second_type_de_champ.libelle).to eq('l3')
       expect(siblings).to eq(['l1', 'l3', 'l2'])
-      expect(assigns(:destroyed).libelle).to eq('l3')
-      expect(extract_libelle(assigns(:created))).to eq(['l3', ['l1']])
-      expect(morpheds).to eq([['l2', ['l1', 'l3']]])
+      expect(removed).to eq(['l3'])
+      expect(inserted).to eq(['l3'])
+      expect(cards).to eq(['l2'])
     end
   end
 
   # l1, l2, l3 => l2, l1, l3
-  # destroyed: l1, created: (l1, [l2]), morphed: (l2, [])
+  # removed then inserted: l1, cards: l2 which sits before
   describe '#move_down' do
     let(:params) do
       { procedure_id: procedure.id, stable_id: first_type_de_champ.stable_id }
@@ -729,85 +748,155 @@ describe Administrateurs::TypesDeChampController, type: :controller do
       expect(flash.alert).to eq(nil)
 
       expect(siblings).to eq(['l2', 'l1', 'l3'])
-      expect(assigns(:destroyed).libelle).to eq('l1')
-      expect(extract_libelle(assigns(:created))).to eq(['l1', ['l2']])
-      expect(morpheds).to eq([['l2', []]])
+      expect(removed).to eq(['l1'])
+      expect(inserted).to eq(['l1'])
+      expect(cards).to eq(['l2'])
+    end
+  end
+
+  describe 'moving around a header section' do
+    render_views
+
+    let(:procedure) { create(:procedure, public_type_de_champs: [{ type: :header_section, libelle: 's', children: [{ libelle: 'l1' }, { libelle: 'l2' }] }, { libelle: 'l3' }]) }
+
+    def section = procedure.draft_revision.reload.public_type_de_champs.find(&:header_section?)
+    def focused(type_de_champ, control) = "turbo-stream[action=focus][target='#{ActionView::RecordIdentifier.dom_id(type_de_champ, control)}']"
+
+    it 'moves within what holds the type de champ, past a header section as well' do
+      patch :move_down, params: { procedure_id: procedure.id, stable_id: section.children.second.stable_id }, format: :turbo_stream
+      expect(section.children.map(&:libelle)).to eq(['l1', 'l2'])
+
+      patch :move_up, params: { procedure_id: procedure.id, stable_id: second_type_de_champ.stable_id }, format: :turbo_stream
+
+      expect(response).to have_http_status(:ok)
+      expect(procedure.draft_revision.reload.public_type_de_champs.map(&:libelle)).to eq(['l3', 's'])
+      expect([removed, inserted]).to all(eq(['l3']))
+      # every card after it takes another number
+      expect(cards).to eq(['s', 'l1', 'l2'])
+      expect(response.body).to have_css("turbo-stream[action=prepend][target='#{ActionView::RecordIdentifier.dom_id(procedure.draft_revision, :types_de_champ_editor_block)}']")
+      expect(response.body).to have_css("turbo-stream[action=replace][target='#{ActionView::RecordIdentifier.dom_id(section, :card_footer)}']")
+      expect(response.body).to have_no_css("turbo-stream[target='#{ActionView::RecordIdentifier.dom_id(section, :editor_error)}']")
+    end
+
+    it 'gives the focus back to the button which moved the type de champ, or to the one for the way back' do
+      l1 = section.children.first
+
+      patch :move_down, params: { procedure_id: procedure.id, stable_id: l1.stable_id }, format: :turbo_stream
+      expect(section.children.map(&:libelle)).to eq(['l2', 'l1'])
+      expect(response.body).to have_css(focused(l1, :move_up))
+
+      patch :move, params: { procedure_id: procedure.id, stable_id: l1.stable_id, place: "first:#{section.stable_id}" }, format: :turbo_stream
+      expect(section.children.map(&:libelle)).to eq(['l1', 'l2'])
+      expect(response.body).to have_css(focused(l1, :move_to_place))
+    end
+
+    it 'moves into the list of the one it comes after, and tells the header sections what they hold by now' do
+      l3 = second_type_de_champ
+
+      patch :move, params: { procedure_id: procedure.id, stable_id: l3.stable_id, place: "after:#{section.children.first.stable_id}" }, format: :turbo_stream
+
+      expect(section.children.map(&:libelle)).to eq(['l1', 'l3', 'l2'])
+      expect(response.body).to have_css("turbo-stream[action=replace][target='#{ActionView::RecordIdentifier.dom_id(section, :children_count)}']")
+      expect(response.body).to have_css("turbo-stream[action=show][targets='#empty-coordinates'], turbo-stream[action=show][target='empty-coordinates']", count: 0)
+    end
+
+    it 'says why a move is refused, in a flash and on the card' do
+      patch :move, params: { procedure_id: procedure.id, stable_id: second_type_de_champ.stable_id, place: "after:#{section.stable_id}" }, format: :turbo_stream
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(%(<turbo-stream action="replace" target="flash_messages">))
+      expect(response.body).to include('se déplace après un titre de section s’il en est un')
+      expect(response.body).to have_css("turbo-stream[action=update][target='#{TypesDeChampEditor::CardComponent.errors_dom_id(second_type_de_champ.stable_id)}']")
+      expect(procedure.draft_revision.reload.public_type_de_champs.map(&:libelle)).to eq(['s', 'l3'])
     end
   end
 
   describe 'moving a champ already removed (replayed click)' do
-    render_views
-
     let(:removed_stable_id) { second_type_de_champ.stable_id }
     let(:params) { { procedure_id: procedure.id, stable_id: removed_stable_id } }
 
     before { procedure.draft_revision.remove_type_de_champ(removed_stable_id) }
 
     [:move_up, :move_down].each do |action|
-      it "#{action} is a no-op instead of failing (RAILS-MPV, RAILS-MQH)" do
-        patch action, params:, format: :turbo_stream
-
-        expect(response).to have_http_status(:ok)
-        expect(siblings).to be_nil
-        expect(procedure.draft_revision.reload.public_root_type_de_champs.map(&:libelle)).to eq(['l1', 'l3'])
+      it "#{action} raises RecordNotFound (rendered as 404) instead of a 500 (RAILS-MPV, RAILS-MQH)" do
+        expect { patch action, params:, format: :turbo_stream }.to raise_error(ActiveRecord::RecordNotFound)
+        expect(procedure.draft_revision.reload.public_type_de_champs.map(&:libelle)).to eq(['l1', 'l3'])
       end
     end
 
-    it 'move_and_morph is a no-op as well, whichever of the two is gone' do
+    it 'move does as well, whichever of the two is gone' do
       [[removed_stable_id, first_type_de_champ.stable_id], [first_type_de_champ.stable_id, removed_stable_id]].each do |stable_id, target_stable_id|
-        patch :move_and_morph, params: { procedure_id: procedure.id, stable_id:, target_stable_id: }, format: :turbo_stream
-
-        expect(response).to have_http_status(:ok)
-        expect(siblings).to be_nil
-        expect(procedure.draft_revision.reload.public_root_type_de_champs.map(&:libelle)).to eq(['l1', 'l3'])
+        expect { patch :move, params: { procedure_id: procedure.id, stable_id:, place: "after:#{target_stable_id}" }, format: :turbo_stream }
+          .to raise_error(ActiveRecord::RecordNotFound)
+        expect(procedure.draft_revision.reload.public_type_de_champs.map(&:libelle)).to eq(['l1', 'l3'])
       end
     end
   end
 
-  describe '#move_and_morph' do
+  describe '#move' do
     # l1, l2, l3 => l2, l3, l1
-    context 'move and morph down' do
+    context 'after a type de champ further down' do
       let(:params) do
-        { procedure_id: procedure.id, stable_id: first_type_de_champ.stable_id, target_stable_id: third_type_de_champ.stable_id }
+        { procedure_id: procedure.id, stable_id: first_type_de_champ.stable_id, place: "after:#{third_type_de_champ.stable_id}" }
       end
 
-      subject { patch :move_and_morph, params: params, format: :turbo_stream }
+      subject { patch :move, params: params, format: :turbo_stream }
 
       it do
         is_expected.to have_http_status(:ok)
         expect(siblings).to eq(['l2', 'l3', 'l1'])
-        expect(assigns(:destroyed).libelle).to eq('l1')
-        expect(extract_libelle(assigns(:created))).to eq(['l1', ['l2', 'l3']])
-        expect(morpheds).to eq([['l2', []], ['l3', ['l2']]])
+        expect(removed).to eq(['l1'])
+        expect(inserted).to eq(['l1'])
+        expect(cards).to eq(['l2', 'l3'])
       end
     end
 
-    # l1, l2, l3 => l1, l3, l2
-    context 'move and morph up' do
+    # l1, l2, l3 => l3, l1, l2
+    context 'first of the form' do
       let(:params) do
-        { procedure_id: procedure.id, stable_id: third_type_de_champ.stable_id, target_stable_id: first_type_de_champ.stable_id }
+        { procedure_id: procedure.id, stable_id: third_type_de_champ.stable_id, place: 'first' }
       end
 
-      subject { patch :move_and_morph, params: params, format: :turbo_stream }
+      subject { patch :move, params: params, format: :turbo_stream }
 
       it do
         is_expected.to have_http_status(:ok)
-        [first_type_de_champ, second_type_de_champ, third_type_de_champ].map(&:reload)
-        expect(siblings).to eq(['l1', 'l3', 'l2'])
-        expect(assigns(:destroyed).stable_id).to eq(second_type_de_champ.stable_id)
-        expect(extract_libelle(assigns(:created))).to eq(['l3', ['l1']])
-        expect(morpheds).to eq([['l3', ['l1']], ['l2', ['l1', 'l3']]])
+        expect(siblings).to eq(['l3', 'l1', 'l2'])
+        expect(removed).to eq(['l3'])
+        expect(inserted).to eq(['l3'])
+        expect(cards).to eq(['l1', 'l2'])
+      end
+    end
+
+    context 'first of a header section, or of the repetition it sits in' do
+      let(:procedure) do
+        create(:procedure, public_type_de_champs: [
+          { libelle: 'l1' },
+          { type: :header_section, libelle: 's', children: [{ libelle: 'l2' }] },
+          { type: :repetition, libelle: 'r', children: [{ libelle: 'r1' }, { libelle: 'r2' }] },
+        ])
+      end
+
+      it do
+        section, repetition = second_type_de_champ, third_type_de_champ
+
+        patch :move, params: { procedure_id: procedure.id, stable_id: first_type_de_champ.stable_id, place: "first:#{section.stable_id}" }, format: :turbo_stream
+        expect(first_type_de_champ.children.map(&:libelle)).to eq(['l1', 'l2'])
+
+        patch :move, params: { procedure_id: procedure.id, stable_id: repetition.children.last.stable_id, place: 'first' }, format: :turbo_stream
+        expect(second_type_de_champ.children.map(&:libelle)).to eq(['r2', 'r1'])
+        expect(siblings).to eq(['r2', 'r1'])
       end
     end
 
     context 'on a published procedure' do
       let(:procedure) { create(:procedure, :published, public_type_de_champs: [{ libelle: 'l1' }, { libelle: 'l2' }, { libelle: 'l3' }]) }
       let(:params) do
-        { procedure_id: procedure.id, stable_id: first_type_de_champ.stable_id, target_stable_id: third_type_de_champ.stable_id }
+        { procedure_id: procedure.id, stable_id: first_type_de_champ.stable_id, place: "after:#{third_type_de_champ.stable_id}" }
       end
 
       it 'leaves the types de champ shared with the published revision as they are' do
-        expect { patch :move_and_morph, params:, format: :turbo_stream }
+        expect { patch :move, params:, format: :turbo_stream }
           .not_to change { TypeDeChamp.where(procedure:).count }
 
         expect(siblings).to eq(['l2', 'l3', 'l1'])
@@ -817,7 +906,7 @@ describe Administrateurs::TypesDeChampController, type: :controller do
   end
 
   # l1, l2, l3 => l1, l3
-  # destroyed: l2, morphed: (l3, [l1])
+  # removed: l2, cards: l3 which sits before
   describe '#destroy' do
     let(:params) do
       { procedure_id: procedure.id, stable_id: second_type_de_champ.stable_id }
@@ -829,8 +918,9 @@ describe Administrateurs::TypesDeChampController, type: :controller do
       is_expected.to have_http_status(:ok)
       expect(flash.alert).to eq(nil)
       expect(siblings).to eq(['l1', 'l3'])
-      expect(assigns(:destroyed).libelle).to eq('l2')
-      expect(morpheds).to eq([['l3', ['l1']]])
+      expect(removed).to eq(['l2'])
+      expect(inserted).to be_empty
+      expect(cards).to eq(['l3'])
     end
 
     context 'when the champ was already removed (replayed double click)' do
@@ -841,9 +931,8 @@ describe Administrateurs::TypesDeChampController, type: :controller do
         procedure.draft_revision.remove_type_de_champ(@removed_stable_id)
       end
 
-      it 'is a no-op instead of failing (RAILS-JYT)' do
-        is_expected.to have_http_status(:ok)
-        expect(assigns(:destroyed)).to be_nil
+      it 'raises RecordNotFound (rendered as 404) instead of a 500 (RAILS-JYT)' do
+        expect { subject }.to raise_error(ActiveRecord::RecordNotFound)
       end
     end
 
@@ -887,9 +976,8 @@ describe Administrateurs::TypesDeChampController, type: :controller do
 
       it 'renders the mentioned field unlocked' do
         is_expected.to have_http_status(:ok)
-        mentioned = assigns(:morphed).find { it.type_de_champ.stable_id == 100 }
-        expect(mentioned).to be_present
-        expect(mentioned.type_de_champ.type_champ_locked?).to be(false)
+        expect(cards).to include('l1')
+        expect(procedure.draft_revision.reload.type_de_champ(100).type_champ_locked?).to be(false)
       end
     end
 
@@ -920,14 +1008,14 @@ describe Administrateurs::TypesDeChampController, type: :controller do
 
   describe '#notice_explicative' do
     let(:procedure) { create(:procedure, public_type_de_champs: [{ type: :explication }]) }
-    let(:coordinate) { procedure.draft_revision.type_de_champs.first }
+    let(:type_de_champ) { procedure.draft_revision.type_de_champs.first }
     let(:content) { 'notice' }
     let(:blob) { ActiveStorage::Blob.create_and_upload!(io: StringIO.new(content), filename: 'notice.txt', content_type: 'text/plain') }
 
     context 'when sending a valid blob' do
       it 'attaches the blob and responds with 200' do
-        expect { put :notice_explicative, format: :turbo_stream, params: { stable_id: coordinate.stable_id, procedure_id: procedure.id, blob_signed_id: blob.signed_id } }
-          .to change { coordinate.reload.notice_explicative.attached? }
+        expect { put :notice_explicative, format: :turbo_stream, params: { stable_id: type_de_champ.stable_id, procedure_id: procedure.id, blob_signed_id: blob.signed_id } }
+          .to change { type_de_champ.reload.notice_explicative.attached? }
           .from(false).to(true)
         expect(response).to have_http_status(:success)
       end
@@ -937,8 +1025,8 @@ describe Administrateurs::TypesDeChampController, type: :controller do
       let(:content) { '' }
 
       it 'rejects it and responds with 422' do
-        expect { put :notice_explicative, format: :turbo_stream, params: { stable_id: coordinate.stable_id, procedure_id: procedure.id, blob_signed_id: blob.signed_id } }
-          .not_to change { coordinate.reload.notice_explicative.attached? }
+        expect { put :notice_explicative, format: :turbo_stream, params: { stable_id: type_de_champ.stable_id, procedure_id: procedure.id, blob_signed_id: blob.signed_id } }
+          .not_to change { type_de_champ.reload.notice_explicative.attached? }
         expect(response).to have_http_status(422)
         expect(response.parsed_body['errors'].join).to include('vide')
       end
@@ -966,12 +1054,12 @@ describe Administrateurs::TypesDeChampController, type: :controller do
     end
 
     it 'are loaded at once for the types de champ a stream renders' do
-      params = { procedure_id: procedure.id, stable_id: first_type_de_champ.stable_id }
+      params = { procedure_id: procedure.id, stable_id: first_type_de_champ.stable_id, type_de_champ: { libelle: 'updated' } }
 
-      queries = count_type_de_champ_attachment_queries { delete :destroy, params:, format: :turbo_stream }
+      queries = count_type_de_champ_attachment_queries { post :update, params:, format: :turbo_stream }
 
       expect(response).to have_http_status(:ok)
-      expect(assigns(:morphed).size).to eq(4)
+      expect(assigns(:changes).cards.size).to eq(5)
       # the templates, the notices
       expect(queries).to eq(2)
     end
@@ -1543,10 +1631,12 @@ describe Administrateurs::TypesDeChampController, type: :controller do
 
       subject { post :update, params: { procedure_id: procedure.id, stable_id:, type_de_champ: type_de_champ_params }, format: :turbo_stream }
 
-      it 'renders the card and the properties again' do
+      it 'renders the face and the foot of the card and the properties again, not what the card holds' do
         is_expected.to have_http_status(:ok)
 
-        expect(response.body).to include(%(<turbo-stream action="replace" target="type_de_champ_editor_type_de_champ_#{stable_id}">))
+        expect(response.body).to include(%(<turbo-stream action="replace" target="editor_error_type_de_champ_#{stable_id}">))
+        expect(response.body).to include(%(<turbo-stream action="replace" target="card_footer_type_de_champ_#{stable_id}">))
+        expect(response.body).not_to include(%(target="type_de_champ_editor_type_de_champ_#{stable_id}"))
         expect(response.body).to include(%(<turbo-stream action="replace" target="properties_type_de_champ_#{stable_id}">))
         expect(response.body).to include(%(<turbo-stream action="replace" target="type-de-champ-drawer-notice">))
       end
@@ -1565,7 +1655,7 @@ describe Administrateurs::TypesDeChampController, type: :controller do
           post :update, params: { procedure_id: procedure.id, stable_id:, referentiel_file: fixture_file_upload('spec/fixtures/files/french-flag.gif', 'image/gif') }, format: :turbo_stream
 
           expect(refusal).to eq('Importation impossible : veuillez importer un fichier CSV.')
-          expect(assigns(:refused)).to eq(stable_id => refusal)
+          expect(assigns(:errors)).to eq(stable_id => refusal)
           expect(assigns(:private)).to be(true)
           expect(response.body).to include(%(<turbo-stream action="update" target="editor_errors_type_de_champ_#{stable_id}">))
         end

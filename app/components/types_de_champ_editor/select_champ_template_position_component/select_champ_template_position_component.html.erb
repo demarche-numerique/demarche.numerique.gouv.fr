@@ -1,0 +1,7 @@
+<%= tag.div(id: block_id, hidden: true, data: { select_champ_position_template_target: 'template', turbo_force: :server }) do %>
+  <select>
+    <% places.each do |label, place, data| %>
+      <%= tag.option(label, value: place, data:) %>
+    <% end %>
+  </select>
+<% end %>
