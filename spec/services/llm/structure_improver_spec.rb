@@ -39,8 +39,7 @@ RSpec.describe LLM::StructureImprover do
           'add' => {
             'generated_stable_id' => -1,
             'libelle' => 'Nouveau titre de section',
-            'header_section_level' => 1,
-            'parent_id' => nil,
+            'parent_stable_id' => nil,
             'after_stable_id' => nil,
           },
         }
@@ -63,8 +62,7 @@ RSpec.describe LLM::StructureImprover do
             'generated_stable_id' => -2,
             'after_stable_id' => 1,
             'libelle' => 'Nouveau titre de section',
-            'header_section_level' => 1,
-            'parent_id' => nil,
+            'parent_stable_id' => nil,
           },
         }
       end
@@ -79,18 +77,19 @@ RSpec.describe LLM::StructureImprover do
       end
     end
 
-    context 'sections placed after the same champ' do
+    context 'sections placed at the same place' do
       let(:calls) do
         [
-          { name: rule, arguments: { 'add' => { 'generated_stable_id' => -1, 'after_stable_id' => 1, 'libelle' => 'Identité', 'header_section_level' => 1 } } },
-          { name: rule, arguments: { 'add' => { 'generated_stable_id' => -2, 'after_stable_id' => 1, 'libelle' => 'Vous', 'header_section_level' => 1 } } },
-          { name: rule, arguments: { 'add' => { 'generated_stable_id' => -3, 'after_stable_id' => nil, 'libelle' => 'Début', 'header_section_level' => 1 } } },
-          { name: rule, arguments: { 'add' => { 'generated_stable_id' => -4, 'after_stable_id' => nil, 'libelle' => 'Préambule', 'header_section_level' => 1 } } },
+          { name: rule, arguments: { 'add' => { 'generated_stable_id' => -1, 'after_stable_id' => 1, 'libelle' => 'Identité' } } },
+          { name: rule, arguments: { 'add' => { 'generated_stable_id' => -2, 'after_stable_id' => 1, 'libelle' => 'Vous' } } },
+          { name: rule, arguments: { 'add' => { 'generated_stable_id' => -3, 'after_stable_id' => nil, 'libelle' => 'Début' } } },
+          { name: rule, arguments: { 'add' => { 'generated_stable_id' => -4, 'after_stable_id' => nil, 'libelle' => 'Préambule' } } },
+          { name: rule, arguments: { 'add' => { 'generated_stable_id' => -5, 'after_stable_id' => nil, 'parent_stable_id' => 2, 'libelle' => 'Première de la section' } } },
         ]
       end
 
       it 'keeps the first section for each position' do
-        expect(tool_calls.map { it[:payload]['generated_stable_id'] }).to eq([-1, -3])
+        expect(tool_calls.map { it[:payload]['generated_stable_id'] }).to eq([-1, -3, -5])
       end
     end
 
