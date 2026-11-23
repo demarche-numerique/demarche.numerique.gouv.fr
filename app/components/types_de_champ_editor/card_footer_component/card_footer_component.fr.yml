@@ -1,0 +1,11 @@
+---
+fr:
+  position: "Position"
+  properties: "Propriétés"
+  properties_of: "du champ « %{libelle} »"
+  move_up_title: "Déplacer le champ vers le haut"
+  move_down_title: "Déplacer le champ vers le bas"
+  confirm_prefilled_removal: "Vous avez configuré un pré remplissage de ce champ à partir des données du référentiel du champ « %{libelle} ». Voulez-vous vraiment le supprimer ?"
+  confirm_removal: "Êtes vous sûr de vouloir supprimer ce champ ?"
+  delete_title: "Supprimer le champ"
+  delete_label: "Supprimer"

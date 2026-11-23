@@ -1,3 +1,9 @@
 en:
-  move_after: "Move the field after"
-  label: "Move the field to another position"
+  move_after:
+    champ: "Move the field after"
+    header_section: "Move the section after"
+    repetition: "Move the block after"
+  label:
+    champ: "Move the field to another position"
+    header_section: "Move the section to another position"
+    repetition: "Move the block to another position"

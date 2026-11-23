@@ -24,9 +24,6 @@
 
 <% if type_de_champ.header_section? %>
   <p class="fr-text--sm"><%= t(".header_section_hint") %></p>
-  <div class="cell fr-mt-1w">
-    <%= render TypesDeChampEditor::HeaderSectionComponent.new(form:, type_de_champ:) %>
-  </div>
 <% end %>
 
 <% if type_de_champ.textarea? %>
