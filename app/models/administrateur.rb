@@ -67,6 +67,10 @@ class Administrateur < ApplicationRecord
     procedure.administrateurs.include?(self)
   end
 
+  def procedure_ids_without_manager
+    procedures.merge(AdministrateursProcedure.without_manager).ids
+  end
+
   def instructeur
     user.instructeur
   end

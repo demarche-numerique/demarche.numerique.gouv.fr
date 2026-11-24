@@ -342,6 +342,50 @@ describe APIToken, type: :model do
     end
   end
 
+  describe '.visible_to' do
+    let(:reader) { administrateurs.blank }
+    let(:owner) { administrateurs.default }
+    let(:shared) { procedures.individual }
+    let(:owners_only) { procedures.brouillon }
+    let(:support) { create(:administrateur) }
+    let(:reader_is_support) { false }
+
+    let!(:full_access) { APIToken.generate(owner).first }
+    let!(:listed) { APIToken.generate(owner, allowed_procedure_ids: [shared.id]).first }
+    let!(:elsewhere) { APIToken.generate(owner, allowed_procedure_ids: [owners_only.id]).first }
+    let!(:expired) { APIToken.generate(owner).first.tap { it.update_column(:expires_at, 1.day.ago.to_date) } }
+    let!(:legacy) { APIToken.generate(owner).first.tap { it.update_column(:version, 2) } }
+    let!(:own) { APIToken.generate(reader).first }
+    let!(:support_token) { APIToken.generate(support).first }
+
+    before do
+      AdministrateursProcedure.create!(procedure: shared, administrateur: reader, manager: reader_is_support)
+      AdministrateursProcedure.create!(procedure: shared, administrateur: support, manager: true)
+    end
+
+    it 'lists the live tokens of co-administrateurs reading a shared procedure, support left out' do
+      expect(APIToken.visible_to(reader)).to contain_exactly(full_access, listed)
+    end
+
+    context 'when the reader is attached as support' do
+      let(:reader_is_support) { true }
+
+      it { expect(APIToken.visible_to(reader)).to be_empty }
+    end
+
+    context 'when the shared procedure is in the bin' do
+      before { shared.discard! }
+
+      it { expect(APIToken.visible_to(reader)).to be_empty }
+    end
+
+    context 'when the owner left the shared procedure without its list forgetting it' do
+      before { AdministrateursProcedure.where(procedure: shared, administrateur: owner).delete_all }
+
+      it { expect(APIToken.visible_to(reader)).to be_empty }
+    end
+  end
+
   describe '#authenticate' do
     let(:api_token_and_packed_token) { APIToken.generate(administrateur) }
     let(:api_token) { api_token_and_packed_token.first }
