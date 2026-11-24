@@ -138,6 +138,7 @@ ignore_unused:
   - 'instructeur_mailer.*.subject'
   - 'phishing_alert_mailer.*.subject'
   - 'administration_mailer.*.subject'
+  - 'api_token_mailer.*.subject'
   - 'activerecord.models.*'
   - 'activerecord.attributes.*'
   - 'activemodel.attributes.map_filter.*'
