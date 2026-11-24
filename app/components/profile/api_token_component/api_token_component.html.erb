@@ -7,6 +7,10 @@
     <p class="fr-hint-text fr-text--regular fr-my-0">
       <%= t('.prefix_html', prefix:) %>
     </p>
+
+    <% if subtitle %>
+      <p class="fr-hint-text fr-text--regular fr-my-0"><%= subtitle %></p>
+    <% end %>
   </th>
 
   <td class="fr-cell--multiline fr-cell--top">

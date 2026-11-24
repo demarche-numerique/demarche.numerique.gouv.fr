@@ -40,9 +40,13 @@ class Profile::APITokenComponent < ApplicationComponent
     tag.button(t('.details'),
       type: 'button',
       class: 'fr-link fr-link--sm',
-      aria: { controls: details_id, haspopup: 'dialog', label: t('.details_label', name: @api_token.name) },
+      aria: { controls: details_id, haspopup: 'dialog', label: t('.details_label', **label_args) },
       data: { fr_opened: 'false' })
   end
+
+  def subtitle = nil
+
+  def label_args = { name: @api_token.name }
 
   def prefix = tag.code(@api_token.prefix, class: 'fr-text--xs fr-text-default--grey')
 
@@ -97,7 +101,7 @@ class Profile::APITokenComponent < ApplicationComponent
   def more_procedures = clones
 
   def clones
-    t('.with_clones', count: named_procedure_ids.size) if @api_token.follows_clones? && named_procedure_ids.any?
+    t('.with_clones', count: procedure_ids.size) if @api_token.follows_clones? && named_procedure_ids.any?
   end
 
   def procedure_items
@@ -115,7 +119,9 @@ class Profile::APITokenComponent < ApplicationComponent
 
   def named_procedures = @named_procedures ||= Procedure.where(id: named_procedure_ids).order(:libelle).pluck(:id, :libelle)
 
-  def named_procedure_ids = @named_procedure_ids ||= @api_token.full_access? ? [] : @api_token.procedure_ids
+  def procedure_ids = @procedure_ids ||= @api_token.procedure_ids
+
+  def named_procedure_ids = @api_token.full_access? ? [] : procedure_ids
 
   def actions = [(edit_link if !@api_token.expired?), duplicate_button, destroy_link].compact
 
