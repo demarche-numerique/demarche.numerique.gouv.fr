@@ -19,6 +19,7 @@ class APITokenForm
 
   validates :name, presence: true
   validates :allowed_procedure_ids, presence: true, if: :custom_target?
+  validates :networks, presence: true, if: :custom_networks?
   validate :networks_are_ip_addresses, if: :custom_networks?
   validate :networks_not_too_wide, if: :custom_networks?
   validates :expires_at, presence: true
