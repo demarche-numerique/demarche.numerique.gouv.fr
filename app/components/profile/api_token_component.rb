@@ -138,7 +138,7 @@ class Profile::APITokenComponent < ApplicationComponent
       params: { duplicate: @api_token.id },
       form: { data: { turbo: false } },
       class: 'fr-btn fr-btn--tertiary-no-outline fr-icon-file-add-line',
-      aria: { label: t('.duplicate_label', name: @api_token.name) }
+      aria: { label: t('.duplicate_label', **label_args) }
   end
 
   def destroy_link
