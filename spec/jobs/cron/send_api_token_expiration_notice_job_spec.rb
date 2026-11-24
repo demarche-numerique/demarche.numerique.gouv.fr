@@ -37,6 +37,18 @@ RSpec.describe Cron::SendAPITokenExpirationNoticeJob, type: :job do
 
       it { expect(mailer_double).not_to have_received(:deliver_later) }
 
+      context 'when a co-administrateur shares one of its procedures' do
+        before do
+          token.update!(allowed_procedure_ids: [procedures.individual.id])
+          procedures.individual.administrateurs << administrateurs.blank
+          travel_to(expires_at - 1.month)
+        end
+
+        it 'warns them too' do
+          expect { perform_now }.to have_enqueued_mail(APITokenMailer, :expiration_for_co_administrator)
+        end
+      end
+
       context 'when the token expires less than a month' do
         before do
           travel_to(expires_at - 1.month - 1.day)
