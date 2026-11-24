@@ -8,6 +8,7 @@ module DossierStateConcern
     self.traitements.usager_submit_en_construction(checkpoint:)
     self.submitted_revision_id = revision_id
     save!
+    complete_dossier_link_champs!
 
     # before routing, which may emit groupe_instructeur_change
     emit_webhook_event(:dossier_modifie)
@@ -31,6 +32,7 @@ module DossierStateConcern
     checkpoint = merge_instructeur_buffer_stream!
     traitement = self.traitements.instructeur_submit_en_construction(instructeur:, checkpoint:, motivation:)
     save!
+    complete_dossier_link_champs!
 
     # before routing, which may emit groupe_instructeur_change
     emit_webhook_event(:dossier_modifie)
@@ -49,6 +51,7 @@ module DossierStateConcern
     self.submitted_revision_id = revision_id
 
     save!
+    complete_dossier_link_champs!
 
     # before routing and the automatic transitions, which emit their own events
     emit_webhook_event(:dossier_depose)
@@ -464,6 +467,10 @@ module DossierStateConcern
   # declarative_triggered_at à nil.
   def combined_declarative_acceptation?
     procedure.send_combined_declarative_email? && procedure.declarative_accepte?
+  end
+
+  def complete_dossier_link_champs!
+    Champs::DossierLinkChamp.complete_linked_dossiers!(champ_data.filter { it.main_stream? && it.is_a?(Champs::DossierLinkChamp) })
   end
 
   def remove_not_in_revision_champs!
