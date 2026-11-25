@@ -22,6 +22,11 @@
   }
 
   // Tags
+  // Floating UI sets width: max-content; DSFR only bounds the list above 992px.
+  .fr-menu {
+    max-width: 20rem;
+  }
+
   .fr-menu__list {
     max-height: 500px;
   }
