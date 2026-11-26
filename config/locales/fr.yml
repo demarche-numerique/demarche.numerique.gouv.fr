@@ -959,6 +959,7 @@ fr:
       human: "%A %-d %B à %Hh%M"
       deadline: "%-d %B %Y à %H h %M (heure de Paris)"
       deadline_time: "à %H h %M (heure de Paris)"
+      time_only: "%H:%M"
   datetime:
     formats:
       long: "%d %B %Y à %H:%M"
