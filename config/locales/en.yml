@@ -954,6 +954,8 @@ en:
       time_only: "%-l:%M%P"
       deadline: "%-d %B %Y at %-I:%M %p (Paris time)"
       deadline_time: "at %-I:%M %p (Paris time)"
+      # Frozen: read by the GraphQL API and the exports
+      api: "%d %B %Y %R"
   datetime:
     formats:
       long: "%-d %B %Y at %-l:%M%P"
@@ -995,6 +997,8 @@ en:
       dashed: "%Y-%m-%d"
       month_year: "%B %Y"
       day_month_short: "%-d %b"
+      # Frozen: read by the GraphQL API
+      api: "%d %B %Y"
   dates:
     today: "Today"
     yesterday: "Yesterday"

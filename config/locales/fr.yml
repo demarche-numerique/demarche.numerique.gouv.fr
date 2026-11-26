@@ -960,6 +960,8 @@ fr:
       deadline: "%-d %B %Y à %H h %M (heure de Paris)"
       deadline_time: "à %H h %M (heure de Paris)"
       time_only: "%H:%M"
+      # Frozen: read by the GraphQL API and the exports
+      api: "%d %B %Y %R"
   datetime:
     formats:
       long: "%d %B %Y à %H:%M"
@@ -1000,6 +1002,8 @@ fr:
       dashed: "%Y-%m-%d"
       month_year: "%B %Y"
       day_month_short: "%d %b"
+      # Frozen: read by the GraphQL API
+      api: "%d %B %Y"
   dates:
     today: "Aujourd’hui"
     yesterday: "Hier"
