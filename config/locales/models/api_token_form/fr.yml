@@ -10,6 +10,7 @@ fr:
               blank: Sélectionnez au moins une démarche
             networks:
               invalid: Vous devez entrer des adresses IPv4 ou IPv6 valides
+              too_wide: Les plages réseau ne peuvent pas être plus larges que /24 en IPv4 ou /48 en IPv6
             expires_at:
               blank: Vous devez choisir une durée de vie comprise entre demain et la durée maximale autorisée
               greater_than_or_equal_to: Vous devez choisir une durée de vie comprise entre demain et la durée maximale autorisée

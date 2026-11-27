@@ -166,6 +166,10 @@ class APIToken < ApplicationRecord
       api_token.matches?(bearer.plain_token) ? api_token : nil
     end
 
+    def too_wide_network?(network)
+      network.prefix < (network.ipv4? ? 24 : 48)
+    end
+
     def parse_networks(networks)
       networks.to_s.split.map do
         # IPAddr accepts a zone (fe80::1%eth0), which the inet type rejects, and
@@ -196,7 +200,7 @@ class APIToken < ApplicationRecord
   private
 
   def authorized_networks_not_too_wide
-    if authorized_networks.any? { it.prefix < (it.ipv4? ? 24 : 48) }
+    if authorized_networks.any? { self.class.too_wide_network?(it) }
       errors.add(:authorized_networks, :too_wide)
     end
   end

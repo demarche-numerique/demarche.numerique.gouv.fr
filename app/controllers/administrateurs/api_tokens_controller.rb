@@ -83,7 +83,10 @@ module Administrateurs
           end
         end
 
-        @api_token.update!(h)
+        if !@api_token.update(h)
+          @invalid_network_message = @api_token.errors.messages_for(:authorized_networks).to_sentence
+          @api_token.restore_attributes
+        end
       end
 
       render :update
