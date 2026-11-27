@@ -48,6 +48,12 @@ describe APITokenForm do
       it { expect(form.errors).to be_of_kind(:networks, :invalid) }
     end
 
+    context 'with a network range wider than allowed' do
+      let(:attributes) { { network_filtering: 'customNetworks', networks: '192.168.0.0/16' } }
+
+      it { expect(form.errors).to be_of_kind(:networks, :too_wide) }
+    end
+
     context 'with an infinite lifetime' do
       let(:attributes) { { lifetime: 'infinite' } }
 
