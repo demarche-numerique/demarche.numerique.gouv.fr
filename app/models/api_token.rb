@@ -167,7 +167,16 @@ class APIToken < ApplicationRecord
     end
 
     def too_wide_network?(network)
-      network.prefix < (network.ipv4? ? 24 : 48)
+      minimum_prefix =
+        if network.ipv4?
+          24
+        elsif network.ipv4_mapped?
+          96 + 24
+        else
+          48
+        end
+
+      network.prefix < minimum_prefix
     end
 
     def parse_networks(networks)
