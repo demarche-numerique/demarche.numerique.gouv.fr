@@ -47,8 +47,7 @@ describe 'Export banner:', js: true do
   end
 
   scenario 'an action flash stacks above the export banner' do
-    create(:export, :pending, groupe_instructeurs: [gi], user_profile: instructeur)
-    instructeur.request_export!
+    instructeur.request_export!(create(:export, :pending, groupe_instructeurs: [gi], user_profile: instructeur))
     login_as(instructeur.user, scope: :user)
     visit instructeur_procedure_path(procedure)
     click_on 'Suivre'
@@ -64,7 +63,7 @@ describe 'Export banner:', js: true do
       ready(create(:export, groupe_instructeurs: [gi], user_profile: colleague))
     end
     own = create(:export, :pending, groupe_instructeurs: [gi], user_profile: instructeur)
-    instructeur.request_export!
+    instructeur.request_export!(own)
     login_as(instructeur.user, scope: :user)
     visit instructeur_procedure_path(procedure)
     expect(page).to have_css("#export-banner-#{own.id}.alert-info")
@@ -84,7 +83,7 @@ describe 'Export banner:', js: true do
 
   scenario 'a failed export reappears after its pending banner was closed' do
     own = create(:export, :pending, groupe_instructeurs: [gi], user_profile: instructeur)
-    instructeur.request_export!
+    instructeur.request_export!(own)
     login_as(instructeur.user, scope: :user)
     visit instructeur_procedure_path(procedure)
 
@@ -128,7 +127,7 @@ describe 'Export banner:', js: true do
   scenario 'the own pending export keeps priority and becomes ready through polling without moving focus' do
     own = travel_to(2.minutes.ago) { create(:export, :pending, groupe_instructeurs: [gi], user_profile: instructeur) }
     ready(create(:export, groupe_instructeurs: [gi], user_profile: colleague))
-    instructeur.request_export!
+    instructeur.request_export!(own)
     login_as(instructeur.user, scope: :user)
     visit instructeur_procedure_path(procedure)
     expect(page).to have_css("#export-banner-#{own.id}.alert-info")

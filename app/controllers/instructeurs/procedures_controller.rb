@@ -247,7 +247,7 @@ module Instructeurs
         .where(procedure: procedure)
 
       export = Export.find_or_create_fresh_export(export_format, groupe_instructeurs, current_instructeur, **export_options)
-      current_instructeur.request_export!
+      current_instructeur.request_export!(export)
 
       respond_to do |format|
         format.turbo_stream

@@ -9,6 +9,7 @@ describe Instructeurs::ExportBannersController, type: :controller do
   let!(:export) { create(:export, :pending, groupe_instructeurs: [gi], user_profile: instructeur) }
 
   before do
+    instructeur.request_export!(export)
     sign_in(instructeur.user)
   end
 
@@ -31,6 +32,7 @@ describe Instructeurs::ExportBannersController, type: :controller do
       colleague_export = create(:export, groupe_instructeurs: [gi], user_profile: colleague)
       colleague_export.file.attach(io: StringIO.new('x'), filename: 'e.csv')
       colleague_export.update!(job_status: :generated)
+      instructeur.update!(export_banner_requested_export: nil)
       procedure.update!(pro_connect_restriction: :instructeurs)
 
       get :polling, format: :turbo_stream
@@ -43,30 +45,31 @@ describe Instructeurs::ExportBannersController, type: :controller do
 
   describe '#destroy' do
     it 'dismisses the banner and empties it' do
-      delete :destroy, format: :turbo_stream
+      expect { delete :destroy, params: { export_id: export.id }, format: :turbo_stream }
+        .to change { instructeur.reload.export_banner_dismissed_at }
 
-      expect(instructeur.reload.export_for_banner(pro_connect: false)).to be_nil
+      expect(instructeur.export_banner_requested_export).to eq(export)
+      expect(instructeur.export_banner_requested_export_muted).to be(true)
       expect(response.body).to include('turbo-stream action="update" target="export-banner"')
       expect(response.body).not_to include('action="focus"')
+    end
+
+    it 'leaves the requested export alone when closing a banner it did not show' do
+      other = create(:export, :pending, groupe_instructeurs: [gi])
+
+      expect { delete :destroy, params: { export_id: other.id }, format: :turbo_stream }
+        .to change { instructeur.reload.export_banner_dismissed_at }
+
+      expect(instructeur.export_banner_requested_export).to eq(export)
+      expect(instructeur.export_banner_requested_export_muted).to be(false)
     end
 
     it 'redirects back without JavaScript' do
       request.env['HTTP_REFERER'] = instructeur_procedure_path(procedure)
 
-      delete :destroy
+      delete :destroy, params: { export_id: export.id }
 
       expect(response).to redirect_to(instructeur_procedure_path(procedure))
-    end
-
-    it 'only closes the banner for the caller' do
-      colleague = create(:instructeur, groupe_instructeurs: [gi])
-      colleague_export = create(:export, :pending, groupe_instructeurs: [gi], user_profile: colleague)
-
-      delete :destroy, format: :turbo_stream
-
-      expect(response).to have_http_status(:ok)
-      expect(instructeur.reload.export_for_banner(pro_connect: false)).to be_nil
-      expect(colleague.reload.export_for_banner(pro_connect: false)).to eq(colleague_export)
     end
   end
 end
