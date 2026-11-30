@@ -1,6 +1,17 @@
 en:
   instructeurs:
     procedures:
+      access_denied: You do not have access to this procedure
+      display_reset: "Your display had to be reset due to the following issue: %{errors}"
+      update_order_positions:
+        notice: The order of procedures has been updated.
+      download_export:
+        missing_format: The export format is missing.
+      create_multiple_commentaire_for_brouillons:
+        notice: All messages have been sent successfully
+        alert:
+          one: Sending complete. However, %{count} message was not sent
+          other: Sending complete. However, %{count} messages were not sent
       order_positions:
         title: Order
         back_to_procedures: Procedures list

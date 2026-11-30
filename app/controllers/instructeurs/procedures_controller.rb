@@ -103,7 +103,7 @@ module Instructeurs
 
     def update_order_positions
       InstructeursProcedure.update_instructeur_procedures_positions(current_instructeur, ordered_procedure_ids_params)
-      redirect_to instructeur_procedures_path, notice: "L’ordre des démarches a été mis à jour."
+      redirect_to instructeur_procedures_path, notice: t('.notice')
     end
 
     def select_procedure
@@ -240,7 +240,7 @@ module Instructeurs
     def download_export
       # stale page or hand built url: without a format the export can not be created
       if export_format.blank?
-        flash.alert = "Le format de l’export n’est pas renseigné."
+        flash.alert = t('.missing_format')
         return redirect_to exports_instructeur_procedure_path(procedure)
       end
 
@@ -378,9 +378,9 @@ module Instructeurs
       bulk_message.save!
 
       if errors.empty?
-        flash[:notice] = "Tous les messages ont été envoyés avec succès"
+        flash[:notice] = t('.notice')
       else
-        flash[:alert] = "Envoi terminé. Cependant #{errors.count} messages n’ont pas été envoyés"
+        flash[:alert] = t('.alert', count: errors.count)
       end
       redirect_to instructeur_procedure_path(@procedure)
     end
@@ -499,7 +499,7 @@ module Instructeurs
 
     def ensure_ownership!
       if !current_instructeur.procedures.include?(procedure)
-        flash[:alert] = "Vous n’avez pas accès à cette démarche"
+        flash[:alert] = t('instructeurs.procedures.access_denied')
         redirect_to root_path
       end
     end
@@ -515,7 +515,7 @@ module Instructeurs
         procedure_presentation, errors = current_instructeur.procedure_presentation_and_errors_for_procedure_id(procedure_id)
 
         if errors.present?
-          msg = "Votre affichage a dû être réinitialisé en raison du problème suivant : " + errors.full_messages.join(', ')
+          msg = t('instructeurs.procedures.display_reset', errors: errors.full_messages.join(', '))
           if request.get?
             flash.now[:alert] = msg
           else

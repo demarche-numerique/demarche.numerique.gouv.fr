@@ -1,6 +1,15 @@
 fr:
   instructeurs:
     procedures:
+      access_denied: Vous n’avez pas accès à cette démarche
+      display_reset: "Votre affichage a dû être réinitialisé en raison du problème suivant : %{errors}"
+      update_order_positions:
+        notice: L’ordre des démarches a été mis à jour.
+      download_export:
+        missing_format: Le format de l’export n’est pas renseigné.
+      create_multiple_commentaire_for_brouillons:
+        notice: Tous les messages ont été envoyés avec succès
+        alert: Envoi terminé. Cependant %{count} messages n’ont pas été envoyés
       order_positions:
         title: Ordre
         back_to_procedures: Liste des démarches
