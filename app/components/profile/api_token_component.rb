@@ -117,6 +117,15 @@ class Profile::APITokenComponent < ApplicationComponent
 
   def named_procedure_ids = @named_procedure_ids ||= @api_token.full_access? ? [] : @api_token.procedure_ids
 
+  def actions = [(edit_link if !@api_token.expired?), duplicate_button, destroy_link].compact
+
+  def edit_link
+    link_to t('.edit'),
+      edit_admin_api_token_path(@api_token),
+      class: 'fr-btn fr-btn--tertiary-no-outline fr-icon-pencil-line',
+      aria: { label: t('.edit_label', name: @api_token.name) }
+  end
+
   def duplicate_button
     button_to t('.duplicate'),
       nom_admin_api_tokens_path,
@@ -124,5 +133,13 @@ class Profile::APITokenComponent < ApplicationComponent
       form: { data: { turbo: false } },
       class: 'fr-btn fr-btn--tertiary-no-outline fr-icon-file-add-line',
       aria: { label: t('.duplicate_label', name: @api_token.name) }
+  end
+
+  def destroy_link
+    link_to t('.destroy'),
+      admin_api_token_path(@api_token),
+      class: 'fr-btn fr-btn--tertiary-no-outline fr-icon-delete-line',
+      aria: { label: t('.destroy_label', name: @api_token.name) },
+      data: { turbo_method: :delete, turbo_confirm: t('.destroy_confirm', name: @api_token.name) }
   end
 end
