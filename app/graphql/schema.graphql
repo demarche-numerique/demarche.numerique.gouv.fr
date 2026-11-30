@@ -7,7 +7,7 @@ type AAHChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -35,7 +35,7 @@ type AEEHChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -63,7 +63,7 @@ type ARSChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -204,7 +204,7 @@ type AddressChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -374,7 +374,7 @@ type AnnuaireEducationChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -495,7 +495,7 @@ type CarteChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -555,7 +555,7 @@ interface ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -616,7 +616,7 @@ type CheckboxChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -706,7 +706,7 @@ type CiviliteChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -799,7 +799,7 @@ type CommuneChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -969,7 +969,7 @@ type DateChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -1064,7 +1064,7 @@ type DatetimeChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -1140,7 +1140,7 @@ type DecimalNumberChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -1913,7 +1913,7 @@ type DepartementChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -2557,7 +2557,7 @@ type DossierLinkChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -3198,7 +3198,7 @@ type DropDownListChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -3241,7 +3241,7 @@ type EmailChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -3311,7 +3311,7 @@ type EngagementJuridiqueChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -3454,7 +3454,7 @@ type EpciChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -3482,7 +3482,7 @@ type EtudiantBoursierChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -3542,7 +3542,7 @@ type ExplicationChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
   collapsibleExplanationEnabled: Boolean
   collapsibleExplanationText: String
 
@@ -3599,7 +3599,7 @@ type FormattedChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -4052,7 +4052,7 @@ type HeaderSectionChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -4091,7 +4091,7 @@ type IbanChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -4167,7 +4167,7 @@ type IntegerNumberChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -4254,7 +4254,7 @@ type LinkedDropDownListChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -4331,7 +4331,7 @@ type MultipleDropDownListChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -4769,7 +4769,7 @@ type NumberChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -4891,7 +4891,7 @@ type PaysChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -4924,21 +4924,21 @@ type PersonneMorale implements Demandeur {
   address: Address!
   adresse: String! @deprecated(reason: "Utilisez le champ `address.label` à la place.")
   association: Association
-  codeInseeLocalite: String! @deprecated(reason: "Utilisez le champ `address.city_code` à la place.")
-  codePostal: String! @deprecated(reason: "Utilisez le champ `address.postal_code` à la place.")
+  codeInseeLocalite: String! @deprecated(reason: "Utilisez le champ `address.cityCode` à la place.")
+  codePostal: String! @deprecated(reason: "Utilisez le champ `address.postalCode` à la place.")
   complementAdresse: String @deprecated(reason: "Utilisez le champ `address` à la place.")
   entreprise: Entreprise
   id: ID!
   libelleNaf: String!
   libelleNaf2025: String
-  localite: String! @deprecated(reason: "Utilisez le champ `address.city_name` à la place.")
+  localite: String! @deprecated(reason: "Utilisez le champ `address.cityName` à la place.")
   naf: String
   naf2025: String
-  nomVoie: String @deprecated(reason: "Utilisez le champ `address.street_name` à la place.")
-  numeroVoie: String @deprecated(reason: "Utilisez le champ `address.street_number` à la place.")
+  nomVoie: String @deprecated(reason: "Utilisez le champ `address.streetName` à la place.")
+  numeroVoie: String @deprecated(reason: "Utilisez le champ `address.streetNumber` à la place.")
   siegeSocial: Boolean!
   siret: String!
-  typeVoie: String @deprecated(reason: "Utilisez le champ `address.street_address` à la place.")
+  typeVoie: String @deprecated(reason: "Utilisez le champ `address.streetAddress` à la place.")
 }
 
 type PersonneMoraleIncomplete implements Demandeur {
@@ -4966,7 +4966,7 @@ type PhoneChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -5033,7 +5033,7 @@ type PieceJustificativeChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -5066,7 +5066,7 @@ type PreRempliChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -5200,7 +5200,7 @@ type QuotientFamilialChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -5269,7 +5269,7 @@ type RNAChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -5338,7 +5338,7 @@ type RNFChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -5366,7 +5366,7 @@ type ReferentielChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -5432,7 +5432,7 @@ type RegionChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -5626,7 +5626,7 @@ type SiretChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -5687,7 +5687,7 @@ type TextChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -5730,7 +5730,7 @@ type TextareaChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -5792,7 +5792,7 @@ type TitreIdentiteChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.
@@ -6497,7 +6497,7 @@ type YesNoChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
-  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champ_descriptors` à la place.")
+  champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
 
   """
   Description du champ.

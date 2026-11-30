@@ -108,13 +108,13 @@ module Types
     field :association, AssociationType, null: true
 
     field :adresse, String, null: false, deprecation_reason: "Utilisez le champ `address.label` à la place."
-    field :code_postal, String, null: false, deprecation_reason: "Utilisez le champ `address.postal_code` à la place."
-    field :localite, String, null: false, deprecation_reason: "Utilisez le champ `address.city_name` à la place."
-    field :code_insee_localite, String, null: false, deprecation_reason: "Utilisez le champ `address.city_code` à la place."
+    field :code_postal, String, null: false, deprecation_reason: "Utilisez le champ `address.postalCode` à la place."
+    field :localite, String, null: false, deprecation_reason: "Utilisez le champ `address.cityName` à la place."
+    field :code_insee_localite, String, null: false, deprecation_reason: "Utilisez le champ `address.cityCode` à la place."
 
-    field :numero_voie, String, null: true, deprecation_reason: "Utilisez le champ `address.street_number` à la place."
-    field :type_voie, String, null: true, deprecation_reason: "Utilisez le champ `address.street_address` à la place."
-    field :nom_voie, String, null: true, deprecation_reason: "Utilisez le champ `address.street_name` à la place."
+    field :numero_voie, String, null: true, deprecation_reason: "Utilisez le champ `address.streetNumber` à la place."
+    field :type_voie, String, null: true, deprecation_reason: "Utilisez le champ `address.streetAddress` à la place."
+    field :nom_voie, String, null: true, deprecation_reason: "Utilisez le champ `address.streetName` à la place."
     field :complement_adresse, String, null: true, deprecation_reason: "Utilisez le champ `address` à la place."
 
     def address
