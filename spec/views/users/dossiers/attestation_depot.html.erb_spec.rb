@@ -26,6 +26,18 @@ describe 'users/dossiers/attestation_depot', type: :view do
     expect(rendered).to have_text('Ma procédure de test')
   end
 
+  context 'when the service gives a contact link and no email' do
+    before do
+      procedure.service.update!(email: nil, contact_link: 'https://example.gouv.fr/contact')
+      render
+    end
+
+    it 'shows the contact link' do
+      expect(rendered).to have_css('dt', text: 'Lien vers une page ou formulaire de contact')
+      expect(rendered).to have_css('dd', text: 'https://example.gouv.fr/contact')
+    end
+  end
+
   context "sans DIRECTION_LABEL (valeur par défaut vide)" do
     before do
       stub_const('DIRECTION_LABEL', '')

@@ -9,6 +9,7 @@ en:
         adresse: 'Mail address'
         email: 'Email'
         telephone: 'Phone'
+        contact_link: Link to a contact page or form
       contact_information:
         email: 'Email'
         contact_link: Link to a contact page or form
