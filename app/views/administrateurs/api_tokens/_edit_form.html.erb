@@ -32,7 +32,7 @@
 <div class="fr-card fr-p-3w fr-mb-2w">
   <%= form_with url: admin_api_token_path(api_token), method: :patch do |f| -%>
     <div class="fr-input-group <%= class_names('fr-input-group--error': invalid_network_message.present?) %>">
-      <%= f.label :name, class: 'fr-label' do -%>
+      <%= f.label :networks, class: 'fr-label' do -%>
         <%- if !@api_token.requires_ip_filtering? -%>
           <%= t('.enter_at_least_one_network') %>
         <%- else -%>
