@@ -245,10 +245,12 @@ describe Administrateurs::APITokensController, type: :controller do
 
       before { subject; token.reload }
 
-      it 'does not update a token' do
+      it 'does not update a token, and confirms no change' do
         expect(token.name).not_to eq('new name')
         expect(token.authorized_networks).to be_blank
-        expect(assigns(:invalid_network_message)).to include('/48')
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(network_error).to include('/48')
+        expect(streams.at_css('turbo-stream[target="flash_messages"] template .alert')).to be_nil
       end
     end
 
