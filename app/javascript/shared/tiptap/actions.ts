@@ -1,5 +1,5 @@
 import { Editor } from '@tiptap/core';
-import * as s from 'superstruct';
+import * as v from 'valibot';
 
 type EditorAction = {
   run(): void;
@@ -11,7 +11,7 @@ export function getAction(
   editor: Editor,
   button: HTMLButtonElement
 ): EditorAction {
-  return s.create(button.dataset, tiptapActionSchema)(editor);
+  return v.parse(tiptapActionSchema, button.dataset)(editor);
 }
 
 const EDITOR_ACTIONS: Record<string, (editor: Editor) => EditorAction> = {
@@ -136,15 +136,9 @@ const EDITOR_ACTIONS: Record<string, (editor: Editor) => EditorAction> = {
   })
 };
 
-const EditorActionFn = s.define<(editor: Editor) => EditorAction>(
-  'EditorActionFn',
-  (fn) => typeof fn == 'function'
-);
-
-const tiptapActionSchema = s.coerce(
-  EditorActionFn,
-  s.type({
-    tiptapAction: s.enums(Object.keys(EDITOR_ACTIONS) as [string, ...string[]])
+const tiptapActionSchema = v.pipe(
+  v.looseObject({
+    tiptapAction: v.picklist(Object.keys(EDITOR_ACTIONS))
   }),
-  ({ tiptapAction }) => EDITOR_ACTIONS[tiptapAction]
+  v.transform(({ tiptapAction }) => EDITOR_ACTIONS[tiptapAction])
 );

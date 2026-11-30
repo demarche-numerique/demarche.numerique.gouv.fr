@@ -1,6 +1,6 @@
 import { Editor } from '@tiptap/core';
 import { isButtonElement, isHTMLElement } from 'coldwired/utils';
-import * as s from 'superstruct';
+import * as v from 'valibot';
 
 import { getAction } from '../../shared/tiptap/actions';
 import { createEditor } from '../../shared/tiptap/editor';
@@ -155,7 +155,7 @@ export class TiptapController extends ApplicationController {
 
   insertTag(event: MouseEvent) {
     if (this.#editor && isHTMLElement(event.target)) {
-      const tag = s.create(event.target.dataset, tagSchema);
+      const tag = v.parse(tagSchema, event.target.dataset);
       const editor = this.#editor
         .chain()
         .focus()
@@ -272,12 +272,12 @@ export class TiptapController extends ApplicationController {
   private get content() {
     const value = this.inputTarget.value;
     if (value) {
-      return s.create(JSON.parse(value), jsonContentSchema);
+      return v.parse(jsonContentSchema, JSON.parse(value));
     }
   }
 
   private get tags(): TagSchema[] {
-    return this.tagTargets.map((tag) => s.create(tag.dataset, tagSchema));
+    return this.tagTargets.map((tag) => v.parse(tagSchema, tag.dataset));
   }
 
   private get menuButtons() {
@@ -287,24 +287,24 @@ export class TiptapController extends ApplicationController {
   }
 }
 
-const Attrs = s.record(s.string(), s.any());
-const Marks = s.array(
-  s.type({
-    type: s.string(),
-    attrs: s.optional(Attrs)
+const Attrs = v.record(v.string(), v.any());
+const Marks = v.array(
+  v.looseObject({
+    type: v.string(),
+    attrs: v.optional(Attrs)
   })
 );
 type JSONContent = {
   type?: string;
   text?: string;
-  attrs?: s.Infer<typeof Attrs>;
-  marks?: s.Infer<typeof Marks>;
+  attrs?: v.InferOutput<typeof Attrs>;
+  marks?: v.InferOutput<typeof Marks>;
   content?: JSONContent[];
 };
-const jsonContentSchema: s.Describe<JSONContent> = s.type({
-  type: s.optional(s.string()),
-  text: s.optional(s.string()),
-  attrs: s.optional(Attrs),
-  marks: s.optional(Marks),
-  content: s.lazy(() => s.optional(s.array(jsonContentSchema)))
+const jsonContentSchema: v.GenericSchema<JSONContent> = v.looseObject({
+  type: v.optional(v.string()),
+  text: v.optional(v.string()),
+  attrs: v.optional(Attrs),
+  marks: v.optional(Marks),
+  content: v.optional(v.array(v.lazy(() => jsonContentSchema)))
 });

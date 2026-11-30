@@ -12,7 +12,7 @@ import {
 } from 'react-aria-components';
 import { useMemo, useRef, createContext, useContext, useId } from 'react';
 import type { RefObject } from 'react';
-import * as s from 'superstruct';
+import * as v from 'valibot';
 
 import {
   useDispatchChangeEvent,
@@ -154,7 +154,7 @@ export function MultiComboBox(maybeProps: MultiComboBoxProps) {
     className,
     data,
     ...props
-  } = useMemo(() => s.create(maybeProps, MultiComboBoxProps), [maybeProps]);
+  } = useMemo(() => v.parse(MultiComboBoxProps, maybeProps), [maybeProps]);
 
   const { ref, dispatch } = useDispatchChangeEvent();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -256,7 +256,7 @@ export function RemoteComboBox({
     usePost,
     translations,
     ...props
-  } = useMemo(() => s.create(maybeProps, RemoteComboBoxProps), [maybeProps]);
+  } = useMemo(() => v.parse(RemoteComboBoxProps, maybeProps), [maybeProps]);
 
   const { ref, dispatch } = useDispatchChangeEvent();
 

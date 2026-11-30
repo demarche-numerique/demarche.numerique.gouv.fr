@@ -6,7 +6,7 @@ import type { ComboBoxProps as AriaComboBoxProps } from 'react-aria-components';
 import isEqual from 'react-fast-compare';
 import { useAsyncList, type AsyncListOptions } from 'react-stately';
 import { useEvent } from 'react-use-event-hook';
-import * as s from 'superstruct';
+import * as v from 'valibot';
 import { useDebounceCallback } from 'usehooks-ts';
 
 import { Item } from './props';
@@ -428,30 +428,33 @@ export function getKey(item: Item) {
   return item.id ?? item.value;
 }
 
-const AnnuaireEducationPayload = s.type({
-  records: s.array(
-    s.type({
-      fields: s.type({
-        identifiant_de_l_etablissement: s.string(),
-        nom_etablissement: s.string(),
-        nom_commune: s.optional(s.string())
+const AnnuaireEducationPayload = v.looseObject({
+  records: v.array(
+    v.looseObject({
+      fields: v.looseObject({
+        identifiant_de_l_etablissement: v.string(),
+        nom_etablissement: v.string(),
+        nom_commune: v.optional(v.string())
       })
     })
   )
 });
 
 const Coerce = {
-  Default: s.array(Item),
-  AnnuaireEducation: s.coerce(
-    s.array(Item),
-    AnnuaireEducationPayload,
-    ({ records }) =>
-      records.map((record) => ({
-        label: `${record.fields.nom_etablissement}${record.fields.nom_commune ? `, ${record.fields.nom_commune}` : ''} (${record.fields.identifiant_de_l_etablissement})`,
-        value: record.fields.identifiant_de_l_etablissement,
-        data: record
-      }))
-  )
+  Default: v.array(Item),
+  AnnuaireEducation: v.union([
+    v.array(Item),
+    v.pipe(
+      AnnuaireEducationPayload,
+      v.transform(({ records }) =>
+        records.map<Item>((record) => ({
+          label: `${record.fields.nom_etablissement}${record.fields.nom_commune ? `, ${record.fields.nom_commune}` : ''} (${record.fields.identifiant_de_l_etablissement})`,
+          value: record.fields.identifiant_de_l_etablissement,
+          data: record
+        }))
+      )
+    )
+  ])
 };
 
 export const createLoader = (
@@ -499,12 +502,15 @@ export const createLoader = (
 
       if (json) {
         const struct = Coerce[coerceKey];
-        const [err, items] = s.validate(json, struct, {
-          coerce: true
-        });
-        if (err) {
-          fire(document, 'sentry:capture-exception', err);
+        const result = v.safeParse(struct, json);
+        if (!result.success) {
+          fire(
+            document,
+            'sentry:capture-exception',
+            new v.ValiError(result.issues)
+          );
         } else {
+          const items = result.output;
           const filteredItems = matchSorter(items, filterText, {
             keys: [
               (item) => item.label.replace(/[_ -]/g, ' '), // accept filter to match saint martin => "Saint-Martin"

@@ -31,7 +31,7 @@ import {
   type Key
 } from 'react';
 import { flushSync } from 'react-dom';
-import * as s from 'superstruct';
+import * as v from 'valibot';
 import { Plural, useLingui } from '@lingui/react/macro';
 
 import './react-aria/components/Select.css';
@@ -359,7 +359,7 @@ export function SingleSelect(maybeProps: SelectProps<'single'>) {
     className,
     data,
     ...props
-  } = useMemo(() => s.create(maybeProps, SingleSelectProps), [maybeProps]);
+  } = useMemo(() => v.parse(SingleSelectProps, maybeProps), [maybeProps]);
   const [value, setValue] = useState<string | null>(() => initialValue);
   const changeDispatchRef = useRef<HTMLInputElement>(null);
 
@@ -404,7 +404,7 @@ export function MultipleSelect(maybeProps: SelectProps<'multiple'>) {
     className,
     name,
     ...props
-  } = useMemo(() => s.create(maybeProps, MultipleSelectProps), [maybeProps]);
+  } = useMemo(() => v.parse(MultipleSelectProps, maybeProps), [maybeProps]);
   const [value, setValue] = useState<string[]>(() => initialValue);
   const changeDispatchRef = useRef<HTMLInputElement>(null);
 
@@ -438,13 +438,13 @@ export function MultipleSelect(maybeProps: SelectProps<'multiple'>) {
       {value.length === 0 ? (
         <input ref={changeDispatchRef} type="hidden" name={name} value="" />
       ) : (
-        value.map((v, i) => (
+        value.map((key, i) => (
           <input
-            key={v}
+            key={key}
             ref={i === 0 ? changeDispatchRef : undefined}
             type="hidden"
             name={name}
-            value={v}
+            value={key}
           />
         ))
       )}
