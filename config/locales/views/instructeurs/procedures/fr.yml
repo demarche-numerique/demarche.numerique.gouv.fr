@@ -9,7 +9,9 @@ fr:
         missing_format: Le format de l’export n’est pas renseigné.
       create_multiple_commentaire_for_brouillons:
         notice: Tous les messages ont été envoyés avec succès
-        alert: Envoi terminé. Cependant %{count} messages n’ont pas été envoyés
+        alert:
+          one: Envoi terminé. Cependant %{count} message n’a pas été envoyé
+          other: Envoi terminé. Cependant %{count} messages n’ont pas été envoyés
       order_positions:
         title: Ordre
         back_to_procedures: Liste des démarches
