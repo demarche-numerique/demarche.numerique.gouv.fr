@@ -1,18 +1,16 @@
-- if faq_link.present? && contact_link.present?
-  %ul
-    %li.fr-mb-2v
-      = link_to t('.faq_link'), faq_link , class: footer ? '' : 'fr-link fr-link--sm', **helpers.external_link_attributes(t('.faq_link'))
-    %li.fr-mb-2w
-      = link_to t('.contact_link'), contact_link, class: footer ? '' : 'fr-link fr-link--sm', **helpers.external_link_attributes(t('.contact_link'))
-
-- elsif faq_link.present? || contact_link.present?
+- if faq_link.present?
   .fr-mb-2w
-    - if faq_link.present?
-      = link_to t('.faq_link'), faq_link , class: footer ? '' : 'fr-link fr-link--sm', **helpers.external_link_attributes(t('.faq_link'))
-    - if contact_link.present?
-      = link_to t('.contact_link'), contact_link, class: footer ? '' : 'fr-link fr-link--sm', **helpers.external_link_attributes(t('.contact_link'))
+    = link_to t('.faq_link'), faq_link , class: footer ? '' : 'fr-link fr-link--sm', **helpers.external_link_attributes(t('.faq_link'))
 
 %dl.border-left-dark
+  - if contact_link.present?
+    .flex.fr-mb-2v
+      %dt.fr-mr-2v
+        %span.fr-icon-links-line.fr-icon--sm{ "aria-hidden": "true" }
+        %span.fr-sr-only= t('.by_contact_link')
+      %dd
+        = link_to t('.contact_link'), contact_link, **helpers.external_link_attributes(t('.contact_link'))
+
   - if dossier.present? && dossier&.messagerie_available?
     .flex.fr-mb-2v
       %dt.fr-mr-2v

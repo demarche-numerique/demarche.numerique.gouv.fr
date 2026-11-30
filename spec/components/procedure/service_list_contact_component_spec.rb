@@ -19,7 +19,7 @@ RSpec.describe Procedure::ServiceListContactComponent, type: :component do
 
       it 'renders contact information correctly' do
         expect(subject).to have_link(href: 'https://example.com/faq')
-        expect(subject).to have_link(href: 'https://example.com/contact')
+        expect(subject).to have_css('dl dd a[href="https://example.com/contact"]')
         expect(subject).to have_link('service@example.com', href: 'mailto:service@example.com')
         expect(subject).to have_link('0123456789')
         expect(subject).to have_text('Du lundi au vendredi de 9h à 17h')
