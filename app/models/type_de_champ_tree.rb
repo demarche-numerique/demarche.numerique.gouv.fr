@@ -4,6 +4,7 @@
 # order, and which repetition or header section contains them.
 class TypeDeChampTree < Data.define(:public_children, :private_children)
   include Flat
+  include Coordinates
 
   # a node while trees are merged: its children are an array left open, where
   # the ones of a TypeDeChampNode are frozen
