@@ -50,8 +50,20 @@ check() {
   fi
   rm -f "$png"
   command -v ffmpeg >/dev/null && echo "  ✓ ffmpeg" || { echo "  ✗ ffmpeg absent : brew install ffmpeg"; ok=1; }
-  echo "  ? à vérifier à la main, Utilitaire VoiceOver : Son > Périphérique de sortie = l'appareil à sorties multiples ;"
-  echo "    Effets visuels > panneau des sous-titres affiché (le texte dit par VoiceOver apparaît dans la vidéo)"
+  # Sortie de VoiceOver : « Sortie par défaut » ne passe par BlackHole que si la sortie du Mac est l'appareil à sorties multiples.
+  local vo; vo="$(defaults read com.apple.VoiceOver4/default SCRCategories_SCRCategorySystemWide_SCRAudioOutputSelectorDeviceName 2>/dev/null)"
+  local defaut; defaut="$(system_profiler SPAudioDataType 2>/dev/null | awk '/^        [^ ].*:$/ { nom = $0 } /Default Output Device: Yes/ { print nom }')"
+  if echo "$vo" | grep -qiE "StackedOutput|sortie multiple|multi-output" \
+     || { [ "$vo" = "SCRAudioOutputSelectorDefaultOutput" ] && echo "$defaut" | grep -qiE "sortie multiple|multi-output"; }; then
+    echo "  ✓ VoiceOver parle sur l'appareil à sorties multiples"
+  elif [ "$vo" = "SCRAudioOutputSelectorDefaultOutput" ]; then
+    echo "  ✗ VoiceOver parle sur la sortie par défaut ($(echo "$defaut" | sed 's/^ *//; s/:$//')) : la vidéo serait muette."
+    echo "    Utilitaire VoiceOver (⌃⌥F8) > Son > Périphérique de sortie = l'appareil à sorties multiples"; ok=1
+  else
+    echo "  ? sortie de VoiceOver « ${vo:-inconnue} » : vérifier qu'elle est l'appareil à sorties multiples (Utilitaire VoiceOver > Son)"
+  fi
+  echo "  ? à vérifier à la main, Utilitaire VoiceOver : Effets visuels > panneau des sous-titres affiché"
+  echo "    (le texte dit par VoiceOver apparaît dans la vidéo)"
   return $ok
 }
 
@@ -74,12 +86,14 @@ node "$RECETTE" "$SCENARIO" --mode guide --out "$DIR/resultats-voiceover" "$@"
 kill -INT "$FFMPEG"; wait "$FFMPEG"
 
 # Plages de parole : ce sont les instants à regarder pour lire les sous-titres de VoiceOver.
+# Un silence qui court jusqu'à la fin du fichier n'est pas suivi de parole : sans la durée, une piste muette en afficherait.
+DUREE="$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$VIDEO")"
 ffmpeg -hide_banner -i "$VIDEO" -vn -af silencedetect=n=-50dB:d=1 -f null - 2>&1 \
   | sed -nE 's/.*silence_(start|end): ([0-9.]+).*/\1 \2/p' \
-  | LC_ALL=C awk 'BEGIN { debut = 0; parle = 1 }
+  | LC_ALL=C awk -v duree="$DUREE" 'BEGIN { debut = 0; parle = 1 }
          $1 == "start" { if (parle && $2 > debut + 0.3) printf "parole %6.1f s → %6.1f s\n", debut, $2; parle = 0 }
          $1 == "end" { debut = $2; parle = 1 }
-         END { if (parle) printf "parole %6.1f s → fin\n", debut }' > "$PAROLE"
+         END { if (parle && duree > debut + 0.3) printf "parole %6.1f s → fin\n", debut }' > "$PAROLE"
 echo "vidéo : $VIDEO"
 echo "parole : $PAROLE"
-[ -s "$PAROLE" ] || echo "⚠ aucune parole détectée : VoiceOver n'a pas été activé, ou sa sortie ne passe pas par $AUDIO"
+[ -s "$PAROLE" ] || echo "⚠ aucune parole détectée : VoiceOver n'a pas été activé, ou sa sortie ne passe pas par $AUDIO. Les sous-titres restent lisibles dans la vidéo."
