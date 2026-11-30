@@ -26,14 +26,16 @@ check() {
   fi
   # L'appareil peut exister mais être inutilisable : son appareil principal (un casque) débranché, il ne
   # transmet plus rien et VoiceOver parle dans le vide. On envoie un son et on écoute BlackHole.
-  local id; id="$(say -a '?' 2>/dev/null | grep -iE "sortie multiple|multi-output" | awk '{print $1}' | head -1)"
+  # `say -a` ne liste pas l'appareil à sorties multiples ; ffmpeg le voit, sans nom (UID AMS2_StackedOutput).
+  local id; id="$(ffmpeg -hide_banner -f lavfi -i anullsrc -t 0.1 -f audiotoolbox -list_devices true - 2>&1 \
+    | grep -iE "StackedOutput|sortie multiple|multi-output" | sed -nE 's/.*\[([0-9]+)\].*/\1/p' | head -1)"
   if [ -z "$id" ]; then
     echo "  ✗ appareil à sorties multiples indisponible : son appareil principal est sans doute débranché (Configuration audio et MIDI : cocher les haut-parleurs et en faire l'appareil principal)"; ok=1
   else
     local wav; wav="$(mktemp -t recette-son).wav"
     ffmpeg -hide_banner -loglevel error -y -f avfoundation -i ":$AUDIO" -t 4 "$wav" & local rec=$!
-    sleep 1; say -a "$id" "test du son" ; wait $rec
-    if ffmpeg -hide_banner -i "$wav" -af volumedetect -f null - 2>&1 | awk '/max_volume/ { exit !($5 > -60) }'; then
+    sleep 1; ffmpeg -hide_banner -loglevel error -f lavfi -i "sine=f=440:d=2" -f audiotoolbox -audio_device_index "$id" - ; wait $rec
+    if ffmpeg -hide_banner -i "$wav" -af volumedetect -f null - 2>&1 | LC_ALL=C awk '/max_volume/ { exit !($5 > -60) }'; then
       echo "  ✓ le son de l'appareil à sorties multiples arrive dans $AUDIO"
     else
       echo "  ✗ rien n'arrive dans $AUDIO depuis l'appareil à sorties multiples : $AUDIO doit y être coché"; ok=1
