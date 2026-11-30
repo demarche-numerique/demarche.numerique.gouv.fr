@@ -218,7 +218,11 @@ describe Administrateurs::APITokensController, type: :controller do
 
       before { subject }
 
-      it { expect(flash_message).to eq('Le jeton a été renommé.') }
+      it 'confirms it and shows the new name in the breadcrumb and the page title' do
+        expect(flash_message).to eq('Le jeton a été renommé.')
+        expect(streams.at_css('turbo-stream[action="replace"][target="breadcrumbs"] template .fr-breadcrumb__list').text).to include('new name')
+        expect(streams.at_css('turbo-stream[targets="head"] template dispatch-event[type="document:title"]').text).to include('new name')
+      end
     end
 
     context 'when changing its networks' do
