@@ -19,3 +19,8 @@ en:
         one: "%{count} application with ‘new’ notifications, including:"
         other: "%{count} applications with ‘new’ notifications, including:"
       notification: "%{number} ‘%{label}’"
+      labels:
+        dossier_modifie: MODIFIED APPLICATION
+        message: MESSAGE
+        annotation_instructeur: INTERNAL FIELD
+        avis_externe: EXTERNAL OPINION

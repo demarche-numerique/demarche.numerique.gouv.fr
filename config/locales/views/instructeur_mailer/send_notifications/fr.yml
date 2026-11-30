@@ -25,3 +25,8 @@ fr:
         one: "%{count} dossier avec des notifications « nouveautés » dont :"
         other: "%{count} dossiers avec des notifications « nouveautés » dont :"
       notification: "%{number} « %{label} »"
+      labels:
+        dossier_modifie: DOSSIER MODIFIÉ
+        message: MESSAGE
+        annotation_instructeur: ANNOTATION PRIVÉE
+        avis_externe: AVIS EXTERNE

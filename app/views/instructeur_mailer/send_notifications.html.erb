@@ -40,7 +40,7 @@
           <% %w[dossier_modifie message annotation_instructeur avis_externe].each do |type| %>
             <% if datum.dig(:nb_notifications, type)&.> 0 %>
               <li>
-                <%= t('.notification', number: datum[:nb_notifications][type], label: t(type, scope: 'activerecord.attributes.notification').upcase) %>
+                <%= t('.notification', number: datum[:nb_notifications][type], label: t(".labels.#{type}")) %>
               </li>
             <% end %>
           <% end %>

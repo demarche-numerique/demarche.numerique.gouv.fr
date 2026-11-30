@@ -112,7 +112,7 @@ RSpec.describe InstructeurMailer, type: :mailer do
           nb_refused: 2,
           nb_closed_without_continuation: 0,
           nb_dossiers_with_notifications: 1,
-          nb_notifications: { 'message' => 1 },
+          nb_notifications: { 'dossier_modifie' => 1, 'message' => 1, 'annotation_instructeur' => 1, 'avis_externe' => 1 },
         },
       ]
     end
@@ -126,14 +126,22 @@ RSpec.describe InstructeurMailer, type: :mailer do
       expect(subject.body).to include('3 dossiers traités')
       expect(subject.body).to include('(1 accepté, 2 refusés)')
       expect(subject.body).to match(/1\s+dossier\s+avec des notifications «\u00A0nouveautés\u00A0» dont/)
+      expect(subject.body).to include("«\u00A0DOSSIER MODIFIÉ\u00A0»")
       expect(subject.body).to include("«\u00A0MESSAGE\u00A0»")
+      expect(subject.body).to include("«\u00A0ANNOTATION PRIVÉE\u00A0»")
+      expect(subject.body).to include("«\u00A0AVIS EXTERNE\u00A0»")
     end
 
     it "renders the body in the instructeur's locale" do
       instructeur.user.update!(locale: 'en')
       expect(subject.body).to include('2 applications submitted')
       expect(subject.body).to include('(1 approved, 2 rejected)')
+      expect(subject.body).to include('‘MODIFIED APPLICATION’')
       expect(subject.body).to include('‘MESSAGE’')
+      expect(subject.body).to include('‘INTERNAL FIELD’')
+      expect(subject.body).to include('‘EXTERNAL OPINION’')
+      expect(subject.body).not_to include('FILE')
+      expect(subject.body).not_to include('ANNOTATION')
     end
   end
 
