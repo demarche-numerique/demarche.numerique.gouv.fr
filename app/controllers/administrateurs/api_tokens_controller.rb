@@ -86,10 +86,11 @@ module Administrateurs
         if !@api_token.update(h)
           @invalid_network_message = @api_token.errors.messages_for(:authorized_networks).to_sentence
           @api_token.restore_attributes
+          flash.delete(:notice)
         end
       end
 
-      render :update
+      render :update, status: @invalid_network_message.present? ? :unprocessable_content : :ok
     end
 
     def remove_procedure
