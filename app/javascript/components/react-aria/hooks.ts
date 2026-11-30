@@ -1,11 +1,14 @@
 import { fire, httpRequest } from '@utils';
 import { matchSorter, type MatchSorterOptions } from 'match-sorter';
 import type { Key } from 'react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import type { ComboBoxProps as AriaComboBoxProps } from 'react-aria-components';
 import isEqual from 'react-fast-compare';
-import { useAsyncList, type AsyncListOptions } from 'react-stately';
-import { useEvent } from 'react-use-event-hook';
+import {
+  useAsyncList,
+  type AsyncListData,
+  type AsyncListOptions
+} from 'react-stately';
 import * as v from 'valibot';
 import { useDebounceCallback } from 'usehooks-ts';
 
@@ -199,9 +202,9 @@ export function useMultiList({
     }
   }, [defaultSelectedKeys]);
 
-  const onSelectionChange = useEvent<
-    NonNullable<ComboBoxProps['onSelectionChange']>
-  >((key) => {
+  const onSelectionChange: NonNullable<ComboBoxProps['onSelectionChange']> = (
+    key
+  ) => {
     if (key) {
       isSelectionSetRef.current = true;
       setSelectedKeys((keys) => {
@@ -212,48 +215,48 @@ export function useMultiList({
       setInputValue('');
       onChange?.();
     }
-  });
+  };
 
-  const onInputChange = useEvent<NonNullable<ComboBoxProps['onInputChange']>>(
-    (value) => {
-      const isSelectionSet = isSelectionSetRef.current;
-      isSelectionSetRef.current = false;
-      if (isSelectionSet) {
-        setInputValue('');
-        return;
-      }
-
-      if (!valueSeparatorRegExp) {
-        setInputValue(value);
-        return;
-      }
-
-      const values = value.split(valueSeparatorRegExp);
-      if (values.length < 2) {
-        setInputValue(value);
-        return;
-      }
-
-      // if input contains a separator, add all values
-      const addedKeys = allowsCustomValue
-        ? values.filter(Boolean)
-        : values
-            .filter(Boolean)
-            .map((value) => items.find((item) => item.label == value)?.value)
-            .filter((key) => key != null);
-      setSelectedKeys((keys) => {
-        const selectedKeys = new Set(keys.values());
-        for (const key of addedKeys) {
-          selectedKeys.add(key);
-        }
-        return selectedKeys;
-      });
-      onChange?.();
+  const onInputChange: NonNullable<ComboBoxProps['onInputChange']> = (
+    value
+  ) => {
+    const isSelectionSet = isSelectionSetRef.current;
+    isSelectionSetRef.current = false;
+    if (isSelectionSet) {
       setInputValue('');
+      return;
     }
-  );
 
-  const onRemove = useEvent<(keys: Set<Key>) => void>((removedKeys) => {
+    if (!valueSeparatorRegExp) {
+      setInputValue(value);
+      return;
+    }
+
+    const values = value.split(valueSeparatorRegExp);
+    if (values.length < 2) {
+      setInputValue(value);
+      return;
+    }
+
+    // if input contains a separator, add all values
+    const addedKeys = allowsCustomValue
+      ? values.filter(Boolean)
+      : values
+          .filter(Boolean)
+          .map((value) => items.find((item) => item.label == value)?.value)
+          .filter((key) => key != null);
+    setSelectedKeys((keys) => {
+      const selectedKeys = new Set(keys.values());
+      for (const key of addedKeys) {
+        selectedKeys.add(key);
+      }
+      return selectedKeys;
+    });
+    onChange?.();
+    setInputValue('');
+  };
+
+  const onRemove = (removedKeys: Set<Key>) => {
     setSelectedKeys((keys) => {
       const selectedKeys = new Set(keys.values());
       for (const key of removedKeys) {
@@ -266,12 +269,12 @@ export function useMultiList({
       return selectedKeys;
     });
     onChange?.();
-  });
+  };
 
-  const onReset = useEvent(() => {
+  const onReset = () => {
     setSelectedKeys(new Set());
     setInputValue('');
-  });
+  };
 
   return {
     onRemove,
@@ -314,9 +317,6 @@ export function useRemoteList({
   // whose identity differs from it. A brand new failure produces a new Error
   // instance and shows again.
   const [dismissedError, setDismissedError] = useState<Error | null>(null);
-  const setFilterText = useEvent((filterText: string) => {
-    list.setFilterText(filterText);
-  });
   const debouncedSetFilterText = useDebounceCallback(
     setFilterText,
     debounce ?? 300
@@ -324,9 +324,9 @@ export function useRemoteList({
   const [prevDefaultSelectedKey, setPrevDefaultSelectedKey] =
     useState(defaultSelectedKey);
 
-  const onSelectionChange = useEvent<
-    NonNullable<ComboBoxProps['onSelectionChange']>
-  >((key) => {
+  const onSelectionChange: NonNullable<ComboBoxProps['onSelectionChange']> = (
+    key
+  ) => {
     setIsExplicitlySelected(true);
     // A freshly loaded item wins over the selected one with the same key: it carries
     // the same data, but its token is newer (the server rejects an expired one).
@@ -342,25 +342,25 @@ export function useRemoteList({
       setInputValue('');
     }
     onChange?.(item);
-  });
+  };
 
-  const onInputChange = useEvent<NonNullable<ComboBoxProps['onInputChange']>>(
-    (value) => {
-      setDismissedError(list.error ?? null);
-      debouncedSetFilterText(value);
-      setIsExplicitlySelected(false);
-      setInputValue(value);
-      if (value == '') {
-        onSelectionChange(null);
-      }
+  const onInputChange: NonNullable<ComboBoxProps['onInputChange']> = (
+    value
+  ) => {
+    setDismissedError(list.error ?? null);
+    debouncedSetFilterText(list, value);
+    setIsExplicitlySelected(false);
+    setInputValue(value);
+    if (value == '') {
+      onSelectionChange(null);
     }
-  );
+  };
 
-  const onReset = useEvent(() => {
+  const onReset = () => {
     setSelectedItem(null);
     setInputValue('');
     setDismissedError(list.error ?? null);
-  });
+  };
 
   const error = list.error && list.error !== dismissedError ? list.error : null;
 
@@ -420,6 +420,12 @@ export function useRemoteList({
     shouldShowPopover,
     error
   };
+}
+
+// Takes the list as an argument: useAsyncList returns a new one on every render, and the
+// debounced call must reach the latest one.
+function setFilterText(list: AsyncListData<Item>, filterText: string) {
+  list.setFilterText(filterText);
 }
 
 // Items from remote search (format_response) include an `id` (MD5 of data) for unique keying.
@@ -537,19 +543,21 @@ export const createLoader = (
 
 export function useOnFormReset(onReset?: () => void) {
   const ref = useRef<HTMLInputElement>(null);
-  const onResetListener = useEvent<EventListener>((event) => {
+  const onFormReset = useEffectEvent((event: Event) => {
     if (event.target == ref.current?.form) {
       onReset?.();
     }
   });
+  const hasOnReset = onReset != null;
   useEffect(() => {
-    if (onReset) {
-      addEventListener('reset', onResetListener);
+    if (hasOnReset) {
+      const listener = (event: Event) => onFormReset(event);
+      addEventListener('reset', listener);
       return () => {
-        removeEventListener('reset', onResetListener);
+        removeEventListener('reset', listener);
       };
     }
-  }, [onReset, onResetListener]);
+  }, [hasOnReset]);
 
   return ref;
 }
