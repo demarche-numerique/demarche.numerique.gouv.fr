@@ -43,7 +43,7 @@ import {
 } from './react-aria/components/ListBox';
 import {
   type Item,
-  type Section,
+  type ParsedSelectProps,
   SingleSelectProps,
   MultipleSelectProps
 } from './react-aria/props';
@@ -55,21 +55,10 @@ type SelectionMode = 'single' | 'multiple';
 type SelectProps<M extends SelectionMode = 'single'> = AriaSelectProps<
   Item,
   M
-> & {
-  items?: Item[];
-  sections?: Section[];
-  value: M extends 'single' ? string | null : string[];
-  label?: string;
-  description?: string;
-  triggerId?: string;
-  labelId?: string;
-  ariaLabelledbyPrefix?: string;
-  alwaysShowKey?: string;
-  emptyHint?: string;
-  searchPlaceholder?: string;
-  selectedLabels?: { one: string; other: string };
-  data?: Record<string, string>;
-};
+> &
+  ParsedSelectProps & {
+    value: M extends 'single' ? string | null : string[];
+  };
 type AutocompleteFilter = NonNullable<AutocompleteProps<Item>['filter']>;
 type OptionElementProps = Parameters<
   NonNullable<ListBoxItemProps['render']>
@@ -353,7 +342,7 @@ function MultipleSelectValue({
   );
 }
 
-export function SingleSelect(maybeProps: SelectProps<'single'>) {
+export function SingleSelect(maybeProps: SingleSelectProps) {
   const {
     value: initialValue,
     className,
@@ -398,7 +387,7 @@ export function SingleSelect(maybeProps: SelectProps<'single'>) {
   );
 }
 
-export function MultipleSelect(maybeProps: SelectProps<'multiple'>) {
+export function MultipleSelect(maybeProps: MultipleSelectProps) {
   const {
     value: initialValue,
     className,

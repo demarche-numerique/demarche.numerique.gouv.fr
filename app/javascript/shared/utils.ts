@@ -10,14 +10,6 @@ const Gon = v.optional(
       }),
       {}
     ),
-    autocomplete: v.optional(
-      v.looseObject({
-        api_geo_url: v.optional(v.string()),
-        api_adresse_url: v.optional(v.string()),
-        api_education_url: v.optional(v.string())
-      }),
-      {}
-    ),
     locale: v.optional(v.string(), 'fr'),
     matomo: v.optional(
       v.looseObject({
