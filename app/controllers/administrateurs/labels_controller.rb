@@ -23,7 +23,7 @@ module Administrateurs
       @label = @procedure.labels.build(label_params)
 
       if @label.save
-        flash.notice = 'Le label a bien été créé'
+        flash.notice = t('.notice')
         redirect_to [:admin, @procedure, :labels]
       else
         flash.alert = @label.errors.full_messages
@@ -33,7 +33,7 @@ module Administrateurs
 
     def update
       if @label.update(label_params)
-        flash.notice = 'Le label a bien été modifié'
+        flash.notice = t('.notice')
         redirect_to [:admin, @procedure, :labels]
       else
         flash.alert = @label.errors.full_messages
@@ -43,7 +43,7 @@ module Administrateurs
 
     def destroy
       @label.destroy!
-      flash.notice = 'Le label a bien été supprimé'
+      flash.notice = t('.notice')
       redirect_to [:admin, @procedure, :labels]
     end
 
@@ -54,7 +54,7 @@ module Administrateurs
 
     def update_order_positions
       @procedure.update_labels_position(ordered_label_ids_params)
-      redirect_to admin_procedure_labels_path, notice: "L’ordre des labels a été mis à jour."
+      redirect_to admin_procedure_labels_path, notice: t('.notice')
     end
 
     private

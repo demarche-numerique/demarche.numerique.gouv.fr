@@ -1,6 +1,14 @@
 en:
   administrateurs:
     labels:
+      create:
+        notice: The label has been created
+      update:
+        notice: The label has been updated
+      destroy:
+        notice: The label has been deleted
+      update_order_positions:
+        notice: The order of labels has been updated.
       index:
         title: Labels
         new_label: New label
