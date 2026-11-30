@@ -478,7 +478,7 @@ module Administrateurs
       groupe_instructeurs = procedure.groupe_instructeurs.includes(:contact_information)
 
       data = CSV.generate(headers: true) do |csv|
-        column_names = ["Groupe", "Nom_du_service", "Adresse_electronique_de_contact", "Telephone", "Horaires", "Adresse_postale"]
+        column_names = ["Groupe", "Nom_du_service", "Adresse_electronique_de_contact", "Lien_de_contact", "Telephone", "Horaires", "Adresse_postale"]
         csv << column_names
         groupe_instructeurs.each do |gi|
           contact = gi.contact_information
@@ -487,12 +487,13 @@ module Administrateurs
               gi.label,
               contact.nom,
               contact.email,
+              contact.contact_link,
               contact.telephone,
               contact.horaires,
               contact.adresse,
             ]
           else
-            csv << [gi.label, '', '', '', '', '']
+            csv << [gi.label, *Array.new(column_names.size - 1)]
           end
         end
       end
@@ -504,7 +505,7 @@ module Administrateurs
 
     def import_contact_informations
       begin
-        csv_content = parse_csv_upload(csv_file)
+        csv_content = parse_csv_upload(csv_file, remove_empty_values: false)
       rescue InvalidCsv => e
         flash[:alert] = csv_error_message(e)
       else
@@ -560,6 +561,7 @@ module Administrateurs
           horaires: row['horaires']&.strip,
           adresse: row['adresse_postale']&.strip
         )
+        contact_info.contact_link = row['lien_de_contact']&.strip if row.key?('lien_de_contact')
 
         if contact_info.save
           updated_groups << group_label
