@@ -35,6 +35,8 @@ describe Instructeurs::GroupeInstructeursController, type: :controller do
         expect(response).to have_http_status(:ok)
         expect(response.body).to have_selector('main h1', count: 1)
         expect(response.body).to have_selector('h2.fr-h4', text: 'Gestion des instructeurs')
+        expect(response.body).to have_selector('main h2', count: 1)
+        expect(response.body).to have_selector('main h3', text: 'Liste des groupes')
       end
     end
 
@@ -102,6 +104,9 @@ describe Instructeurs::GroupeInstructeursController, type: :controller do
         expect(response.body).to have_selector('main h1', count: 1)
         expect(response.body).to have_selector('h2.fr-h4', text: gi_1_2.label)
         expect(response.body).not_to have_selector('main h4')
+        expect(response.body).to have_selector('main h2', count: 1)
+        expect(response.body).to have_selector('h3#affectation-instructeurs')
+        expect(response.body).to have_selector('h3#informations-contact')
       end
 
       it 'tells which email domain can be added' do

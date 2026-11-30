@@ -38,18 +38,21 @@
     instructeurs: @instructeurs,
     disabled_as_super_admin: false,
     available_instructeur_emails: [],
-    restrict_to_domain: restricted_email_domain
+    restrict_to_domain: restricted_email_domain,
+    heading_level: :h3
   } %>
 
   <% if @procedure.routing_enabled? %>
     <%= render partial: 'shared/groupe_instructeurs/contact_information', locals: {
       procedure: @procedure,
-      groupe_instructeur: @groupe_instructeur
+      groupe_instructeur: @groupe_instructeur,
+      heading_level: :h3
     } %>
     <% if @procedure.attestation_acceptation_template&.activated? %>
       <%= render partial: "shared/groupe_instructeurs/signature_form", locals: {
         groupe_instructeur: @groupe_instructeur,
-        preview_path: preview_attestation_acceptation_instructeur_groupe_path(@groupe_instructeur.procedure, @groupe_instructeur)
+        preview_path: preview_attestation_acceptation_instructeur_groupe_path(@groupe_instructeur.procedure, @groupe_instructeur),
+        heading_level: :h3
       } %>
     <% end %>
   <% end %>

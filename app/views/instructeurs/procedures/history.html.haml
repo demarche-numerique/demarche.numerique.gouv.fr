@@ -14,7 +14,7 @@
   - @revisions.each_cons(2) do |current_revision, previous_revision|
     .fr-card.fr-mb-2w.fr-p-2w
       %div
-        %h2.fr-card__title
+        %h3.fr-card__title
           - if current_revision.administrateur.present?
             = t('instructeurs.dossiers.header.banner.history.modification_published_at_and_by', date: l(current_revision.published_at, format: :long_with_time), email: current_revision.administrateur.email)
           - else

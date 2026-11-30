@@ -15,11 +15,11 @@
     = render Instructeurs::BulkMessageFormComponent.new(current_instructeur:, procedure: @procedure, dossiers_count_per_groupe_instructeur: @dossiers_count_per_groupe_instructeur)
   - else
     .page-title.center
-      %h2= t('.no_brouillon')
+      %h3.fr-h2= t('.no_brouillon')
 
   - if @bulk_messages.present?
     %section.list-avis.fr-mt-16v
-      %h2.tab-title
+      %h3.tab-title
         = t('.previous_messages')
         %span.fr-badge= @bulk_messages.count
 

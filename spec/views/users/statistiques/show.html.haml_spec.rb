@@ -16,6 +16,12 @@ describe 'users/statistiques/show', type: :view do
     expect(subject).to have_text(procedure.libelle)
   end
 
+  it 'titles the callouts with h2 under the page h1' do
+    expect(subject).to have_selector('h1', text: procedure.libelle)
+    expect(subject).to have_selector('h2.fr-callout__title', minimum: 4)
+    expect(subject).not_to have_selector('h3')
+  end
+
   it 'does not show the user indication mention' do
     expect(subject).not_to have_text("indiqué aux usagers")
   end
