@@ -3,7 +3,6 @@
 describe InstructeurExportBannerConcern do
   let(:procedure) { create(:procedure) }
   let(:gi) { procedure.defaut_groupe_instructeur }
-  # Explicit start: the column default is the database clock, which ignores freeze_time and travel_to.
   let(:instructeur) { create(:instructeur, groupe_instructeurs: [gi], export_banner_dismissed_at: 1.day.ago) }
   let(:colleague) { create(:instructeur, groupe_instructeurs: [gi]) }
 
@@ -26,7 +25,6 @@ describe InstructeurExportBannerConcern do
     ready(create(:export, groupe_instructeurs:, user_profile:))
   end
 
-  # Closes what the banner shows, as the close button does.
   def dismiss
     instructeur.dismiss_export_banner!(banner_export&.id || 0)
   end
@@ -245,7 +243,6 @@ describe InstructeurExportBannerConcern do
     end
 
     it 'starts as if everything ready before was dismissed' do
-      # The column defaults to the database time of the instructeur creation (deploy time for existing ones).
       travel_to(1.hour.ago) { ready_export(colleague) }
       newcomer = create(:instructeur, groupe_instructeurs: [gi])
       expect(newcomer.reload.export_for_banner(pro_connect: false)).to be_nil
