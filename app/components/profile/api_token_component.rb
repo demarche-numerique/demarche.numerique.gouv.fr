@@ -87,14 +87,14 @@ class Profile::APITokenComponent < ApplicationComponent
   def procedures
     return line(procedures_summary) if !procedures_listed?
 
-    raw_list(procedure_items, clones)
+    raw_list(procedure_items, more_procedures)
   end
 
-  def procedures_summary
-    return t('.all_procedures') if @api_token.full_access?
+  def procedures_summary = safe_join([procedures_count, more_procedures].compact, ' ')
 
-    safe_join([t('.procedures_count', count: named_procedure_ids.size), clones].compact, ' ')
-  end
+  def procedures_count = @api_token.full_access? ? t('.all_procedures') : t('.procedures_count', count: named_procedure_ids.size)
+
+  def more_procedures = clones
 
   def clones
     t('.with_clones', count: named_procedure_ids.size) if @api_token.follows_clones? && named_procedure_ids.any?
