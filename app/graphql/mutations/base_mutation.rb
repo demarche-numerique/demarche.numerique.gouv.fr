@@ -4,6 +4,28 @@ module Mutations
   class BaseMutation < GraphQL::Schema::RelayClassicMutation
     include DemarcheAuthorizationConcern
 
+    # French replacements for the descriptions graphql-ruby generates in English.
+    argument :client_mutation_id, String, "Identifiant libre choisi par le client, renvoyé tel quel dans la réponse.", required: false
+    field :client_mutation_id, String, "Valeur de `clientMutationId` transmise en paramètre.", hash_key: :client_mutation_id
+
+    class << self
+      def dummy
+        super.tap { it.get_argument("input").description = "Paramètres de la mutation." }
+      end
+
+      def generate_input_type
+        super.tap { it.description("Paramètres de la mutation `#{field_name}`.") }
+      end
+
+      private
+
+      def generate_payload_type
+        super.tap { it.description("Résultat de la mutation `#{field_name}`.") }
+      end
+
+      def field_name = graphql_name.sub(/\A./, &:downcase)
+    end
+
     private
 
     delegate :current_administrateur, to: :context
