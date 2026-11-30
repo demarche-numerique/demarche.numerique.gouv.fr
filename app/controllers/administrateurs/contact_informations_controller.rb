@@ -48,7 +48,7 @@ module Administrateurs
     end
 
     def contact_information_params
-      params.require(:contact_information).permit(:nom, :email, :telephone, :horaires, :adresse)
+      params.require(:contact_information).permit(:nom, :email, :contact_link, :telephone, :horaires, :adresse)
     end
   end
 end
