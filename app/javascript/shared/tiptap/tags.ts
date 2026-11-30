@@ -69,10 +69,16 @@ class SuggestionMenu {
 
   update(props: SuggestionProps<TagSchema>) {
     this.#props = props;
+    this.#selectedIndex = 0;
     this.render();
   }
 
   onKeyDown(key: string) {
+    // An @ in an email address starts a suggestion too: leave the keys to the editor.
+    if (this.#props.items.length == 0) {
+      return false;
+    }
+
     switch (key) {
       case 'ArrowDown':
         this.down();
