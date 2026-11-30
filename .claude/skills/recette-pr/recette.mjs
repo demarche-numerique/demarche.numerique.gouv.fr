@@ -47,7 +47,7 @@ const PASSWORD = 'this is a very complicated password !'; // db/seeds/setup.rb
 function die(msg) { console.error(msg); process.exit(1); }
 
 // ---- Voix off (repris de /demo-pr, #14665) ----
-// `say` d'abord quand il a une voix française Améliorée ou Premium (macOS : les plus naturelles),
+// `say` d'abord, avec la voix système si c'est une voix Siri française, sinon une voix Améliorée ou Premium,
 // sinon Piper (libre et local, Linux compris), sinon `say` avec une voix compacte, sinon muet.
 // Rend { moteur: 'say' | 'piper', nom, … } ou null pour une vidéo muette.
 const VOIX_PIPER = ['fr_FR-siwis-medium', 'fr_FR-upmc-medium', 'fr_FR-tom-medium']; // ordre de préférence
@@ -75,6 +75,13 @@ function voixSay() {
     .map(([, nom, langue]) => ({ nom, langue, qualite: /Premium/i.test(nom) ? 2 : /Enhanced|Améliorée/i.test(nom) ? 1 : 0 }));
 }
 
+// Les voix Siri n'apparaissent pas dans `say -v '?'`, mais `say` sans `-v` parle avec la voix système
+// (Accessibilité > Contenu énoncé). Rend son identifiant quand c'est une voix Siri française.
+function voixSiri() {
+  const r = spawnSync('defaults', ['read', 'com.apple.Accessibility', 'SpokenContentDefaultVoiceSelectionsByLanguage'], { encoding: 'utf8' });
+  return r.stdout?.match(/voiceId = "(com\.apple\.siri\.[^"]*fr-FR[^"]*)"/)?.[1];
+}
+
 // Meilleure voix fr_FR : la qualité d'abord, puis Aurélie, Audrey, Marie, Thomas.
 function meilleureSay(installees) {
   const prenom = (v) => ['Aurélie', 'Audrey', 'Marie', 'Thomas'].findIndex((p) => v.nom.startsWith(p));
@@ -90,6 +97,8 @@ function choisirVoix() {
     if (installees.some((v) => v.nom === opts.voix)) return { moteur: 'say', nom: opts.voix };
     return (bin && voixPiper(bin, opts.voix)) ?? die(`voix introuvable : ${opts.voix} (ni voix say, ni modèle Piper dans ${dossierPiper})`);
   }
+  const siri = voixSiri();
+  if (siri) return { moteur: 'say', nom: siri, systeme: true };
   const say = meilleureSay(installees);
   if (say?.qualite) return { moteur: 'say', nom: say.nom };
   const piper = bin && VOIX_PIPER.map((v) => voixPiper(bin, v)).find(Boolean);
@@ -144,7 +153,7 @@ function synthetiseur(voix) {
       if (voix.moteur === 'piper') {
         execFileSync(voix.bin, ['-m', voix.chemin, ...(voix.locuteur ? ['-s', voix.locuteur] : []), '-i', txt, '-f', file], { stdio: 'ignore' });
       } else {
-        execFileSync('say', ['-v', voix.nom, '-f', txt, '-o', file]);
+        execFileSync('say', [...(voix.systeme ? [] : ['-v', voix.nom]), '-f', txt, '-o', file]);
       }
       cache.set(texte, { file, duree: dureeAudio(file) * 1000 });
     }
