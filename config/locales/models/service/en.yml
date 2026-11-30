@@ -9,6 +9,16 @@ en:
         adresse: 'Mail address'
         email: 'Email'
         telephone: 'Phone'
+      contact_information:
+        email: 'Email'
+        contact_link: Link to a contact page or form
+        hints:
+          email: |
+            Enter a valid email address where applicants’ questions can be received and answered.
+            Example: contact@mairie-de-mours.fr
+          contact_link: |
+            Enter the url of a page giving your contact details and/or an online contact form.
+            Example: https://www.mairie-de-mours.fr/contact
     errors:
       models:
         service:
@@ -23,3 +33,9 @@ en:
               format: ""
             email:
               format: "%{message}"
+        contact_information:
+          attributes:
+            email:
+              blank: must be filled in when no contact link is given
+            contact_link:
+              blank: must be filled in when no email is given
