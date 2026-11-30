@@ -20,6 +20,8 @@ fr:
         faq_link: Consultez l’aide en ligne
         contact_link: Consultez la page de contact de l’administration
         other_contact_info: "Précisions :"
+      dsfr_footer:
+        provided_by: "%{application_name} est un service fourni par %{provider}"
       signature:
         team: "L’équipe"
       for_tiers:

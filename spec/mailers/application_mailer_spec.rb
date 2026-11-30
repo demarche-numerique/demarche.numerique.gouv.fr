@@ -100,6 +100,14 @@ RSpec.describe ApplicationMailer, type: :mailer do
       expect(subject).to eq("Your account password has been changed")
     end
 
+    it "translates the layout footer in the recipient's locale" do
+      users.usager.update!(locale: 'en')
+
+      body = UserMailer.password_changed(users.usager).body.encoded
+      expect(body).to include("#{APPLICATION_NAME} is a service provided by")
+      expect(body).not_to include("est un service fourni par")
+    end
+
     it 'renders in the default locale when the recipient has none' do
       subject = I18n.with_locale(:en) { UserMailer.account_reactivated(users.usager).subject }
       expect(subject).to eq("Votre compte a été réactivé")
