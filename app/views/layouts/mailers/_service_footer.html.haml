@@ -13,7 +13,7 @@
         %ul{ style: "padding: 0 0 0 10px; margin: 0" }
           - if service_or_contact_information.respond_to?(:faq_link) && service_or_contact_information.faq_link.present?
             %li= link_to t('.faq_link'), service_or_contact_information.faq_link, target: '_blank', rel: 'noopener'
-          - if service_or_contact_information.respond_to?(:contact_link) && service_or_contact_information.contact_link.present?
+          - if service_or_contact_information.contact_link.present?
             %li= link_to t('.contact_link'), service_or_contact_information.contact_link, target: '_blank', rel: 'noopener'
           - if dossier.present? && dossier.messagerie_available?
             %li
