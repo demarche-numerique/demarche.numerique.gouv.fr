@@ -16,23 +16,6 @@ module RevisionEditConcern
   # FOR KEY SHARE.
   TYPE_DE_CHAMP_TREE_LOCK = 'FOR NO KEY UPDATE'
 
-  # The coordinates written again from the tree, as it was written. While a
-  # deployment rolls, a process still running the code before the tree editor
-  # rebuilds the tree from them at each of its edits: stale, they would undo
-  # what this code edited, and wipe a draft it made.
-  #
-  # FIXME: dropped once no process runs that code, along with the coordinates
-  # (#14009).
-  def write_coordinates
-    type_de_champs_by_id = TypeDeChamp.where(id: type_de_champ_tree.type_de_champ_ids).index_by(&:id)
-
-    ProcedureRevisionTypeDeChamp.where(revision_id: id).delete_all
-    type_de_champ_tree.to_coordinates(type_de_champs_by_id).each { it.update!(revision: self) }
-    revision_type_de_champs.reset
-
-    self
-  end
-
   def add_type_de_champ(params)
     parent_stable_id = params.delete(:parent_stable_id)
     after_stable_id = params.delete(:after_stable_id)
@@ -250,10 +233,7 @@ module RevisionEditConcern
 
         answer, flat = yield type_de_champ_tree.flatten(repetitions: type_de_champ_kinds(type_de_champ_tree).fetch(:repetitions))
         tree = flat.fold(**type_de_champ_kinds(flat))
-        if tree != type_de_champ_tree
-          update_columns(type_de_champ_tree: tree)
-          write_coordinates
-        end
+        update_columns(type_de_champ_tree: tree) if tree != type_de_champ_tree
 
         answer
       end
