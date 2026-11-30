@@ -39,4 +39,17 @@ describe 'Reorder labels with a keyboard and a screen reader', js: true do
     expect(page).to have_text('L’ordre des labels a été mis à jour.')
     expect(procedure.labels.reload.map(&:name).first(3)).to eq([second, third, first])
   end
+
+  scenario 'moves the first label down and saves from the fixed footer' do
+    first, second = procedure.labels.first(2)
+
+    within('.fr-card', match: :first) { click_button 'Déplacer vers le bas' }
+    # the move is animated: wait for the cards to swap before submitting
+    expect(page).to have_css('form .fr-card:first-of-type', text: second.name)
+
+    within('.fixed-footer') { click_button 'Valider' }
+
+    expect(page).to have_text('L’ordre des labels a été mis à jour.')
+    expect(procedure.labels.reload.first(2)).to eq([second, first])
+  end
 end
