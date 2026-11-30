@@ -19,6 +19,8 @@ describe 'Reorder procedures with a keyboard and a screen reader', js: true do
 
   def focused?(locator) = locator.evaluate('el => el === document.activeElement')
 
+  def status_text = page.driver.with_playwright_page { it.locator('[role=status]').text_content }
+
   scenario 'each move is announced and keeps the focus' do
     initial = names
     first, second = initial
@@ -42,7 +44,8 @@ describe 'Reorder procedures with a keyboard and a screen reader', js: true do
     button("Déplacer vers le haut #{last}").press('Enter')
     # same message as the previous move: wait for the move itself
     expect(page).to have_css("ol > li:nth-child(#{total - 1})", text: last)
-    expect(page).to have_css('[role=status]', text: "Déplacée à la position #{total - 1} sur #{total}", visible: :all)
+    # a trailing no-break space makes it differ, otherwise VoiceOver does not announce it again
+    expect(status_text).to eq("Déplacée à la position #{total - 1} sur #{total} ")
     expect(focused?(button("Déplacer vers le haut #{last}"))).to be(true)
 
     button("Déplacer vers le bas #{last}").press('Enter')

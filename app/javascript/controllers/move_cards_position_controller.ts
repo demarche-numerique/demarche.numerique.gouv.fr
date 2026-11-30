@@ -51,9 +51,11 @@ export class MoveCardsPositionController extends ApplicationController {
       const message = this.movedMessageValue
         .replace('%{position}', String(cards.indexOf(card) + 1))
         .replace('%{total}', String(cards.length));
-      // empty the region first so a message identical to the previous one is announced again
-      this.statusTarget.textContent = '';
-      requestAnimationFrame(() => (this.statusTarget.textContent = message));
+      // VoiceOver skips a message identical to the previous one, even after emptying the region:
+      // a trailing no-break space, every other time, makes it differ without being heard
+      const status = this.statusTarget;
+      status.textContent =
+        status.textContent === message ? `${message}\u00A0` : message;
     }
   }
 
