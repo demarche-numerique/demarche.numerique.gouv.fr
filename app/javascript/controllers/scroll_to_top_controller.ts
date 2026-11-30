@@ -14,10 +14,6 @@ export class ScrollToTopController extends ApplicationController {
     this.on(window, 'scroll', () => this.toggleScrollToTopVisibility());
   }
 
-  scrollToTop(): void {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
   private toggleScrollToTopVisibility(): void {
     if (!this.hasScrollToTopTarget) {
       return;
