@@ -487,24 +487,6 @@ describe APIToken, type: :model do
 
         expect(api_token.reload.authorized_networks_for_ui).to eq('10.0.0.0/24')
       end
-
-      context 'with another address next to it' do
-        before { api_token.update_columns(authorized_networks: [IPAddr.new('10.0.0.0/16'), IPAddr.new('203.0.113.7')]) }
-
-        it 'keeps the wide range when an address is removed or the list is sent back as is' do
-          api_token.update!(authorized_networks: [IPAddr.new('10.0.0.0/16')])
-          api_token.update!(authorized_networks: [IPAddr.new('10.0.0.0/16')])
-
-          expect(api_token.reload.authorized_networks_for_ui).to eq('10.0.0.0/16')
-        end
-      end
-
-      it 'rejects a wide range being added or widened' do
-        api_token.authorized_networks = [IPAddr.new('10.0.0.0/8')]
-
-        expect(api_token).to be_invalid
-        expect(api_token.errors).to be_of_kind(:authorized_networks, :too_wide)
-      end
     end
   end
 

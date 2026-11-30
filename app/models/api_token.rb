@@ -26,8 +26,8 @@ class APIToken < ApplicationRecord
             allow_nil: true,
             on: :create
 
-  # Only the networks being added are checked: a token already on a wider range
-  # keeps working, and can still be narrowed or lose an address.
+  # Every API call saves the token (stored_ips): only check the networks when
+  # they change, so that tokens on a wider range keep working.
   validate :authorized_networks_not_too_wide, if: :authorized_networks_changed?
 
   # Version 1 and 2 tokens stopped authenticating when v1 was sunset; nothing
@@ -216,11 +216,7 @@ class APIToken < ApplicationRecord
   private
 
   def authorized_networks_not_too_wide
-    # Compared as CIDR, since IPAddr#== ignores the prefix.
-    saved_cidrs = authorized_networks_in_database.map { "#{it}/#{it.prefix}" }
-    added_networks = authorized_networks.reject { saved_cidrs.include?("#{it}/#{it.prefix}") }
-
-    if added_networks.any? { self.class.too_wide_network?(it) }
+    if authorized_networks.any? { self.class.too_wide_network?(it) }
       errors.add(:authorized_networks, :too_wide)
     end
   end
