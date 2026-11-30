@@ -934,9 +934,10 @@ describe Users::DossiersController, type: :controller do
       end
 
       it 'updates expired_at' do
-        expired_at = dossier.expired_at
+        # (Nov 30 + 3 months) + 3 months is May 28: extending is from the reference date, not the old expired_at
+        travel_to(Time.zone.local(2025, 11, 30, 12))
         subject
-        expect(dossier.reload.expired_at).to be_within(1.hour).of(expired_at + 3.months)
+        expect(dossier.reload.expired_at).to eq(Time.zone.local(2026, 5, 30, 12))
       end
 
       it 'flashed notice success' do
