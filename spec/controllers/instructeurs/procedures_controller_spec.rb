@@ -1550,6 +1550,18 @@ describe Instructeurs::ProceduresController, type: :controller do
     end
   end
 
+  describe '#order_positions' do
+    render_views
+
+    before { sign_in(instructeurs.default.user) }
+
+    it 'renders the page title as the only h1' do
+      get :order_positions
+      expect(response.body).to have_css("h1", count: 1)
+      expect(response.body).to have_css("h1.fr-h3", text: /Personnaliser l’ordre des \d+ démarches/)
+    end
+  end
+
   describe '#mark_latest_revision_as_seen' do
     let(:instructeur) { create(:instructeur) }
     let(:procedure) { create(:procedure, :published) }
