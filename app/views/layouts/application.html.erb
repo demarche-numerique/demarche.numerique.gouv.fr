@@ -79,7 +79,7 @@
     <%= render partial: 'layouts/skiplinks' %>
     <%= render partial: 'layouts/display_theme_modal' %>
 
-    <div class="page-wrapper">
+    <div id="top" class="page-wrapper">
       <% if ENV['TEAM_ON_STRIKE'].present? %>
         <%= render partial: 'layouts/strike_banner' %>
       <% end %>

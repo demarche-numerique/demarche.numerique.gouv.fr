@@ -47,7 +47,8 @@
     transform: translateX(0);
   }
 
-  button {
+  button,
+  a {
     border-radius: 99999px;
     background-color: var(--background-alt-grey);
     padding: 0;
@@ -59,6 +60,10 @@
     &:active {
       background-color: var(--background-alt-grey-active);
     }
+  }
+
+  a {
+    background-image: none;
   }
 
   .fr-icon::before {
