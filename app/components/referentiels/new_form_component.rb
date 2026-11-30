@@ -64,7 +64,7 @@ class Referentiels::NewFormComponent < Referentiels::MappingFormBase
   end
 
   def tags
-    eligible_types = %w[text email phone number integer_number decimal_number formatted iban siret drop_down_list dossier_link rna rnf annuaire_education yes_no checkbox address]
+    eligible_types = %w[text email phone number integer_number decimal_number formatted iban siret drop_down_list dossier_link rna rnf annuaire_education yes_no checkbox address pre_rempli]
 
     field_tags = @type_de_champ.upper_type_de_champs
       .filter { eligible_types.include?(it.type_champ) }

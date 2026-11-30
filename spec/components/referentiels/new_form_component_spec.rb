@@ -69,6 +69,16 @@ RSpec.describe Referentiels::NewFormComponent, type: :component do
         end
       end
 
+      context 'with api was selected on a referentiel inside a repetition, after a pre_rempli champ' do
+        let(:public_type_de_champs) { [{ type: :pre_rempli, libelle: 'Organisation' }, { type: :repetition, children: [{ type: :referentiel }] }] }
+        let(:type_de_champ) { procedure.draft_revision.type_de_champs.find(&:referentiel?) }
+        let(:referentiel) { type_de_champ.build_referentiel(type: "Referentiels::APIReferentiel") }
+
+        it 'renders the pre_rempli champ as a tiptap tag' do
+          expect(page).to have_button('Organisation')
+        end
+      end
+
       context 'with csv was selected' do
         let(:referentiel) { type_de_champ.build_referentiel(type: "Referentiels::CsvReferentiel") }
         it 'renders file input' do
