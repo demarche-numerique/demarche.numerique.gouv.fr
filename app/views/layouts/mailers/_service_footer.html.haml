@@ -23,8 +23,6 @@
             %li
               %span= t('.by_email')
               %span= link_to service_or_contact_information.email, "mailto:#{service_or_contact_information.email}"
-          - elsif service_or_contact_information.respond_to?(:contact_link) && service_or_contact_information.contact_link.present?
-            %li= link_to t('.by_contact_link'), service_or_contact_information.contact_link, target: '_blank', rel: 'noopener'
           - if service_or_contact_information.telephone_url.present?
             %li
               %span= t('.by_phone')

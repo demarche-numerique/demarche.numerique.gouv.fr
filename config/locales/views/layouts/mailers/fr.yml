@@ -13,7 +13,6 @@ fr:
         ask_question: "Une question sur votre dossier ?"
         by_messagerie: "Messagerie du dossier :"
         by_messagerie_link: envoyez directement un message à l’instructeur
-        by_contact_link: "Page de contact :"
         by_email: "Adresse électronique :"
         by_phone: "Téléphone :"
         schedule: "Horaires :"

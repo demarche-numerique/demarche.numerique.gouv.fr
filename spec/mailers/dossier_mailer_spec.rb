@@ -27,6 +27,14 @@ RSpec.describe DossierMailer, type: :mailer do
       expect(subject.subject).to be_nil
     end
 
+    context 'when the service gives a contact link and no email' do
+      before { dossier.procedure.service.update!(email: nil, contact_link: 'https://example.gouv.fr/contact') }
+
+      it 'shows the contact link once' do
+        expect(subject.body.to_s.scan('https://example.gouv.fr/contact').size).to eq(1)
+      end
+    end
+
     context 'when dossier is not brouillon anymore' do
       let(:dossier) { create(:dossier, :en_construction, user:) }
 
