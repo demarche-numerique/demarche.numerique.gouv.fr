@@ -9,9 +9,33 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Setup split_tests binary
+    # The release download sometimes returns an error page instead of the archive,
+    # which failed whole CI runs: cache the binary, and retry until the checksum matches.
+    - name: Restore split_tests binary
+      id: split-tests-binary
+      uses: actions/cache@v6
+      with:
+        path: split_tests
+        key: split-tests-v0.3.0-${{ runner.os }}-${{ runner.arch }}
+
+    - name: Download split_tests binary
+      if: steps.split-tests-binary.outputs.cache-hit != 'true'
+      env:
+        URL: https://github.com/leonid-shevtsov/split_tests/releases/download/v0.3.0/split_tests.linux.gz
+        SHA256: 1905be784aeec9af77445d989a1c647a2b1710f929a157328c14d115ea744fdd
       run: |
-        curl --no-progress-meter -L https://github.com/leonid-shevtsov/split_tests/releases/download/v0.3.0/split_tests.linux.gz | gunzip -c > split_tests
+        for attempt in 1 2 3 4 5; do
+          curl --fail --no-progress-meter --location --output split_tests.gz "$URL" \
+            && echo "$SHA256  split_tests.gz" | sha256sum --check --status \
+            && break
+          if [ "$attempt" -eq 5 ]; then
+            echo "::error::split_tests download failed after $attempt attempts"
+            exit 1
+          fi
+          echo "split_tests download failed (attempt $attempt), retrying"
+          sleep $((attempt * 5))
+        done
+        gunzip --force split_tests.gz
         chmod +x split_tests
       shell: bash
 
