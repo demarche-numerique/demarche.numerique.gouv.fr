@@ -18,7 +18,7 @@ describe 'Reorder labels with a keyboard and a screen reader', js: true do
   def focused?(locator) = locator.evaluate('el => el === document.activeElement')
 
   scenario 'each move is announced and keeps the focus' do
-    first, second = names
+    first, second, third = names
     total = procedure.labels.size
 
     # the label name comes before its buttons in the DOM
@@ -29,8 +29,14 @@ describe 'Reorder labels with a keyboard and a screen reader', js: true do
     expect(names.first(2)).to eq([second, first])
     expect(focused?(button("Déplacer vers le bas #{second}"))).to be(true)
 
+    # a middle card: neither button gets disabled, the focus stays put
+    button("Déplacer vers le bas #{first}").press('Enter')
+    expect(page).to have_css('[role=status]', text: "Déplacé à la position 3 sur #{total}", visible: :all)
+    expect(names.first(3)).to eq([second, third, first])
+    expect(focused?(button("Déplacer vers le bas #{first}"))).to be(true)
+
     click_on 'Valider'
     expect(page).to have_text('L’ordre des labels a été mis à jour.')
-    expect(procedure.labels.reload.map(&:name).first(2)).to eq([second, first])
+    expect(procedure.labels.reload.map(&:name).first(3)).to eq([second, third, first])
   end
 end
