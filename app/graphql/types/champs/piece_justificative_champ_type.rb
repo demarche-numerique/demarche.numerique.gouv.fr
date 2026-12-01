@@ -2,7 +2,7 @@
 
 module Types::Champs
   class PieceJustificativeChampType < Types::BaseObject
-    description "Champ « Pièce à joindre »."
+    description "Champ « #{Types::TypeDeChampLabel[:piece_justificative]} »."
     implements Types::ChampType
 
     field :file, Types::File, null: true, deprecation_reason: "Utilisez le champ `files` à la place.", extensions: [

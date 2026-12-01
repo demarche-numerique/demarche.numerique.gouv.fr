@@ -4,7 +4,7 @@ Requires that exactly one field must be supplied and that field must not be `nul
 directive @oneOf on INPUT_OBJECT
 
 """
-Description d’un champ « Statut allocation adulte handicapé ». Sa valeur se lit dans un `TextChamp`.
+Description d’un champ « Statut allocation adulte handicapé ». Sa valeur se lit avec le fragment `TextChamp`.
 """
 type AAHChampDescriptor implements ChampDescriptor {
   """
@@ -45,7 +45,8 @@ type AAHChampDescriptor implements ChampDescriptor {
 }
 
 """
-Description d’un champ « Statut allocation d’éducation de l’enfant handicapé ». Sa valeur se lit dans un `TextChamp`.
+Description d’un champ « Statut allocation d’éducation de l’enfant handicapé ».
+Sa valeur se lit avec le fragment `TextChamp`.
 """
 type AEEHChampDescriptor implements ChampDescriptor {
   """
@@ -86,7 +87,7 @@ type AEEHChampDescriptor implements ChampDescriptor {
 }
 
 """
-Description d’un champ « Statut allocation de rentrée scolaire ». Sa valeur se lit dans un `TextChamp`.
+Description d’un champ « Statut allocation de rentrée scolaire ». Sa valeur se lit avec le fragment `TextChamp`.
 """
 type ARSChampDescriptor implements ChampDescriptor {
   """
@@ -270,7 +271,7 @@ type AddressChamp implements Champ {
 }
 
 """
-Description d’un champ « Adresse ». Sa valeur se lit dans un `AddressChamp`.
+Description d’un champ « Adresse ». Sa valeur se lit avec le fragment `AddressChamp`.
 """
 type AddressChampDescriptor implements ChampDescriptor {
   """
@@ -453,7 +454,7 @@ input AnnotationValueInput @oneOf {
 }
 
 """
-Description d’un champ « Établissement scolaire (Annuaire de l’éducation) ». Sa valeur se lit dans un `TextChamp`.
+Description d’un champ « Établissement scolaire (Annuaire de l’éducation) ». Sa valeur se lit avec le fragment `TextChamp`.
 """
 type AnnuaireEducationChampDescriptor implements ChampDescriptor {
   """
@@ -629,7 +630,7 @@ type CarteChamp implements Champ {
 }
 
 """
-Description d’un champ « Carte ». Sa valeur se lit dans un `CarteChamp`.
+Description d’un champ « Carte ». Sa valeur se lit avec le fragment `CarteChamp`.
 """
 type CarteChampDescriptor implements ChampDescriptor {
   """
@@ -818,7 +819,7 @@ type CheckboxChamp implements Champ {
 }
 
 """
-Description d’un champ « Case à cocher seule ». Sa valeur se lit dans un `CheckboxChamp`.
+Description d’un champ « Case à cocher seule ». Sa valeur se lit avec le fragment `CheckboxChamp`.
 """
 type CheckboxChampDescriptor implements ChampDescriptor {
   """
@@ -943,7 +944,7 @@ type CiviliteChamp implements Champ {
 }
 
 """
-Description d’un champ « Civilité ». Sa valeur se lit dans un `CiviliteChamp`.
+Description d’un champ « Civilité ». Sa valeur se lit avec le fragment `CiviliteChamp`.
 """
 type CiviliteChampDescriptor implements ChampDescriptor {
   """
@@ -1084,7 +1085,7 @@ type CommuneChamp implements Champ {
 }
 
 """
-Description d’un champ « Commune française actuelle ». Sa valeur se lit dans un `CommuneChamp`.
+Description d’un champ « Commune française actuelle ». Sa valeur se lit avec le fragment `CommuneChamp`.
 """
 type CommuneChampDescriptor implements ChampDescriptor {
   """
@@ -1280,7 +1281,7 @@ type DateChamp implements Champ {
 }
 
 """
-Description d’un champ « Date ». Sa valeur se lit dans un `DateChamp`.
+Description d’un champ « Date ». Sa valeur se lit avec le fragment `DateChamp`.
 """
 type DateChampDescriptor implements ChampDescriptor {
   """
@@ -1431,7 +1432,7 @@ type DatetimeChamp implements Champ {
 }
 
 """
-Description d’un champ « Date et heure ». Sa valeur se lit dans un `DatetimeChamp`.
+Description d’un champ « Date et heure ». Sa valeur se lit avec le fragment `DatetimeChamp`.
 """
 type DatetimeChampDescriptor implements ChampDescriptor {
   """
@@ -1552,7 +1553,7 @@ type DecimalNumberChamp implements Champ {
 }
 
 """
-Description d’un champ « Nombre décimal ». Sa valeur se lit dans un `DecimalNumberChamp`.
+Description d’un champ « Nombre décimal ». Sa valeur se lit avec le fragment `DecimalNumberChamp`.
 """
 type DecimalNumberChampDescriptor implements ChampDescriptor {
   """
@@ -2375,7 +2376,7 @@ type DepartementChamp implements Champ {
 }
 
 """
-Description d’un champ « Département ». Sa valeur se lit dans un `DepartementChamp`.
+Description d’un champ « Département ». Sa valeur se lit avec le fragment `DepartementChamp`.
 """
 type DepartementChampDescriptor implements ChampDescriptor {
   """
@@ -2999,7 +3000,7 @@ type DossierEnvoyerMessagePayload {
 }
 
 """
-Champ « Lien vers un autre dossier ».
+Champ « Lien vers un autre dossier demarche.numerique.gouv.fr ».
 """
 type DossierLinkChamp implements Champ {
   """
@@ -3056,7 +3057,8 @@ type DossierLinkChamp implements Champ {
 }
 
 """
-Description d’un champ « Lien vers un autre dossier ». Sa valeur se lit dans un `DossierLinkChamp`.
+Description d’un champ « Lien vers un autre dossier demarche.numerique.gouv.fr
+». Sa valeur se lit avec le fragment `DossierLinkChamp`.
 """
 type DossierLinkChampDescriptor implements ChampDescriptor {
   """
@@ -3734,7 +3736,7 @@ type DropDownListChamp implements Champ {
 }
 
 """
-Description d’un champ « Choix simple ». Sa valeur se lit dans un `DropDownListChamp`.
+Description d’un champ « Choix simple ». Sa valeur se lit avec le fragment `DropDownListChamp`.
 """
 type DropDownListChampDescriptor implements ChampDescriptor {
   """
@@ -3790,7 +3792,7 @@ type Effectif {
 }
 
 """
-Description d’un champ « Adresse électronique ». Sa valeur se lit dans un `TextChamp`.
+Description d’un champ « Adresse électronique ». Sa valeur se lit avec le fragment `TextChamp`.
 """
 type EmailChampDescriptor implements ChampDescriptor {
   """
@@ -3846,7 +3848,7 @@ type EngagementJuridique {
 }
 
 """
-Champ « Engagement juridique » (numéro d’engagement juridique Chorus).
+Champ « Engagement juridique (Chorus) » : numéro d’engagement juridique.
 """
 type EngagementJuridiqueChamp implements Champ {
   """
@@ -3901,7 +3903,7 @@ type EngagementJuridiqueChamp implements Champ {
 }
 
 """
-Description d’un champ « Engagement juridique ». Sa valeur se lit dans un `EngagementJuridiqueChamp`.
+Description d’un champ « Engagement juridique (Chorus) ». Sa valeur se lit avec le fragment `EngagementJuridiqueChamp`.
 """
 type EngagementJuridiqueChampDescriptor implements ChampDescriptor {
   """
@@ -4113,7 +4115,7 @@ type EpciChamp implements Champ {
 }
 
 """
-Description d’un champ « EPCI ». Sa valeur se lit dans un `EpciChamp`.
+Description d’un champ « EPCI ». Sa valeur se lit avec le fragment `EpciChamp`.
 """
 type EpciChampDescriptor implements ChampDescriptor {
   """
@@ -4154,7 +4156,7 @@ type EpciChampDescriptor implements ChampDescriptor {
 }
 
 """
-Description d’un champ « Statut étudiant boursier ». Sa valeur se lit dans un `TextChamp`.
+Description d’un champ « Statut étudiant boursier ». Sa valeur se lit avec le fragment `TextChamp`.
 """
 type EtudiantBoursierChampDescriptor implements ChampDescriptor {
   """
@@ -4245,7 +4247,7 @@ type ExplicationChamp implements Champ {
 }
 
 """
-Description d’un champ « Explication ». Se lit dans un dossier comme un `ExplicationChamp`.
+Description d’un champ « Explication ». Se lit dans un dossier avec le fragment `ExplicationChamp`.
 """
 type ExplicationChampDescriptor implements ChampDescriptor {
   """
@@ -4323,7 +4325,7 @@ input FindDemarcheInput @oneOf {
 }
 
 """
-Description d’un champ « Champ formaté ». Sa valeur se lit dans un `TextChamp`.
+Description d’un champ « Champ formaté ». Sa valeur se lit avec le fragment `TextChamp`.
 """
 type FormattedChampDescriptor implements ChampDescriptor {
   """
@@ -4842,7 +4844,7 @@ type HeaderSectionChamp implements Champ {
 }
 
 """
-Description d’un champ « Titre de section ». Se lit dans un dossier comme un `HeaderSectionChamp`.
+Description d’un champ « Titre de section ». Se lit dans un dossier avec le fragment `HeaderSectionChamp`.
 """
 type HeaderSectionChampDescriptor implements ChampDescriptor {
   """
@@ -4898,7 +4900,7 @@ An ISO 8601-encoded datetime
 scalar ISO8601DateTime @specifiedBy(url: "https://tools.ietf.org/html/rfc3339")
 
 """
-Description d’un champ « Numéro IBAN ». Sa valeur se lit dans un `TextChamp`.
+Description d’un champ « Numéro IBAN ». Sa valeur se lit avec le fragment `TextChamp`.
 """
 type IbanChampDescriptor implements ChampDescriptor {
   """
@@ -5019,7 +5021,7 @@ type IntegerNumberChamp implements Champ {
 }
 
 """
-Description d’un champ « Nombre entier ». Sa valeur se lit dans un `IntegerNumberChamp`.
+Description d’un champ « Nombre entier ». Sa valeur se lit avec le fragment `IntegerNumberChamp`.
 """
 type IntegerNumberChampDescriptor implements ChampDescriptor {
   """
@@ -5145,7 +5147,7 @@ type LinkedDropDownListChamp implements Champ {
 }
 
 """
-Description d’un champ « Deux menus déroulants liés ». Sa valeur se lit dans un `LinkedDropDownListChamp`.
+Description d’un champ « Deux menus déroulants liés ». Sa valeur se lit avec le fragment `LinkedDropDownListChamp`.
 """
 type LinkedDropDownListChampDescriptor implements ChampDescriptor {
   """
@@ -5264,7 +5266,7 @@ type MultipleDropDownListChamp implements Champ {
 }
 
 """
-Description d’un champ « Choix multiple ». Sa valeur se lit dans un `MultipleDropDownListChamp`.
+Description d’un champ « Choix multiple ». Sa valeur se lit avec le fragment `MultipleDropDownListChamp`.
 """
 type MultipleDropDownListChampDescriptor implements ChampDescriptor {
   """
@@ -5897,7 +5899,7 @@ type PaysChamp implements Champ {
 }
 
 """
-Description d’un champ « Pays ». Sa valeur se lit dans un `PaysChamp`.
+Description d’un champ « Pays ». Sa valeur se lit avec le fragment `PaysChamp`.
 """
 type PaysChampDescriptor implements ChampDescriptor {
   """
@@ -5985,7 +5987,7 @@ type PersonnePhysique implements Demandeur {
 }
 
 """
-Description d’un champ « Téléphone ». Sa valeur se lit dans un `TextChamp`.
+Description d’un champ « Téléphone ». Sa valeur se lit avec le fragment `TextChamp`.
 """
 type PhoneChampDescriptor implements ChampDescriptor {
   """
@@ -6087,7 +6089,7 @@ type PieceJustificativeChamp implements Champ {
 }
 
 """
-Description d’un champ « Pièce à joindre ». Sa valeur se lit dans un `PieceJustificativeChamp`.
+Description d’un champ « Pièce à joindre ». Sa valeur se lit avec le fragment `PieceJustificativeChamp`.
 """
 type PieceJustificativeChampDescriptor implements ChampDescriptor {
   """
@@ -6133,7 +6135,7 @@ type PieceJustificativeChampDescriptor implements ChampDescriptor {
 }
 
 """
-Description d’un champ « Champ pré-rempli non modifiable ». Sa valeur se lit dans un `TextChamp`.
+Description d’un champ « Champ pré-rempli non modifiable ». Sa valeur se lit avec le fragment `TextChamp`.
 """
 type PreRempliChampDescriptor implements ChampDescriptor {
   """
@@ -6280,7 +6282,7 @@ type Query {
 }
 
 """
-Description d’un champ « Quotient familial ». Sa valeur se lit dans un `TextChamp`.
+Description d’un champ « Quotient familial ». Sa valeur se lit avec le fragment `TextChamp`.
 """
 type QuotientFamilialChampDescriptor implements ChampDescriptor {
   """
@@ -6341,7 +6343,7 @@ type RNA {
 }
 
 """
-Champ « RNA » : numéro d’une association au Répertoire national des associations.
+Champ « RNA (Répertoire national des associations) » : numéro d’une association.
 """
 type RNAChamp implements Champ {
   """
@@ -6407,7 +6409,7 @@ type RNAChamp implements Champ {
 }
 
 """
-Description d’un champ « RNA (Répertoire national des associations) ». Sa valeur se lit dans un `RNAChamp`.
+Description d’un champ « RNA (Répertoire national des associations) ». Sa valeur se lit avec le fragment `RNAChamp`.
 """
 type RNAChampDescriptor implements ChampDescriptor {
   """
@@ -6468,7 +6470,7 @@ type RNF {
 }
 
 """
-Champ « RNF » : numéro d’une fondation au Répertoire national des fondations.
+Champ « RNF (Répertoire national des fondations) » : numéro d’une fondation.
 """
 type RNFChamp implements Champ {
   """
@@ -6535,7 +6537,7 @@ type RNFChamp implements Champ {
 }
 
 """
-Description d’un champ « RNF (Répertoire national des fondations) ». Sa valeur se lit dans un `RNFChamp`.
+Description d’un champ « RNF (Répertoire national des fondations) ». Sa valeur se lit avec le fragment `RNFChamp`.
 """
 type RNFChampDescriptor implements ChampDescriptor {
   """
@@ -6576,7 +6578,7 @@ type RNFChampDescriptor implements ChampDescriptor {
 }
 
 """
-Description d’un champ « Référentiel configurable ». Sa valeur se lit dans un `TextChamp`.
+Description d’un champ « Référentiel configurable (avancé) ». Sa valeur se lit avec le fragment `TextChamp`.
 """
 type ReferentielChampDescriptor implements ChampDescriptor {
   """
@@ -6687,7 +6689,7 @@ type RegionChamp implements Champ {
 }
 
 """
-Description d’un champ « Région ». Sa valeur se lit dans un `RegionChamp`.
+Description d’un champ « Région ». Sa valeur se lit avec le fragment `RegionChamp`.
 """
 type RegionChampDescriptor implements ChampDescriptor {
   """
@@ -6789,7 +6791,7 @@ type RepetitionChamp implements Champ {
 }
 
 """
-Description d’un champ « Bloc répétable ». Sa valeur se lit dans un `RepetitionChamp`.
+Description d’un champ « Bloc répétable ». Sa valeur se lit avec le fragment `RepetitionChamp`.
 """
 type RepetitionChampDescriptor implements ChampDescriptor {
   """
@@ -7012,7 +7014,7 @@ type SiretChamp implements Champ {
 }
 
 """
-Description d’un champ « Numéro SIRET ». Sa valeur se lit dans un `SiretChamp`.
+Description d’un champ « Numéro SIRET ». Sa valeur se lit avec le fragment `SiretChamp`.
 """
 type SiretChampDescriptor implements ChampDescriptor {
   """
@@ -7109,7 +7111,7 @@ type TextChamp implements Champ {
 }
 
 """
-Description d’un champ « Texte court ». Sa valeur se lit dans un `TextChamp`.
+Description d’un champ « Texte court ». Sa valeur se lit avec le fragment `TextChamp`.
 """
 type TextChampDescriptor implements ChampDescriptor {
   """
@@ -7175,7 +7177,7 @@ type TextColumn implements Column {
 }
 
 """
-Description d’un champ « Texte long ». Sa valeur se lit dans un `TextChamp`.
+Description d’un champ « Texte long ». Sa valeur se lit avec le fragment `TextChamp`.
 """
 type TextareaChampDescriptor implements ChampDescriptor {
   """
@@ -8091,7 +8093,7 @@ type YesNoChamp implements Champ {
 }
 
 """
-Description d’un champ « Oui/Non ». Sa valeur se lit dans un `YesNoChamp`.
+Description d’un champ « Oui/Non ». Sa valeur se lit avec le fragment `YesNoChamp`.
 """
 type YesNoChampDescriptor implements ChampDescriptor {
   """

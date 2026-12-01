@@ -2,7 +2,7 @@
 
 module Types::Champs
   class PaysChampType < Types::BaseObject
-    description "Champ « Pays »."
+    description "Champ « #{Types::TypeDeChampLabel[:pays]} »."
     implements Types::ChampType
 
     class PaysType < Types::BaseObject

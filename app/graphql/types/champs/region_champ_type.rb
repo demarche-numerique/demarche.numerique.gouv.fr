@@ -2,7 +2,7 @@
 
 module Types::Champs
   class RegionChampType < Types::BaseObject
-    description "Champ « Région »."
+    description "Champ « #{Types::TypeDeChampLabel[:regions]} »."
     implements Types::ChampType
 
     class RegionType < Types::BaseObject

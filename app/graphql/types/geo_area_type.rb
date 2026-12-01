@@ -4,7 +4,7 @@ module Types
   module GeoAreaType
     include Types::BaseInterface
 
-    description "Zone géographique d’un champ « Carte »."
+    description "Zone géographique d’un champ « #{Types::TypeDeChampLabel[:carte]} »."
 
     class GeoAreaSource < Types::BaseEnum
       description "Origine d’une zone géographique."

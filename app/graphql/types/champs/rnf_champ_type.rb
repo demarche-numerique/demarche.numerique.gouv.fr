@@ -2,7 +2,7 @@
 
 module Types::Champs
   class RNFChampType < Types::BaseObject
-    description "Champ « RNF » : numéro d’une fondation au Répertoire national des fondations."
+    description "Champ « #{Types::TypeDeChampLabel[:rnf]} » : numéro d’une fondation."
     implements Types::ChampType
 
     class RNFType < Types::BaseObject

@@ -2,7 +2,7 @@
 
 module Types::Champs
   class EpciChampType < Types::BaseObject
-    description "Champ « EPCI » (établissement public de coopération intercommunale)."
+    description "Champ « #{Types::TypeDeChampLabel[:epci]} » (établissement public de coopération intercommunale)."
     implements Types::ChampType
 
     class EpciType < Types::BaseObject

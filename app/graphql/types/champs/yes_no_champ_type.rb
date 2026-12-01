@@ -2,7 +2,7 @@
 
 module Types::Champs
   class YesNoChampType < Types::BaseObject
-    description "Champ « Oui/Non »."
+    description "Champ « #{Types::TypeDeChampLabel[:yes_no]} »."
     implements Types::ChampType
 
     field :value, Boolean, "`true` pour « Oui », `false` pour « Non », nul si le champ n’est pas renseigné.", null: true

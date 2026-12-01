@@ -2,7 +2,7 @@
 
 module Types::Champs
   class TitreIdentiteChampType < Types::BaseObject
-    description "Champ « Pièce à joindre » de nature « titre d’identité ». Les fichiers d’un titre d’identité ne sont pas exposés par l’API."
+    description "Champ « #{Types::TypeDeChampLabel[:piece_justificative]} » de nature « titre d’identité ». Les fichiers d’un titre d’identité ne sont pas exposés par l’API."
     implements Types::ChampType
 
     # Constants moved from deleted TypesDeChamp::TitreIdentiteTypeDeChamp (kept for GraphQL backward compatibility)

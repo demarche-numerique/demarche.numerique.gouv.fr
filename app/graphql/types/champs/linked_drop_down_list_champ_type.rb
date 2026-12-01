@@ -2,7 +2,7 @@
 
 module Types::Champs
   class LinkedDropDownListChampType < Types::BaseObject
-    description "Champ « Deux menus déroulants liés » : le choix du premier menu détermine les options du second."
+    description "Champ « #{Types::TypeDeChampLabel[:linked_drop_down_list]} » : le choix du premier menu détermine les options du second."
     implements Types::ChampType
 
     field :primary_value, String, "Option choisie dans le premier menu.", null: true

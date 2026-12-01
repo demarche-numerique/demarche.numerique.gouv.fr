@@ -2,7 +2,7 @@
 
 module Types::Champs
   class RepetitionChampType < Types::BaseObject
-    description "Champ « Bloc répétable » : une liste de lignes qui contiennent chacune les mêmes champs."
+    description "Champ « #{Types::TypeDeChampLabel[:repetition]} » : une liste de lignes qui contiennent chacune les mêmes champs."
     implements Types::ChampType
 
     class Row < Types::BaseObject

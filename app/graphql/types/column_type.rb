@@ -4,7 +4,7 @@ module Types
   module ColumnType
     include Types::BaseInterface
 
-    description "Donnée tirée d’un champ et exposée comme une colonne, par exemple le code postal d’un champ « Adresse »."
+    description "Donnée tirée d’un champ et exposée comme une colonne, par exemple le code postal d’un champ « #{Types::TypeDeChampLabel[:address]} »."
 
     global_id_field :id, description: "Identifiant de la colonne."
     field :label, String, "Libellé de la colonne.", null: false

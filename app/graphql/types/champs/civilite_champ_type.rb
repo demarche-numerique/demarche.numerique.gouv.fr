@@ -2,7 +2,7 @@
 
 module Types::Champs
   class CiviliteChampType < Types::BaseObject
-    description "Champ « Civilité »."
+    description "Champ « #{Types::TypeDeChampLabel[:civilite]} »."
     implements Types::ChampType
 
     field :value, Types::Civilite, "Civilité choisie.", null: true

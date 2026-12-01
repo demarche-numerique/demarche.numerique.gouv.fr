@@ -2,7 +2,7 @@
 
 module Types::Champs
   class RNAChampType < Types::BaseObject
-    description "Champ « RNA » : numéro d’une association au Répertoire national des associations."
+    description "Champ « #{Types::TypeDeChampLabel[:rna]} » : numéro d’une association."
     implements Types::ChampType
 
     class RNAType < Types::BaseObject

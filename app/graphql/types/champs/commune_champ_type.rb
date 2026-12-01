@@ -2,7 +2,7 @@
 
 module Types::Champs
   class CommuneChampType < Types::BaseObject
-    description "Champ « Commune française actuelle »."
+    description "Champ « #{Types::TypeDeChampLabel[:communes]} »."
     implements Types::ChampType
 
     class CommuneType < Types::BaseObject

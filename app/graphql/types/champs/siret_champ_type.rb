@@ -2,7 +2,7 @@
 
 module Types::Champs
   class SiretChampType < Types::BaseObject
-    description "Champ « Numéro SIRET »."
+    description "Champ « #{Types::TypeDeChampLabel[:siret]} »."
     implements Types::ChampType
 
     field :etablissement, Types::PersonneMoraleType, "Établissement correspondant au numéro SIRET saisi. Nul tant que l’établissement n’a pas été trouvé.", null: true
