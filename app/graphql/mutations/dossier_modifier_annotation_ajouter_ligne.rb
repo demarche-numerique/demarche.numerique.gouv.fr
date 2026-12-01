@@ -32,7 +32,7 @@ module Mutations
       type_de_champ = dossier.find_type_de_champ_by_stable_id(stable_id, :private)
 
       return nil if type_de_champ.nil? || !type_de_champ.repetition?
-      dossier.project_champ(type_de_champ)
+      dossier.champ(type_de_champ.public_id(nil))
     end
   end
 end
