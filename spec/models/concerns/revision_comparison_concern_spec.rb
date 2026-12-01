@@ -430,7 +430,7 @@ describe RevisionComparisonConcern do
           new_draft.move_type_de_champ(new_draft_second_tdc.stable_id, 2)
         end
 
-        it do
+        it 'is one move: the other keeps its order' do
           is_expected.to eq([
             {
               op: :move,
@@ -440,15 +440,28 @@ describe RevisionComparisonConcern do
               to: 1,
               stable_id: new_draft_third_tdc.stable_id,
             },
-            {
-              op: :move,
-              label: new_draft_second_tdc.libelle,
-              private: false,
-              from: 1,
-              to: 2,
-              stable_id: new_draft_second_tdc.stable_id,
-            },
           ])
+        end
+      end
+
+      context 'when the first of several types de champ is moved to the end' do
+        let(:procedure) { create(:procedure, public_type_de_champs: Array.new(4) { { type: :text, libelle: "champ #{it}" } }) }
+        let(:moved) { new_draft.public_root_type_de_champs.first }
+
+        before { new_draft.move_type_de_champ(moved.stable_id, 3) }
+
+        it 'only moves that one' do
+          is_expected.to contain_exactly(a_hash_including(op: :move, label: 'champ 0', from: 0, to: 3))
+        end
+      end
+
+      context 'when a type de champ is added before the others' do
+        let(:procedure) { create(:procedure, public_type_de_champs: Array.new(3) { { type: :text } }) }
+
+        before { new_draft.add_type_de_champ(type_champ: :text, libelle: 'nouveau', after_stable_id: nil) }
+
+        it 'moves none of them' do
+          is_expected.to contain_exactly(a_hash_including(op: :add, label: 'nouveau'))
         end
       end
 
@@ -459,10 +472,7 @@ describe RevisionComparisonConcern do
         before { new_draft.move_type_de_champ(first_child.stable_id, 1) }
 
         it 'counts positions among the content of the repetition' do
-          is_expected.to contain_exactly(
-            a_hash_including(op: :move, label: 'second', from: 1, to: 0),
-            a_hash_including(op: :move, label: 'first', from: 0, to: 1)
-          )
+          is_expected.to contain_exactly(a_hash_including(op: :move, label: 'second', from: 1, to: 0))
         end
       end
 
@@ -472,12 +482,8 @@ describe RevisionComparisonConcern do
 
         before { new_draft.move_type_de_champ(within.stable_id, 0) }
 
-        it 'counts positions among the children of the parent' do
-          is_expected.to contain_exactly(
-            a_hash_including(op: :move, label: 'within', from: 0, to: 0),
-            a_hash_including(op: :move, label: 'before', from: 0, to: 1),
-            a_hash_including(op: :move, label: 'section', from: 1, to: 2)
-          )
+        it 'only moves that one, its new siblings keeping their order' do
+          is_expected.to contain_exactly(a_hash_including(op: :move, label: 'within', from: 0, to: 0))
         end
       end
 
