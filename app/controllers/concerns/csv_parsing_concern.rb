@@ -46,7 +46,7 @@ module CsvParsingConcern
           # certain heap states. Use the pure-Ruby parser to avoid the native crash.
           acceleration: false
         )
-      rescue *[CSV::MalformedCSVError, SmarterCSV::NoColSepDetected, SmarterCSV::EmptyFileError, ArgumentError]
+      rescue *[CSV::MalformedCSVError, SmarterCSV::Error, ArgumentError]
         []
       end
     end

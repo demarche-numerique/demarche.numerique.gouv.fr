@@ -593,10 +593,10 @@ describe Administrateurs::TypesDeChampController, type: :controller do
         end
       end
 
-      context 'when the csv file is empty or its first line is blank' do
+      context 'when the csv file is empty, its first line is blank or a quote is left open' do
         before { subject }
 
-        %w[modele-import-referentiel-empty.csv modele-import-referentiel-blank-first-line.csv].each do |fixture|
+        %w[modele-import-referentiel-empty.csv modele-import-referentiel-blank-first-line.csv modele-import-referentiel-unclosed-quote.csv].each do |fixture|
           context fixture do
             let(:referentiel_file) { fixture_file_upload("spec/fixtures/files/#{fixture}", 'text/csv') }
 
