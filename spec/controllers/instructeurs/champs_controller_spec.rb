@@ -24,6 +24,15 @@ describe Instructeurs::ChampsController, type: :controller do
 
       it { expect { subject }.to raise_error(ActiveRecord::RecordNotFound) }
     end
+
+    context 'when the row is not one the dossier has' do
+      let(:public_type_de_champs) { [{ type: :repetition, children: [{ type: :piece_justificative, nature: 'rib' }] }] }
+      let(:rib_type_de_champ) { procedure.active_revision.type_de_champs.find(&:piece_justificative?) }
+
+      subject { get :edit, params: { dossier_id: dossier.id, public_id: rib_type_de_champ.public_id(ULID.generate) } }
+
+      it { is_expected.to have_http_status(:not_found) }
+    end
   end
 
   describe '#update' do
@@ -98,6 +107,19 @@ describe Instructeurs::ChampsController, type: :controller do
         expect(main_address.value_json).not_to have_key('rib')
         expect(main_address.value_json).to include('label' => original_address['label'])
         expect(main_address.type).to eq('Champs::AddressChamp')
+      end
+    end
+
+    context 'when the row is not one the dossier has' do
+      let(:public_type_de_champs) { [{ type: :repetition, children: [{ type: :piece_justificative, nature: 'rib' }] }] }
+      let(:rib_type_de_champ) { procedure.active_revision.type_de_champs.find(&:piece_justificative?) }
+      let(:row_id) { ULID.generate }
+
+      subject { put :update, params: { dossier_id: dossier.id, public_id: rib_type_de_champ.public_id(row_id), rib: rib_params } }
+
+      it 'answers 404 without storing a champ for that row' do
+        is_expected.to have_http_status(:not_found)
+        expect(ChampData.where(dossier_id: dossier.id, row_id:)).to be_empty
       end
     end
   end
