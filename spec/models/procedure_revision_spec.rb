@@ -65,6 +65,7 @@ describe ProcedureRevision do
 
         draft.update_type_de_champ(TypeDeChamp.find(b.id), header_section_level: '1')
         expect(stored_libelles).to eq([['a'], ['b', ['r', ['r1']]]])
+        expect(TypeDeChamp.find(b.id).options).not_to have_key('header_section_level')
       end
 
       context 'with a header section stored at a level the tree does not give it' do
@@ -1664,9 +1665,8 @@ describe ProcedureRevision do
 
           draft_header_section = revision.public_root_type_de_champs.find { it.stable_id == 1 }
           expect(draft_header_section).not_to eq(published_header_section)
-          expect(draft_header_section.header_section_level_value).to eq(2)
           expect(revision.public_root_type_de_champs.index(draft_header_section)).to eq(1)
-          expect(published_header_section.reload.header_section_level_value).to eq(1)
+          expect(procedure.published_revision.reload.public_root_type_de_champs.map(&:libelle)).to eq(['section', 'nom'])
         end
       end
     end

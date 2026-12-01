@@ -189,7 +189,6 @@ describe RevisionComparisonConcern do
     let(:not_diffed) do
       {
         carte: TypesDeChamp::CarteTypeDeChamp::LAYERS, # aggregated as :carte_layers
-        header_section: [:header_section_level], # read on the tree: a change of level is a move
         piece_justificative: [:old_pj, :skip_pj_validation, :skip_content_type_pj_validation], # legacy, not editable
       }
     end

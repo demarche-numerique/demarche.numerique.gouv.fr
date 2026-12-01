@@ -389,8 +389,8 @@ describe TypeDeChamp do
         procedure.publish_revision!(procedure.administrateurs.first)
       end
 
-      it 'keeping only the header_section_level' do
-        is_expected.to eq({ 'header_section_level' => '1' })
+      it 'dropping the level stored before, its place in the tree giving it' do
+        is_expected.to eq({})
       end
     end
 
