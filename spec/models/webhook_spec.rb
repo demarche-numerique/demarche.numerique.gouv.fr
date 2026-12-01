@@ -5,7 +5,7 @@ describe Webhook, type: :model do
 
   describe 'secret' do
     it 'is generated on create in the Standard Webhooks format' do
-      webhook = procedure.webhooks.create!(url: "https://example.com/hook", event_types: ["dossier_depose"])
+      webhook = procedure.webhooks.create!(url: "https://example.com/hook", event_types: ["application_submitted"])
 
       expect(webhook.secret).to start_with(Webhook::SECRET_PREFIX)
       key = Base64.strict_decode64(webhook.secret.delete_prefix(Webhook::SECRET_PREFIX))
@@ -42,7 +42,7 @@ describe Webhook, type: :model do
     subject(:webhook) { described_class.new(procedure:, url:, event_types:) }
 
     let(:url) { "https://example.com/hook" }
-    let(:event_types) { ["dossier_depose"] }
+    let(:event_types) { ["application_submitted"] }
 
     it { expect(webhook).to be_valid }
 
@@ -92,7 +92,7 @@ describe Webhook, type: :model do
     end
 
     context 'with an unknown event type' do
-      let(:event_types) { ["dossier_depose", "unknown_event"] }
+      let(:event_types) { ["application_submitted", "unknown_event"] }
 
       it do
         expect(webhook).not_to be_valid
@@ -103,7 +103,7 @@ describe Webhook, type: :model do
     context 'when the procedure reached the webhooks limit' do
       before do
         rows = Array.new(Webhook::MAX_PER_PROCEDURE) do |i|
-          { procedure_id: procedure.id, url: "https://example.com/#{i}", secret: "secret", event_types: '{dossier_depose}', created_at: Time.current, updated_at: Time.current }
+          { procedure_id: procedure.id, url: "https://example.com/#{i}", secret: "secret", event_types: '{application_submitted}', created_at: Time.current, updated_at: Time.current }
         end
         Webhook.insert_all(rows)
       end
@@ -117,8 +117,8 @@ describe Webhook, type: :model do
 
   describe 'cursor initialization' do
     it 'starts after the latest event of the procedure' do
-      event = WebhookEvent.create!(procedure:, dossier_id: 1, event_type: "dossier_depose")
-      webhook = procedure.webhooks.create!(url: "https://example.com/hook", event_types: ["dossier_depose"])
+      event = WebhookEvent.create!(procedure:, dossier_id: 1, event_type: "application_submitted")
+      webhook = procedure.webhooks.create!(url: "https://example.com/hook", event_types: ["application_submitted"])
 
       expect(webhook.cursor).to eq(event.id)
     end
@@ -190,7 +190,7 @@ describe Webhook, type: :model do
       webhook.update!(label: "Autre libellé")
       expect(webhook.delivery_claimed_at).to be_present
 
-      webhook.update!(event_types: ["message_cree"])
+      webhook.update!(event_types: ["message_sent"])
       expect(webhook.delivery_claimed_at).to be_nil
 
       webhook.update!(delivery_claimed_at: Time.current)
@@ -214,8 +214,8 @@ describe Webhook, type: :model do
 
   describe '.subscribed_to' do
     it 'matches webhooks subscribed to the given event type' do
-      expect(procedure.webhooks.subscribed_to("dossier_depose")).to include(webhooks.default)
-      expect(procedure.webhooks.subscribed_to("message_cree")).not_to include(webhooks.default)
+      expect(procedure.webhooks.subscribed_to("application_submitted")).to include(webhooks.default)
+      expect(procedure.webhooks.subscribed_to("message_sent")).not_to include(webhooks.default)
     end
   end
 
@@ -253,21 +253,21 @@ describe Webhook, type: :model do
 
   describe 'event type floors' do
     it 'floors newly added types at the latest event and drops removed types' do
-      webhook = procedure.webhooks.create!(url: "https://example.com/hook", event_types: ["dossier_depose"])
-      event = WebhookEvent.create!(procedure:, dossier_id: 1, event_type: "message_cree")
+      webhook = procedure.webhooks.create!(url: "https://example.com/hook", event_types: ["application_submitted"])
+      event = WebhookEvent.create!(procedure:, dossier_id: 1, event_type: "message_sent")
 
-      webhook.update!(event_types: ["dossier_depose", "message_cree"])
-      expect(webhook.event_type_floors).to eq("message_cree" => event.id)
+      webhook.update!(event_types: ["application_submitted", "message_sent"])
+      expect(webhook.event_type_floors).to eq("message_sent" => event.id)
 
-      webhook.update!(event_types: ["dossier_depose"])
+      webhook.update!(event_types: ["application_submitted"])
       expect(webhook.event_type_floors).to eq({})
     end
 
     it 'filters pending events below the floor until the cursor passes it' do
-      webhook = procedure.webhooks.create!(url: "https://example.com/hook", event_types: ["dossier_depose"])
-      floored = WebhookEvent.create!(procedure:, dossier_id: 1, event_type: "message_cree")
-      webhook.update!(event_types: ["dossier_depose", "message_cree"])
-      newer = WebhookEvent.create!(procedure:, dossier_id: 1, event_type: "message_cree")
+      webhook = procedure.webhooks.create!(url: "https://example.com/hook", event_types: ["application_submitted"])
+      floored = WebhookEvent.create!(procedure:, dossier_id: 1, event_type: "message_sent")
+      webhook.update!(event_types: ["application_submitted", "message_sent"])
+      newer = WebhookEvent.create!(procedure:, dossier_id: 1, event_type: "message_sent")
 
       expect(webhook.pending_events).to eq([newer])
       expect(webhook.pending_events.to_sql).to include("NOT (")

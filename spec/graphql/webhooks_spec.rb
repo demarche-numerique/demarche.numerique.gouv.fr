@@ -62,7 +62,7 @@ RSpec.describe Types::WebhookType, type: :graphql do
 
   describe 'webhookCreer' do
     let(:query) { WEBHOOK_CREER_QUERY }
-    let(:variables) { { demarcheNumber: procedure.id, url: "https://example.com/hook", eventTypes: ["dossier_depose"] } }
+    let(:variables) { { demarcheNumber: procedure.id, url: "https://example.com/hook", eventTypes: ["application_submitted"] } }
 
     it 'creates a webhook and returns the secret' do
       expect(errors).to be_nil
@@ -84,13 +84,13 @@ RSpec.describe Types::WebhookType, type: :graphql do
     end
 
     context 'with an invalid url' do
-      let(:variables) { { demarcheNumber: procedure.id, url: "http://localhost/hook", eventTypes: ["dossier_depose"] } }
+      let(:variables) { { demarcheNumber: procedure.id, url: "http://localhost/hook", eventTypes: ["application_submitted"] } }
 
       it { expect(data[:webhookCreer][:errors]).to be_present }
     end
 
     context 'with a private ip url' do
-      let(:variables) { { demarcheNumber: procedure.id, url: "http://192.168.1.1/hook", eventTypes: ["dossier_depose"] } }
+      let(:variables) { { demarcheNumber: procedure.id, url: "http://192.168.1.1/hook", eventTypes: ["application_submitted"] } }
 
       it 'returns a localized validation error' do
         expect(data[:webhookCreer][:errors].sole[:message]).to include("ne doit pas pointer vers une adresse locale ou privée")
@@ -105,7 +105,7 @@ RSpec.describe Types::WebhookType, type: :graphql do
 
     context 'on a demarche of another administrateur' do
       let(:other_procedure) { create(:procedure, :new_administrateur) }
-      let(:variables) { { demarcheNumber: other_procedure.id, url: "https://example.com/hook", eventTypes: ["dossier_depose"] } }
+      let(:variables) { { demarcheNumber: other_procedure.id, url: "https://example.com/hook", eventTypes: ["application_submitted"] } }
 
       it { expect(data[:webhookCreer][:errors]).to be_present }
     end
@@ -113,21 +113,21 @@ RSpec.describe Types::WebhookType, type: :graphql do
 
   describe 'webhookModifier' do
     let(:query) { WEBHOOK_MODIFIER_QUERY }
-    let(:variables) { { id: webhook.to_typed_id, eventTypes: ["message_cree"] } }
+    let(:variables) { { id: webhook.to_typed_id, eventTypes: ["message_sent"] } }
 
     it 'updates the webhook' do
       expect(data[:webhookModifier][:errors]).to be_nil
-      expect(webhook.reload.event_types).to eq(["message_cree"])
+      expect(webhook.reload.event_types).to eq(["message_sent"])
     end
 
     context 'on a webhook of another administrateur' do
-      let(:other_webhook) { Webhook.create!(procedure: create(:procedure, :new_administrateur), url: "https://exemple.fr/hook", event_types: ["dossier_depose"]) }
-      let(:variables) { { id: other_webhook.to_typed_id, eventTypes: ["message_cree"] } }
+      let(:other_webhook) { Webhook.create!(procedure: create(:procedure, :new_administrateur), url: "https://exemple.fr/hook", event_types: ["application_submitted"]) }
+      let(:variables) { { id: other_webhook.to_typed_id, eventTypes: ["message_sent"] } }
 
       it 'hides the webhook behind a top-level error' do
         expect(errors).to be_present
         expect(data[:webhookModifier]).to be_nil
-        expect(other_webhook.reload.event_types).to eq(["dossier_depose"])
+        expect(other_webhook.reload.event_types).to eq(["application_submitted"])
       end
     end
 
@@ -151,7 +151,7 @@ RSpec.describe Types::WebhookType, type: :graphql do
     end
 
     context 'with an explicitly null label' do
-      let(:variables) { { id: webhook.to_typed_id, eventTypes: ["message_cree"], label: nil } }
+      let(:variables) { { id: webhook.to_typed_id, eventTypes: ["message_sent"], label: nil } }
 
       it 'leaves the label unchanged' do
         expect(data[:webhookModifier][:errors]).to be_nil

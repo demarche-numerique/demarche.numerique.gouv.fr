@@ -6330,23 +6330,90 @@ type WebhookDesactiverPayload {
 Types d’évènements auxquels un webhook peut être abonné
 """
 enum WebhookEventTypeEnum {
-  avis_cree
-  avis_repondu
-  correction_demandee
-  dossier_accepte
-  dossier_depose
-  dossier_en_instruction
-  dossier_label_ajoute
-  dossier_label_supprime
-  dossier_modifie
-  dossier_refuse
-  dossier_repasse_en_construction
-  dossier_repasse_en_instruction
-  dossier_restaure
-  dossier_sans_suite
-  dossier_supprime
-  groupe_instructeur_change
-  message_cree
+  """
+  Le dossier a été accepté.
+  """
+  application_approved
+
+  """
+  Une correction du dossier a été demandée.
+  """
+  application_changes_requested
+
+  """
+  Le dossier a été supprimé : l’administration ne le voit plus.
+  """
+  application_deleted
+
+  """
+  Le dossier a été classé sans suite.
+  """
+  application_dismissed
+
+  """
+  Le dossier a été refusé.
+  """
+  application_rejected
+
+  """
+  Le dossier supprimé a été restauré : l’administration le voit de nouveau.
+  """
+  application_restored
+
+  """
+  Le dossier est repassé en construction.
+  """
+  application_returned_to_submitted
+
+  """
+  Le dossier a changé de groupe instructeur après son dépôt.
+  """
+  application_review_group_changed
+
+  """
+  Le dossier est repassé en instruction : la décision a été annulée.
+  """
+  application_review_reopened
+
+  """
+  Le dossier est passé en instruction.
+  """
+  application_review_started
+
+  """
+  Le dossier a été déposé.
+  """
+  application_submitted
+
+  """
+  Des modifications du dossier en construction ont été déposées.
+  """
+  application_updated
+
+  """
+  Un label a été ajouté au dossier.
+  """
+  label_added
+
+  """
+  Un label a été retiré du dossier.
+  """
+  label_removed
+
+  """
+  Un message a été envoyé sur le dossier.
+  """
+  message_sent
+
+  """
+  Un avis a été demandé à un expert.
+  """
+  opinion_requested
+
+  """
+  Un expert a rendu son avis.
+  """
+  opinion_submitted
 }
 
 """

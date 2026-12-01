@@ -14,23 +14,23 @@ class Webhook < ApplicationRecord
   RETRY_JITTER = 0.1
 
   EVENT_TYPES = %w[
-    dossier_depose
-    dossier_en_instruction
-    dossier_accepte
-    dossier_refuse
-    dossier_sans_suite
-    dossier_repasse_en_construction
-    dossier_repasse_en_instruction
-    dossier_modifie
-    correction_demandee
-    groupe_instructeur_change
-    dossier_supprime
-    dossier_restaure
-    message_cree
-    avis_cree
-    avis_repondu
-    dossier_label_ajoute
-    dossier_label_supprime
+    application_submitted
+    application_review_started
+    application_approved
+    application_rejected
+    application_dismissed
+    application_returned_to_submitted
+    application_review_reopened
+    application_updated
+    application_changes_requested
+    application_review_group_changed
+    application_deleted
+    application_restored
+    message_sent
+    opinion_requested
+    opinion_submitted
+    label_added
+    label_removed
   ].freeze
 
   belongs_to :procedure, inverse_of: :webhooks

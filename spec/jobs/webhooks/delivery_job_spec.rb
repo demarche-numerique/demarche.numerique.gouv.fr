@@ -10,7 +10,7 @@ describe Webhooks::DeliveryJob, type: :job do
     webhook.debounce_delivery_flag.remove
   end
 
-  def create_events(count, event_type: "dossier_depose", created_at: 1.minute.ago)
+  def create_events(count, event_type: "application_submitted", created_at: 1.minute.ago)
     Array.new(count) do
       WebhookEvent.create!(procedure:, dossier_id: 1, event_type:, created_at:)
     end
@@ -43,9 +43,10 @@ describe Webhooks::DeliveryJob, type: :job do
           request.headers['Webhook-Id'] == "msg_#{webhook.id}_#{events.first.id}_#{events.last.id}" &&
           verified_with?(webhook.secret, request) &&
           !verified_with?(Webhook.generate_secret, request) &&
-          payload['demarche_number'] == procedure.id &&
+          payload['procedure_number'] == procedure.id &&
           payload['events'].map { it['sequence'] } == events.map(&:id) &&
-          payload['events'].first['type'] == 'dossier_depose'
+          payload['events'].first['type'] == 'application_submitted' &&
+          payload['events'].first['application_number'] == 1
       }
 
       webhook.reload
@@ -65,13 +66,13 @@ describe Webhooks::DeliveryJob, type: :job do
     end
 
     it 'skips events the webhook is not subscribed to, cursor included' do
-      other = create_events(1, event_type: "message_cree").first
+      other = create_events(1, event_type: "message_sent").first
 
       perform
 
       expect(webhook.reload.cursor).to eq(other.id)
       expect(WebMock).to have_requested(:post, url).with { |request|
-        JSON.parse(request.body)['events'].none? { it['type'] == 'message_cree' }
+        JSON.parse(request.body)['events'].none? { it['type'] == 'message_sent' }
       }
     end
 
@@ -377,7 +378,7 @@ describe Webhooks::DeliveryJob, type: :job do
 
     it 'stops without advancing the cursor when the subscription changes mid-run' do
       stub_request(:post, url).to_return do
-        Webhook.find(webhook.id).update!(event_types: ["dossier_depose", "message_cree"])
+        Webhook.find(webhook.id).update!(event_types: ["application_submitted", "message_sent"])
         { status: 200 }
       end
 
@@ -467,15 +468,15 @@ describe Webhooks::DeliveryJob, type: :job do
     before { stub_request(:post, url).to_return(status: 200) }
 
     it 'moves the cursor over them without recording a delivery' do
-      others = create_events(2, event_type: "message_cree")
+      others = create_events(2, event_type: "message_sent")
 
       expect { perform }.not_to change { webhook.reload.last_success_at }
       expect(webhook.cursor).to eq(others.last.id)
     end
 
     it 'stays below the safety lag' do
-      other = create_events(1, event_type: "message_cree").first
-      create_events(1, event_type: "message_cree", created_at: Time.current)
+      other = create_events(1, event_type: "message_sent").first
+      create_events(1, event_type: "message_sent", created_at: Time.current)
 
       perform
 
@@ -514,9 +515,9 @@ describe Webhooks::DeliveryJob, type: :job do
 
   describe 'event type floors' do
     it 'does not replay events recorded before the subscription to a new type' do
-      create_events(2, event_type: "message_cree")
-      webhook.update!(event_types: ["dossier_depose", "message_cree"])
-      fresh = create_events(1, event_type: "message_cree")
+      create_events(2, event_type: "message_sent")
+      webhook.update!(event_types: ["application_submitted", "message_sent"])
+      fresh = create_events(1, event_type: "message_sent")
       stub_request(:post, url).to_return(status: 200)
 
       perform

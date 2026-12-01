@@ -7,7 +7,7 @@ describe Cron::WebhooksDeliverySweeperJob, type: :job do
   subject(:perform) { described_class.perform_now }
 
   context 'with a pending event past the cursor' do
-    before { WebhookEvent.create!(procedure:, dossier_id: 1, event_type: "dossier_depose") }
+    before { WebhookEvent.create!(procedure:, dossier_id: 1, event_type: "application_submitted") }
 
     it 'enqueues a delivery' do
       webhook
@@ -62,8 +62,8 @@ describe Cron::WebhooksDeliverySweeperJob, type: :job do
   context 'with matching events only below their event type floor' do
     it 'enqueues nothing' do
       webhook
-      WebhookEvent.create!(procedure:, dossier_id: 1, event_type: "message_cree")
-      webhook.update!(event_types: ["dossier_depose", "message_cree"])
+      WebhookEvent.create!(procedure:, dossier_id: 1, event_type: "message_sent")
+      webhook.update!(event_types: ["application_submitted", "message_sent"])
 
       perform
 

@@ -24,7 +24,7 @@ module DossierCorrectableConcern
     commentaire.dossier_correction = corrections.build(commentaire:, reason:)
     commentaire.dossier_correction.save!
 
-    emit_webhook_event(:message_cree) if newly_created_commentaire
+    emit_webhook_event(:message_sent) if newly_created_commentaire
 
     create_dossier_notifications(commentaire.instructeur)
 
@@ -34,7 +34,7 @@ module DossierCorrectableConcern
       repasser_en_construction_with_pending_correction!(instructeur: commentaire.instructeur)
     end
 
-    emit_webhook_event(:correction_demandee)
+    emit_webhook_event(:application_changes_requested)
   end
 
   def may_flag_as_pending_correction?

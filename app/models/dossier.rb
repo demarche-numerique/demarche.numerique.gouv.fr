@@ -812,7 +812,7 @@ class Dossier < ApplicationRecord
 
   def add_label(label)
     dossier_label = dossier_labels.find_or_create_by(label:)
-    emit_webhook_event(:dossier_label_ajoute) if dossier_label.previously_new_record?
+    emit_webhook_event(:label_added) if dossier_label.previously_new_record?
     dossier_label
   end
 
@@ -821,7 +821,7 @@ class Dossier < ApplicationRecord
     return if dossier_label.nil?
 
     dossier_label.destroy
-    emit_webhook_event(:dossier_label_supprime) if dossier_label.destroyed?
+    emit_webhook_event(:label_removed) if dossier_label.destroyed?
     dossier_label
   end
 
@@ -847,7 +847,7 @@ class Dossier < ApplicationRecord
       end
 
       if previous_groupe_instructeur.present? && previous_groupe_instructeur != groupe_instructeur
-        emit_webhook_event(:groupe_instructeur_change)
+        emit_webhook_event(:application_review_group_changed)
       end
     end
   end
@@ -1036,7 +1036,7 @@ class Dossier < ApplicationRecord
 
     # a removed démarche emits nothing
     if hidden_from_administration && reason != :procedure_removed
-      emit_webhook_event(:dossier_supprime)
+      emit_webhook_event(:application_deleted)
     end
 
     if en_construction? && !hidden_by_administration?
@@ -1075,7 +1075,7 @@ class Dossier < ApplicationRecord
 
       # recorded at this commit, before the passage en instruction below
       if !was_visible_by_administration && !restored_from_procedure_removal && Dossier.visible_by_administration.exists?(id)
-        emit_webhook_event(:dossier_restaure)
+        emit_webhook_event(:application_restored)
       end
     end
 
