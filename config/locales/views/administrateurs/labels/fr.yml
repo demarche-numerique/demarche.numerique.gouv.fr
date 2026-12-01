@@ -26,6 +26,7 @@ fr:
         back_to_labels: Liste des labels
         heading_html: Personnaliser l’ordre des %{count} labels
         description: "Déplacez les labels dans la liste pour définir leur ordre d’affichage pour les instructeurs :"
+        moved: Déplacé à la position %{position} sur %{total}
         cancel: Annuler
         submit: Valider
       delete_labels:
