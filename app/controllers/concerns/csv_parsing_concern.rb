@@ -27,6 +27,7 @@ module CsvParsingConcern
 
   def parse_csv(file, strings_as_keys: true, keep_original_headers: false, convert_values_to_numeric: false)
     raw_content = file.read
+    return [] if raw_content.empty?
 
     utf8_content = ensure_utf8(raw_content)
 
@@ -45,7 +46,7 @@ module CsvParsingConcern
           # certain heap states. Use the pure-Ruby parser to avoid the native crash.
           acceleration: false
         )
-      rescue *[CSV::MalformedCSVError, SmarterCSV::NoColSepDetected, ArgumentError]
+      rescue *[CSV::MalformedCSVError, SmarterCSV::NoColSepDetected, SmarterCSV::EmptyFileError, ArgumentError]
         []
       end
     end

@@ -593,6 +593,20 @@ describe Administrateurs::TypesDeChampController, type: :controller do
         end
       end
 
+      context 'when the csv file is empty or its first line is blank' do
+        before { subject }
+
+        %w[modele-import-referentiel-empty.csv modele-import-referentiel-blank-first-line.csv].each do |fixture|
+          context fixture do
+            let(:referentiel_file) { fixture_file_upload("spec/fixtures/files/#{fixture}", 'text/csv') }
+
+            it 'rejects the file' do
+              expect(flash.alert).to eq("Importation impossible : le fichier est vide ou mal interprété")
+            end
+          end
+        end
+      end
+
       context 'when the csv file is iso-8859 format, with CRLF line terminators and special characters (even in header)' do
         let(:referentiel_file) { fixture_file_upload('spec/fixtures/files/modele-import-referentiel-iso-8859-crlf-special-characters.csv', 'text/csv') }
         it 'works' do
