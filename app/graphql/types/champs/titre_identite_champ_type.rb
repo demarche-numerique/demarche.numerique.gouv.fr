@@ -13,7 +13,7 @@ module Types::Champs
       description "Mode de transmission d’un titre d’identité."
 
       value(FRANCE_CONNECT, "FranceConnect (n’est plus utilisé).")
-      value(PIECE_JUSTIFICATIVE, "Pièce justificative")
+      value(PIECE_JUSTIFICATIVE, "Pièce justificative.")
     end
 
     field :grant_type, TitreIdentiteGrantTypeType, "Mode de transmission du titre d’identité : toujours `piece_justificative`.", null: false

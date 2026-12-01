@@ -5,8 +5,8 @@ module Types::Champs::Descriptor
     description "Description d’un champ « Explication ». Sa valeur se lit dans un `ExplicationChamp`."
     implements Types::ChampDescriptorType
 
-    field :collapsible_explanation_enabled, Boolean, "Le texte complémentaire est-il replié par défaut ?", null: true
-    field :collapsible_explanation_text, String, "Texte complémentaire, affiché replié sous l’explication.", null: true
+    field :collapsible_explanation_enabled, Boolean, "Un texte complémentaire repliable est-il affiché sous l’explication ?", null: true
+    field :collapsible_explanation_text, String, "Texte complémentaire repliable, affiché sous l’explication.", null: true
 
     def collapsible_explanation_enabled
       object.collapsible_explanation_enabled?
