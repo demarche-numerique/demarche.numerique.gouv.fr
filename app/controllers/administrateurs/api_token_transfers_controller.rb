@@ -2,7 +2,7 @@
 
 module Administrateurs
   class APITokenTransfersController < AdministrateurController
-    before_action :set_owned_api_token, only: [:new, :create]
+    before_action :set_owned_api_token, only: [:new, :create, :destroy]
     before_action :ensure_transferable, only: [:new, :create]
 
     def new
@@ -18,6 +18,14 @@ module Administrateurs
         set_recipients
         @recipient_error = t('.choose_a_recipient')
         render :new, status: :unprocessable_content
+      end
+    end
+
+    def destroy
+      if @api_token.cancel_transfer!(by: current_administrateur)
+        redirect_to edit_admin_api_token_path(@api_token), notice: t('.cancelled')
+      else
+        redirect_no_longer_pending
       end
     end
 
@@ -37,6 +45,10 @@ module Administrateurs
       missing_procedures = @api_token.missing_procedures_by_co_administrator
       @eligible_administrators = missing_procedures.filter { |_, missing| missing.empty? }.keys
       @ineligible_administrators = missing_procedures.reject { |_, missing| missing.empty? }
+    end
+
+    def redirect_no_longer_pending
+      redirect_to profil_path, alert: t('administrateurs.api_token_transfers.no_longer_pending')
     end
   end
 end

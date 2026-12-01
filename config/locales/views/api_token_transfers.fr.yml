@@ -2,6 +2,7 @@
 fr:
   administrateurs:
     api_token_transfers:
+      no_longer_pending: Cette proposition n’est plus en cours.
       not_transferable: Ce jeton ne peut pas être transmis.
       new:
         title: Transmettre le jeton « %{name} »
@@ -29,3 +30,5 @@ fr:
       create:
         proposed: Proposition envoyée à %{email}.
         choose_a_recipient: Choisissez un administrateur qui administre toutes les démarches du jeton.
+      destroy:
+        cancelled: La proposition de transmission est annulée.

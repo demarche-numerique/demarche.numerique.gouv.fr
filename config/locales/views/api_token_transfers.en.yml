@@ -2,6 +2,7 @@
 en:
   administrateurs:
     api_token_transfers:
+      no_longer_pending: This proposal is no longer pending.
       not_transferable: This token cannot be handed over.
       new:
         title: Hand over the token ‘%{name}’
@@ -29,3 +30,5 @@ en:
       create:
         proposed: Proposal sent to %{email}.
         choose_a_recipient: Choose an administrator who administers all the procedures of the token.
+      destroy:
+        cancelled: The hand-over proposal is cancelled.

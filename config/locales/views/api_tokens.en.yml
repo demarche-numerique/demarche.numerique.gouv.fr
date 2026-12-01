@@ -56,6 +56,7 @@ en:
         remove_followed_procedure_confirm: Remove ‘%{libelle}’ from this token? Its future clones will no longer enter it either.
         transfer_title: Hand-over
         transfer_proposed: Hand-over proposed to %{email}. The token stays yours until it is accepted.
+        cancel_transfer: Cancel the hand-over
         transfer_hint: A co-administrator of every procedure of this token can take it over, with the same secret.
         transfer: Hand this token over
       update:
