@@ -5,7 +5,8 @@
 # The editor lists every block flat (the form, the annotations, what a
 # repetition holds), a header section being a title among its siblings. An
 # edit is made on the tree flattened that way, which is then folded again by
-# the declared levels of the header sections (TypeDeChampTree::Flat).
+# the levels the header sections have in the tree before the edit, or the one
+# the edit gives (TypeDeChampTree::Flat).
 #
 # FIXME: the edits are to be the ones of a tree of sections (#14009).
 module RevisionEditConcern
@@ -28,8 +29,10 @@ module RevisionEditConcern
     end
 
     # saved under the lock: a publication purges the types de champ no tree holds
-    added = edit_flat_type_de_champ_tree do |flat|
+    added = edit_flat_type_de_champ_tree do |flat, levels|
       next [false, flat] if !type_de_champ.save
+
+      levels[type_de_champ.id] = type_de_champ.header_section_level_value if type_de_champ.header_section?
 
       node = TypeDeChampNode.new(stable_id: type_de_champ.stable_id, type_de_champ_id: type_de_champ.id)
       parent = parent_stable_id.presence&.to_i || (type_de_champ.private? ? :private : :public)
@@ -81,7 +84,7 @@ module RevisionEditConcern
   # A repetition holding champs keeps its type: the fold would leave them out
   # of the draft for good. Read under the lock, and answered as a failed save.
   def update_type_de_champ(type_de_champ, params)
-    edit_type_de_champs do
+    edit_type_de_champs do |levels|
       type_de_champ.assign_attributes(params)
 
       if type_de_champ.type_champ_changed?(from: TypeDeChamp.type_champs.fetch(:repetition)) && holds_type_de_champs?(type_de_champ.stable_id)
@@ -89,7 +92,9 @@ module RevisionEditConcern
         next false
       end
 
-      type_de_champ.save
+      saved = type_de_champ.save
+      levels[type_de_champ.id] = type_de_champ.header_section_level_value if saved && type_de_champ.header_section? && params.key?(:header_section_level)
+      saved
     end
   end
 
@@ -203,7 +208,7 @@ module RevisionEditConcern
   # The tree is folded again whatever the edit: the type (header section,
   # repetition) and the header section level shape it as much as the order.
   def edit_type_de_champs
-    edit_flat_type_de_champ_tree { |flat| [yield, flat] }
+    edit_flat_type_de_champ_tree { |flat, levels| [yield(levels), flat] }
   end
 
   private
@@ -214,7 +219,8 @@ module RevisionEditConcern
     raise ActiveRecord::RecordNotFound, "the revision is published: its types de champ are no longer edited" if published_at?
   end
 
-  # The block is given the tree flattened and answers what the edit returns,
+  # The block is given the tree flattened and the levels of its header sections
+  # by type de champ id, which it may change. It answers what the edit returns,
   # along with the flat tree as the edit leaves it.
   #
   # Flattened before the edit: what a repetition held is only left out by the
@@ -231,8 +237,13 @@ module RevisionEditConcern
       with_lock(TYPE_DE_CHAMP_TREE_LOCK) do
         refuse_published_revision
 
-        answer, flat = yield type_de_champ_tree.flatten(repetitions: type_de_champ_kinds(type_de_champ_tree).fetch(:repetitions))
-        tree = flat.fold(**type_de_champ_kinds(flat))
+        kinds = type_de_champ_kinds(type_de_champ_tree)
+        levels = header_section_levels(type_de_champ_tree, **kinds)
+        answer, flat = yield type_de_champ_tree.flatten(repetitions: kinds[:repetitions]), levels
+
+        # a type de champ becoming a header section is at level 1
+        kinds = type_de_champ_kinds(flat)
+        tree = flat.fold(repetitions: kinds[:repetitions], levels: kinds[:header_sections].index_with { levels.fetch(it, 1) })
         update_columns(type_de_champ_tree: tree) if tree != type_de_champ_tree
 
         answer
@@ -250,13 +261,20 @@ module RevisionEditConcern
   def type_de_champ_kinds(tree)
     kinds = TypeDeChamp
       .where(id: tree.type_de_champ_ids, type_champ: [TypeDeChamp.type_champs.fetch(:header_section), TypeDeChamp.type_champs.fetch(:repetition)])
-      .pluck(:id, :type_champ, Arel.sql("options->>'header_section_level'"))
-    repetitions, header_sections = kinds.partition { |_, type_champ, _| type_champ == TypeDeChamp.type_champs.fetch(:repetition) }
+      .pluck(:id, :type_champ)
+    repetitions, header_sections = kinds.partition { |_, type_champ| type_champ == TypeDeChamp.type_champs.fetch(:repetition) }
 
-    {
-      repetitions: repetitions.to_set(&:first),
-      levels: header_sections.to_h { |id, _, level| [id, level.presence&.to_i || 1] },
-    }
+    { repetitions: repetitions.to_set(&:first), header_sections: header_sections.to_set(&:first) }
+  end
+
+  # its depth among the header sections of its block, by type de champ id
+  def header_section_levels(tree, repetitions:, header_sections:)
+    tree.nodes_with_ancestors.each_with_object({}) do |(node, ancestors), levels|
+      next if !header_sections.include?(node.type_de_champ_id)
+
+      in_block = ancestors.reverse.take_while { !repetitions.include?(it.type_de_champ_id) }
+      levels[node.type_de_champ_id] = in_block.count { header_sections.include?(it.type_de_champ_id) } + 1
+    end
   end
 
   # what holds the type de champ in the flat tree (a root or its repetition),

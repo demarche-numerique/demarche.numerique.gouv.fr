@@ -67,6 +67,19 @@ describe ProcedureRevision do
         expect(stored_libelles).to eq([['a'], ['b', ['r', ['r1']]]])
       end
 
+      context 'with a header section stored at a level the tree does not give it' do
+        # x is stored at level 3, and sits at level 2 under a
+        let(:procedure) { create(:procedure, public_type_de_champs: [{ type: :header_section, libelle: 'a' }, { type: :header_section, libelle: 'x', level: 3 }, { type: :header_section, libelle: 'b', level: 2 }]) }
+
+        it 'moves it by its level in the tree' do
+          _, x, b = draft.public_root_type_de_champs
+          expect(stored_libelles).to eq([['a', ['x'], ['b']]])
+
+          draft.move_type_de_champ_after(x.stable_id, b.stable_id)
+          expect(stored_libelles).to eq([['a', ['b'], ['x']]])
+        end
+      end
+
       it 'names the copy of a type de champ edited after a publication' do
         procedure.publish!(procedure.administrateurs.first)
         draft = procedure.reload.draft_revision
