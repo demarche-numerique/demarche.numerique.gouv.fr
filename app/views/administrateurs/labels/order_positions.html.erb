@@ -8,44 +8,61 @@
 
   <p><%= t('.description') %></p>
 
-  <fr-container data-controller="move-cards-position">
+  <fr-container
+    data-controller="move-cards-position"
+    data-move-cards-position-moved-message-value="<%= t('.moved') %>"
+  >
     <%= form_tag update_order_positions_admin_procedure_labels_path, method: :patch, id: 'order-admin-procedure-labels-form' do %>
-      <% @labels.each do |label| %>
-        <div class="fr-card fr-mb-1w fr-py-1w fr-px-2w">
-          <div class="flex align-center">
-            <button
-              class="
-                fr-btn fr-btn--sm fr-icon-arrow-up-line fr-btn--secondary
-                fr-col-1
-              "
-              title="<%= t('shared.order_positions.move_up') %>"
-              data-action="move-cards-position#moveUp"
-            >
-              <span class="fr-sr-only">
-                <%= t('shared.order_positions.move_up') %>
+      <ol class="fr-raw-list">
+        <% @labels.each do |label| %>
+          <li class="fr-card fr-mb-1w fr-py-1w fr-px-2w">
+            <div class="flex align-center">
+              <span
+                id="label-<%= label.id %>-name"
+                data-move-cards-position-target="libelle"
+              >
+                <%= tag_label(label.name, label.color) %>
               </span>
-            </button>
 
-            <button
-              class="
-                fr-btn fr-btn--sm fr-icon-arrow-down-line fr-btn--secondary
-                fr-col-1 fr-ml-2w fr-mr-4w
-              "
-              title="<%= t('shared.order_positions.move_down') %>"
-              data-action="move-cards-position#moveDown"
-            >
-              <span class="fr-sr-only">
-                <%= t('shared.order_positions.move_down') %>
+              <span class="order-first flex fr-mr-4w">
+                <button
+                  class="fr-btn fr-btn--sm fr-icon-arrow-up-line fr-btn--secondary"
+                  title="<%= t('shared.order_positions.move_up') %>"
+                  aria-labelledby="label-<%= label.id %>-move-up label-<%= label.id %>-name"
+                  data-action="move-cards-position#moveUp"
+                >
+                  <span id="label-<%= label.id %>-move-up" class="fr-sr-only">
+                    <%= t('shared.order_positions.move_up') %>
+                  </span>
+                </button>
+
+                <button
+                  class="
+                    fr-btn fr-btn--sm fr-icon-arrow-down-line
+                    fr-btn--secondary fr-ml-2w
+                  "
+                  title="<%= t('shared.order_positions.move_down') %>"
+                  aria-labelledby="label-<%= label.id %>-move-down label-<%= label.id %>-name"
+                  data-action="move-cards-position#moveDown"
+                >
+                  <span id="label-<%= label.id %>-move-down" class="fr-sr-only">
+                    <%= t('shared.order_positions.move_down') %>
+                  </span>
+                </button>
               </span>
-            </button>
+            </div>
 
-            <%= tag_label(label.name, label.color) %>
-          </div>
-
-          <%= hidden_field_tag "ordered_label_ids[]", label.id %>
-        </div>
-      <% end %>
+            <%= hidden_field_tag "ordered_label_ids[]", label.id %>
+          </li>
+        <% end %>
+      </ol>
     <% end %>
+
+    <p
+      class="fr-sr-only"
+      role="status"
+      data-move-cards-position-target="status"
+    ></p>
   </fr-container>
 </div>
 
