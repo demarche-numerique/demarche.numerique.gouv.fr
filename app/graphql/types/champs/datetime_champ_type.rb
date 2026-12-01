@@ -2,7 +2,7 @@
 
 module Types::Champs
   class DatetimeChampType < Types::BaseObject
-    description "Champ « Date et heure »."
+    description "Champ « #{Types::TypeDeChampLabel[:datetime]} »."
     implements Types::ChampType
 
     field :datetime, GraphQL::Types::ISO8601DateTime, "Date et heure saisies (ISO 8601).", null: true

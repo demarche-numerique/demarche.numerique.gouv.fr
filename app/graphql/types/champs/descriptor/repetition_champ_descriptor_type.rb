@@ -2,7 +2,7 @@
 
 module Types::Champs::Descriptor
   class RepetitionChampDescriptorType < Types::BaseObject
-    description "Description d’un champ « Bloc répétable ». Sa valeur se lit dans un `RepetitionChamp`."
+    description "Description d’un champ « #{Types::TypeDeChampLabel[:repetition]} ». Sa valeur se lit dans un `RepetitionChamp`."
     implements Types::ChampDescriptorType
 
     field :champ_descriptors, [Types::ChampDescriptorType], "Description des champs d’un bloc répétable.", null: true, method: :flat_children

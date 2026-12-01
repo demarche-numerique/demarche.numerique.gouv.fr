@@ -2,7 +2,7 @@
 
 module Types::Champs
   class DateChampType < Types::BaseObject
-    description "Champ « Date »."
+    description "Champ « #{Types::TypeDeChampLabel[:date]} »."
     implements Types::ChampType
 
     field :value, GraphQL::Types::ISO8601DateTime, "Date saisie, au format date et heure (ISO 8601).", null: true, deprecation_reason: "Utilisez le champ `date` à la place."

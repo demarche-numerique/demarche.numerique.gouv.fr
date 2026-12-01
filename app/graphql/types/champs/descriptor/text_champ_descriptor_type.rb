@@ -2,7 +2,7 @@
 
 module Types::Champs::Descriptor
   class TextChampDescriptorType < Types::BaseObject
-    description "Description d’un champ « Texte court ». Sa valeur se lit dans un `TextChamp`."
+    description "Description d’un champ « #{Types::TypeDeChampLabel[:text]} ». Sa valeur se lit dans un `TextChamp`."
     implements Types::ChampDescriptorType
   end
 end

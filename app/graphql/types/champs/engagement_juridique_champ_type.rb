@@ -2,7 +2,7 @@
 
 module Types::Champs
   class EngagementJuridiqueChampType < Types::BaseObject
-    description "Champ « Engagement juridique » (numéro d’engagement juridique Chorus)."
+    description "Champ « #{Types::TypeDeChampLabel[:engagement_juridique]} » (numéro d’engagement juridique Chorus)."
     implements Types::ChampType
 
     class EngagementJuridiqueType < Types::BaseObject

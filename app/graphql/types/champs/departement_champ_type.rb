@@ -2,7 +2,7 @@
 
 module Types::Champs
   class DepartementChampType < Types::BaseObject
-    description "Champ « Département »."
+    description "Champ « #{Types::TypeDeChampLabel[:departements]} »."
     implements Types::ChampType
 
     class DepartementType < Types::BaseObject

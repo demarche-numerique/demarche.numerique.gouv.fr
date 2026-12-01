@@ -2,7 +2,7 @@
 
 module Types::Champs::Descriptor
   class CarteChampDescriptorType < Types::BaseObject
-    description "Description d’un champ « Carte ». Sa valeur se lit dans un `CarteChamp`."
+    description "Description d’un champ « #{Types::TypeDeChampLabel[:carte]} ». Sa valeur se lit dans un `CarteChamp`."
     implements Types::ChampDescriptorType
   end
 end

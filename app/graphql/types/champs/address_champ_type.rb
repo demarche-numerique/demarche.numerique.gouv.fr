@@ -2,7 +2,7 @@
 
 module Types::Champs
   class AddressChampType < Types::BaseObject
-    description "Champ « Adresse »."
+    description "Champ « #{Types::TypeDeChampLabel[:address]} »."
     implements Types::ChampType
 
     field :address, Types::AddressType, "Adresse structurée. Nulle si l’adresse saisie est incomplète (voie ou commune manquante).", null: true
