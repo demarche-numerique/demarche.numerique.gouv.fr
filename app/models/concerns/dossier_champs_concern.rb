@@ -91,11 +91,14 @@ module DossierChampsConcern
   end
 
   def champs_for_prefill(stable_ids)
-    revision
+    repetitions, type_de_champs = revision
       .type_de_champs
       .filter { _1.stable_id.in?(stable_ids) }
       .reject(&:in_repetition?)
-      .map { _1.repetition? ? project_champ(_1) : champ_for_update(_1, updated_by: nil) }
+      .partition(&:repetition?)
+
+    # repetitions first: each champ_for_update resets the layout they are read from
+    repetitions.map { champ(it.public_id(nil)) } + type_de_champs.map { champ_for_update(it, updated_by: nil) }
   end
 
   def champ_value_for_tag(type_de_champ, path = :value)
