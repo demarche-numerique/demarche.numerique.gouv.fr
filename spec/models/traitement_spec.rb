@@ -13,7 +13,7 @@ RSpec.describe Traitement do
 
   def repetition_row_id
     type_de_champ = dossier.find_type_de_champ_by_stable_id(993)
-    dossier.project_champ(type_de_champ).row_ids.first
+    dossier.champ(type_de_champ.public_id(nil)).row_ids.first
   end
 
   def submit_usager_correction(&block)
