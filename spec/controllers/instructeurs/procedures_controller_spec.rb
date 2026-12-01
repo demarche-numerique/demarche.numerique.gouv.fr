@@ -42,6 +42,21 @@ describe Instructeurs::ProceduresController, type: :controller do
     end
   end
 
+  describe "#update_order_positions" do
+    let(:instructeur) { instructeurs.default }
+    let(:procedure) { procedures.individual }
+
+    before do
+      instructeur.user.update!(locale: 'en')
+      sign_in(instructeur.user)
+      patch :update_order_positions, params: { ordered_procedure_ids: [procedure.id] }
+    end
+
+    it "flashes the notice in the instructeur locale" do
+      expect(flash.notice).to eq("The order of procedures has been updated.")
+    end
+  end
+
   describe "#index" do
     let(:instructeur) { create(:instructeur) }
     subject { get :index }

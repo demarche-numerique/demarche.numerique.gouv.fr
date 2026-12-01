@@ -186,6 +186,12 @@ describe Administrateurs::LabelsController, type: :controller do
         expect(label_a.reload.position).to eq(1)
         expect(label_b.reload.position).to eq(0)
       end
+
+      it 'flashes the notice in the admin locale' do
+        admin.user.update!(locale: 'en')
+        subject
+        expect(flash.notice).to eq('The order of labels has been updated.')
+      end
     end
 
     context 'when ordered_label_ids reference labels of another procedure' do
