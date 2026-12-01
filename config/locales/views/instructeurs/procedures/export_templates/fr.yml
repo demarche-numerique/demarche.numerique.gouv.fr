@@ -1,6 +1,7 @@
 fr:
   instructeurs:
     export_templates:
+      team_denied: Vous n’avez pas le droit de créer un modèle d’export pour ce groupe
       new:
         title: Nouveau modèle d’export
       edit:

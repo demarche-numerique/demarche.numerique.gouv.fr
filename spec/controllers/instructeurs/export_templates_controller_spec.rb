@@ -3,7 +3,7 @@
 describe Instructeurs::ExportTemplatesController, type: :controller do
   before { sign_in(instructeur.user) }
 
-  let_it_be(:instructeur) { create(:instructeur) }
+  let_it_be(:instructeur, reload: true) { create(:instructeur) }
   let_it_be(:procedure) do
     create(
       :procedure, instructeurs: [instructeur],
@@ -128,7 +128,16 @@ describe Instructeurs::ExportTemplatesController, type: :controller do
 
       it 'display error notification' do
         expect { subject }.not_to change(ExportTemplate, :count)
-        expect(flash.alert).to be_present
+        expect(flash.alert).to eq("Vous n’avez pas le droit de créer un modèle d’export pour ce groupe")
+      end
+
+      context 'when the instructeur uses the english interface' do
+        before { instructeur.user.update!(locale: 'en') }
+
+        it 'translates the error notification' do
+          subject
+          expect(flash.alert).to eq("You are not allowed to create an export template for this team")
+        end
       end
     end
 

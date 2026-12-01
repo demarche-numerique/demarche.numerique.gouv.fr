@@ -1,6 +1,7 @@
 fr:
   instructeurs:
     groupe_instructeurs:
+      manage_denied: Vous n’avez pas le droit de gérer les instructeurs de cette démarche
       index:
         title: Instructeurs
         heading: Gestion des instructeurs

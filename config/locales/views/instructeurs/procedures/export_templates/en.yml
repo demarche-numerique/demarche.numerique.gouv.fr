@@ -1,0 +1,8 @@
+en:
+  instructeurs:
+    export_templates:
+      team_denied: You are not allowed to create an export template for this team
+      new:
+        title: New export template
+      edit:
+        title: Export template

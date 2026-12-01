@@ -1,6 +1,7 @@
 en:
   instructeurs:
     groupe_instructeurs:
+      manage_denied: You are not allowed to manage the reviewers of this procedure
       index:
         title: Reviewers
         heading: Reviewer management

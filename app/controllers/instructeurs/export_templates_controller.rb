@@ -106,7 +106,7 @@ module Instructeurs
     def ensure_legitimate_groupe_instructeur
       return if export_template_params[:groupe_instructeur_id].in?(@groupe_instructeurs.map { _1.id.to_s })
 
-      redirect_to [:export_templates, :instructeur, @procedure], alert: 'Vous n’avez pas le droit de créer un modèle d’export pour ce groupe'
+      redirect_to [:export_templates, :instructeur, @procedure], alert: t('instructeurs.export_templates.team_denied')
     end
   end
 end
