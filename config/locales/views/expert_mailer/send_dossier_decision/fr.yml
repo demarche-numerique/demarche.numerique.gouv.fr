@@ -2,3 +2,7 @@ fr:
   expert_mailer:
     send_dossier_decision:
       subject: "Dossier n° %{dossier_id} a été %{decision} - %{libelle}"
+      decision_made_html: Une décision a été rendue sur le dossier n° <strong>%{dossier_id}</strong> et ce dossier a préalablement reçu votre avis.
+      decision_html: Le dossier a été <strong>%{decision}</strong>.
+      more_information: "Pour plus d’informations, cliquez sur le lien ci-dessous :"
+      see_dossier: Voir le dossier

@@ -1,24 +1,13 @@
-<p>
-  Bonjour,
-</p>
+<p><%= t(:hello, scope: [:views, :shared, :greetings]) %></p>
+
+<p><%= t('.decision_made_html', dossier_id: @dossier.id) %></p>
+
+<p><%= t('.decision_html', decision: @decision) %></p>
+
+<p><%= t('.more_information') %></p>
 
 <p>
-  Une décision a été rendue sur le dossier n°
-  <strong><%= @dossier.id %></strong>
-  et ce dossier a préalablement reçu votre avis.
-</p>
-
-<p>
-  Le dossier a été
-  <strong><%= @decision %></strong>.
-</p>
-
-<p>
-  Pour plus d’informations, cliquez sur le lien ci-dessous :
-</p>
-
-<p>
-  <%= dsfr_button("Voir le dossier", expert_avis_url(@dossier.procedure, @avis), :primary) %>
+  <%= dsfr_button(t('.see_dossier'), expert_avis_url(@dossier.procedure, @avis), :primary) %>
 </p>
 
 <%= render partial: "layouts/mailers/signature" %>
