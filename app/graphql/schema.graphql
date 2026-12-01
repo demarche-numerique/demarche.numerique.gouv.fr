@@ -111,79 +111,82 @@ type ARSChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Adresse structurée, au format de la Base adresse nationale.
+"""
 type Address {
   """
-  code INSEE de la commune
+  Code INSEE de la commune.
   """
   cityCode: String!
 
   """
-  nom de la commune
+  Nom de la commune.
   """
   cityName: String!
 
   """
-  code ISO du pays
+  Code ISO 3166-1 alpha-2 du pays.
   """
   countryCode: String
 
   """
-  nom du pays
+  Nom du pays.
   """
   countryName: String
 
   """
-  n° de département
+  Code du département.
   """
   departmentCode: String
 
   """
-  nom de département
+  Nom du département.
   """
   departmentName: String
 
   """
-  coordonnées géographique
+  Coordonnées géographiques (GeoJSON).
   """
   geometry: GeoJSON
 
   """
-  libellé complet de l’adresse
+  Libellé complet de l’adresse.
   """
   label: String!
 
   """
-  code postal
+  Code postal.
   """
   postalCode: String!
 
   """
-  n° de région
+  Code INSEE de la région.
   """
   regionCode: String
 
   """
-  nom de région
+  Nom de la région.
   """
   regionName: String
 
   """
-  numéro éventuel et nom de voie ou lieu dit
+  Numéro éventuel et nom de voie ou lieu-dit.
   """
   streetAddress: String
 
   """
-  nom de voie ou lieu dit
+  Nom de voie ou lieu-dit.
   """
   streetName: String
 
   """
-  numéro avec indice de répétition éventuel (bis, ter, A, B)
+  Numéro, avec son indice de répétition éventuel (bis, ter, A, B).
   """
   streetNumber: String
 
   """
-  type de résultat trouvé
+  Précision de l’adresse trouvée.
   """
   type: AddressType!
 }
@@ -289,24 +292,27 @@ type AddressChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Précision de l’adresse trouvée.
+"""
 enum AddressType {
   """
-  numéro « à la plaque »
+  Numéro « à la plaque ».
   """
   housenumber
 
   """
-  lieu-dit
+  Lieu-dit.
   """
   locality
 
   """
-  numéro « à la commune »
+  Position « à la commune ».
   """
   municipality
 
   """
-  position « à la voie », placé approximativement au centre de celle-ci
+  Position « à la voie », placée approximativement au centre de celle-ci.
   """
   street
 }
@@ -473,12 +479,38 @@ type AnnuaireEducationChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Association inscrite au Répertoire national des associations.
+"""
 type Association {
+  """
+  Date de création de l’association.
+  """
   dateCreation: ISO8601Date
+
+  """
+  Date de déclaration de l’association en préfecture.
+  """
   dateDeclaration: ISO8601Date
+
+  """
+  Date de publication de la déclaration au Journal officiel.
+  """
   datePublication: ISO8601Date
+
+  """
+  Objet de l’association.
+  """
   objet: String
+
+  """
+  Numéro RNA de l’association.
+  """
   rna: String!
+
+  """
+  Nom de l’association.
+  """
   titre: String!
 }
 
@@ -1149,7 +1181,7 @@ enum ConnectionUsager {
 }
 
 """
-GeoJSON coordinates
+Coordonnées GeoJSON : tableaux imbriqués de longitudes et latitudes, selon le type de géométrie.
 """
 scalar Coordinates
 
@@ -4315,8 +4347,18 @@ type DropDownListChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Effectif sur une période.
+"""
 type Effectif {
+  """
+  Nombre de salariés.
+  """
   nb: Float!
+
+  """
+  Période : `MM/AAAA` pour un effectif mensuel, `AAAA` pour un effectif annuel.
+  """
   periode: String!
 }
 
@@ -4462,48 +4504,117 @@ type EngagementJuridiqueChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Entreprise dont relève l’établissement.
+"""
 type Entreprise {
+  """
+  Attestation de régularité fiscale (DGFiP), si la démarche la récupère.
+  """
   attestationFiscaleAttachment: File
+
+  """
+  Attestation de vigilance (URSSAF), si la démarche la récupère.
+  """
   attestationSocialeAttachment: File
 
   """
-  capital social de l’entreprise. -1 si inconnu.
+  Capital social de l’entreprise. Vaut -1 s’il est inconnu.
   """
   capitalSocial: BigInt
+
+  """
+  Code INSEE de la tranche d’effectif de l’entreprise.
+  """
   codeEffectifEntreprise: String
+
+  """
+  Date de création de l’entreprise.
+  """
   dateCreation: ISO8601Date
 
   """
-  effectif moyen d’une année
+  Effectif moyen sur une année.
   """
   effectifAnnuel: Effectif
 
   """
-  effectif pour un mois donné
+  Effectif pour un mois donné.
   """
   effectifMensuel: Effectif
+
+  """
+  Enseigne de l’établissement.
+  """
   enseigne: String
+
+  """
+  État administratif de l’entreprise.
+  """
   etatAdministratif: EntrepriseEtatAdministratif
+
+  """
+  Libellé de la forme juridique.
+  """
   formeJuridique: String
+
+  """
+  Code de la forme juridique (catégorie juridique de l’INSEE).
+  """
   formeJuridiqueCode: String
+
+  """
+  Adresse de l’établissement, sur une ligne.
+  """
   inlineAdresse: String!
+
+  """
+  Nom de l’entrepreneur, pour une entreprise individuelle.
+  """
   nom: String
+
+  """
+  Nom commercial. Vide s’il est inconnu.
+  """
   nomCommercial: String!
+
+  """
+  Numéro de TVA intracommunautaire.
+  """
   numeroTvaIntracommunautaire: String
+
+  """
+  Prénom de l’entrepreneur, pour une entreprise individuelle.
+  """
   prenom: String
+
+  """
+  Raison sociale. Vide si elle est inconnue.
+  """
   raisonSociale: String!
+
+  """
+  Numéro SIREN de l’entreprise.
+  """
   siren: String!
+
+  """
+  Numéro SIRET du siège social.
+  """
   siretSiegeSocial: String!
 }
 
+"""
+État administratif d’une entreprise.
+"""
 enum EntrepriseEtatAdministratif {
   """
-  L’entreprise est en activité
+  L’entreprise est en activité.
   """
   Actif
 
   """
-  L’entreprise a cessé son activité
+  L’entreprise a cessé son activité.
   """
   Ferme
 }
@@ -4939,8 +5050,18 @@ enum GeoAreaSource {
   selection_utilisateur
 }
 
+"""
+Géométrie GeoJSON.
+"""
 type GeoJSON {
+  """
+  Coordonnées de la géométrie.
+  """
   coordinates: Coordinates!
+
+  """
+  Type de géométrie GeoJSON (`Point`, `LineString`, `Polygon`…).
+  """
   type: String!
 }
 
@@ -4969,17 +5090,43 @@ type GeoJSONColumn implements Column {
   value: [GeoJSONFeature!]!
 }
 
+"""
+Zone géographique au format GeoJSON (Feature).
+"""
 type GeoJSONFeature {
+  """
+  Géométrie de la zone.
+  """
   geometry: GeoJSONGeometry!
+
+  """
+  Propriétés de la zone.
+  """
   properties: GeoJSONFeatureProperties!
 }
 
+"""
+Propriétés d’une zone GeoJSON.
+"""
 type GeoJSONFeatureProperties {
+  """
+  Description de la zone, saisie par l’usager le cas échéant.
+  """
   description: String
 }
 
+"""
+Géométrie GeoJSON d’une zone.
+"""
 type GeoJSONGeometry {
+  """
+  Coordonnées de la géométrie.
+  """
   coordinates: Coordinates!
+
+  """
+  Type de géométrie GeoJSON (`Point`, `LineString`, `Polygon`…).
+  """
   type: String!
 }
 
@@ -6435,10 +6582,17 @@ type PageInfo {
   startCursor: String
 }
 
+"""
+Parcelle cadastrale sélectionnée sur la carte.
+"""
 type ParcelleCadastrale implements GeoArea {
   codeArr: String! @deprecated(reason: "Utilisez le champ `prefixe` à la place.")
   codeCom: String! @deprecated(reason: "Utilisez le champ `commune` à la place.")
   codeDep: String! @deprecated(reason: "Utilisez le champ `commune` à la place.")
+
+  """
+  Code INSEE de la commune.
+  """
   commune: String!
 
   """
@@ -6457,14 +6611,30 @@ type ParcelleCadastrale implements GeoArea {
   """
   id: ID!
   nomCom: String! @deprecated(reason: "Utilisez le champ `commune` à la place.")
+
+  """
+  Numéro de la parcelle dans sa section.
+  """
   numero: String!
+
+  """
+  Préfixe de la section (code de l’ancienne commune, ou `000`).
+  """
   prefixe: String!
+
+  """
+  Section cadastrale.
+  """
   section: String!
 
   """
   Origine de la zone.
   """
   source: GeoAreaSource!
+
+  """
+  Surface de la parcelle, telle que fournie par le cadastre.
+  """
   surface: String!
   surfaceIntersection: Float! @deprecated(reason: "L’information n’est plus disponible.")
   surfaceParcelle: Float! @deprecated(reason: "Utilisez le champ `surface` à la place.")
@@ -6581,36 +6751,82 @@ type PaysChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Établissement pour lequel un dossier est déposé, identifié par son numéro SIRET.
+Ses données sont récupérées auprès des administrations (API Entreprise).
+"""
 type PersonneMorale implements Demandeur {
+  """
+  Adresse de l’établissement.
+  """
   address: Address!
   adresse: String! @deprecated(reason: "Utilisez le champ `address.label` à la place.")
+
+  """
+  Association, si l’établissement en est une.
+  """
   association: Association
   codeInseeLocalite: String! @deprecated(reason: "Utilisez le champ `address.cityCode` à la place.")
   codePostal: String! @deprecated(reason: "Utilisez le champ `address.postalCode` à la place.")
   complementAdresse: String @deprecated(reason: "Utilisez le champ `address` à la place.")
+
+  """
+  Entreprise dont relève l’établissement.
+  """
   entreprise: Entreprise
 
   """
   Identifiant du demandeur.
   """
   id: ID!
+
+  """
+  Libellé de l’activité principale (nomenclature NAF rév. 2).
+  """
   libelleNaf: String!
+
+  """
+  Libellé de l’activité principale (nomenclature NAF 2025).
+  """
   libelleNaf2025: String
   localite: String! @deprecated(reason: "Utilisez le champ `address.cityName` à la place.")
+
+  """
+  Code de l’activité principale (nomenclature NAF rév. 2).
+  """
   naf: String
+
+  """
+  Code de l’activité principale (nomenclature NAF 2025).
+  """
   naf2025: String
   nomVoie: String @deprecated(reason: "Utilisez le champ `address.streetName` à la place.")
   numeroVoie: String @deprecated(reason: "Utilisez le champ `address.streetNumber` à la place.")
+
+  """
+  L’établissement est-il le siège social de l’entreprise ?
+  """
   siegeSocial: Boolean!
+
+  """
+  Numéro SIRET de l’établissement.
+  """
   siret: String!
   typeVoie: String @deprecated(reason: "Utilisez le champ `address.streetAddress` à la place.")
 }
 
+"""
+Établissement dont seul le numéro SIRET est connu : ses données n’ont pas encore été récupérées.
+"""
 type PersonneMoraleIncomplete implements Demandeur {
   """
   Identifiant du demandeur.
   """
   id: ID!
+
+  """
+  Numéro SIRET de l’établissement.
+  """
   siret: String!
 }
 
@@ -7508,7 +7724,13 @@ type Row {
   id: ID!
 }
 
+"""
+Îlot du registre parcellaire graphique (RPG) sélectionné sur la carte.
+"""
 type Rpg implements GeoArea {
+  """
+  Code INSEE de la commune.
+  """
   commune: String
 
   """
@@ -7525,15 +7747,26 @@ type Rpg implements GeoArea {
   Identifiant de la zone.
   """
   id: ID!
+
+  """
+  Numéro de l’îlot.
+  """
   numero: String
 
   """
   Origine de la zone.
   """
   source: GeoAreaSource!
+
+  """
+  Surface de l’îlot, telle que fournie par le RPG.
+  """
   surface: Float
 }
 
+"""
+Zone dessinée par l’usager sur la carte.
+"""
 type SelectionUtilisateur implements GeoArea {
   """
   Description de la zone, saisie par l’usager le cas échéant.
