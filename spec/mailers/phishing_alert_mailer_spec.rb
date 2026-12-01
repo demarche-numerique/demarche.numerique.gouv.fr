@@ -5,10 +5,13 @@ RSpec.describe PhishingAlertMailer, type: :mailer do
     let(:user) { users.usager }
     let(:mail) { described_class.notify(user).deliver_now }
 
-    it 'warns the account owner that their password was reset' do
-      body = mail.html_part.body.to_s
+    it 'warns the account owner, in French, that their password was reset' do
+      user.update!(locale: 'fr')
 
-      expect(mail.to).to eq([user.email])
+      french = I18n.with_locale(:en) { mail }
+      body = french.html_part.body.to_s
+
+      expect(french.to).to eq([user.email])
       expect(body).to include("Nous pensons que votre compte <b>#{user.email}</b> a été la cible d’une tentative")
       expect(body).to include('<b>nous avons réinitialisé votre mot de passe</b>')
     end
