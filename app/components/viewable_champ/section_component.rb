@@ -17,13 +17,15 @@ class ViewableChamp::SectionComponent < ApplicationComponent
     @section_id ||= header_section ? dom_id(header_section, :content) : SecureRandom.uuid
   end
 
-  def champs
-    @champs.reject(&:header_section?)
-  end
-
-  def sections
-    @sections ||= @champs.filter(&:header_section?).map do |header_section|
-      ViewableChamp::SectionComponent.new(champs: header_section.children, header_section:, demande_seen_at: @demande_seen_at, profile: @profile)
+  # In the order of the form: each run of champs as rows, each header section
+  # as a section of its own.
+  def parts
+    @champs.slice_when { |champ, next_champ| champ.header_section? || next_champ.header_section? }.map do |run|
+      if run.first.header_section?
+        ViewableChamp::SectionComponent.new(champs: run.first.children, header_section: run.first, demande_seen_at: @demande_seen_at, profile: @profile)
+      else
+        Dossiers::ChampsRowsShowComponent.new(champs: run, seen_at: @demande_seen_at, profile: @profile, repetition_heading_level:)
+      end
     end
   end
 

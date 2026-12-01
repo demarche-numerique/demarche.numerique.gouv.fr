@@ -54,6 +54,22 @@ describe 'shared/dossiers/champs', type: :view do
     end
   end
 
+  context "with a champ following a header section, outside of it" do
+    let(:public_type_de_champs) { [{ type: :header_section, libelle: 'Section' }, { libelle: 'Dedans' }, { libelle: 'Après' }] }
+
+    before do
+      revision = dossier.revision
+      section, _, after = revision.public_flat_type_de_champs
+      revision.update_columns(type_de_champ_tree: revision.type_de_champ_tree.move(after.stable_id, parent: :public, after: section.stable_id))
+      dossier.reload
+    end
+
+    it "renders the champs in the order of the form" do
+      expect(dossier.public_champs.map(&:libelle)).to eq(['Section', 'Après'])
+      expect(subject).to match(/Section.*Dedans.*Après/m)
+    end
+  end
+
   context "with auto-link" do
     let(:public_type_de_champs) { [{ type: :text }, { type: :textarea }] }
     let(:champ1) { dossier.public_root_champs.first }
