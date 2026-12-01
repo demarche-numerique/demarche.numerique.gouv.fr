@@ -6,9 +6,9 @@ en:
     other: Reviewers
   routee:
     title:
-      zero: Teams
-      one: Team
-      other: Teams
+      zero: Review groups
+      one: Review group
+      other: Review groups
   subtitle: File follow-up
   badge:
     todo: To do

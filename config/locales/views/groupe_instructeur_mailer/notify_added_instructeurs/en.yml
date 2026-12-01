@@ -3,10 +3,10 @@ en:
     notify_added_instructeurs:
       subject:
         one: "You were assigned to procedure ‘%{procedure}’"
-        other: "You were assigned to group ‘%{groupe}’ of procedure ‘%{procedure}’"
+        other: "You were assigned to review group ‘%{groupe}’ of procedure ‘%{procedure}’"
       title: "Procedure assignment"
       email_body:
         html:
           one: "You were assigned to the procedure <strong>%{procedure}</strong> by %{email}."
-          other: "You were assigned to the group <strong>%{groupe}</strong> by %{email}, in charge of procedure <strong>%{procedure}</strong>."
+          other: "You were assigned to the review group <strong>%{groupe}</strong> by %{email}, in charge of procedure <strong>%{procedure}</strong>."
       access_button: "Access the procedure"

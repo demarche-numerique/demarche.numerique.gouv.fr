@@ -42,8 +42,8 @@ en:
           traitements:
             instructeur_email: Email address of an agent who took part in the review of the file
           groupe_instructeur:
-            id: Team
-            label: Team
+            id: Review group
+            label: Review group
           individual:
             prenom: First name
             nom: Last name

@@ -9,7 +9,7 @@ en:
       exports:
         title: Exports list
         export_description: |
-          This list of exports contains the last exports you requested as well as those requested by reviewers belonging to the same group.
+          This list of exports contains the last exports you requested as well as those requested by reviewers belonging to the same review group.
           They are available for %{expiration_time} hours after generation.
         title_zip: A problem with the zip format ?
         export_description_zip_html: |
@@ -28,9 +28,9 @@ en:
         no_existing_template: No export templates have been created yet. Use the buttons above to get started.
         template_format: Format
         template_creation_date: Creation date
-        template_owned_by: Owned by team
-        template_shared_with: Shared with (teams)
+        template_owned_by: Owned by review group
+        template_shared_with: Shared with (review groups)
         modify_template: Edit
         delete_template: Delete
-        delete_template_alert: Are you sure you want to delete this template? It will be removed for all reviewers in the group
+        delete_template_alert: Are you sure you want to delete this template? It will be removed for all reviewers in the review group
         actions: Actions

@@ -118,7 +118,7 @@ describe Instructeurs::GroupeInstructeursController, type: :controller do
       context 'with routing' do
         let(:routing_enabled) { true }
 
-        it 'truncates the procedure label and names the teams step after its page' do
+        it 'truncates the procedure label and names the review groups step after its page' do
           expect(response.body).to have_link(truncated_libelle, href: instructeur_procedure_path(procedure))
           expect(response.body).to have_link('Gestion des instructeurs', href: instructeur_groupes_path(procedure))
         end
@@ -127,7 +127,7 @@ describe Instructeurs::GroupeInstructeursController, type: :controller do
       context 'without routing' do
         let(:routing_enabled) { false }
 
-        it 'truncates the procedure label, has no teams step and names the last step after the menu link' do
+        it 'truncates the procedure label, has no review groups step and names the last step after the menu link' do
           expect(response.body).to have_link(truncated_libelle, href: instructeur_procedure_path(procedure))
           expect(response.body).not_to have_link(href: instructeur_groupes_path(procedure))
           expect(response.body).to have_selector('.fr-breadcrumb__list li:last-child [aria-current="page"]', text: 'Gestion des instructeurs')
@@ -172,8 +172,8 @@ describe Instructeurs::GroupeInstructeursController, type: :controller do
         subject
       end
 
-      it 'calls the groupe instructeur a team' do
-        expect(flash.notice).to eq("The reviewer #{new_instructeur_email} was assigned to the team ‘groupe instructeur 2’.")
+      it 'calls the groupe instructeur a review group' do
+        expect(flash.notice).to eq("The reviewer #{new_instructeur_email} was assigned to the review group ‘groupe instructeur 2’.")
       end
     end
 
