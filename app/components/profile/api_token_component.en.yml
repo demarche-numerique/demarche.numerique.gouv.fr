@@ -1,6 +1,7 @@
 ---
 en:
   prefix_html: "Starts with %{prefix}"
+  transfer_proposed: "Hand-over proposed to %{email}"
   read_write: "Read and write"
   read_only: "Read only"
   procedures: "Procedures"
