@@ -3,7 +3,9 @@
 <div class="fr-container fr-mt-6w fr-mb-15w">
   <%= link_to t('.back_to_procedures'), instructeur_procedures_path, class: 'fr-link fr-icon-arrow-left-line fr-link--icon--left fr-icon--sm' %>
 
-  <h3 class="fr-my-3w"><%= t('.heading_html', count: @procedures.size) %></h3>
+  <h1 class="fr-h3 fr-my-3w">
+    <%= t('.heading_html', count: @procedures.size) %>
+  </h1>
 
   <p><%= t('.description') %></p>
 

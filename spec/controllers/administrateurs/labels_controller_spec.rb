@@ -169,6 +169,18 @@ describe Administrateurs::LabelsController, type: :controller do
     end
   end
 
+  describe '#order_positions' do
+    render_views
+
+    before { sign_in(admin.user) }
+
+    it 'renders the page title as the only h1' do
+      get :order_positions, params: { procedure_id: procedure.id }
+      expect(response.body).to have_css("h1", count: 1)
+      expect(response.body).to have_css("h1.fr-h3", text: "Personnaliser l’ordre des 0 labels")
+    end
+  end
+
   describe '#update_order_positions' do
     before do
       sign_in(admin.user)
