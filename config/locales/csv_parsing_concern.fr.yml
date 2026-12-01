@@ -1,0 +1,15 @@
+fr:
+  csv_parsing_concern:
+    errors:
+      blank_header: "Importation impossible : la colonne %{column} n’a pas de nom. Renseignez-le sur la première ligne du fichier."
+      duplicate_headers: "Importation impossible : plusieurs colonnes portent le même nom (%{headers}). Donnez un nom différent à chaque colonne."
+      empty: "Importation impossible : le fichier est vide."
+      extra_cells: "Importation impossible : la ligne %{line} contient plus de cellules que la ligne des en-têtes."
+      no_col_sep: "Importation impossible : les colonnes doivent être séparées par un point-virgule (;) ou une virgule (,)."
+      no_rows: "Importation impossible : le fichier ne contient que la ligne des en-têtes, sans aucune donnée."
+      not_csv: "Importation impossible : veuillez importer un fichier CSV."
+      spreadsheet: "Importation impossible : ce fichier est un classeur de tableur (Excel, LibreOffice…). Enregistrez-le au format CSV (Fichier > Enregistrer sous > CSV), puis importez ce fichier CSV."
+      too_large: "Importation impossible : le poids du fichier est supérieur à %{max_size}."
+      too_many_lines: "Importation impossible : votre fichier CSV fait plus de %{max_lines} lignes."
+      unclosed_quote: "Importation impossible : un guillemet est ouvert mais jamais fermé. Vérifiez les cellules qui contiennent des guillemets."
+      unreadable: "Importation impossible : le fichier n’a pas pu être lu. Vérifiez qu’il est bien au format CSV."

@@ -411,19 +411,11 @@ module Administrateurs
     end
 
     def import
-      case validate_csv_upload(csv_file)
-      when :not_csv
-        flash[:alert] = "Importation impossible : veuillez importer un fichier CSV"
-      when :too_large
-        flash[:alert] = "Importation impossible : le poids du fichier est supérieur à #{number_to_human_size(CSV_MAX_SIZE)}"
+      begin
+        csv_content = parse_csv_upload(csv_file)
+      rescue InvalidCsv => e
+        flash_message_for_invalid_csv(csv_error_message(e))
       else
-        csv_content = parse_csv(csv_file)
-
-        if csv_content.blank?
-          flash_message_for_invalid_csv
-          return redirect_to admin_procedure_groupe_instructeurs_path(procedure)
-        end
-
         if csv_content.first.has_key?("groupe") && csv_content.first.has_key?("email")
           groupes_emails = csv_content.map { |r| r.to_h.slice('groupe', 'email') }
 
@@ -511,16 +503,14 @@ module Administrateurs
     end
 
     def import_contact_informations
-      case validate_csv_upload(csv_file)
-      when :not_csv
-        flash[:alert] = "Importation impossible : veuillez importer un fichier CSV"
-      when :too_large
-        flash[:alert] = "Importation impossible : le poids du fichier est supérieur à #{number_to_human_size(CSV_MAX_SIZE)}"
+      begin
+        csv_content = parse_csv_upload(csv_file)
+      rescue InvalidCsv => e
+        flash[:alert] = csv_error_message(e)
       else
-        csv_content = parse_csv(csv_file)
         required_headers = %w[groupe nom_du_service adresse_electronique_de_contact telephone horaires adresse_postale]
 
-        if csv_content.present? && (required_headers - csv_content.first.keys).empty?
+        if (required_headers - csv_content.first.keys).empty?
           import_contact_informations_from_csv(csv_content)
         else
           flash[:alert] = "Importation impossible : le fichier CSV doit contenir les colonnes #{required_headers.join(', ')}"
@@ -693,8 +683,13 @@ module Administrateurs
       end
     end
 
-    def flash_message_for_invalid_csv
-      flash[:alert] = "Importation impossible, veuillez importer un csv suivant #{view_context.link_to('ce modèle', "/csv/import-instructeurs-test.csv")} pour une procédure sans routage ou #{view_context.link_to('celui-ci', "/csv/#{I18n.locale}/import-groupe-test.csv")} pour une procédure routée"
+    def flash_message_for_invalid_csv(reason = t('administrateurs.groupe_instructeurs.import.invalid_csv'))
+      template = t(
+        'administrateurs.groupe_instructeurs.import.csv_template_html',
+        without_routing_link: view_context.link_to(t('administrateurs.groupe_instructeurs.import.without_routing_link'), "/csv/import-instructeurs-test.csv"),
+        with_routing_link: view_context.link_to(t('administrateurs.groupe_instructeurs.import.with_routing_link'), "/csv/#{I18n.locale}/import-groupe-test.csv")
+      )
+      flash[:alert] = "#{reason} #{template}"
     end
 
     def create_groups_from_territorial_tdc(tdc_options, stable_id, rule_operator, column)
