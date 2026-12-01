@@ -4,14 +4,14 @@ module Mutations
   class DossierRepasserEnConstruction < Mutations::BaseMutation
     include DossierHelper
 
-    description "Re-passer le dossier en construction."
+    description "Repasser le dossier en construction."
 
-    argument :dossier_id, ID, "Dossier ID", required: true, loads: Types::DossierType
+    argument :dossier_id, ID, "Identifiant du dossier.", required: true, loads: Types::DossierType
     argument :instructeur_id, ID, "Instructeur qui prend la décision sur le dossier.", required: true, loads: Types::ProfileType
-    argument :disable_notification, Boolean, "Désactiver l’envoi de l’email de notification après l’opération", required: false, default_value: false
+    argument :disable_notification, Boolean, "Ne pas envoyer d’email de notification à l’usager.", required: false, default_value: false
 
-    field :dossier, Types::DossierType, null: true
-    field :errors, [Types::ValidationErrorType], null: true
+    field :dossier, Types::DossierType, "Dossier modifié. Nul en cas d’erreur.", null: true
+    field :errors, [Types::ValidationErrorType], "Erreurs qui ont empêché la mutation. Nul si elle a réussi.", null: true
 
     def resolve(dossier:, instructeur:, disable_notification:)
       dossier.repasser_en_construction!(instructeur:, disable_notification:)

@@ -2,18 +2,20 @@
 
 module Types
   class MessageType < Types::BaseObject
-    global_id_field :id
-    field :email, String, null: false
-    field :body, String, null: false
-    field :created_at, GraphQL::Types::ISO8601DateTime, null: false
-    field :discarded_at, GraphQL::Types::ISO8601DateTime, null: true
+    description "Message de la messagerie d’un dossier."
+
+    global_id_field :id, description: "Identifiant du message."
+    field :email, String, "Adresse électronique de l’auteur du message.", null: false
+    field :body, String, "Texte du message.", null: false
+    field :created_at, GraphQL::Types::ISO8601DateTime, "Date d’envoi du message.", null: false
+    field :discarded_at, GraphQL::Types::ISO8601DateTime, "Date de suppression du message. Nulle si le message n’a pas été supprimé.", null: true
     field :attachment, Types::File, null: true, deprecation_reason: "Utilisez le champ `attachments` à la place.", extensions: [
       { Extensions::Attachment => { attachments: :piece_jointe, as: :single } },
     ]
-    field :attachments, [Types::File], null: false, extensions: [
+    field :attachments, [Types::File], "Pièces jointes au message.", null: false, extensions: [
       { Extensions::Attachment => { attachments: :piece_jointe } },
     ]
-    field :correction, CorrectionType, null: true
+    field :correction, CorrectionType, "Demande de correction portée par le message, le cas échéant.", null: true
 
     def body
       object.body.nil? ? "" : object.body
