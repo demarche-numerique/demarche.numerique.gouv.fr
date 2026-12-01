@@ -598,6 +598,11 @@ class TypeDeChamp < ApplicationRecord
     ancestors.count(&:header_section?) + (header_section? ? 1 : 0)
   end
 
+  # the level the editor shows: the header sections of a repetition start again at 1
+  def level_in_block
+    level - (enclosing_repetition&.level || 0)
+  end
+
   # The number of a header section in the outline of its block, "2.1" for the
   # first one the second section holds: each section holding it, then itself,
   # counted among the header sections of its siblings. The block given tells

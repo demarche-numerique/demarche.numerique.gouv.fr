@@ -1,5 +1,4 @@
 %div{ id: dom_id(@tdc, :header_section) }
-- if errors?
-  .errors-summary= errors
 = @form.label :header_section_level, "Niveau du titre", for: dom_id(@tdc, :header_section_level)
-= @form.select :header_section_level, header_section_options_for_select, {}, id: dom_id(@tdc, :header_section_level), class: 'fr-select width-33'
+-# another edit may change the level: the server's wins over the one picked in the browser
+= @form.select :header_section_level, header_section_options_for_select, {}, id: dom_id(@tdc, :header_section_level), class: 'fr-select width-33', data: { turbo_force: :server }

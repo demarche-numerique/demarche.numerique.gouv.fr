@@ -96,7 +96,7 @@ module Administrateurs
       @created = champ_component_from(type_de_champ)
       to = @siblings.index(type_de_champ)
       # what sits between where it was and where it is by now
-      @morphed = champ_components_from(from > to ? @siblings[to..from] : @siblings[from...to])
+      @morphed = champ_components_from((from > to ? @siblings[to..from] : @siblings[from...to]) | header_sections_from([from, to].min, type_de_champ))
     end
 
     def move_up
@@ -108,7 +108,7 @@ module Administrateurs
       @destroyed = type_de_champ
       @created = champ_component_from(type_de_champ)
       # update the one component below
-      @morphed = champ_components_from(siblings_starting_at(type_de_champ, 1).take(1))
+      @morphed = champ_components_from(siblings_starting_at(type_de_champ, 1).take(1) | header_sections_from(@siblings.index(type_de_champ), type_de_champ))
     end
 
     def move_down
@@ -120,7 +120,7 @@ module Administrateurs
       @destroyed = type_de_champ
       @created = champ_component_from(type_de_champ)
       # update the one component above
-      @morphed = champ_components_from(siblings_starting_at(type_de_champ, - 1).take(1))
+      @morphed = champ_components_from(siblings_starting_at(type_de_champ, - 1).take(1) | header_sections_from(@siblings.index(type_de_champ) - 1, type_de_champ))
     end
 
     def destroy
@@ -214,6 +214,11 @@ module Administrateurs
 
     def siblings_starting_at(type_de_champ, offset = 0)
       @siblings.drop([@siblings.index(type_de_champ) + offset, 0].max)
+    end
+
+    # a move may change the level of any header section after it, but the one moved
+    def header_sections_from(index, moved)
+      @siblings.drop([index, 0].max).filter(&:header_section?).without(moved)
     end
 
     def type_de_champs_for(stable_ids)

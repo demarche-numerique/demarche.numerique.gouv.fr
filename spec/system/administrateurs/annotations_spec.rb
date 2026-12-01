@@ -10,7 +10,7 @@ describe 'As an administrateur I can edit annotation', js: true do
     visit annotations_admin_procedure_path(procedure)
   end
 
-  scenario 'with private tdc, having invalid order, it pops up errors summary' do
+  scenario 'with private tdc, removing the header section above, the one below takes its level' do
     click_on 'Ajouter une annotation'
 
     select_type_de_champ('Titre de section')
@@ -27,6 +27,7 @@ describe 'As an administrateur I can edit annotation', js: true do
     select_type_de_champ('Titre de section', from: dom_id(second_header, :type_champ))
     wait_until { procedure.reload.active_revision.private_root_type_de_champs.last&.type_champ == TypeDeChamp.type_champs.fetch(:header_section) }
     select('Titre de niveau 2', from: dom_id(second_header, :header_section_level))
+    wait_until { procedure.reload.active_revision.private_root_type_de_champs.last.level_in_block == 2 }
 
     within(".types-de-champ-block li:first-child") do
       accept_alert do
@@ -34,7 +35,7 @@ describe 'As an administrateur I can edit annotation', js: true do
       end
     end
 
-    expect(page).to have_content("devrait être précédé d’un titre de niveau 1")
+    expect(page).to have_select(dom_id(second_header, :header_section_level), selected: 'Titre de niveau 1', options: ['Titre de niveau 1'])
 
     # check summary
     procedure.reload.active_revision.private_root_type_de_champs.each do |header_section|

@@ -54,23 +54,14 @@ RSpec.describe TypesDeChampEditor::HeaderSectionComponent, type: :component do
       end
     end
 
-    context 'with error' do
-      let(:public_type_de_champs) { [{ type: :header_section, level: 2 }] }
-      let(:tdc) { procedure.draft_revision.public_root_type_de_champs.first }
+    context 'stored at a level the tree does not give it' do
+      let(:public_type_de_champs) { [{ type: :header_section, level: 1 }, { type: :header_section, level: 3 }] }
+      let(:tdc) { procedure.draft_revision.public_root_type_de_champs.last }
 
-      it 'includes disabled levels' do
-        expect(subject).to have_selector("option", count: 3)
-        expect(subject).to have_selector("option[disabled]", count: 2)
+      it 'shows the level of the tree' do
+        expect(subject).to have_selector("option", count: 2)
+        expect(subject).to have_selector("option[selected][value='2']")
       end
-    end
-  end
-
-  describe 'errors' do
-    let(:public_type_de_champs) { [{ type: :header_section, level: 2 }] }
-    let(:tdc) { procedure.draft_revision.public_root_type_de_champs.first }
-
-    it 'returns errors' do
-      expect(subject).to have_selector('.errors-summary')
     end
   end
 
@@ -83,11 +74,10 @@ RSpec.describe TypesDeChampEditor::HeaderSectionComponent, type: :component do
     # Within the whole ChampComponent, to prove the header ignores what sits above its siblings
     before { render_inline(TypesDeChampEditor::ChampComponent.new(type_de_champ:)) }
 
-    shared_examples 'offers level 1 only and shows the error the publication raises' do
+    shared_examples 'offers level 1 only' do
       it do
-        expect(page).to have_selector('.errors-summary')
-        expect(level_select).to have_selector('option:not([disabled])', count: 1)
-        expect(level_select).to have_selector('option[disabled]', count: 2)
+        expect(level_select).to have_selector('option', count: 1)
+        expect(level_select).to have_selector("option[selected][value='1']")
       end
     end
 
@@ -98,7 +88,7 @@ RSpec.describe TypesDeChampEditor::HeaderSectionComponent, type: :component do
                private_type_de_champs: [{ type: :header_section, libelle: 'tested', level: 2 }])
       end
 
-      it_behaves_like 'offers level 1 only and shows the error the publication raises'
+      it_behaves_like 'offers level 1 only'
     end
 
     context 'for a header in a repetition below root headers' do
@@ -110,7 +100,7 @@ RSpec.describe TypesDeChampEditor::HeaderSectionComponent, type: :component do
         ])
       end
 
-      it_behaves_like 'offers level 1 only and shows the error the publication raises'
+      it_behaves_like 'offers level 1 only'
     end
   end
 end

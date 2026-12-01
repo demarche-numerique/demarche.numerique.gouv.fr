@@ -720,6 +720,25 @@ describe Administrateurs::TypesDeChampController, type: :controller do
     end
   end
 
+  # a > b > c => b, a > c
+  describe 'moving a header section' do
+    let(:procedure) do
+      create(:procedure, public_type_de_champs: [
+        { type: :header_section, libelle: 'a' },
+        { type: :header_section, libelle: 'b', level: 2 },
+        { type: :header_section, libelle: 'c', level: 3 },
+      ])
+    end
+
+    it 'renders again the header sections after it, at their level by now' do
+      patch :move_up, params: { procedure_id: procedure.id, stable_id: second_type_de_champ.stable_id }, format: :turbo_stream
+
+      expect(siblings).to eq(['b', 'a', 'c'])
+      expect(assigns(:created).type_de_champ.level_in_block).to eq(1)
+      expect(assigns(:morphed).map { [it.type_de_champ.libelle, it.type_de_champ.level_in_block] }).to eq([['a', 1], ['c', 2]])
+    end
+  end
+
   describe 'moving a champ already removed (replayed click)' do
     render_views
 
