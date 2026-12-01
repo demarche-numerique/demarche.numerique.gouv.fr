@@ -6,14 +6,14 @@ module Mutations
 
     description "Envoyer un message à l’usager du dossier."
 
-    argument :dossier_id, ID, required: true, loads: Types::DossierType
-    argument :instructeur_id, ID, required: true, loads: Types::ProfileType
-    argument :body, String, required: true
-    argument :attachment, ID, required: false
-    argument :correction, Types::CorrectionType::CorrectionReason, 'Préciser qu’il s’agit d’une demande de correction. Le dossier repasssera en construction.', required: false
+    argument :dossier_id, ID, "Identifiant du dossier.", required: true, loads: Types::DossierType
+    argument :instructeur_id, ID, "Instructeur qui envoie le message.", required: true, loads: Types::ProfileType
+    argument :body, String, "Texte du message.", required: true
+    argument :attachment, ID, "Pièce jointe : identifiant signé d’un fichier téléversé avec la mutation `createDirectUpload`.", required: false
+    argument :correction, Types::CorrectionType::CorrectionReason, 'Préciser qu’il s’agit d’une demande de correction. Le dossier repassera en construction.', required: false
 
-    field :message, Types::MessageType, null: true
-    field :errors, [Types::ValidationErrorType], null: true
+    field :message, Types::MessageType, "Message envoyé. Nul en cas d’erreur.", null: true
+    field :errors, [Types::ValidationErrorType], "Erreurs qui ont empêché la mutation. Nul si elle a réussi.", null: true
 
     def resolve(dossier:, instructeur:, body:, attachment: nil, correction: nil)
       message = CommentaireService.build(instructeur, dossier, body: body, piece_jointe: attachment)

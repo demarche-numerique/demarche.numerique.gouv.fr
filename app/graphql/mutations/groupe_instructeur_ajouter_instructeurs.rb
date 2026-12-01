@@ -4,12 +4,12 @@ module Mutations
   class GroupeInstructeurAjouterInstructeurs < Mutations::BaseMutation
     description "Ajouter des instructeurs à un groupe instructeur."
 
-    argument :groupe_instructeur_id, ID, "Groupe instructeur ID.", required: true, loads: Types::GroupeInstructeurType
+    argument :groupe_instructeur_id, ID, "Identifiant du groupe instructeur.", required: true, loads: Types::GroupeInstructeurType
     argument :instructeurs, [Types::ProfileInput], "Instructeurs à ajouter.", required: true
 
-    field :groupe_instructeur, Types::GroupeInstructeurType, null: true
-    field :errors, [Types::ValidationErrorType], null: true
-    field :warnings, [Types::WarningMessageType], null: true
+    field :groupe_instructeur, Types::GroupeInstructeurType, "Groupe instructeur modifié. Nul en cas d’erreur.", null: true
+    field :errors, [Types::ValidationErrorType], "Erreurs qui ont empêché la mutation. Nul si elle a réussi.", null: true
+    field :warnings, [Types::WarningMessageType], "Alertes qui n’ont pas empêché la mutation.", null: true
 
     def resolve(groupe_instructeur:, instructeurs:)
       ids, emails = partition_instructeurs_by(instructeurs)

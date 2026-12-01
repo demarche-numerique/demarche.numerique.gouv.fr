@@ -2,14 +2,16 @@
 
 module Types
   class File < Types::BaseObject
-    field :url, Types::URL, null: false
-    field :filename, String, null: false
+    description "Fichier joint ou généré."
+
+    field :url, Types::URL, "URL de téléchargement du fichier. Elle expire au bout d’une heure.", null: false
+    field :filename, String, "Nom du fichier.", null: false
     field :byte_size, Int, null: false, deprecation_reason: "Utilisez le champ `byteSizeBigInt` à la place."
-    field :byte_size_big_int, GraphQL::Types::BigInt, null: false, method: :byte_size
-    field :checksum, String, null: false
-    field :content_type, String, null: false
+    field :byte_size_big_int, GraphQL::Types::BigInt, "Taille du fichier en octets.", null: false, method: :byte_size
+    field :checksum, String, "Empreinte MD5 du fichier, encodée en base64.", null: false
+    field :content_type, String, "Type MIME du fichier.", null: false
     field :created_at, GraphQL::Types::ISO8601DateTime, "Date de création du fichier.", null: false
-    field :virus_scan_result, String, null: false
+    field :virus_scan_result, String, "Résultat de l’analyse antivirus : `pending`, `safe`, `infected` ou `integrity_error`.", null: false
 
     def url
       if object.is_a?(Hash)

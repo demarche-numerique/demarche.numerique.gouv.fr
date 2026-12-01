@@ -2,27 +2,27 @@
 
 module Types
   class GroupeInstructeurWithDossiersType < GroupeInstructeurType
-    description "Un groupe instructeur avec ses dossiers"
+    description "Groupe instructeur d’une démarche, avec ses dossiers."
 
     field :dossiers, Types::DossierType.connection_type, "Liste de tous les dossiers d’un groupe instructeur.", null: false, extras: [:lookahead] do
       argument :order, Types::Order, default_value: :asc, required: false, description: "L’ordre des dossiers.", deprecation_reason: 'Utilisez l’argument `last` à la place.'
-      argument :created_since, GraphQL::Types::ISO8601DateTime, required: false, description: "Dossiers déposés depuis la date."
-      argument :updated_since, GraphQL::Types::ISO8601DateTime, required: false, description: "Dossiers mis à jour depuis la date."
-      argument :state, Types::DossierType::DossierState, required: false, description: "Dossiers avec statut."
-      argument :archived, Boolean, required: false, description: "Seulement les dossiers à archiver."
-      argument :revision, ID, required: false, description: "Seulement les dossiers pour la révision donnée."
-      argument :max_revision, ID, required: false, description: "Seulement les dossiers pour les révisons avant la révision donnée."
-      argument :min_revision, ID, required: false, description: "Seulement les dossiers pour les révisons après la révision donnée."
+      argument :created_since, GraphQL::Types::ISO8601DateTime, required: false, description: "Seulement les dossiers déposés à partir de cette date (incluse), selon `dateDepot`. Ignoré si `updatedSince` est renseigné."
+      argument :updated_since, GraphQL::Types::ISO8601DateTime, required: false, description: "Seulement les dossiers modifiés à partir de cette date (incluse), selon `dateDerniereModification`."
+      argument :state, Types::DossierType::DossierState, required: false, description: "Seulement les dossiers dans cet état."
+      argument :archived, Boolean, required: false, description: "Seulement les dossiers archivés (`true`) ou non archivés (`false`)."
+      argument :revision, ID, required: false, description: "Seulement les dossiers sur cette révision de la démarche."
+      argument :max_revision, ID, required: false, description: "Seulement les dossiers sur cette révision ou une révision antérieure. Ignoré si `revision` est renseigné."
+      argument :min_revision, ID, required: false, description: "Seulement les dossiers sur cette révision ou une révision postérieure. Ignoré si `revision` est renseigné."
     end
 
     field :deleted_dossiers, Types::DeletedDossierType.connection_type, "Liste de tous les dossiers supprimés d’un groupe instructeur.", null: false do
       argument :order, Types::Order, default_value: :asc, required: false, description: "L’ordre des dossiers supprimés.", deprecation_reason: 'Utilisez l’argument `last` à la place.'
-      argument :deleted_since, GraphQL::Types::ISO8601DateTime, required: false, description: "Dossiers supprimés depuis la date."
+      argument :deleted_since, GraphQL::Types::ISO8601DateTime, required: false, description: "Seulement les dossiers supprimés à partir de cette date (incluse)."
     end
 
     field :pending_deleted_dossiers, Types::DeletedDossierType.connection_type, "Liste de tous les dossiers en attente de suppression définitive d’un groupe instructeur.", null: false do
       argument :order, Types::Order, default_value: :asc, required: false, description: "L’ordre des dossiers en attente de suppression.", deprecation_reason: 'Utilisez l’argument `last` à la place.'
-      argument :deleted_since, GraphQL::Types::ISO8601DateTime, required: false, description: "Dossiers en attente de suppression depuis la date."
+      argument :deleted_since, GraphQL::Types::ISO8601DateTime, required: false, description: "Seulement les dossiers mis en attente de suppression à partir de cette date (incluse)."
     end
 
     def dossiers(updated_since: nil, created_since: nil, state: nil, archived: nil, revision: nil, max_revision: nil, min_revision: nil, order:, lookahead:)

@@ -4,7 +4,7 @@ module Mutations
   class DossierModifierAnnotationIntegerNumber < Mutations::DossierModifierAnnotation
     description "Modifier l’annotation au format nombre entier."
 
-    argument :value, Int, required: true
+    argument :value, Int, "Nouvelle valeur de l’annotation.", required: true
 
     def resolve(dossier:, annotation_id:, instructeur:, value:)
       resolve_with_type(dossier:, annotation_id:, instructeur:, value:)

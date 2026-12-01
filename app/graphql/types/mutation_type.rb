@@ -2,6 +2,8 @@
 
 module Types
   class MutationType < Types::BaseObject
+    description "Point d’entrée des modifications de l’API. Elles demandent un jeton avec accès en écriture."
+
     field :create_direct_upload, mutation: Mutations::CreateDirectUpload
 
     field :dossier_envoyer_message, mutation: Mutations::DossierEnvoyerMessage

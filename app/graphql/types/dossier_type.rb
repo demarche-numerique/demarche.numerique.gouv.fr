@@ -3,24 +3,28 @@
 module Types
   class DossierType < Types::BaseObject
     class DossierState < Types::BaseEnum
+      description "État d’un dossier."
+
       Dossier.aasm.states.reject { |state| state.name == :brouillon }.each do |state|
         value(state.name.to_s, Dossier.human_attribute_name("state.#{state.name}"), value: state.name.to_s)
       end
     end
 
     class ConnectionUsager < Types::BaseEnum
+      description "Mode de connexion de l’usager à son compte."
+
       value(:france_connect, "Connexion via FranceConnect", value: :france_connect)
       value(:password, "Connexion via mot de passe", value: :password)
       value(:deleted, "Compte supprimé", value: :deleted)
     end
 
-    description "Un dossier"
+    description "Dossier déposé sur une démarche."
 
-    global_id_field :id
-    field :number, Int, "Le numero du dossier.", null: false, method: :id
-    field :state, DossierState, "L’état du dossier.", null: false
+    global_id_field :id, description: "Identifiant du dossier."
+    field :number, Int, "Numéro du dossier.", null: false, method: :id
+    field :state, DossierState, "État du dossier.", null: false
 
-    field :demarche, Types::DemarcheDescriptorType, null: false, method: :revision
+    field :demarche, Types::DemarcheDescriptorType, "Démarche du dossier, dans la révision sur laquelle il est déposé.", null: false, method: :revision
 
     field :date_depot, GraphQL::Types::ISO8601DateTime, "Date de dépôt.", null: false, method: :depose_at
     field :date_passage_en_construction, GraphQL::Types::ISO8601DateTime, "Date du dernier passage en construction.", null: false, method: :en_construction_at
@@ -43,49 +47,49 @@ module Types
     field :datePrevisionnelleDecisionSVASVR, GraphQL::Types::ISO8601Date, "Date prévisionnelle de décision automatique par le SVA/SVR.", null: true, method: :sva_svr_decision_on, camelize: false
     field :dateTraitementSVASVR, GraphQL::Types::ISO8601DateTime, "Date du traitement automatique par le SVA/SVR.", null: true, method: :sva_svr_decision_triggered_at, camelize: false
 
-    field :archived, Boolean, null: false
-    field :prefilled, Boolean, null: false, method: :prefilled?
+    field :archived, Boolean, "Le dossier est-il archivé par les instructeurs ?", null: false
+    field :prefilled, Boolean, "Le dossier a-t-il été créé par un lien de préremplissage ?", null: false, method: :prefilled?
 
-    field :connection_usager, ConnectionUsager, null: false
+    field :connection_usager, ConnectionUsager, "Mode de connexion de l’usager à son compte.", null: false
 
-    field :motivation, String, null: true
-    field :motivation_attachment, Types::File, null: true, extensions: [
+    field :motivation, String, "Motivation de la décision (acceptation, refus ou classement sans suite).", null: true
+    field :motivation_attachment, Types::File, "Justificatif joint à la décision.", null: true, extensions: [
       { Extensions::Attachment => { attachment: :justificatif_motivation } },
     ]
 
-    field :pdf, Types::File, "L’URL du dossier au format PDF.", null: true
-    field :geojson, Types::File, "L’URL du GeoJSON contenant les données cartographiques du dossier.", null: true
-    field :attestation, Types::File, "L’URL de l’attestation au format PDF.", null: true
+    field :pdf, Types::File, "Dossier au format PDF. L’URL expire au bout d’une heure.", null: true
+    field :geojson, Types::File, "Données cartographiques du dossier au format GeoJSON. L’URL expire au bout d’une heure.", null: true
+    field :attestation, Types::File, "Attestation de la décision au format PDF, si la démarche en délivre une.", null: true
 
-    field :usager, Types::ProfileType, "Profil de l’usager déposant le dossier", null: false
+    field :usager, Types::ProfileType, "Profil de l’usager qui a déposé le dossier.", null: false
 
-    field :groupe_instructeur, Types::GroupeInstructeurType, null: false
+    field :groupe_instructeur, Types::GroupeInstructeurType, "Groupe instructeur auquel le dossier est affecté.", null: false
     field :revision, Types::RevisionType, null: false, deprecation_reason: 'Utilisez le champ `demarche.revision` à la place.'
 
-    field :demandeur, Types::DemandeurType, null: false
-    field :prenom_mandataire, String, null: true, method: :mandataire_first_name
-    field :nom_mandataire, String, null: true, method: :mandataire_last_name
-    field :depose_par_un_tiers, Boolean, method: :for_tiers
+    field :demandeur, Types::DemandeurType, "Personne physique ou morale pour laquelle le dossier est déposé, selon la démarche.", null: false
+    field :prenom_mandataire, String, "Prénom du mandataire, pour un dossier déposé par un tiers.", null: true, method: :mandataire_first_name
+    field :nom_mandataire, String, "Nom du mandataire, pour un dossier déposé par un tiers.", null: true, method: :mandataire_last_name
+    field :depose_par_un_tiers, Boolean, "Le dossier a-t-il été déposé par un tiers pour le compte du demandeur ?", method: :for_tiers
 
-    field :instructeurs, [Types::ProfileType], null: false
+    field :instructeurs, [Types::ProfileType], "Instructeurs qui suivent le dossier.", null: false
 
-    field :messages, [Types::MessageType], null: false do
-      argument :id, ID, required: false
+    field :messages, [Types::MessageType], "Messages de la messagerie du dossier, du plus ancien au plus récent.", null: false do
+      argument :id, ID, "Ne renvoie que le message portant cet identifiant.", required: false
     end
-    field :avis, [Types::AvisType], null: false do
-      argument :id, ID, required: false
+    field :avis, [Types::AvisType], "Avis demandés sur le dossier.", null: false do
+      argument :id, ID, "Ne renvoie que l’avis portant cet identifiant.", required: false
     end
-    field :champs, [Types::ChampType], null: false do
-      argument :id, ID, required: false
+    field :champs, [Types::ChampType], "Champs remplis par l’usager, hors champs masqués par une condition.", null: false do
+      argument :id, ID, "Ne renvoie que le champ portant cet identifiant, même s’il est masqué par une condition.", required: false
     end
-    field :annotations, [Types::ChampType], null: false do
-      argument :id, ID, required: false
+    field :annotations, [Types::ChampType], "Annotations privées remplies par les instructeurs, hors annotations masquées par une condition.", null: false do
+      argument :id, ID, "Ne renvoie que l’annotation portant cet identifiant, même si elle est masquée par une condition.", required: false
     end
-    field :traitements, [Types::TraitementType], null: false
+    field :traitements, [Types::TraitementType], "Historique des changements d’état du dossier.", null: false
     field :assignments, [Types::DossierAssignmentType], "Historique des affectations du dossier à un groupe instructeur.", null: false do
       argument :mode, Types::DossierAssignmentType::DossierAssignmentMode, "Ne retourne que les affectations de ce type.", required: false
     end
-    field :labels, [Types::LabelType], "Labels associés au dossier", null: false
+    field :labels, [Types::LabelType], "Labels associés au dossier.", null: false
 
     def state
       object.state

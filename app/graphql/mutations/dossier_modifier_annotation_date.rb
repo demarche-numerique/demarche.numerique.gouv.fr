@@ -4,7 +4,7 @@ module Mutations
   class DossierModifierAnnotationDate < Mutations::DossierModifierAnnotation
     description "Modifier l’annotation au format date."
 
-    argument :value, GraphQL::Types::ISO8601Date, required: true
+    argument :value, GraphQL::Types::ISO8601Date, "Nouvelle valeur de l’annotation.", required: true
 
     def resolve(dossier:, annotation_id:, instructeur:, value:)
       resolve_with_type(dossier:, annotation_id:, instructeur:, value:)

@@ -4,6 +4,8 @@ module Types
   class QueryType < Types::BaseObject
     include DemarcheAuthorizationConcern
 
+    description "Point d’entrée des lectures de l’API."
+
     field :demarche, DemarcheType, null: false, description: "Informations concernant une démarche." do
       argument :number, Int, "Numéro de la démarche.", required: true
     end
@@ -16,7 +18,7 @@ module Types
       argument :number, Int, "Numéro du groupe instructeur.", required: true
     end
 
-    field :demarche_descriptor, DemarcheDescriptorType, null: true do
+    field :demarche_descriptor, DemarcheDescriptorType, null: true, description: "Métadonnées d’une démarche, sans ses dossiers." do
       argument :demarche, DemarcheDescriptorType::FindDemarcheInput, "La démarche.", required: true
     end
 

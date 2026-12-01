@@ -2,16 +2,16 @@
 
 module Mutations
   class DemarchePublier < Mutations::BaseMutation
-    description "Publier une démarche"
+    description "Publier une démarche."
 
-    argument :demarche, Types::DemarcheDescriptorType::FindDemarcheInput, "La démarche", required: true
+    argument :demarche, Types::DemarcheDescriptorType::FindDemarcheInput, "La démarche.", required: true
     argument :path, String, "Chemin de la démarche. S'il est déjà utilisé par une autre de vos démarches accessible avec ce jeton, celle-ci sera dépubliée et remplacée.", required: true
-    argument :lien_site_web, String, "Où les usagers trouveront-ils le lien vers la démarche", required: false
+    argument :lien_site_web, String, "URL de la page où les usagers trouvent le lien vers la démarche.", required: false
     argument :robots_indexable, Boolean, "Cette démarche est référençable par les moteurs de recherche (Google, …) pour aider les usagers à la découvrir", required: false, default_value: true
 
-    field :demarche, Types::DemarcheDescriptorType, null: true
-    field :errors, [Types::ValidationErrorType], null: true
-    field :warnings, [Types::WarningMessageType], null: true
+    field :demarche, Types::DemarcheDescriptorType, "Démarche modifiée. Nulle en cas d’erreur.", null: true
+    field :errors, [Types::ValidationErrorType], "Erreurs qui ont empêché la mutation. Nul si elle a réussi.", null: true
+    field :warnings, [Types::WarningMessageType], "Alertes qui n’ont pas empêché la mutation.", null: true
 
     def resolve(demarche:, path:, lien_site_web: nil, robots_indexable: true)
       demarche_number = demarche.number.presence || ApplicationRecord.id_from_typed_id(demarche.id)

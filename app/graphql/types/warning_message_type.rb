@@ -2,9 +2,9 @@
 
 module Types
   class WarningMessageType < Types::BaseObject
-    description "Message d’alerte"
+    description "Message d’alerte."
 
-    field :message, String, "La description de l’alerte", null: false
+    field :message, String, "Description de l’alerte.", null: false
 
     def message
       object

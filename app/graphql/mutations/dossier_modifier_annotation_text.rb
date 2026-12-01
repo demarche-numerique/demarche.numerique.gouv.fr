@@ -2,9 +2,9 @@
 
 module Mutations
   class DossierModifierAnnotationText < Mutations::DossierModifierAnnotation
-    description "Modifier l’annotation au format text."
+    description "Modifier l’annotation au format texte."
 
-    argument :value, String, required: true
+    argument :value, String, "Nouvelle valeur de l’annotation.", required: true
 
     def resolve(dossier:, annotation_id:, instructeur:, value:)
       resolve_with_type(dossier:, annotation_id:, instructeur:, value:)

@@ -2,7 +2,11 @@
 
 module Types
   class CorrectionType < Types::BaseObject
+    description "Demande de correction adressée à l’usager."
+
     class CorrectionReason < Types::BaseEnum
+      description "Motif d’une demande de correction."
+
       # i18n-tasks-use t('dossier_correction.reasons.incorrect'), t('dossier_correction.reasons.incomplete'), t('dossier_correction.reasons.outdated')
       DossierCorrection.reasons.each do |symbol_name, string_name|
         value(string_name,
@@ -11,8 +15,8 @@ module Types
       end
     end
 
-    field :reason, CorrectionReason, null: false
-    field :date_resolution, GraphQL::Types::ISO8601DateTime, null: true
+    field :reason, CorrectionReason, "Motif de la demande de correction.", null: false
+    field :date_resolution, GraphQL::Types::ISO8601DateTime, "Date à laquelle l’usager a corrigé son dossier. Nulle tant que la correction est en attente.", null: true
 
     def date_resolution
       object.resolved_at

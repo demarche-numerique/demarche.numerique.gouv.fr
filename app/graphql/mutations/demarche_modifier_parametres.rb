@@ -5,7 +5,9 @@ module Mutations
     description "Modifier les paramètres d’une démarche."
 
     class DeclarativeWithState < Types::BaseEnum
-      value('non_declarative', "La démarche n'est pas déclarative", value: nil)
+      description "Comportement déclaratif d’une démarche."
+
+      value('non_declarative', "La démarche n’est pas déclarative.", value: nil)
       Procedure.declarative_with_states.each do |string_name, _|
         value(string_name,
           I18n.t("declarative_with_state/#{string_name}", scope: [:activerecord, :attributes, :procedure]),
@@ -13,18 +15,18 @@ module Mutations
       end
     end
 
-    argument :demarche, Types::DemarcheDescriptorType::FindDemarcheInput, "La démarche", required: true
+    argument :demarche, Types::DemarcheDescriptorType::FindDemarcheInput, "La démarche.", required: true
     argument :title, String, "Le titre de la démarche.", required: false
     argument :description, String, "La description de la démarche.", required: false
-    argument :description_target_audience, String, "La description de à qui s'adresse la démarche.", required: false
+    argument :description_target_audience, String, "Public visé par la démarche.", required: false
     argument :description_pj, String, "La description des pièces jointes demandées dans la démarche.", required: false
-    argument :lien_site_web, String, "La description de où se trouve le lien de la démarche.", required: false
-    argument :lien_dpo, String, "Lien ou adresse électronique pour contacter le DPO", required: false
-    argument :date_limite, GraphQL::Types::ISO8601Date, "La date limite de dépôt des dossiers", required: false
-    argument :declarative, DeclarativeWithState, "Est-ce que la démarche est déclarative", required: false
+    argument :lien_site_web, String, "URL de la page où les usagers trouvent le lien vers la démarche.", required: false
+    argument :lien_dpo, String, "URL ou adresse électronique pour contacter le délégué à la protection des données (DPO).", required: false
+    argument :date_limite, GraphQL::Types::ISO8601Date, "Date limite de dépôt des dossiers.", required: false
+    argument :declarative, DeclarativeWithState, "Comportement déclaratif de la démarche.", required: false
 
-    field :demarche, Types::DemarcheDescriptorType, null: true
-    field :errors, [Types::ValidationErrorType], null: true
+    field :demarche, Types::DemarcheDescriptorType, "Démarche modifiée. Nulle en cas d’erreur.", null: true
+    field :errors, [Types::ValidationErrorType], "Erreurs qui ont empêché la mutation. Nul si elle a réussi.", null: true
 
     def resolve(demarche:,
       title: nil,

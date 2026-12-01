@@ -2,14 +2,14 @@
 
 module Mutations
   class DemarcheSupprimerAdministrateur < Mutations::BaseMutation
-    description "Supprimer un administrateur d'une démarche"
+    description "Retirer un administrateur d’une démarche."
 
-    argument :demarche, Types::DemarcheDescriptorType::FindDemarcheInput, "La démarche", required: true
+    argument :demarche, Types::DemarcheDescriptorType::FindDemarcheInput, "La démarche.", required: true
     argument :administrateurs, [Types::ProfileInput], "Administrateur à retirer.", required: true
 
-    field :demarche, Types::DemarcheDescriptorType, null: true
-    field :errors, [Types::ValidationErrorType], null: true
-    field :warnings, [Types::WarningMessageType], null: true
+    field :demarche, Types::DemarcheDescriptorType, "Démarche modifiée. Nulle en cas d’erreur.", null: true
+    field :errors, [Types::ValidationErrorType], "Erreurs qui ont empêché la mutation. Nul si elle a réussi.", null: true
+    field :warnings, [Types::WarningMessageType], "Alertes qui n’ont pas empêché la mutation.", null: true
 
     def resolve(demarche:, administrateurs:)
       demarche_number = demarche.number.presence || ApplicationRecord.id_from_typed_id(demarche.id)
