@@ -2,6 +2,8 @@
 
 module Types
   class BaseField < GraphQL::Schema::Field
+    connection_extension Extensions::Connection
+
     def visible?(context)
       super && visible_unless_deprecated?(context)
     end
