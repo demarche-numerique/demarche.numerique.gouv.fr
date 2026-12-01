@@ -6,8 +6,7 @@ describe 'Reorder labels with a keyboard and a screen reader', js: true do
   before do
     procedure.create_generic_labels
     login_as administrateurs.default.user, scope: :user
-    visit admin_procedure_labels_path(procedure)
-    click_on 'Personnaliser l’ordre'
+    visit order_positions_admin_procedure_labels_path(procedure)
   end
 
   def names = all('ol > li [id$="-name"]').map(&:text)
@@ -19,9 +18,8 @@ describe 'Reorder labels with a keyboard and a screen reader', js: true do
   def focused?(locator) = locator.evaluate('el => el === document.activeElement')
 
   scenario 'each move is announced and keeps the focus' do
-    initial = names
-    first, second = initial
-    total = initial.size
+    first, second = names
+    total = procedure.labels.size
 
     # the label name comes before its buttons in the DOM
     expect(page).to have_css("ol > li:first-child [id$='-name'] ~ .order-first button", count: 2)
