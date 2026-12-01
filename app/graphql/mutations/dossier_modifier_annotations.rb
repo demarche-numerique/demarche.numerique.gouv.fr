@@ -93,7 +93,7 @@ module Mutations
         value.times do
           dossier.repetition_add_row(type_de_champ, updated_by: current_administrateur.email)
         end
-        return dossier.project_champ(type_de_champ)
+        return dossier.champ(type_de_champ.public_id(nil))
       end
 
       champ = dossier.champ_for_update(type_de_champ, row_id:, updated_by: current_administrateur.email)
