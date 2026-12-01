@@ -656,7 +656,7 @@ describe Administrateurs::GroupeInstructeursController, type: :controller do
           expect { subject }.not_to raise_error
           expect(response.status).to eq(302)
           expect(flash.alert).to be_present
-          expect(flash.alert).to eq("Importation impossible, veuillez importer un csv suivant <a href=\"/csv/import-instructeurs-test.csv\">ce modèle</a> pour une procédure sans routage ou <a href=\"/csv/fr/import-groupe-test.csv\">celui-ci</a> pour une procédure routée")
+          expect(flash.alert).to eq("Importation impossible, le fichier ne correspond pas au modèle. Vous pouvez partir de <a href=\"/csv/import-instructeurs-test.csv\">ce modèle</a> pour une démarche sans routage ou de <a href=\"/csv/fr/import-groupe-test.csv\">celui-ci</a> pour une démarche routée.")
         end
       end
 
@@ -741,7 +741,7 @@ describe Administrateurs::GroupeInstructeursController, type: :controller do
 
         it 'verifies the file size limitation' do
           expect(flash.alert).to be_present
-          expect(flash.alert).to eq("Importation impossible : le poids du fichier est supérieur à 1 Mo")
+          expect(flash.alert).to start_with("Importation impossible : le poids du fichier est supérieur à 1 Mo.")
           expect(response).to redirect_to(admin_procedure_groupe_instructeurs_path(procedure))
         end
       end
@@ -753,7 +753,7 @@ describe Administrateurs::GroupeInstructeursController, type: :controller do
 
         it 'checks file format acceptance' do
           expect(flash.alert).to be_present
-          expect(flash.alert).to eq("Importation impossible : veuillez importer un fichier CSV")
+          expect(flash.alert).to start_with("Importation impossible : veuillez importer un fichier CSV.")
           expect(response).to redirect_to(admin_procedure_groupe_instructeurs_path(procedure))
         end
       end
@@ -764,7 +764,7 @@ describe Administrateurs::GroupeInstructeursController, type: :controller do
         before { subject }
 
         it 'rejects the file based on sniffed content type, not declared content type' do
-          expect(flash.alert).to eq("Importation impossible : veuillez importer un fichier CSV")
+          expect(flash.alert).to start_with("Importation impossible : veuillez importer un fichier CSV.")
           expect(response).to redirect_to(admin_procedure_groupe_instructeurs_path(procedure))
         end
       end
@@ -776,7 +776,7 @@ describe Administrateurs::GroupeInstructeursController, type: :controller do
 
         it 'validates the header format of CSV' do
           expect(flash.alert).to be_present
-          expect(flash.alert).to eq("Importation impossible, veuillez importer un csv suivant <a href=\"/csv/import-instructeurs-test.csv\">ce modèle</a> pour une procédure sans routage ou <a href=\"/csv/fr/import-groupe-test.csv\">celui-ci</a> pour une procédure routée")
+          expect(flash.alert).to eq("Importation impossible, le fichier ne correspond pas au modèle. Vous pouvez partir de <a href=\"/csv/import-instructeurs-test.csv\">ce modèle</a> pour une démarche sans routage ou de <a href=\"/csv/fr/import-groupe-test.csv\">celui-ci</a> pour une démarche routée.")
         end
       end
 
@@ -889,7 +889,7 @@ describe Administrateurs::GroupeInstructeursController, type: :controller do
 
         it 'checks for file size limit and displays appropriate flash alert' do
           expect(flash.alert).to be_present
-          expect(flash.alert).to eq("Importation impossible : le poids du fichier est supérieur à 1 Mo")
+          expect(flash.alert).to start_with("Importation impossible : le poids du fichier est supérieur à 1 Mo.")
           expect(response).to redirect_to(admin_procedure_groupe_instructeurs_path(procedure_non_routee))
         end
       end
@@ -901,7 +901,7 @@ describe Administrateurs::GroupeInstructeursController, type: :controller do
 
         it 'validates file format and displays a flash alert' do
           expect(flash.alert).to be_present
-          expect(flash.alert).to eq("Importation impossible : veuillez importer un fichier CSV")
+          expect(flash.alert).to start_with("Importation impossible : veuillez importer un fichier CSV.")
           expect(response).to redirect_to(admin_procedure_groupe_instructeurs_path(procedure_non_routee))
         end
       end
@@ -912,7 +912,7 @@ describe Administrateurs::GroupeInstructeursController, type: :controller do
         before { subject }
 
         it 'rejects the file based on sniffed content type, not declared content type' do
-          expect(flash.alert).to eq("Importation impossible : veuillez importer un fichier CSV")
+          expect(flash.alert).to start_with("Importation impossible : veuillez importer un fichier CSV.")
           expect(response).to redirect_to(admin_procedure_groupe_instructeurs_path(procedure_non_routee))
         end
       end
@@ -1109,7 +1109,7 @@ describe Administrateurs::GroupeInstructeursController, type: :controller do
 
       it 'rejects the file based on sniffed content type, not declared content type' do
         subject
-        expect(flash[:alert]).to eq("Importation impossible : veuillez importer un fichier CSV")
+        expect(flash[:alert]).to eq("Importation impossible : veuillez importer un fichier CSV.")
       end
     end
   end

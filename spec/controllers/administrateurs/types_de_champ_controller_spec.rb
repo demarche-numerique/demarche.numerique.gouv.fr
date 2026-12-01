@@ -548,7 +548,7 @@ describe Administrateurs::TypesDeChampController, type: :controller do
 
         it 'verifies the file size limitation' do
           expect(flash.alert).to be_present
-          expect(flash.alert).to eq("Importation impossible : le poids du fichier est supérieur à 1 Mo")
+          expect(flash.alert).to eq("Importation impossible : le poids du fichier est supérieur à 1 Mo.")
         end
       end
 
@@ -559,7 +559,7 @@ describe Administrateurs::TypesDeChampController, type: :controller do
 
         it 'checks file format acceptance' do
           expect(flash.alert).to be_present
-          expect(flash.alert).to eq("Importation impossible : veuillez importer un fichier CSV")
+          expect(flash.alert).to eq("Importation impossible : veuillez importer un fichier CSV.")
         end
       end
 
@@ -569,7 +569,7 @@ describe Administrateurs::TypesDeChampController, type: :controller do
         before { subject }
 
         it 'rejects the file based on sniffed content type, not declared content type' do
-          expect(flash.alert).to eq("Importation impossible : veuillez importer un fichier CSV")
+          expect(flash.alert).to eq("Importation impossible : veuillez importer un fichier CSV.")
           expect(Referentiel.count).to eq(0)
         end
       end
@@ -589,19 +589,24 @@ describe Administrateurs::TypesDeChampController, type: :controller do
 
         it 'catches smarter csv error' do
           expect(flash.alert).to be_present
-          expect(flash.alert).to eq("Importation impossible : le fichier est vide ou mal interprété")
+          expect(flash.alert).to eq("Importation impossible : les colonnes doivent être séparées par un point-virgule (;) ou une virgule (,).")
         end
       end
 
-      context 'when the csv file is empty, its first line is blank or a quote is left open' do
+      context 'when the csv file cannot be used' do
         before { subject }
 
-        %w[modele-import-referentiel-empty.csv modele-import-referentiel-blank-first-line.csv modele-import-referentiel-unclosed-quote.csv].each do |fixture|
+        {
+          'modele-import-referentiel-empty.csv' => "Importation impossible : le fichier est vide.",
+          'modele-import-referentiel-blank-first-line.csv' => "Importation impossible : le fichier est vide.",
+          'modele-import-referentiel-unclosed-quote.csv' => "Importation impossible : un guillemet est ouvert mais jamais fermé. Vérifiez les cellules qui contiennent des guillemets.",
+        }.each do |fixture, message|
           context fixture do
             let(:referentiel_file) { fixture_file_upload("spec/fixtures/files/#{fixture}", 'text/csv') }
 
-            it 'rejects the file' do
-              expect(flash.alert).to eq("Importation impossible : le fichier est vide ou mal interprété")
+            it 'tells the admin what to fix' do
+              expect(flash.alert).to eq(message)
+              expect(Referentiel.count).to eq(0)
             end
           end
         end

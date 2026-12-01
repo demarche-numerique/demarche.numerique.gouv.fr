@@ -6,6 +6,11 @@ en:
           one: "The expert %{value} was assigned to the procedure n° %{procedure}"
           other: "The experts %{value} were assigned to the procedure n° %{procedure}"
     groupe_instructeurs:
+      import:
+        csv_template_html: "You can start from %{without_routing_link} for a procedure without routing or from %{with_routing_link} for a routed procedure."
+        without_routing_link: this template
+        with_routing_link: this one
+        invalid_csv: Import failed, the file does not match the template.
       routing_modal:
         custom:
           title: Manual routing configuration

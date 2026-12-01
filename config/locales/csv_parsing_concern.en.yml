@@ -1,0 +1,15 @@
+en:
+  csv_parsing_concern:
+    errors:
+      blank_header: "Import failed: column %{column} has no name. Fill it in on the first line of the file."
+      duplicate_headers: "Import failed: several columns have the same name (%{headers}). Give each column a different name."
+      empty: "Import failed: the file is empty."
+      extra_cells: "Import failed: line %{line} has more cells than the header row."
+      no_col_sep: "Import failed: columns must be separated by a semicolon (;) or a comma (,)."
+      no_rows: "Import failed: the file only contains the header row, without any data."
+      not_csv: "Import failed: please import a CSV file."
+      spreadsheet: "Import failed: this file is a spreadsheet workbook (Excel, LibreOffice…). Save it as CSV (File > Save as > CSV), then import that CSV file."
+      too_large: "Import failed: the file is larger than %{max_size}."
+      too_many_lines: "Import failed: your CSV file has more than %{max_lines} lines."
+      unclosed_quote: "Import failed: a quotation mark is opened but never closed. Check the cells that contain quotation marks."
+      unreadable: "Import failed: the file could not be read. Check that it is a CSV file."

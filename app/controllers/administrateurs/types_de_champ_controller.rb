@@ -150,18 +150,10 @@ module Administrateurs
     end
 
     def import_referentiel
-      case validate_csv_upload(referentiel_file)
-      when :not_csv
-        return flash[:alert] = "Importation impossible : veuillez importer un fichier CSV"
-      when :too_large
-        return flash[:alert] = "Importation impossible : le poids du fichier est supérieur à #{number_to_human_size(CSV_MAX_SIZE)}"
-      end
+      csv_content = parse_csv_upload(referentiel_file, keep_original_headers: true, strict: true)
+      raise InvalidCsv.new(:too_many_lines) if csv_content.size > CSV_MAX_LINES
 
       type_de_champ = draft.find_and_ensure_exclusive_use(params[:stable_id])
-      csv_content = parse_csv(referentiel_file, keep_original_headers: true)
-
-      return flash[:alert] = "Importation impossible : le fichier est vide ou mal interprété" if csv_content.empty?
-      return flash[:alert] = "Importation impossible : votre fichier CSV fait plus de #{helpers.number_with_delimiter(CSV_MAX_LINES)} lignes" if csv_content.size > CSV_MAX_LINES
 
       headers = csv_content.first.keys
       digest = Digest::SHA256.hexdigest(csv_content.to_json)
@@ -188,6 +180,8 @@ module Administrateurs
 
       edited(type_de_champ)
       @morphed = champ_components_from(siblings_starting_at(type_de_champ))
+    rescue InvalidCsv => e
+      flash[:alert] = csv_error_message(e)
     end
 
     private

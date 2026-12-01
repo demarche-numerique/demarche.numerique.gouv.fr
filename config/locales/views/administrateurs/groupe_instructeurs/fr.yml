@@ -6,6 +6,11 @@ fr:
           one: "L’expert %{value} a été affecté à la démarche n° %{procedure}"
           other: "Les experts %{value} ont été affectés à la démarche n° %{procedure}"
     groupe_instructeurs:
+      import:
+        csv_template_html: "Vous pouvez partir de %{without_routing_link} pour une démarche sans routage ou de %{with_routing_link} pour une démarche routée."
+        without_routing_link: ce modèle
+        with_routing_link: celui-ci
+        invalid_csv: Importation impossible, le fichier ne correspond pas au modèle.
       routing_modal:
         custom:
           title: Configuration manuelle du routage
