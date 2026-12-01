@@ -1,0 +1,27 @@
+# frozen_string_literal: true
+
+RSpec.describe PhishingAlertMailer, type: :mailer do
+  describe '.notify' do
+    let(:user) { users.usager }
+    let(:mail) { I18n.with_locale(:fr) { described_class.notify(user).deliver_now } }
+
+    it 'warns the account owner that their password was reset' do
+      body = mail.html_part.body.to_s
+
+      expect(mail.to).to eq([user.email])
+      expect(body).to include("Nous pensons que votre compte <b>#{user.email}</b> a été la cible d’une tentative")
+      expect(body).to include('<b>nous avons réinitialisé votre mot de passe</b>')
+    end
+
+    it "is written in the account owner's locale, not the sender's" do
+      user.update!(locale: 'en')
+
+      body = mail.html_part.body.to_s
+
+      expect(mail.subject).to eq('Detection of a possible usurpation of your account')
+      expect(body).to include("We believe your account <b>#{user.email}</b> has been targeted by a")
+      expect(body).to include('<b>we have reset your password</b>')
+      expect(body).not_to include('Nous pensons')
+    end
+  end
+end

@@ -1,18 +1,23 @@
 <% content_for(:title, @subject) %>
 
-<p>Bonjour</p>
+<p><%= t('.hello') %></p>
 
-<p>Nous pensons que votre compte <b><%= @user.email %></b> a été la cible d’une tentative <%= link_to("d’hameçonnage (phishing)", "https://www.service-public.fr/particuliers/vosdroits/F34800") %>.</p>
+<p>
+  <%= t('.account_targeted_html', email: @user.email, phishing_link: link_to(t('.phishing'), "https://www.service-public.fr/particuliers/vosdroits/F34800")) %>
+</p>
 
-<p>Par mesure de précaution, <b>nous avons réinitialisé votre mot de passe</b>.</p>
+<p><%= t('.password_reset_html') %></p>
 
-<h3>Que devez-vous faire maintenant ?</h3>
+<h3><%= t('.next_steps') %></h3>
 
 <ol>
-  <li>Pour accéder à votre compte, vous devez définir un nouveau mot de passe sur le site <%= APPLICATION_NAME %>. Sur la page de connexion, cliquez sur le lien "Mot de passe oublié" et suivez les instructions.</li>
-  <li>Nous vous recommandons de vérifier vos dossiers et de nous signaler tout problème en nous contactant à l’adresse suivante : <%= mail_to(CONTACT_EMAIL) %>.</li>
+  <li><%= t('.set_new_password', application_name: APPLICATION_NAME) %></li>
+
+  <li>
+    <%= t('.check_applications_html', contact_email: mail_to(CONTACT_EMAIL)) %>
+  </li>
 </ol>
 
-<p>Nous restons à votre disposition pour toute question.</p>
+<p><%= t('.closing') %></p>
 
 <%= render partial: "layouts/mailers/signature" %>
