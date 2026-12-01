@@ -7,7 +7,7 @@ describe DossierWebhookEventsConcern do
 
   before { webhook.debounce_delivery_flag.remove }
 
-  def emit(event_type = :dossier_depose)
+  def emit(event_type = :application_submitted)
     dossier.emit_webhook_event(event_type)
   end
 
@@ -19,7 +19,7 @@ describe DossierWebhookEventsConcern do
 
     event = procedure.webhook_events.last
     expect(event.dossier_id).to eq(dossier.id)
-    expect(event.event_type).to eq("dossier_depose")
+    expect(event.event_type).to eq("application_submitted")
   end
 
   it 'schedules a single delivery for a burst of events' do
@@ -36,7 +36,7 @@ describe DossierWebhookEventsConcern do
   end
 
   it 'does nothing when no webhook is subscribed to the event type' do
-    expect { emit(:message_cree) }.not_to change { procedure.webhook_events.count }
+    expect { emit(:message_sent) }.not_to change { procedure.webhook_events.count }
   end
 
   it 'creates the event but no delivery when the webhook is disabled' do
@@ -47,9 +47,9 @@ describe DossierWebhookEventsConcern do
   end
 
   it 'does nothing for a brouillon' do
-    webhooks.default.update!(event_types: ["message_cree"])
+    webhooks.default.update!(event_types: ["message_sent"])
 
-    expect { dossiers.brouillon.emit_webhook_event(:message_cree) }
+    expect { dossiers.brouillon.emit_webhook_event(:message_sent) }
       .not_to change { procedure.webhook_events.count }
   end
 
@@ -64,7 +64,7 @@ describe DossierWebhookEventsConcern do
     webhook
     allow(WebhookEvent).to receive(:create!).and_raise("boom")
     expect(Sentry).to receive(:capture_exception)
-      .with(an_instance_of(RuntimeError), tags: { procedure: procedure.id, dossier: dossier.id }, extra: { event_type: :dossier_depose })
+      .with(an_instance_of(RuntimeError), tags: { procedure: procedure.id, dossier: dossier.id }, extra: { event_type: :application_submitted })
 
     expect { emit }.not_to raise_error
   end

@@ -109,7 +109,7 @@ class Avis < ApplicationRecord
 
     return false if !update(params)
 
-    dossier.emit_webhook_event(:avis_repondu) if newly_answered
+    dossier.emit_webhook_event(:opinion_submitted) if newly_answered
     true
   end
 end

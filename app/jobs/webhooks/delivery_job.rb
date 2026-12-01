@@ -192,12 +192,12 @@ module Webhooks
     def payload(webhook, events)
       {
         webhook_id: webhook.to_typed_id,
-        demarche_number: webhook.procedure_id,
+        procedure_number: webhook.procedure_id,
         events: events.map do |event|
           {
             sequence: event.id,
             type: event.event_type,
-            dossier_number: event.dossier_id,
+            application_number: event.dossier_id,
             timestamp: event.created_at.iso8601,
           }
         end,

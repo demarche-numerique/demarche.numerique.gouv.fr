@@ -14,26 +14,68 @@ class Webhook < ApplicationRecord
   RETRY_JITTER = 0.1
 
   EVENT_TYPES = %w[
-    dossier_depose
-    dossier_en_instruction
-    dossier_accepte
-    dossier_refuse
-    dossier_sans_suite
-    dossier_repasse_en_construction
-    dossier_repasse_en_instruction
-    dossier_modifie
-    correction_demandee
-    groupe_instructeur_change
-    dossier_supprime
-    dossier_restaure
-    message_cree
-    avis_cree
-    avis_repondu
-    dossier_label_ajoute
-    dossier_label_supprime
+    application_submitted
+    application_review_started
+    application_approved
+    application_rejected
+    application_dismissed
+    application_returned_to_submitted
+    application_review_reopened
+    application_updated
+    application_changes_requested
+    application_review_group_changed
+    application_deleted
+    application_restored
+    message_sent
+    opinion_requested
+    opinion_submitted
+    label_added
+    label_removed
   ].freeze
 
+  # The French names the webhooks shipped with behind their flag. Stored
+  # rows may still hold them: they read as the English name. Remove once
+  # no webhook holds one (webhook events expire after RETENTION_PERIOD).
+  LEGACY_EVENT_TYPES = {
+    "dossier_depose" => "application_submitted",
+    "dossier_en_instruction" => "application_review_started",
+    "dossier_accepte" => "application_approved",
+    "dossier_refuse" => "application_rejected",
+    "dossier_sans_suite" => "application_dismissed",
+    "dossier_repasse_en_construction" => "application_returned_to_submitted",
+    "dossier_repasse_en_instruction" => "application_review_reopened",
+    "dossier_modifie" => "application_updated",
+    "correction_demandee" => "application_changes_requested",
+    "groupe_instructeur_change" => "application_review_group_changed",
+    "dossier_supprime" => "application_deleted",
+    "dossier_restaure" => "application_restored",
+    "message_cree" => "message_sent",
+    "avis_cree" => "opinion_requested",
+    "avis_repondu" => "opinion_submitted",
+    "dossier_label_ajoute" => "label_added",
+    "dossier_label_supprime" => "label_removed",
+  }.freeze
+
+  def self.canonical_event_type(event_type) = LEGACY_EVENT_TYPES.fetch(event_type, event_type)
+
+  # The stored names an event type may have, for SQL filters.
+  def self.stored_event_types(event_types)
+    event_types.flat_map { [it, LEGACY_EVENT_TYPES.key(it)].compact }
+  end
+
+  # Translates on load only: a legacy name in a query still matches its rows.
+  class EventType < ActiveRecord::Type::String
+    def deserialize(value) = Webhook.canonical_event_type(super)
+  end
+
+  class EventTypeFloors < ActiveRecord::Type::Json
+    def deserialize(value) = super&.transform_keys { Webhook.canonical_event_type(it) }
+  end
+
   belongs_to :procedure, inverse_of: :webhooks
+
+  attribute :event_types, ActiveRecord::ConnectionAdapters::PostgreSQL::OID::Array.new(EventType.new)
+  attribute :event_type_floors, EventTypeFloors.new
 
   kredis_flag :debounce_delivery_flag
 
@@ -61,19 +103,19 @@ class Webhook < ApplicationRecord
       .where("delivery_claimed_at IS NULL OR delivery_claimed_at < ?", Webhooks::DeliveryJob::CLAIM_TTL.ago)
       .where("retry_at IS NULL OR retry_at <= ?", Time.current)
   }
-  scope :subscribed_to, -> (event_type) { where("? = ANY(event_types)", event_type) }
+  scope :subscribed_to, -> (event_type) { where("event_types && ARRAY[?]::varchar[]", stored_event_types([event_type])) }
 
   def pending_events
     scope = WebhookEvent
       .where(procedure_id:)
       .where("id > ?", cursor)
-      .where(event_type: event_types)
+      .where(event_type: self.class.stored_event_types(event_types))
 
     # a floor the cursor has passed filters nothing
     event_type_floors.each do |event_type, floor|
       next if floor <= cursor
 
-      scope = scope.where("NOT (event_type = ? AND id <= ?)", event_type, floor)
+      scope = scope.where("NOT (event_type IN (?) AND id <= ?)", self.class.stored_event_types([event_type]), floor)
     end
 
     scope

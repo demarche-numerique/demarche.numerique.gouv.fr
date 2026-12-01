@@ -5,5 +5,5 @@ webhooks.create(
   procedure: procedures.individual,
   url: "https://webhook.exemple.fr/endpoint",
   label: "Webhook de démonstration",
-  event_types: ["dossier_depose", "dossier_accepte", "dossier_refuse"]
+  event_types: ["application_submitted", "application_approved", "application_rejected"]
 )

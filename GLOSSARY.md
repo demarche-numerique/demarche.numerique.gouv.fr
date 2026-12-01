@@ -412,6 +412,50 @@ differs).
 | Chorus | Chorus | `ChorusConfiguration` | State accounting system. |
 | RDV Service Public | RDV Service Public | `Rdv*` | Product name. |
 
+## Webhook events
+
+The event types a webhook subscribes to, and the keys of the payload it
+receives. They are public and stored (`webhooks.event_types`,
+`webhook_events.event_type`), so they are frozen once webhooks leave the
+`webhooks_api` flag. Unlike API v2, they use the English vocabulary: they
+outlive v2 and match v3.
+
+An event name is the subject, then the past participle of the English (code)
+verb of its action: `application_*` for the application's own lifecycle,
+`<resource>_*` for a resource attached to it (message, opinion, label).
+
+| French | Event type | Emitted when | Status | Notes |
+|---|---|---|---|---|
+| dossier déposé | `application_submitted` | The applicant submits the dossier. | settled | `submit`. |
+| dossier passé en instruction | `application_review_started` | The dossier moves to `en_instruction`. | settled | `start_review`, manual or automatic. |
+| dossier accepté | `application_approved` | Approved, manually or automatically. | settled | |
+| dossier refusé | `application_rejected` | Rejected, manually or automatically. | settled | |
+| dossier classé sans suite | `application_dismissed` | Dismissed. | settled | |
+| dossier repassé en instruction | `application_review_reopened` | A decision is undone. | settled | `reopen_review`. |
+| dossier repassé en construction | `application_returned_to_submitted` | The dossier moves back from `en_instruction` to `en_construction`. | settled | The state transition only. Named after the resulting state, because "changes requested" is the correction below. |
+| correction demandée | `application_changes_requested` | A change request is created. | settled | Emitted with or without a state change: on an `en_instruction` dossier, `application_returned_to_submitted` comes with it. |
+| dossier modifié | `application_updated` | Changes to an `en_construction` dossier are submitted, by the applicant or a reviewer. | settled | |
+| groupe instructeur changé | `application_review_group_changed` | A submitted dossier moves to another review group. | settled | Not emitted for the first routing at submission. |
+| dossier supprimé | `application_deleted` | The dossier is hidden from the administration. | settled | UI "delete", code `hide`. |
+| dossier restauré | `application_restored` | A hidden dossier becomes visible to the administration again. | settled | |
+| message envoyé | `message_sent` | A message is posted on the dossier. | settled | `send_message`. |
+| avis demandé | `opinion_requested` | An expert is asked for an opinion. | settled | `request_opinion`. |
+| avis rendu | `opinion_submitted` | The expert answers. | settled | `submit_opinion`. |
+| label ajouté | `label_added` | A label is added to the dossier. | settled | |
+| label retiré | `label_removed` | A label is removed from the dossier. | settled | |
+| conservation prolongée | `application_retention_extended` | The retention period is extended. | proposed | Not emitted yet. |
+
+Payload keys:
+
+| Key | Meaning | Status |
+|---|---|---|
+| `webhook_id` | The webhook's GraphQL id. | settled |
+| `procedure_number` | The procedure's number (v2 `Demarche.number`). | settled |
+| `events[].sequence` | Strictly increasing event number, with gaps. | settled |
+| `events[].type` | One of the event types above. | settled |
+| `events[].application_number` | The application's number (v2 `Dossier.number`). | settled |
+| `events[].timestamp` | When the event was recorded, ISO 8601. | settled |
+
 ## Frozen surfaces, in one place
 
 - **Database**: every table and column named in a "Frozen" cell above, plus all
@@ -421,6 +465,8 @@ differs).
   `GroupeInstructeur`, `Demandeur`, `PersonnePhysique`, `PersonneMorale`,
   `DossierState`, `DemarcheState`, and every `dossier*`, `demarche*`,
   `groupeInstructeur*` mutation.
+- **Webhooks**: the event types and payload keys of the "Webhook events"
+  section, once webhooks leave their flag.
 - **HTTP paths**: every URL segment, French or not. `/commencer/`,
   `/preremplir/`, `/dossiers/`, `/procedures/`, `/avis/`, `/corbeille`,
   `/annotations-privees`, and every route an applicant, reviewer or
@@ -462,3 +508,5 @@ differs).
 - **2026-10-05** — `cojo` (Accréditation Paris 2024) removed from the field types.
 - **2026-12-01** — Groupe instructeur is a "review group" (`review_group`, v3
   `ReviewGroup`), no longer a "team".
+- **2026-12-01** — Webhook events section: English event types and payload
+  keys, replacing the French names the webhooks shipped with behind their flag.

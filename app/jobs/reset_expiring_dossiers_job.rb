@@ -14,9 +14,9 @@ class ResetExpiringDossiersJob < ApplicationJob
           dossier.update(brouillon_close_to_expiration_notice_sent_at: nil,
                         termine_close_to_expiration_notice_sent_at: nil,
                         hidden_by_expired_at: nil)
-          # the expiration emitted dossier_supprime
+          # the expiration emitted application_deleted
           if hidden_by_expired && Dossier.visible_by_administration.exists?(dossier.id)
-            dossier.emit_webhook_event(:dossier_restaure)
+            dossier.emit_webhook_event(:application_restored)
           end
         end
         dossier.update_expired_at

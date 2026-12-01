@@ -19,7 +19,7 @@ class AdministrateurMailerPreview < ActionMailer::Preview
 
   def notify_webhook_auto_disabled
     administrateur = Administrateur.first
-    webhook = Webhook.first || Webhook.new(procedure: Procedure.first, url: "https://exemple.fr/webhook", label: "Mon webhook", event_types: ["dossier_depose"])
+    webhook = Webhook.first || Webhook.new(procedure: Procedure.first, url: "https://exemple.fr/webhook", label: "Mon webhook", event_types: ["application_submitted"])
     webhook.auto_disabled_at ||= Time.zone.now
     webhook.last_error ||= "HTTP 500 (Internal Server Error)"
     AdministrateurMailer.notify_webhook_auto_disabled(administrateur, webhook)

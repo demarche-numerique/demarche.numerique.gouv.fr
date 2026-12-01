@@ -54,7 +54,7 @@ class CommentaireService
   def self.emit_message_cree(message)
     return if message.sent_by_system?
 
-    message.dossier.emit_webhook_event(:message_cree)
+    message.dossier.emit_webhook_event(:message_sent)
   end
   private_class_method :emit_message_cree
 
