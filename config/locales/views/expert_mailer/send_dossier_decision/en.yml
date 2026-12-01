@@ -5,4 +5,4 @@ en:
       decision_made_html: A decision has been made on application no. <strong>%{dossier_id}</strong>, on which you previously gave your opinion.
       decision_html: The application has been <strong>%{decision}</strong>.
       more_information: "For more information, click the link below:"
-      see_dossier: See the application
+      see_application: See the application
