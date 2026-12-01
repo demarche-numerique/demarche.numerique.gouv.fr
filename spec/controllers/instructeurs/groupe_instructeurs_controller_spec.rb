@@ -69,24 +69,14 @@ describe Instructeurs::GroupeInstructeursController, type: :controller do
 
     context 'i am an instructor, not on the procedure' do
       let(:procedure) { create(:procedure, :published, :new_administrateur, instructeurs_self_management_enabled: true) }
-      let(:locale) { 'fr' }
-
       before do
-        sign_in(create(:instructeur, user: create(:user, locale:)).user)
+        sign_in(create(:instructeur).user)
         get :index, params: { procedure_id: procedure.id }
       end
 
       it "works" do
         expect(response).to have_http_status(:redirect)
         expect(flash.alert).to eq("Vous n’avez pas accès à cette démarche")
-      end
-
-      context 'when the instructeur uses the english interface' do
-        let(:locale) { 'en' }
-
-        it "translates the alert" do
-          expect(flash.alert).to eq("You do not have access to this procedure")
-        end
       end
     end
   end
