@@ -18,7 +18,7 @@ RSpec.describe PhishingAlertMailer, type: :mailer do
 
       body = mail.html_part.body.to_s
 
-      expect(mail.subject).to eq('Detection of a possible usurpation of your account')
+      expect(mail.subject).to eq('Possible fraudulent use of your account detected')
       expect(body).to include("We believe your account <b>#{user.email}</b> has been targeted by a")
       expect(body).to include('<b>we have reset your password</b>')
       expect(body).not_to include('Nous pensons')

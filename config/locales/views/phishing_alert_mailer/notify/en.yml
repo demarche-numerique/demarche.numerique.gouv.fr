@@ -1,7 +1,7 @@
 en:
   phishing_alert_mailer:
     notify:
-      subject: Detection of a possible usurpation of your account
+      subject: Possible fraudulent use of your account detected
       hello: Hello,
       account_targeted_html: We believe your account <b>%{email}</b> has been targeted by a %{phishing_link} attempt.
       phishing: phishing
