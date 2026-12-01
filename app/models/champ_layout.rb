@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
 # The champs of a dossier on its stream, laid out as the types de champ of its
-# revision are (Dossier#champ_layout). A champ data instance is shared by every
-# stream the dossier switches to, so a champ holds no place of its own: it
-# finds it here by public id. The rows are built here, and hold their children.
+# revision are (Dossier#champ_layout), from the champ data on that stream. A
+# champ data instance is shared by every stream the dossier switches to, so a
+# champ holds no place of its own: it finds it here by public id. The rows are
+# built here, and hold their children.
 class ChampLayout < Data.define(
   :public_champs, :private_champs,
   :public_flat_champs, :private_flat_champs,
@@ -17,7 +18,7 @@ class ChampLayout < Data.define(
     end
   end
 
-  def self.lay_out(dossier) = Builder.new(dossier).build
+  def self.lay_out(dossier, champ_data) = Builder.new(dossier, champ_data).build
 
   # All champs in document order, the content of header sections and rows
   # inlined after them.
@@ -45,8 +46,14 @@ class ChampLayout < Data.define(
   def fetch(by_public_id, champ) = by_public_id.fetch(champ.public_id) { raise NotLaidOutError, champ }
 
   class Builder
-    def initialize(dossier)
+    def initialize(dossier, champ_data)
       @dossier = dossier
+      @champ_data_by_public_id = champ_data.index_by(&:public_id)
+      # the live rows of each repetition, as the champs marking them, in row order
+      @row_markers_by_stable_id = champ_data
+        .filter { it.row? && !it.discarded? }
+        .sort_by(&:row_id)
+        .group_by(&:stable_id)
       @ancestors = {}
       @children = {}
       @rows = {}
@@ -79,7 +86,7 @@ class ChampLayout < Data.define(
 
     def walk(type_de_champs, ancestors:, row:, flat:)
       type_de_champs.map do |type_de_champ|
-        champ = @dossier.project_champ(type_de_champ, row_id: row&.id)
+        champ = project_champ(type_de_champ, row_id: row&.id)
         @ancestors[champ.public_id] = ancestors
         @row_of[champ.public_id] = row
         flat << champ
@@ -95,10 +102,27 @@ class ChampLayout < Data.define(
     end
 
     def lay_out_rows(repetition, ancestors:, flat:)
-      @dossier.project_rows(repetition.type_de_champ).map.with_index(1) do |marker, index|
+      @row_markers_by_stable_id.fetch(repetition.stable_id, []).map.with_index(1) do |marker, index|
         row = RepetitionRow.new(id: marker.row_id, index:, repetition:, prefilled_by: marker.prefilled_by)
         row.lay_out(children: walk(repetition.type_de_champ.children, ancestors:, row:, flat:))
       end.freeze
+    end
+
+    # A stored champ is the instance the dossier loaded, one that is not is
+    # built. Either way its dossier is this one, on this stream: champ_data has
+    # no inverse, and would load another.
+    def project_champ(type_de_champ, row_id:)
+      data = @champ_data_by_public_id[type_de_champ.public_id(row_id)]
+      if data.nil? || !data.is_type?(type_de_champ.type_champ)
+        value = type_de_champ.champ_blank?(data) ? nil : data.value
+        updated_at = data&.value_updated_at || @dossier.depose_at || @dossier.created_at
+        rebased_at = data&.rebased_at
+        type_de_champ.build_champ(dossier: @dossier, row_id:, updated_at:, rebased_at:, value:, stream: @dossier.stream)
+      else
+        data.association(:dossier).target = @dossier
+        data.type_de_champ = type_de_champ
+        data
+      end
     end
   end
 end
