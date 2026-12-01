@@ -44,7 +44,7 @@ module APITokenTransferConcern
 
   def cancel_transfer!(by:)
     with_lock do
-      pending = administrateur_id == by.id && transfer_recipient_id.present?
+      pending = transfer_recipient_id.present? && by.id.in?([administrateur_id, transfer_recipient_id])
       update!(transfer_recipient: nil) if pending
       pending
     end

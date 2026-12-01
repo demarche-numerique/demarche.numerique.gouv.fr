@@ -32,3 +32,10 @@ fr:
         choose_a_recipient: Choisissez un administrateur qui administre toutes les démarches du jeton.
       destroy:
         cancelled: La proposition de transmission est annulée.
+      show:
+        title: Reprendre le jeton « %{name} »
+        dashboard: Tableau de bord
+        proposal: "%{email} vous propose de reprendre ce jeton."
+        decline: Refuser
+      decline:
+        declined: Vous avez refusé de reprendre le jeton.

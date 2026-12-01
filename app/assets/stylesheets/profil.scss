@@ -13,6 +13,10 @@
     margin: 16px auto;
   }
 
+  .fr-alert p {
+    margin: var(--text-spacing);
+  }
+
   .email-address {
     font-weight: bold;
   }

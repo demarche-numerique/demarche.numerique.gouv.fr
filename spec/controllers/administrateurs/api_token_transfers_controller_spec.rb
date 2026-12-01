@@ -75,4 +75,40 @@ describe Administrateurs::APITokenTransfersController, type: :controller do
         .to raise_error(ActiveRecord::RecordNotFound)
     end
   end
+
+  context 'as the recipient' do
+    before do
+      api_token.propose_transfer!(recipient, by: owner)
+      sign_in(recipient.user)
+    end
+
+    context 'when the proposal can no longer be accepted' do
+      before { api_token.update_column(:expires_at, 1.day.ago.to_date) }
+
+      it 'shows nothing of it' do
+        get :show, params: { api_token_id: api_token.id }
+        expect(response).to redirect_to(profil_path)
+      end
+    end
+
+    describe 'decline' do
+      it 'withdraws the proposal' do
+        post :decline, params: { api_token_id: api_token.id }
+        expect(api_token.reload.transfer_recipient).to be_nil
+      end
+    end
+  end
+
+  context 'as an administrateur the token is not proposed to' do
+    before do
+      api_token.propose_transfer!(recipient, by: owner)
+      sign_in(create(:administrateur).user)
+    end
+
+    it 'sees nothing of it' do
+      get :show, params: { api_token_id: api_token.id }
+      expect(response).to redirect_to(profil_path)
+      expect(flash.alert).to eq('Cette proposition n’est plus en cours.')
+    end
+  end
 end

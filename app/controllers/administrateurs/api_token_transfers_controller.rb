@@ -4,6 +4,7 @@ module Administrateurs
   class APITokenTransfersController < AdministrateurController
     before_action :set_owned_api_token, only: [:new, :create, :destroy]
     before_action :ensure_transferable, only: [:new, :create]
+    before_action :set_api_token_as_transfer_recipient, only: [:show, :decline]
 
     def new
       set_recipients
@@ -29,10 +30,27 @@ module Administrateurs
       end
     end
 
+    def show
+      redirect_no_longer_pending if !@api_token.transferable?
+    end
+
+    def decline
+      if @api_token.cancel_transfer!(by: current_administrateur)
+        redirect_to profil_path, notice: t('.declined')
+      else
+        redirect_no_longer_pending
+      end
+    end
+
     private
 
     def set_owned_api_token
       @api_token = current_administrateur.api_tokens.find(params[:api_token_id])
+    end
+
+    def set_api_token_as_transfer_recipient
+      @api_token = APIToken.find_by(id: params[:api_token_id], transfer_recipient: current_administrateur)
+      redirect_no_longer_pending if @api_token.nil?
     end
 
     def ensure_transferable

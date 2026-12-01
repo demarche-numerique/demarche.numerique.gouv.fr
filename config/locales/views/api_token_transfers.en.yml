@@ -32,3 +32,10 @@ en:
         choose_a_recipient: Choose an administrator who administers all the procedures of the token.
       destroy:
         cancelled: The hand-over proposal is cancelled.
+      show:
+        title: Take over the token ‘%{name}’
+        dashboard: Dashboard
+        proposal: "%{email} would like you to take over this token."
+        decline: Decline
+      decline:
+        declined: You declined to take over the token.
