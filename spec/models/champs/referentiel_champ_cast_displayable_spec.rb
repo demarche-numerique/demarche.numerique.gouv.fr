@@ -182,5 +182,37 @@ describe Champs::ReferentielChamp, type: :model do
         expect(subject["$.list"]).to eq(["a", "b", "c"])
       end
     end
+
+    # Grist encode une référence en ["R", table, id] : le type relevé sur l'exemple ne tient plus.
+    context 'when the response no longer carries a scalar where the mapping expects one' do
+      let(:public_type_de_champs) do
+        [
+          {
+            type: :referentiel,
+            referentiel: referentiel,
+            referentiel_mapping: {
+              "$.int" => { type: types[:integer_number] },
+              "$.float" => { type: types[:decimal_number] },
+              "$.date" => { type: types[:date] },
+              "$.datetime" => { type: types[:datetime] },
+              "$.string" => { type: types[:string], display_usager: "1" },
+            },
+          },
+        ]
+      end
+      let(:data) do
+        {
+          int: ["R", "Demarche_122654_annotations", 3],
+          float: [1.5],
+          date: { "year" => 2024 },
+          datetime: ["L", "2024-06-19T15:30"],
+          string: "abc",
+        }
+      end
+
+      it 'leaves those values out and keeps the others' do
+        expect(subject).to eq("$.string" => "abc")
+      end
+    end
   end
 end
