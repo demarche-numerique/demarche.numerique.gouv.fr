@@ -26,7 +26,7 @@ en:
         back_to_labels: Labels list
         heading_html: Customize the order of %{count} labels
         description: "Move labels in the list to set their display order for reviewers:"
-        moved: Moved to position %{position} of %{total}
+        moved: "%{libelle}: moved to position %{position} of %{total}"
         cancel: Cancel
         submit: Submit
       delete_labels:

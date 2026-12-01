@@ -17,7 +17,10 @@
         <% @labels.each do |label| %>
           <li class="fr-card fr-mb-1w fr-py-1w fr-px-2w">
             <div class="flex align-center">
-              <span id="label-<%= label.id %>-name">
+              <span
+                id="label-<%= label.id %>-name"
+                data-move-cards-position-target="libelle"
+              >
                 <%= tag_label(label.name, label.color) %>
               </span>
 

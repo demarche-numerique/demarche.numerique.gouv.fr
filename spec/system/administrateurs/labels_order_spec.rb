@@ -25,13 +25,13 @@ describe 'Reorder labels with a keyboard and a screen reader', js: true do
     expect(page).to have_css("ol > li:first-child [id$='-name'] ~ .order-first button", count: 2)
 
     button("Déplacer vers le haut #{second}").press('Enter')
-    expect(page).to have_css('[role=status]', text: "Déplacé à la position 1 sur #{total}", visible: :all)
+    expect(page).to have_css('[role=status]', text: "#{second} : déplacé à la position 1 sur #{total}", visible: :all)
     expect(names.first(2)).to eq([second, first])
     expect(focused?(button("Déplacer vers le bas #{second}"))).to be(true)
 
     # a middle card: neither button gets disabled, the focus stays put
     button("Déplacer vers le bas #{first}").press('Enter')
-    expect(page).to have_css('[role=status]', text: "Déplacé à la position 3 sur #{total}", visible: :all)
+    expect(page).to have_css('[role=status]', text: "#{first} : déplacé à la position 3 sur #{total}", visible: :all)
     expect(names.first(3)).to eq([second, third, first])
     expect(focused?(button("Déplacer vers le bas #{first}"))).to be(true)
 
