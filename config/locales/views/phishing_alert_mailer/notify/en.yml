@@ -3,10 +3,10 @@ en:
     notify:
       subject: Possible fraudulent use of your account detected
       hello: Hello,
-      account_targeted_html: We believe your account <b>%{email}</b> has been targeted by a %{phishing_link} attempt.
-      phishing: phishing
+      account_targeted_html: We believe your account <b>%{email}</b> has been targeted by a phishing attempt (%{phishing_link}).
+      phishing: learn more about phishing, in French
       password_reset_html: As a precaution, <b>we have reset your password</b>.
       next_steps: What should you do now?
-      set_new_password: To access your account, you need to set a new password on %{application_name}. On the sign-in page, click the "Forgot password?" link and follow the instructions.
+      set_new_password: To access your account, you need to set a new password on %{application_name}. On the sign-in page, click the ‘Forgot password?’ link and follow the instructions.
       check_applications_html: "We recommend that you check your applications and report any problem to us at the following address: %{contact_email}."
       closing: Feel free to contact us if you have any questions.
