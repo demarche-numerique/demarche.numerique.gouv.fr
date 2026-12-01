@@ -1,30 +1,68 @@
 import { ApplicationController } from './application_controller';
 
 export class MoveCardsPositionController extends ApplicationController {
+  static targets = ['status', 'libelle'];
+  static values = { movedMessage: String };
+
+  declare readonly hasStatusTarget: boolean;
+  declare readonly statusTarget: HTMLElement;
+  declare readonly libelleTargets: HTMLElement[];
+  declare readonly movedMessageValue: string;
+
   connect() {
     this.updateButtonsStates();
   }
 
   async moveUp(event: Event) {
     event.preventDefault();
+    if (this.isMoving()) return;
     const button = event.currentTarget as HTMLButtonElement;
-    const upCard = button.closest('.fr-card');
+    const card = button.closest('.fr-card')!;
+    const previousCard = card.previousElementSibling!;
 
-    await this.switchCards(upCard!, upCard!.previousElementSibling!);
+    await this.switchCards(card, previousCard);
 
-    upCard!.parentNode!.insertBefore(upCard!, upCard!.previousElementSibling);
-    this.updateButtonsStates();
+    // move the other card so the focused button stays in the DOM and keeps the focus
+    card.after(previousCard);
+    this.moved(button, card);
   }
 
   async moveDown(event: Event) {
     event.preventDefault();
+    if (this.isMoving()) return;
     const button = event.currentTarget as HTMLButtonElement;
-    const downCard = button.closest('.fr-card');
+    const card = button.closest('.fr-card')!;
+    const nextCard = card.nextElementSibling!;
 
-    await this.switchCards(downCard!.nextElementSibling!, downCard!);
+    await this.switchCards(nextCard, card);
 
-    downCard!.parentNode!.insertBefore(downCard!.nextElementSibling!, downCard);
+    card.before(nextCard);
+    this.moved(button, card);
+  }
+
+  private moved(button: HTMLButtonElement, card: Element) {
     this.updateButtonsStates();
+
+    if (button.disabled) {
+      card.querySelector<HTMLButtonElement>('button:enabled')?.focus();
+    }
+
+    if (this.hasStatusTarget) {
+      const cards = [...card.parentElement!.children];
+      const libelle = this.libelleTargets.find((target) =>
+        card.contains(target)
+      );
+      // the libelle makes every message differ from the previous one, which VoiceOver would skip
+      this.statusTarget.textContent = this.movedMessageValue
+        .replace('%{libelle}', libelle?.textContent?.trim() ?? '')
+        .replace('%{position}', String(cards.indexOf(card) + 1))
+        .replace('%{total}', String(cards.length));
+    }
+  }
+
+  // ignore repeated presses while cards are still swapping
+  private isMoving() {
+    return this.element.getAnimations({ subtree: true }).length > 0;
   }
 
   private async switchCards(upCard: Element, downCard: Element): Promise<void> {
