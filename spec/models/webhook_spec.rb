@@ -277,4 +277,36 @@ describe Webhook, type: :model do
       expect(webhook.pending_events.to_sql).not_to include("NOT (")
     end
   end
+
+  describe 'legacy event types' do
+    let(:webhook) { procedure.webhooks.create!(url: "https://example.com/hook", event_types: ["application_submitted"]) }
+
+    before do
+      webhook.update_columns(event_types: ["dossier_depose", "message_cree"], event_type_floors: { "message_cree" => 0 })
+      webhook.reload
+    end
+
+    it 'reads the stored French names as the English ones' do
+      expect(webhook.event_types).to eq(["application_submitted", "message_sent"])
+      expect(webhook.event_type_floors).to eq("message_sent" => 0)
+      expect(webhook).to be_valid
+      expect(procedure.webhooks.subscribed_to("message_sent")).to include(webhook)
+    end
+
+    it 'matches pending events stored under either name' do
+      legacy = WebhookEvent.create!(procedure:, dossier_id: 1, event_type: "dossier_depose")
+      current = WebhookEvent.create!(procedure:, dossier_id: 1, event_type: "application_submitted")
+
+      expect(WebhookEvent.where(id: legacy.id, event_type: "dossier_depose")).to exist
+      expect(webhook.pending_events.order(:id)).to eq([legacy, current])
+      expect(webhook.pending_events.map(&:event_type)).to eq(["application_submitted", "application_submitted"])
+    end
+
+    it 'keeps the floors when the same subscription is saved under the English names' do
+      webhook.update!(event_types: ["application_submitted", "message_sent"])
+
+      expect(webhook.event_type_floors).to eq("message_sent" => 0)
+      expect(webhook.saved_change_to_event_types?).to be(false)
+    end
+  end
 end

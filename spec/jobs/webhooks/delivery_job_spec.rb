@@ -56,6 +56,16 @@ describe Webhooks::DeliveryJob, type: :job do
       expect(webhook.delivery_claimed_at).to be_nil
     end
 
+    it 'delivers an event stored under its French name with its English name' do
+      legacy = create_events(1, event_type: "dossier_depose").first
+
+      perform
+
+      expect(WebMock).to have_requested(:post, url).with { |request|
+        JSON.parse(request.body)['events'].find { it['sequence'] == legacy.id }&.dig('type') == 'application_submitted'
+      }
+    end
+
     it 'drains the backlog in several batches' do
       create_events(Webhooks::DeliveryJob::BATCH_SIZE)
 

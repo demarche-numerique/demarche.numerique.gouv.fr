@@ -5,5 +5,7 @@ class WebhookEvent < ApplicationRecord
 
   belongs_to :procedure
 
+  attribute :event_type, Webhook::EventType.new
+
   scope :retention_expired, -> { where(created_at: ...RETENTION_PERIOD.ago) }
 end
