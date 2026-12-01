@@ -1,3 +1,5 @@
+import { csrfToken } from '../../shared/utils';
+
 // Administrate injects its own copy of jQuery
 
 $(document).on('change', '#features input[type=checkbox]', ({ target }) => {
@@ -8,6 +10,7 @@ $(document).on('change', '#features input[type=checkbox]', ({ target }) => {
 
   $.ajax(url, {
     method: 'put',
+    headers: { 'X-CSRF-Token': csrfToken() },
     contentType: 'application/json',
     dataType: 'json',
     data: JSON.stringify({
