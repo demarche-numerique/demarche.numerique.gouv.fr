@@ -45,6 +45,8 @@ module Mutations
 
       return nil if type_de_champ.nil? || !type_de_champ.type_champ.in?(annotation_type_champ)
       dossier.champ_for_update(type_de_champ, row_id:, updated_by: current_administrateur.email)
+    rescue DossierChampsConcern::ChampNotInRevisionError
+      nil
     end
 
     def annotation_type_champ

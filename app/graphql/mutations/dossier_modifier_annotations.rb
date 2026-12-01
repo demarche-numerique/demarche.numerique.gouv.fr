@@ -109,6 +109,8 @@ module Mutations
         champ.value = value.to_s
       end
       champ
+    rescue DossierChampsConcern::ChampNotInRevisionError
+      :not_found
     end
 
     def accepted_types
