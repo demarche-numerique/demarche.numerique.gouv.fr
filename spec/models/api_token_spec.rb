@@ -420,6 +420,34 @@ describe APIToken, type: :model do
     end
   end
 
+  describe 'transfer' do
+    let(:owner) { administrateurs.default }
+    let(:recipient) { administrateurs.blank }
+    let(:shared) { procedures.individual }
+    let(:shared_procedures) { [shared] }
+    let(:api_token) { APIToken.generate(owner, allowed_procedure_ids: [shared.id]).first }
+
+    before { shared_procedures.each { it.administrateurs << recipient } }
+
+    describe '#propose_transfer!' do
+      it 'refuses a token reaching a procedure its owner only supports' do
+        supported = create(:procedure, administrateurs: [recipient])
+        AdministrateursProcedure.create!(procedure: supported, administrateur: owner, manager: true)
+        api_token.update!(allowed_procedure_ids: [shared.id, supported.id])
+
+        expect(api_token.propose_transfer!(recipient, by: owner)).to be false
+      end
+
+      it 'refuses a former owner whose token changed hands meanwhile' do
+        third = create(:administrateur)
+        shared.administrateurs << third
+        APIToken.where(id: api_token.id).update_all(administrateur_id: recipient.id)
+
+        expect(api_token.propose_transfer!(third, by: owner)).to be false
+      end
+    end
+  end
+
   describe '#authenticate' do
     let(:api_token_and_packed_token) { APIToken.generate(administrateur) }
     let(:api_token) { api_token_and_packed_token.first }

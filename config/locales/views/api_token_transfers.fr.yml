@@ -1,0 +1,23 @@
+---
+fr:
+  administrateurs:
+    api_token_transfers:
+      not_transferable: Ce jeton ne peut pas être transmis.
+      new:
+        title: Transmettre le jeton « %{name} »
+        dashboard: Tableau de bord
+        once_accepted: "Une fois la transmission acceptée :"
+        new_owner_html: "La personne choisie <strong>devient propriétaire du jeton</strong> : vous ne pourrez plus le modifier ni le supprimer."
+        same_secret_html: "<strong>Le secret ne change pas</strong> : rien à modifier dans vos intégrations de l’API."
+        full_access_html:
+          one: Le jeton accédera <strong>seulement à la démarche actuelle</strong> et à ses futurs clones, et non plus à toutes vos démarches.
+          other: Le jeton accédera <strong>seulement aux %{count} démarches actuelles</strong> et à leurs futurs clones, et non plus à toutes vos démarches.
+        recipient: À qui le transmettre ?
+        last_sign_in: dernière connexion le %{date}
+        never_signed_in: aucune connexion
+        submit: Proposer la transmission
+        cancel: Annuler
+        nobody: Aucun autre administrateur n’administre toutes les démarches de ce jeton.
+      create:
+        proposed: Proposition envoyée à %{email}.
+        choose_a_recipient: Choisissez un administrateur qui administre toutes les démarches du jeton.
