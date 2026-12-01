@@ -16,4 +16,6 @@
   <p><%= motivation %></p>
 <% end %>
 
-<p><%= t('.farewell_html', service_name:) %></p>
+<p>
+  <%= service_name.present? ? t('.farewell_html', service_name:) : t('.farewell') %>
+</p>

@@ -61,6 +61,18 @@ RSpec.describe Message::DossierModifierParInstructeurComponent, type: :component
     end
   end
 
+  context 'when the procedure has no service yet' do
+    let(:procedure) { create(:procedure, public_type_de_champs: [{ type: :text, libelle: "Texte" }]) }
+    let(:dossier) { create(:dossier, :en_construction, procedure:) }
+    let(:changed_columns) { [] }
+    let(:motivation) { nil }
+
+    it 'signs off without a service name' do
+      expect(procedure.service).to be_nil
+      expect(subject).to have_text('Bien cordialement,')
+    end
+  end
+
   describe '.create_commentaire' do
     let(:instructeur) { create(:instructeur) }
 
