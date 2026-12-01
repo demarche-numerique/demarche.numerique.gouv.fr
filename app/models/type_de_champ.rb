@@ -204,13 +204,6 @@ class TypeDeChamp < ApplicationRecord
 
   def options_for_select = nil
 
-  def previous_section_level(upper_tdcs)
-    previous_header_section = upper_tdcs.reverse.find(&:header_section?)
-
-    return 0 if !previous_header_section
-    previous_header_section.header_section_level_value.to_i
-  end
-
   def to_typed_id
     GraphQL::Schema::UniqueWithinType.encode('Champ', stable_id)
   end
