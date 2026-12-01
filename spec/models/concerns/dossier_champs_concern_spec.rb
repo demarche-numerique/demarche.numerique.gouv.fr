@@ -520,6 +520,17 @@ RSpec.describe DossierChampsConcern do
     end
   end
 
+  describe "#champ_value_for_tag" do
+    # only a template naming a champ the dossier revision lacks gets here: surface it
+    it "raises for a champ not in the dossier revision" do
+      other_revision = create(:procedure, public_type_de_champs: [{ type: :text }, { type: :repetition, children: [{ type: :text }] }]).active_revision
+      text, repetition = other_revision.public_type_de_champs
+
+      expect { dossier.champ_value_for_tag(text) }.to raise_error(DossierChampsConcern::ChampNotInRevisionError)
+      expect { dossier.champ_value_for_tag(repetition) }.to raise_error(DossierChampsConcern::ChampNotInRevisionError)
+    end
+  end
+
   describe "#champs_for_prefill" do
     subject { dossier.champs_for_prefill([991, 995]) }
 

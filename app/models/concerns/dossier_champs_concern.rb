@@ -101,13 +101,10 @@ module DossierChampsConcern
     repetitions.map { champ(it.public_id(nil)) } + type_de_champs.map { champ_for_update(it, updated_by: nil) }
   end
 
+  # tags name the champs outside repetitions of the dossier revision
   def champ_value_for_tag(type_de_champ, path = :value)
-    champ = if type_de_champ.repetition?
-      project_champ(type_de_champ)
-    else
-      filled_champ(type_de_champ)
-    end
-    type_de_champ.champ_value_for_tag(champ, path)
+    champ = champ(type_de_champ.public_id(nil))
+    type_de_champ.champ_value_for_tag(champ.visible? ? champ : nil, path)
   end
 
   def champ_for_update(type_de_champ, row_id: nil, updated_by:)
