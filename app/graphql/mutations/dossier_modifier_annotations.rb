@@ -5,6 +5,8 @@ module Mutations
     description "Modifier les annotations privées."
 
     class AnnotationValueInput < Types::BaseInputObject
+      description "Nouvelle valeur d’une annotation : renseignez le seul argument qui correspond au type de l’annotation."
+
       one_of
       argument :text, String, "Modifier la valeur d’un champ texte", required: false
       argument :textarea, String, "Modifier la valeur d’un champ texte long", required: false
@@ -30,16 +32,18 @@ module Mutations
     end
 
     class AnnotationInput < Types::BaseInputObject
-      argument :id, ID, "Annotation ID", required: true
+      description "Annotation à modifier et sa nouvelle valeur."
+
+      argument :id, ID, "Identifiant de l’annotation.", required: true
       argument :value, AnnotationValueInput, "Valeur de l’annotation.", required: true
     end
 
-    argument :dossier_id, ID, "Dossier ID", required: true, loads: Types::DossierType
+    argument :dossier_id, ID, "Identifiant du dossier.", required: true, loads: Types::DossierType
     argument :instructeur_id, ID, "Instructeur qui demande la modification.", required: true, loads: Types::ProfileType
     argument :annotations, [AnnotationInput], "Annotations à modifier", required: true
 
-    field :annotations, [Types::ChampType], null: true
-    field :errors, [Types::ValidationErrorType], null: true
+    field :annotations, [Types::ChampType], "Annotations modifiées. Nul en cas d’erreur.", null: true
+    field :errors, [Types::ValidationErrorType], "Erreurs qui ont empêché la mutation. Nul si elle a réussi.", null: true
 
     def resolve(dossier:, instructeur:, annotations:)
       update_annotations(dossier, annotations)

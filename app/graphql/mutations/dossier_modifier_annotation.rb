@@ -2,12 +2,12 @@
 
 module Mutations
   class DossierModifierAnnotation < Mutations::BaseMutation
-    argument :dossier_id, ID, "Dossier ID", required: true, loads: Types::DossierType
+    argument :dossier_id, ID, "Identifiant du dossier.", required: true, loads: Types::DossierType
     argument :instructeur_id, ID, "Instructeur qui demande la modification.", required: true, loads: Types::ProfileType
-    argument :annotation_id, ID, "Annotation ID", required: true
+    argument :annotation_id, ID, "Identifiant de l’annotation.", required: true
 
-    field :annotation, Types::ChampType, null: true
-    field :errors, [Types::ValidationErrorType], null: true
+    field :annotation, Types::ChampType, "Annotation modifiée. Nulle en cas d’erreur.", null: true
+    field :errors, [Types::ValidationErrorType], "Erreurs qui ont empêché la mutation. Nul si elle a réussi.", null: true
 
     def resolve_with_type(dossier:, annotation_id:, instructeur:, value:)
       annotation = find_annotation(dossier, annotation_id)

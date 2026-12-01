@@ -4,11 +4,11 @@ module Mutations
   class DossierAnnulerDemandeCorrection < Mutations::BaseMutation
     description "Annuler une demande de correction sans supprimer le message."
 
-    argument :message_id, ID, required: true, loads: Types::MessageType
-    argument :instructeur_id, ID, required: true, loads: Types::ProfileType
+    argument :message_id, ID, "Identifiant du message portant la demande de correction.", required: true, loads: Types::MessageType
+    argument :instructeur_id, ID, "Instructeur qui annule la demande de correction.", required: true, loads: Types::ProfileType
 
-    field :message, Types::MessageType, null: true
-    field :errors, [Types::ValidationErrorType], null: true
+    field :message, Types::MessageType, "Message portant la demande de correction annulée. Nul en cas d’erreur.", null: true
+    field :errors, [Types::ValidationErrorType], "Erreurs qui ont empêché la mutation. Nul si elle a réussi.", null: true
 
     def resolve(message:, **args)
       message.cancel_correction!

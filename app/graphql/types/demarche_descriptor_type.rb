@@ -3,29 +3,31 @@
 module Types
   class DemarcheDescriptorType < Types::BaseObject
     class FindDemarcheInput < Types::BaseInputObject
+      description "Désigne une démarche par son numéro ou par son identifiant (l’un ou l’autre)."
+
       one_of
-      argument :number, Int, "Numero de la démarche.", required: false
-      argument :id, ID, "ID de la démarche.", required: false
+      argument :number, Int, "Numéro de la démarche.", required: false
+      argument :id, ID, "Identifiant de la démarche.", required: false
     end
 
     description "Une démarche (métadonnées)
 Ceci est une version abrégée du type `Demarche`, qui n’expose que les métadonnées.
 Cela évite l’accès récursif aux dossiers."
 
-    global_id_field :id
-    field :number, Int, "Numero de la démarche.", null: false
+    global_id_field :id, description: "Identifiant de la démarche."
+    field :number, Int, "Numéro de la démarche.", null: false
     field :title, String, "Titre de la démarche.", null: false
     field :description, String, "Description de la démarche.", null: false
     field :state, Types::DemarcheType::DemarcheState, "État de la démarche.", null: false
-    field :declarative, Types::DemarcheType::DossierDeclarativeState, "Pour une démarche déclarative, état cible des dossiers à valider automatiquement", null: true
-    field :for_individual, Boolean, null: false
+    field :declarative, Types::DemarcheType::DossierDeclarativeState, "Pour une démarche déclarative, état dans lequel les dossiers déposés sont placés automatiquement.", null: true
+    field :for_individual, Boolean, "La démarche s’adresse-t-elle à des personnes physiques ? Sinon, à des personnes morales.", null: false
 
     field :date_creation, GraphQL::Types::ISO8601DateTime, "Date de la création.", null: false
     field :date_publication, GraphQL::Types::ISO8601DateTime, "Date de la publication.", null: true
     field :date_derniere_modification, GraphQL::Types::ISO8601DateTime, "Date de la dernière modification.", null: false
     field :date_depublication, GraphQL::Types::ISO8601DateTime, "Date de la dépublication.", null: true
     field :date_fermeture, GraphQL::Types::ISO8601DateTime, "Date de la fermeture.", null: true
-    field :date_limite, GraphQL::Types::ISO8601Date, "Date limite de dépôt des dossiers", null: true
+    field :date_limite, GraphQL::Types::ISO8601Date, "Date limite de dépôt des dossiers.", null: true
 
     field :duree_conservation_dossiers, Int, "Durée de conservation des dossiers en mois.", null: false
 
@@ -35,22 +37,22 @@ Cela évite l’accès récursif aux dossiers."
     field :noticeUrl, Types::URL, camelize: false, null: true, deprecation_reason: 'Utilisez le champ `noticeURL` à la place.'
     field :cadreJuridiqueUrl, String, camelize: false, null: true, deprecation_reason: 'Utilisez le champ `cadreJuridiqueURL` à la place.'
 
-    field :demarcheURL, Types::URL, "URL pour commencer la démarche", null: true, camelize: false
-    field :siteWebURL, String, "URL où les usagers trouvent le lien vers la démarche", null: true, camelize: false
-    field :dpoURL, String, "URL ou adresse électronique pour contacter le Délégué à la Protection des Données (DPO)", null: true, camelize: false
-    field :noticeURL, Types::URL, null: true, camelize: false
-    field :cadreJuridiqueURL, String, "URL du cadre juridique qui justifie le droit de collecter les données demandées dans la démarche", null: true, camelize: false
+    field :demarcheURL, Types::URL, "URL pour commencer la démarche.", null: true, camelize: false
+    field :siteWebURL, String, "URL de la page où les usagers trouvent le lien vers la démarche.", null: true, camelize: false
+    field :dpoURL, String, "URL ou adresse électronique pour contacter le délégué à la protection des données (DPO).", null: true, camelize: false
+    field :noticeURL, Types::URL, "Lien externe vers la notice explicative de la démarche.", null: true, camelize: false
+    field :cadreJuridiqueURL, String, "URL du cadre juridique qui justifie la collecte des données demandées dans la démarche.", null: true, camelize: false
 
-    field :opendata, Boolean, null: false
-    field :tags, [String], "mots ou expressions attribués à la démarche pour décrire son contenu et la retrouver", null: false
-    field :zones, [String], "ministère(s) ou collectivité(s) qui mettent en oeuvre la démarche", null: false
+    field :opendata, Boolean, "Les métadonnées de la démarche sont-elles publiques ? Elles sont alors lisibles par tout jeton, et la démarche figure dans `demarcheDescriptors` une fois publiée.", null: false
+    field :tags, [String], "Mots-clés décrivant la démarche.", null: false
+    field :zones, [String], "Ministères ou collectivités qui mettent en œuvre la démarche.", null: false
 
-    field :revision, Types::RevisionType, null: false
-    field :service, Types::ServiceType, null: true
+    field :revision, Types::RevisionType, "Révision de la démarche : celle du dossier quand la démarche est lue depuis un dossier, sinon la révision en vigueur.", null: false
+    field :service, Types::ServiceType, "Service qui met en œuvre la démarche.", null: true
 
-    field :logo, Types::File, null: true, extensions: [{ Extensions::Attachment => { root: :procedure } }]
-    field :notice, Types::File, "notice explicative de la démarche", null: true, extensions: [{ Extensions::Attachment => { root: :procedure } }]
-    field :deliberation, Types::File, "fichier contenant le cadre juridique", null: true, extensions: [{ Extensions::Attachment => { root: :procedure } }]
+    field :logo, Types::File, "Logo de la démarche.", null: true, extensions: [{ Extensions::Attachment => { root: :procedure } }]
+    field :notice, Types::File, "Notice explicative de la démarche.", null: true, extensions: [{ Extensions::Attachment => { root: :procedure } }]
+    field :deliberation, Types::File, "Fichier du cadre juridique de la démarche.", null: true, extensions: [{ Extensions::Attachment => { root: :procedure } }]
 
     field :dossiers_count, Int, "Nombre de dossiers déposés.", null: false
 

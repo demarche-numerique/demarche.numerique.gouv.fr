@@ -3,7 +3,7 @@
 class Types::WebhookType < Types::BaseObject
   description "Un webhook configuré sur une démarche. Les évènements sont livrés par lots ordonnés, signés selon la spécification Standard Webhooks (https://www.standardwebhooks.com) : en-têtes `webhook-id`, `webhook-timestamp` et `webhook-signature`, vérifiables avec ses bibliothèques officielles. Le numéro de séquence des évènements est strictement croissant (avec des trous) : il permet de dédupliquer et d’ordonner les livraisons."
 
-  global_id_field :id
+  global_id_field :id, description: "Identifiant du webhook."
 
   field :url, String, null: false, description: "URL de destination des livraisons."
   field :label, String, null: true, description: "Libellé du webhook."

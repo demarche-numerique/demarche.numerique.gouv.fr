@@ -311,9 +311,12 @@ enum AddressType {
   street
 }
 
+"""
+Annotation à modifier et sa nouvelle valeur.
+"""
 input AnnotationInput {
   """
-  Annotation ID
+  Identifiant de l’annotation.
   """
   id: ID!
 
@@ -323,6 +326,9 @@ input AnnotationInput {
   value: AnnotationValueInput!
 }
 
+"""
+Nouvelle valeur d’une annotation : renseignez le seul argument qui correspond au type de l’annotation.
+"""
 input AnnotationValueInput @oneOf {
   """
   Modifier la valeur d’un champ case à cocher
@@ -501,18 +507,61 @@ type AttachmentsColumn implements Column {
   value: [File!]
 }
 
+"""
+Avis demandé à un expert sur un dossier.
+"""
 type Avis {
   attachment: File @deprecated(reason: "Utilisez le champ `attachments` à la place.")
+
+  """
+  Pièces jointes à la réponse de l’expert.
+  """
   attachments: [File!]!
+
+  """
+  Instructeur ou expert qui a demandé l’avis.
+  """
   claimant: Profile
+
+  """
+  Date de la demande d’avis.
+  """
   dateQuestion: ISO8601DateTime!
+
+  """
+  Date de dernière modification de l’avis, qui correspond à la réponse une fois que l’expert a répondu.
+  """
   dateReponse: ISO8601DateTime
+
+  """
+  Expert sollicité.
+  """
   expert: Profile
+
+  """
+  Identifiant de l’avis.
+  """
   id: ID!
   instructeur: Profile! @deprecated(reason: "Utilisez le champ `claimant` à la place.")
+
+  """
+  Texte de la demande d’avis.
+  """
   question: String!
+
+  """
+  Réponse de l’expert à la question fermée.
+  """
   questionAnswer: Boolean
+
+  """
+  Question fermée (oui/non) posée à l’expert, le cas échéant.
+  """
   questionLabel: String
+
+  """
+  Réponse de l’expert. Nulle tant qu’il n’a pas répondu.
+  """
   reponse: String
 }
 
@@ -817,23 +866,29 @@ type CheckboxChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Cadre budgétaire Chorus d’une démarche.
+"""
 type ChorusConfiguration {
   """
-  Le code du centre de cout auquel est rattaché la démarche.
+  Code du centre de coût de la démarche.
   """
   centreDeCout: String
 
   """
-  Le code du domaine fonctionnel auquel est rattaché la démarche.
+  Code du domaine fonctionnel de la démarche.
   """
   domaineFonctionnel: String
 
   """
-  Le code du référentiel de programmation auquel est rattaché la démarche..
+  Code du référentiel de programmation de la démarche.
   """
   referentielDeProgrammation: String
 }
 
+"""
+Civilité.
+"""
 enum Civilite {
   """
   Monsieur
@@ -1073,6 +1128,9 @@ type CommuneChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Mode de connexion de l’usager à son compte.
+"""
 enum ConnectionUsager {
   """
   Compte supprimé
@@ -1095,11 +1153,24 @@ GeoJSON coordinates
 """
 scalar Coordinates
 
+"""
+Demande de correction adressée à l’usager.
+"""
 type Correction {
+  """
+  Date à laquelle l’usager a corrigé son dossier. Nulle tant que la correction est en attente.
+  """
   dateResolution: ISO8601DateTime
+
+  """
+  Motif de la demande de correction.
+  """
   reason: CorrectionReason!
 }
 
+"""
+Motif d’une demande de correction.
+"""
 enum CorrectionReason {
   """
   Le dossier a été complété par l’administration et attend l’usager
@@ -1127,12 +1198,12 @@ Paramètres de la mutation `createDirectUpload`.
 """
 input CreateDirectUploadInput {
   """
-  File size (bytes)
+  Taille du fichier en octets.
   """
   byteSize: Int!
 
   """
-  MD5 file checksum as base64
+  Empreinte MD5 du fichier, encodée en base64.
   """
   checksum: String!
 
@@ -1142,17 +1213,17 @@ input CreateDirectUploadInput {
   clientMutationId: String
 
   """
-  File content type
+  Type MIME du fichier.
   """
   contentType: String!
 
   """
-  Dossier ID
+  Identifiant du dossier.
   """
   dossierId: ID!
 
   """
-  Original file name
+  Nom du fichier.
   """
   filename: String!
 }
@@ -1165,6 +1236,10 @@ type CreateDirectUploadPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Informations pour téléverser le fichier.
+  """
   directUpload: DirectUpload!
 }
 
@@ -1526,6 +1601,9 @@ type DecimalNumberChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Comportement déclaratif d’une démarche.
+"""
 enum DeclarativeWithState {
   """
   Accepté
@@ -1538,33 +1616,37 @@ enum DeclarativeWithState {
   en_instruction
 
   """
-  La démarche n'est pas déclarative
+  La démarche n’est pas déclarative.
   """
   non_declarative
 }
 
 """
-Un dossier supprimé
+Dossier supprimé, ou en attente de suppression définitive.
 """
 type DeletedDossier {
   """
   Date de suppression.
   """
   dateSupression: ISO8601DateTime!
+
+  """
+  Identifiant du dossier supprimé.
+  """
   id: ID!
 
   """
-  Le numéro du dossier qui a été supprimé.
+  Numéro du dossier supprimé.
   """
   number: Int!
 
   """
-  La raison de la suppression du dossier.
+  Motif de la suppression.
   """
   reason: DeletedDossierReason!
 
   """
-  L’état du dossier supprimé.
+  État du dossier au moment de sa suppression.
   """
   state: DossierState!
 }
@@ -1604,35 +1686,74 @@ type DeletedDossierEdge {
   node: DeletedDossier
 }
 
+"""
+Motif de suppression d’un dossier.
+"""
 enum DeletedDossierReason {
+  """
+  Expiration
+  """
   expired
+
+  """
+  Suppression par l’instructeur
+  """
   instructeur_request
+
+  """
+  Demande d’administration
+  """
   manager_request
+
+  """
+  Suppression d’une démarche
+  """
   procedure_removed
+
+  """
+  Compte usager expiré
+  """
   user_expired
+
+  """
+  Suppression d’un compte usager
+  """
   user_removed
+
+  """
+  Demande de l’usager
+  """
   user_request
 }
 
+"""
+Personne pour laquelle un dossier est déposé : personne physique ou personne morale, selon la démarche.
+"""
 interface Demandeur {
+  """
+  Identifiant du demandeur.
+  """
   id: ID!
 }
 
 """
-Une démarche
+Démarche, avec ses dossiers.
 """
 type Demarche {
+  """
+  Révision en vigueur : la révision publiée, ou la révision brouillon pour une démarche jamais publiée.
+  """
   activeRevision: Revision!
 
   """
-  Liste les administrateurs de la démarche
+  Administrateurs de la démarche.
   """
   administrateurs: [Profile!]!
   annotationDescriptors: [ChampDescriptor!]! @deprecated(reason: "Utilisez le champ `activeRevision.annotationDescriptors` à la place.")
   champDescriptors: [ChampDescriptor!]! @deprecated(reason: "Utilisez le champ `activeRevision.champDescriptors` à la place.")
 
   """
-  Cadre budgétaire Chorus
+  Cadre budgétaire Chorus.
   """
   chorusConfiguration: ChorusConfiguration
 
@@ -1662,7 +1783,7 @@ type Demarche {
   datePublication: ISO8601DateTime
 
   """
-  Pour une démarche déclarative, état cible des dossiers à valider automatiquement
+  Pour une démarche déclarative, état dans lequel les dossiers déposés sont placés automatiquement.
   """
   declarative: DossierDeclarativeState
 
@@ -1681,7 +1802,7 @@ type Demarche {
     before: String
 
     """
-    Dossiers supprimés depuis la date.
+    Seulement les dossiers supprimés à partir de cette date (incluse).
     """
     deletedSince: ISO8601DateTime
 
@@ -1716,7 +1837,7 @@ type Demarche {
     after: String
 
     """
-    Seulement les dossiers à archiver.
+    Seulement les dossiers archivés (`true`) ou non archivés (`false`).
     """
     archived: Boolean
 
@@ -1726,7 +1847,8 @@ type Demarche {
     before: String
 
     """
-    Dossiers déposés depuis la date.
+    Seulement les dossiers déposés à partir de cette date (incluse), selon
+    `dateDepot`. Ignoré si `updatedSince` est renseigné.
     """
     createdSince: ISO8601DateTime
 
@@ -1741,12 +1863,12 @@ type Demarche {
     last: Int
 
     """
-    Seulement les dossiers pour les révisons avant la révision donnée.
+    Seulement les dossiers sur cette révision ou une révision antérieure. Ignoré si `revision` est renseigné.
     """
     maxRevision: ID
 
     """
-    Seulement les dossiers pour les révisons après la révision donnée.
+    Seulement les dossiers sur cette révision ou une révision postérieure. Ignoré si `revision` est renseigné.
     """
     minRevision: ID
 
@@ -1756,36 +1878,48 @@ type Demarche {
     order: Order = ASC @deprecated(reason: "Utilisez l’argument `last` à la place.")
 
     """
-    Seulement les dossiers pour la révision donnée.
+    Seulement les dossiers sur cette révision de la démarche.
     """
     revision: ID
 
     """
-    Dossiers avec statut.
+    Seulement les dossiers dans cet état.
     """
     state: DossierState
 
     """
-    Dossiers mis à jour depuis la date.
+    Seulement les dossiers modifiés à partir de cette date (incluse), selon `dateDerniereModification`.
     """
     updatedSince: ISO8601DateTime
   ): DossierConnection!
+
+  """
+  Révision brouillon, où les administrateurs préparent les prochaines modifications.
+  """
   draftRevision: Revision!
+
+  """
+  Groupes instructeurs de la démarche.
+  """
   groupeInstructeurs(
     """
     Seulement les groupes instructeurs fermés (`true`) ou actifs (`false`).
     """
     closed: Boolean
   ): [GroupeInstructeur!]!
+
+  """
+  Identifiant de la démarche.
+  """
   id: ID!
 
   """
-  Liste des labels associables aux dossiers
+  Labels que les instructeurs peuvent associer aux dossiers.
   """
   labels: [Label!]!
 
   """
-  Numero de la démarche.
+  Numéro de la démarche.
   """
   number: Int!
 
@@ -1804,7 +1938,7 @@ type Demarche {
     before: String
 
     """
-    Dossiers en attente de suppression depuis la date.
+    Seulement les dossiers mis en attente de suppression à partir de cette date (incluse).
     """
     deletedSince: ISO8601DateTime
 
@@ -1823,8 +1957,20 @@ type Demarche {
     """
     order: Order = ASC @deprecated(reason: "Utilisez l’argument `last` à la place.")
   ): DeletedDossierConnection!
+
+  """
+  Dernière révision publiée. Nulle pour une démarche jamais publiée.
+  """
   publishedRevision: Revision
+
+  """
+  Toutes les révisions de la démarche.
+  """
   revisions: [Revision!]!
+
+  """
+  Service qui met en œuvre la démarche.
+  """
   service: Service
 
   """
@@ -1853,7 +1999,7 @@ input DemarcheAjouterAdministrateurInput {
   clientMutationId: String
 
   """
-  La démarche
+  La démarche.
   """
   demarche: FindDemarcheInput!
 }
@@ -1866,8 +2012,20 @@ type DemarcheAjouterAdministrateurPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Démarche modifiée. Nulle en cas d’erreur.
+  """
   demarche: DemarcheDescriptor
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
+
+  """
+  Alertes qui n’ont pas empêché la mutation.
+  """
   warnings: [WarningMessage!]
 }
 
@@ -1886,7 +2044,7 @@ input DemarcheClonerInput {
   cloneService: Boolean
 
   """
-  La démarche
+  La démarche.
   """
   demarche: FindDemarcheInput!
 
@@ -1904,7 +2062,15 @@ type DemarcheClonerPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Démarche créée par le clonage. Nulle en cas d’erreur.
+  """
   demarche: DemarcheDescriptor
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
 }
 
@@ -1915,7 +2081,7 @@ Cela évite l’accès récursif aux dossiers.
 """
 type DemarcheDescriptor {
   """
-  URL du cadre juridique qui justifie le droit de collecter les données demandées dans la démarche
+  URL du cadre juridique qui justifie la collecte des données demandées dans la démarche.
   """
   cadreJuridiqueURL: String
   cadreJuridiqueUrl: String @deprecated(reason: "Utilisez le champ `cadreJuridiqueURL` à la place.")
@@ -1941,7 +2107,7 @@ type DemarcheDescriptor {
   dateFermeture: ISO8601DateTime
 
   """
-  Date limite de dépôt des dossiers
+  Date limite de dépôt des dossiers.
   """
   dateLimite: ISO8601Date
 
@@ -1951,17 +2117,17 @@ type DemarcheDescriptor {
   datePublication: ISO8601DateTime
 
   """
-  Pour une démarche déclarative, état cible des dossiers à valider automatiquement
+  Pour une démarche déclarative, état dans lequel les dossiers déposés sont placés automatiquement.
   """
   declarative: DossierDeclarativeState
 
   """
-  fichier contenant le cadre juridique
+  Fichier du cadre juridique de la démarche.
   """
   deliberation: File
 
   """
-  URL pour commencer la démarche
+  URL pour commencer la démarche.
   """
   demarcheURL: URL
   demarcheUrl: URL @deprecated(reason: "Utilisez le champ `demarcheURL` à la place.")
@@ -1977,7 +2143,7 @@ type DemarcheDescriptor {
   dossiersCount: Int!
 
   """
-  URL ou adresse électronique pour contacter le Délégué à la Protection des Données (DPO)
+  URL ou adresse électronique pour contacter le délégué à la protection des données (DPO).
   """
   dpoURL: String
   dpoUrl: String @deprecated(reason: "Utilisez le champ `dpoURL` à la place.")
@@ -1986,27 +2152,56 @@ type DemarcheDescriptor {
   Durée de conservation des dossiers en mois.
   """
   dureeConservationDossiers: Int!
+
+  """
+  La démarche s’adresse-t-elle à des personnes physiques ? Sinon, à des personnes morales.
+  """
   forIndividual: Boolean!
+
+  """
+  Identifiant de la démarche.
+  """
   id: ID!
+
+  """
+  Logo de la démarche.
+  """
   logo: File
 
   """
-  notice explicative de la démarche
+  Notice explicative de la démarche.
   """
   notice: File
+
+  """
+  Lien externe vers la notice explicative de la démarche.
+  """
   noticeURL: URL
   noticeUrl: URL @deprecated(reason: "Utilisez le champ `noticeURL` à la place.")
 
   """
-  Numero de la démarche.
+  Numéro de la démarche.
   """
   number: Int!
+
+  """
+  Les métadonnées de la démarche sont-elles publiques ? Elles sont alors
+  lisibles par tout jeton, et la démarche figure dans `demarcheDescriptors` une fois publiée.
+  """
   opendata: Boolean!
+
+  """
+  Révision de la démarche : celle du dossier quand la démarche est lue depuis un dossier, sinon la révision en vigueur.
+  """
   revision: Revision!
+
+  """
+  Service qui met en œuvre la démarche.
+  """
   service: Service
 
   """
-  URL où les usagers trouvent le lien vers la démarche
+  URL de la page où les usagers trouvent le lien vers la démarche.
   """
   siteWebURL: String
   siteWebUrl: String @deprecated(reason: "Utilisez le champ `siteWebURL` à la place.")
@@ -2017,7 +2212,7 @@ type DemarcheDescriptor {
   state: DemarcheState!
 
   """
-  mots ou expressions attribués à la démarche pour décrire son contenu et la retrouver
+  Mots-clés décrivant la démarche.
   """
   tags: [String!]!
 
@@ -2027,7 +2222,7 @@ type DemarcheDescriptor {
   title: String!
 
   """
-  ministère(s) ou collectivité(s) qui mettent en oeuvre la démarche
+  Ministères ou collectivités qui mettent en œuvre la démarche.
   """
   zones: [String!]!
 }
@@ -2077,17 +2272,17 @@ input DemarcheModifierParametresInput {
   clientMutationId: String
 
   """
-  La date limite de dépôt des dossiers
+  Date limite de dépôt des dossiers.
   """
   dateLimite: ISO8601Date
 
   """
-  Est-ce que la démarche est déclarative
+  Comportement déclaratif de la démarche.
   """
   declarative: DeclarativeWithState
 
   """
-  La démarche
+  La démarche.
   """
   demarche: FindDemarcheInput!
 
@@ -2102,17 +2297,17 @@ input DemarcheModifierParametresInput {
   descriptionPj: String
 
   """
-  La description de à qui s'adresse la démarche.
+  Public visé par la démarche.
   """
   descriptionTargetAudience: String
 
   """
-  Lien ou adresse électronique pour contacter le DPO
+  URL ou adresse électronique pour contacter le délégué à la protection des données (DPO).
   """
   lienDpo: String
 
   """
-  La description de où se trouve le lien de la démarche.
+  URL de la page où les usagers trouvent le lien vers la démarche.
   """
   lienSiteWeb: String
 
@@ -2130,7 +2325,15 @@ type DemarcheModifierParametresPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Démarche modifiée. Nulle en cas d’erreur.
+  """
   demarche: DemarcheDescriptor
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
 }
 
@@ -2144,12 +2347,12 @@ input DemarchePublierInput {
   clientMutationId: String
 
   """
-  La démarche
+  La démarche.
   """
   demarche: FindDemarcheInput!
 
   """
-  Où les usagers trouveront-ils le lien vers la démarche
+  URL de la page où les usagers trouvent le lien vers la démarche.
   """
   lienSiteWeb: String
 
@@ -2173,11 +2376,26 @@ type DemarchePublierPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Démarche modifiée. Nulle en cas d’erreur.
+  """
   demarche: DemarcheDescriptor
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
+
+  """
+  Alertes qui n’ont pas empêché la mutation.
+  """
   warnings: [WarningMessage!]
 }
 
+"""
+État d’une démarche.
+"""
 enum DemarcheState {
   """
   Brouillon
@@ -2215,7 +2433,7 @@ input DemarcheSupprimerAdministrateurInput {
   clientMutationId: String
 
   """
-  La démarche
+  La démarche.
   """
   demarche: FindDemarcheInput!
 }
@@ -2228,8 +2446,20 @@ type DemarcheSupprimerAdministrateurPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Démarche modifiée. Nulle en cas d’erreur.
+  """
   demarche: DemarcheDescriptor
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
+
+  """
+  Alertes qui n’ont pas empêché la mutation.
+  """
   warnings: [WarningMessage!]
 }
 
@@ -2345,35 +2575,47 @@ type DepartementChampDescriptor implements ChampDescriptor {
 }
 
 """
-Represents direct upload credentials
+Informations pour téléverser un fichier.
 """
 type DirectUpload {
   """
-  Created blob record ID
+  Identifiant du fichier créé.
   """
   blobId: ID!
 
   """
-  HTTP request headers (JSON-encoded)
+  En-têtes HTTP à joindre à la requête, encodés en JSON.
   """
   headers: String!
 
   """
-  Created blob record signed ID
+  Identifiant signé du fichier, à passer aux autres mutations.
   """
   signedBlobId: ID!
 
   """
-  Upload URL
+  URL à laquelle envoyer le fichier (requête PUT).
   """
   url: String!
 }
 
 """
-Un dossier
+Dossier déposé sur une démarche.
 """
 type Dossier {
-  annotations(id: ID): [Champ!]!
+  """
+  Annotations privées remplies par les instructeurs, hors annotations masquées par une condition.
+  """
+  annotations(
+    """
+    Ne renvoie que l’annotation portant cet identifiant, même si elle est masquée par une condition.
+    """
+    id: ID
+  ): [Champ!]!
+
+  """
+  Le dossier est-il archivé par les instructeurs ?
+  """
   archived: Boolean!
 
   """
@@ -2387,11 +2629,33 @@ type Dossier {
   ): [DossierAssignment!]!
 
   """
-  L’URL de l’attestation au format PDF.
+  Attestation de la décision au format PDF, si la démarche en délivre une.
   """
   attestation: File
-  avis(id: ID): [Avis!]!
-  champs(id: ID): [Champ!]!
+
+  """
+  Avis demandés sur le dossier.
+  """
+  avis(
+    """
+    Ne renvoie que l’avis portant cet identifiant.
+    """
+    id: ID
+  ): [Avis!]!
+
+  """
+  Champs remplis par l’usager, hors champs masqués par une condition.
+  """
+  champs(
+    """
+    Ne renvoie que le champ portant cet identifiant, même s’il est masqué par une condition.
+    """
+    id: ID
+  ): [Champ!]!
+
+  """
+  Mode de connexion de l’usager à son compte.
+  """
   connectionUsager: ConnectionUsager!
 
   """
@@ -2470,48 +2734,105 @@ type Dossier {
   Date du traitement automatique par le SVA/SVR.
   """
   dateTraitementSVASVR: ISO8601DateTime
+
+  """
+  Personne physique ou morale pour laquelle le dossier est déposé, selon la démarche.
+  """
   demandeur: Demandeur!
+
+  """
+  Démarche du dossier, dans la révision sur laquelle il est déposé.
+  """
   demarche: DemarcheDescriptor!
+
+  """
+  Le dossier a-t-il été déposé par un tiers pour le compte du demandeur ?
+  """
   deposeParUnTiers: Boolean
 
   """
-  L’URL du GeoJSON contenant les données cartographiques du dossier.
+  Données cartographiques du dossier au format GeoJSON. L’URL expire au bout d’une heure.
   """
   geojson: File
+
+  """
+  Groupe instructeur auquel le dossier est affecté.
+  """
   groupeInstructeur: GroupeInstructeur!
+
+  """
+  Identifiant du dossier.
+  """
   id: ID!
+
+  """
+  Instructeurs qui suivent le dossier.
+  """
   instructeurs: [Profile!]!
 
   """
-  Labels associés au dossier
+  Labels associés au dossier.
   """
   labels: [Label!]!
-  messages(id: ID): [Message!]!
+
+  """
+  Messages de la messagerie du dossier, du plus ancien au plus récent.
+  """
+  messages(
+    """
+    Ne renvoie que le message portant cet identifiant.
+    """
+    id: ID
+  ): [Message!]!
+
+  """
+  Motivation de la décision (acceptation, refus ou classement sans suite).
+  """
   motivation: String
+
+  """
+  Justificatif joint à la décision.
+  """
   motivationAttachment: File
+
+  """
+  Nom du mandataire, pour un dossier déposé par un tiers.
+  """
   nomMandataire: String
 
   """
-  Le numero du dossier.
+  Numéro du dossier.
   """
   number: Int!
 
   """
-  L’URL du dossier au format PDF.
+  Dossier au format PDF. L’URL expire au bout d’une heure.
   """
   pdf: File
+
+  """
+  Le dossier a-t-il été créé par un lien de préremplissage ?
+  """
   prefilled: Boolean!
+
+  """
+  Prénom du mandataire, pour un dossier déposé par un tiers.
+  """
   prenomMandataire: String
   revision: Revision! @deprecated(reason: "Utilisez le champ `demarche.revision` à la place.")
 
   """
-  L’état du dossier.
+  État du dossier.
   """
   state: DossierState!
+
+  """
+  Historique des changements d’état du dossier.
+  """
   traitements: [Traitement!]!
 
   """
-  Profil de l’usager déposant le dossier
+  Profil de l’usager qui a déposé le dossier.
   """
   usager: Profile!
 }
@@ -2526,12 +2847,12 @@ input DossierAccepterInput {
   clientMutationId: String
 
   """
-  Désactiver l’envoi de l’email de notification après l’opération
+  Ne pas envoyer d’email de notification à l’usager.
   """
   disableNotification: Boolean = false
 
   """
-  Dossier ID
+  Identifiant du dossier.
   """
   dossierId: ID!
 
@@ -2539,7 +2860,15 @@ input DossierAccepterInput {
   Instructeur qui prend la décision sur le dossier.
   """
   instructeurId: ID!
+
+  """
+  Justificatif de la décision : identifiant signé d’un fichier téléversé avec la mutation `createDirectUpload`.
+  """
   justificatif: ID
+
+  """
+  Motivation de l’acceptation, communiquée à l’usager.
+  """
   motivation: String
 }
 
@@ -2551,7 +2880,15 @@ type DossierAccepterPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Dossier modifié. Nul en cas d’erreur.
+  """
   dossier: Dossier
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
 }
 
@@ -2563,10 +2900,14 @@ input DossierAjouterLabelInput {
   Identifiant libre choisi par le client, renvoyé tel quel dans la réponse.
   """
   clientMutationId: String
+
+  """
+  Identifiant du dossier.
+  """
   dossierId: ID!
 
   """
-  ID du label
+  Identifiant du label.
   """
   labelId: ID!
 }
@@ -2579,8 +2920,20 @@ type DossierAjouterLabelPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Dossier modifié. Nul en cas d’erreur.
+  """
   dossier: Dossier
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
+
+  """
+  Label ajouté.
+  """
   label: Label
 }
 
@@ -2592,7 +2945,15 @@ input DossierAnnulerDemandeCorrectionInput {
   Identifiant libre choisi par le client, renvoyé tel quel dans la réponse.
   """
   clientMutationId: String
+
+  """
+  Instructeur qui annule la demande de correction.
+  """
   instructeurId: ID!
+
+  """
+  Identifiant du message portant la demande de correction.
+  """
   messageId: ID!
 }
 
@@ -2604,7 +2965,15 @@ type DossierAnnulerDemandeCorrectionPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
+
+  """
+  Message portant la demande de correction annulée. Nul en cas d’erreur.
+  """
   message: Message
 }
 
@@ -2618,7 +2987,7 @@ input DossierArchiverInput {
   clientMutationId: String
 
   """
-  Dossier ID
+  Identifiant du dossier.
   """
   dossierId: ID!
 
@@ -2636,12 +3005,20 @@ type DossierArchiverPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Dossier modifié. Nul en cas d’erreur.
+  """
   dossier: Dossier
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
 }
 
 """
-Une affectation d’un dossier à un groupe instructeur
+Affectation d’un dossier à un groupe instructeur.
 """
 type DossierAssignment {
   """
@@ -2680,6 +3057,9 @@ type DossierAssignment {
   previousGroupeInstructeurNumber: Int
 }
 
+"""
+Origine d’une affectation.
+"""
 enum DossierAssignmentMode {
   """
   Affectation par le routage automatique de la démarche
@@ -2712,7 +3092,7 @@ input DossierBasculeSuiviInput {
   clientMutationId: String
 
   """
-  Dossier ID
+  Identifiant du dossier.
   """
   dossierId: ID!
 
@@ -2722,7 +3102,7 @@ input DossierBasculeSuiviInput {
   follow: Boolean! = true
 
   """
-  Instructeur ID
+  Identifiant de l’instructeur.
   """
   instructeurId: ID!
 }
@@ -2735,8 +3115,20 @@ type DossierBasculeSuiviPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Dossier modifié. Nul en cas d’erreur.
+  """
   dossier: Dossier
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
+
+  """
+  Instructeur dont le suivi a changé. Nul en cas d’erreur.
+  """
   instructeur: Profile
 }
 
@@ -2750,12 +3142,12 @@ input DossierChangerGroupeInstructeurInput {
   clientMutationId: String
 
   """
-  Dossier ID
+  Identifiant du dossier.
   """
   dossierId: ID!
 
   """
-  Group instructeur a affecter
+  Groupe instructeur auquel affecter le dossier.
   """
   groupeInstructeurId: ID!
 }
@@ -2768,7 +3160,15 @@ type DossierChangerGroupeInstructeurPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Dossier modifié. Nul en cas d’erreur.
+  """
   dossier: Dossier
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
 }
 
@@ -2782,12 +3182,12 @@ input DossierClasserSansSuiteInput {
   clientMutationId: String
 
   """
-  Désactiver l’envoi de l’email de notification après l’opération
+  Ne pas envoyer d’email de notification à l’usager.
   """
   disableNotification: Boolean = false
 
   """
-  Dossier ID
+  Identifiant du dossier.
   """
   dossierId: ID!
 
@@ -2795,7 +3195,15 @@ input DossierClasserSansSuiteInput {
   Instructeur qui prend la décision sur le dossier.
   """
   instructeurId: ID!
+
+  """
+  Justificatif de la décision : identifiant signé d’un fichier téléversé avec la mutation `createDirectUpload`.
+  """
   justificatif: ID
+
+  """
+  Motivation du classement sans suite, communiquée à l’usager.
+  """
   motivation: String!
 }
 
@@ -2807,7 +3215,15 @@ type DossierClasserSansSuitePayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Dossier modifié. Nul en cas d’erreur.
+  """
   dossier: Dossier
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
 }
 
@@ -2831,6 +3247,9 @@ type DossierConnection {
   pageInfo: PageInfo!
 }
 
+"""
+État dans lequel une démarche déclarative place automatiquement les dossiers déposés.
+"""
 enum DossierDeclarativeState {
   """
   Accepté
@@ -2853,7 +3272,7 @@ input DossierDesarchiverInput {
   clientMutationId: String
 
   """
-  Dossier ID
+  Identifiant du dossier.
   """
   dossierId: ID!
 
@@ -2871,7 +3290,15 @@ type DossierDesarchiverPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Dossier modifié. Nul en cas d’erreur.
+  """
   dossier: Dossier
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
 }
 
@@ -2894,7 +3321,14 @@ type DossierEdge {
 Paramètres de la mutation `dossierEnvoyerMessage`.
 """
 input DossierEnvoyerMessageInput {
+  """
+  Pièce jointe : identifiant signé d’un fichier téléversé avec la mutation `createDirectUpload`.
+  """
   attachment: ID
+
+  """
+  Texte du message.
+  """
   body: String!
 
   """
@@ -2903,10 +3337,18 @@ input DossierEnvoyerMessageInput {
   clientMutationId: String
 
   """
-  Préciser qu’il s’agit d’une demande de correction. Le dossier repasssera en construction.
+  Préciser qu’il s’agit d’une demande de correction. Le dossier repassera en construction.
   """
   correction: CorrectionReason
+
+  """
+  Identifiant du dossier.
+  """
   dossierId: ID!
+
+  """
+  Instructeur qui envoie le message.
+  """
   instructeurId: ID!
 }
 
@@ -2918,7 +3360,15 @@ type DossierEnvoyerMessagePayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
+
+  """
+  Message envoyé. Nul en cas d’erreur.
+  """
   message: Message
 }
 
@@ -3019,7 +3469,7 @@ Paramètres de la mutation `dossierModifierAnnotationAjouterLigne`.
 """
 input DossierModifierAnnotationAjouterLigneInput {
   """
-  Annotation ID
+  Identifiant de l’annotation.
   """
   annotationId: ID!
 
@@ -3029,7 +3479,7 @@ input DossierModifierAnnotationAjouterLigneInput {
   clientMutationId: String
 
   """
-  Dossier ID
+  Identifiant du dossier.
   """
   dossierId: ID!
 
@@ -3043,12 +3493,19 @@ input DossierModifierAnnotationAjouterLigneInput {
 Résultat de la mutation `dossierModifierAnnotationAjouterLigne`.
 """
 type DossierModifierAnnotationAjouterLignePayload {
+  """
+  Bloc répétable auquel la ligne a été ajoutée. Nul en cas d’erreur.
+  """
   annotation: RepetitionChamp
 
   """
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
 }
 
@@ -3057,7 +3514,7 @@ Paramètres de la mutation `dossierModifierAnnotationCheckbox`.
 """
 input DossierModifierAnnotationCheckboxInput {
   """
-  Annotation ID
+  Identifiant de l’annotation.
   """
   annotationId: ID!
 
@@ -3067,7 +3524,7 @@ input DossierModifierAnnotationCheckboxInput {
   clientMutationId: String
 
   """
-  Dossier ID
+  Identifiant du dossier.
   """
   dossierId: ID!
 
@@ -3075,6 +3532,10 @@ input DossierModifierAnnotationCheckboxInput {
   Instructeur qui demande la modification.
   """
   instructeurId: ID!
+
+  """
+  Nouvelle valeur de l’annotation.
+  """
   value: Boolean!
 }
 
@@ -3082,12 +3543,19 @@ input DossierModifierAnnotationCheckboxInput {
 Résultat de la mutation `dossierModifierAnnotationCheckbox`.
 """
 type DossierModifierAnnotationCheckboxPayload {
+  """
+  Annotation modifiée. Nulle en cas d’erreur.
+  """
   annotation: Champ
 
   """
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
 }
 
@@ -3096,7 +3564,7 @@ Paramètres de la mutation `dossierModifierAnnotationDate`.
 """
 input DossierModifierAnnotationDateInput {
   """
-  Annotation ID
+  Identifiant de l’annotation.
   """
   annotationId: ID!
 
@@ -3106,7 +3574,7 @@ input DossierModifierAnnotationDateInput {
   clientMutationId: String
 
   """
-  Dossier ID
+  Identifiant du dossier.
   """
   dossierId: ID!
 
@@ -3114,6 +3582,10 @@ input DossierModifierAnnotationDateInput {
   Instructeur qui demande la modification.
   """
   instructeurId: ID!
+
+  """
+  Nouvelle valeur de l’annotation.
+  """
   value: ISO8601Date!
 }
 
@@ -3121,12 +3593,19 @@ input DossierModifierAnnotationDateInput {
 Résultat de la mutation `dossierModifierAnnotationDate`.
 """
 type DossierModifierAnnotationDatePayload {
+  """
+  Annotation modifiée. Nulle en cas d’erreur.
+  """
   annotation: Champ
 
   """
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
 }
 
@@ -3135,7 +3614,7 @@ Paramètres de la mutation `dossierModifierAnnotationDatetime`.
 """
 input DossierModifierAnnotationDatetimeInput {
   """
-  Annotation ID
+  Identifiant de l’annotation.
   """
   annotationId: ID!
 
@@ -3145,7 +3624,7 @@ input DossierModifierAnnotationDatetimeInput {
   clientMutationId: String
 
   """
-  Dossier ID
+  Identifiant du dossier.
   """
   dossierId: ID!
 
@@ -3153,6 +3632,10 @@ input DossierModifierAnnotationDatetimeInput {
   Instructeur qui demande la modification.
   """
   instructeurId: ID!
+
+  """
+  Nouvelle valeur de l’annotation.
+  """
   value: ISO8601DateTime!
 }
 
@@ -3160,12 +3643,19 @@ input DossierModifierAnnotationDatetimeInput {
 Résultat de la mutation `dossierModifierAnnotationDatetime`.
 """
 type DossierModifierAnnotationDatetimePayload {
+  """
+  Annotation modifiée. Nulle en cas d’erreur.
+  """
   annotation: Champ
 
   """
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
 }
 
@@ -3174,7 +3664,7 @@ Paramètres de la mutation `dossierModifierAnnotationDecimalNumber`.
 """
 input DossierModifierAnnotationDecimalNumberInput {
   """
-  Annotation ID
+  Identifiant de l’annotation.
   """
   annotationId: ID!
 
@@ -3184,7 +3674,7 @@ input DossierModifierAnnotationDecimalNumberInput {
   clientMutationId: String
 
   """
-  Dossier ID
+  Identifiant du dossier.
   """
   dossierId: ID!
 
@@ -3192,6 +3682,10 @@ input DossierModifierAnnotationDecimalNumberInput {
   Instructeur qui demande la modification.
   """
   instructeurId: ID!
+
+  """
+  Nouvelle valeur de l’annotation.
+  """
   value: Float!
 }
 
@@ -3199,12 +3693,19 @@ input DossierModifierAnnotationDecimalNumberInput {
 Résultat de la mutation `dossierModifierAnnotationDecimalNumber`.
 """
 type DossierModifierAnnotationDecimalNumberPayload {
+  """
+  Annotation modifiée. Nulle en cas d’erreur.
+  """
   annotation: Champ
 
   """
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
 }
 
@@ -3213,7 +3714,7 @@ Paramètres de la mutation `dossierModifierAnnotationDropDownList`.
 """
 input DossierModifierAnnotationDropDownListInput {
   """
-  Annotation ID
+  Identifiant de l’annotation.
   """
   annotationId: ID!
 
@@ -3223,7 +3724,7 @@ input DossierModifierAnnotationDropDownListInput {
   clientMutationId: String
 
   """
-  Dossier ID
+  Identifiant du dossier.
   """
   dossierId: ID!
 
@@ -3231,6 +3732,10 @@ input DossierModifierAnnotationDropDownListInput {
   Instructeur qui demande la modification.
   """
   instructeurId: ID!
+
+  """
+  Nouvelle valeur de l’annotation.
+  """
   value: String!
 }
 
@@ -3238,12 +3743,19 @@ input DossierModifierAnnotationDropDownListInput {
 Résultat de la mutation `dossierModifierAnnotationDropDownList`.
 """
 type DossierModifierAnnotationDropDownListPayload {
+  """
+  Annotation modifiée. Nulle en cas d’erreur.
+  """
   annotation: Champ
 
   """
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
 }
 
@@ -3252,7 +3764,7 @@ Paramètres de la mutation `dossierModifierAnnotationIntegerNumber`.
 """
 input DossierModifierAnnotationIntegerNumberInput {
   """
-  Annotation ID
+  Identifiant de l’annotation.
   """
   annotationId: ID!
 
@@ -3262,7 +3774,7 @@ input DossierModifierAnnotationIntegerNumberInput {
   clientMutationId: String
 
   """
-  Dossier ID
+  Identifiant du dossier.
   """
   dossierId: ID!
 
@@ -3270,6 +3782,10 @@ input DossierModifierAnnotationIntegerNumberInput {
   Instructeur qui demande la modification.
   """
   instructeurId: ID!
+
+  """
+  Nouvelle valeur de l’annotation.
+  """
   value: Int!
 }
 
@@ -3277,12 +3793,19 @@ input DossierModifierAnnotationIntegerNumberInput {
 Résultat de la mutation `dossierModifierAnnotationIntegerNumber`.
 """
 type DossierModifierAnnotationIntegerNumberPayload {
+  """
+  Annotation modifiée. Nulle en cas d’erreur.
+  """
   annotation: Champ
 
   """
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
 }
 
@@ -3291,7 +3814,7 @@ Paramètres de la mutation `dossierModifierAnnotationText`.
 """
 input DossierModifierAnnotationTextInput {
   """
-  Annotation ID
+  Identifiant de l’annotation.
   """
   annotationId: ID!
 
@@ -3301,7 +3824,7 @@ input DossierModifierAnnotationTextInput {
   clientMutationId: String
 
   """
-  Dossier ID
+  Identifiant du dossier.
   """
   dossierId: ID!
 
@@ -3309,6 +3832,10 @@ input DossierModifierAnnotationTextInput {
   Instructeur qui demande la modification.
   """
   instructeurId: ID!
+
+  """
+  Nouvelle valeur de l’annotation.
+  """
   value: String!
 }
 
@@ -3316,12 +3843,19 @@ input DossierModifierAnnotationTextInput {
 Résultat de la mutation `dossierModifierAnnotationText`.
 """
 type DossierModifierAnnotationTextPayload {
+  """
+  Annotation modifiée. Nulle en cas d’erreur.
+  """
   annotation: Champ
 
   """
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
 }
 
@@ -3340,7 +3874,7 @@ input DossierModifierAnnotationsInput {
   clientMutationId: String
 
   """
-  Dossier ID
+  Identifiant du dossier.
   """
   dossierId: ID!
 
@@ -3354,12 +3888,19 @@ input DossierModifierAnnotationsInput {
 Résultat de la mutation `dossierModifierAnnotations`.
 """
 type DossierModifierAnnotationsPayload {
+  """
+  Annotations modifiées. Nul en cas d’erreur.
+  """
   annotations: [Champ!]
 
   """
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
 }
 
@@ -3373,12 +3914,12 @@ input DossierPasserEnInstructionInput {
   clientMutationId: String
 
   """
-  Désactiver l’envoi de l’email de notification après l’opération
+  Ne pas envoyer d’email de notification à l’usager.
   """
   disableNotification: Boolean = false
 
   """
-  Dossier ID
+  Identifiant du dossier.
   """
   dossierId: ID!
 
@@ -3396,7 +3937,15 @@ type DossierPasserEnInstructionPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Dossier modifié. Nul en cas d’erreur.
+  """
   dossier: Dossier
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
 }
 
@@ -3410,12 +3959,12 @@ input DossierRefuserInput {
   clientMutationId: String
 
   """
-  Désactiver l’envoi de l’email de notification après l’opération
+  Ne pas envoyer d’email de notification à l’usager.
   """
   disableNotification: Boolean = false
 
   """
-  Dossier ID
+  Identifiant du dossier.
   """
   dossierId: ID!
 
@@ -3423,7 +3972,15 @@ input DossierRefuserInput {
   Instructeur qui prend la décision sur le dossier.
   """
   instructeurId: ID!
+
+  """
+  Justificatif de la décision : identifiant signé d’un fichier téléversé avec la mutation `createDirectUpload`.
+  """
   justificatif: ID
+
+  """
+  Motivation du refus, communiquée à l’usager.
+  """
   motivation: String!
 }
 
@@ -3435,7 +3992,15 @@ type DossierRefuserPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Dossier modifié. Nul en cas d’erreur.
+  """
   dossier: Dossier
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
 }
 
@@ -3449,12 +4014,12 @@ input DossierRepasserEnConstructionInput {
   clientMutationId: String
 
   """
-  Désactiver l’envoi de l’email de notification après l’opération
+  Ne pas envoyer d’email de notification à l’usager.
   """
   disableNotification: Boolean = false
 
   """
-  Dossier ID
+  Identifiant du dossier.
   """
   dossierId: ID!
 
@@ -3472,7 +4037,15 @@ type DossierRepasserEnConstructionPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Dossier modifié. Nul en cas d’erreur.
+  """
   dossier: Dossier
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
 }
 
@@ -3486,12 +4059,12 @@ input DossierRepasserEnInstructionInput {
   clientMutationId: String
 
   """
-  Désactiver l’envoi de l’email de notification après l’opération
+  Ne pas envoyer d’email de notification à l’usager.
   """
   disableNotification: Boolean = false
 
   """
-  Dossier ID
+  Identifiant du dossier.
   """
   dossierId: ID!
 
@@ -3509,10 +4082,21 @@ type DossierRepasserEnInstructionPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Dossier modifié. Nul en cas d’erreur.
+  """
   dossier: Dossier
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
 }
 
+"""
+État d’un dossier.
+"""
 enum DossierState {
   """
   Accepté
@@ -3548,7 +4132,15 @@ input DossierSupprimerLabelInput {
   Identifiant libre choisi par le client, renvoyé tel quel dans la réponse.
   """
   clientMutationId: String
+
+  """
+  Identifiant du dossier.
+  """
   dossierId: ID!
+
+  """
+  Identifiant du label.
+  """
   labelId: ID!
 }
 
@@ -3560,8 +4152,20 @@ type DossierSupprimerLabelPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Dossier modifié. Nul en cas d’erreur.
+  """
   dossier: Dossier
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
+
+  """
+  Label retiré.
+  """
   label: Label
 }
 
@@ -3578,7 +4182,15 @@ input DossierSupprimerMessageInput {
   Identifiant libre choisi par le client, renvoyé tel quel dans la réponse.
   """
   clientMutationId: String
+
+  """
+  Instructeur qui supprime le message.
+  """
   instructeurId: ID!
+
+  """
+  Identifiant du message à supprimer.
+  """
   messageId: ID!
 }
 
@@ -3590,7 +4202,15 @@ type DossierSupprimerMessagePayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
+
+  """
+  Message supprimé. Nul en cas d’erreur.
+  """
   message: Message
 }
 
@@ -4181,29 +4801,59 @@ type ExplicationChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Fichier joint ou généré.
+"""
 type File {
   byteSize: Int! @deprecated(reason: "Utilisez le champ `byteSizeBigInt` à la place.")
+
+  """
+  Taille du fichier en octets.
+  """
   byteSizeBigInt: BigInt!
+
+  """
+  Empreinte MD5 du fichier, encodée en base64.
+  """
   checksum: String!
+
+  """
+  Type MIME du fichier.
+  """
   contentType: String!
 
   """
   Date de création du fichier.
   """
   createdAt: ISO8601DateTime!
+
+  """
+  Nom du fichier.
+  """
   filename: String!
+
+  """
+  URL de téléchargement du fichier. Elle expire au bout d’une heure.
+  """
   url: URL!
+
+  """
+  Résultat de l’analyse antivirus : `pending`, `safe`, `infected` ou `integrity_error`.
+  """
   virusScanResult: String!
 }
 
+"""
+Désigne une démarche par son numéro ou par son identifiant (l’un ou l’autre).
+"""
 input FindDemarcheInput @oneOf {
   """
-  ID de la démarche.
+  Identifiant de la démarche.
   """
   id: ID
 
   """
-  Numero de la démarche.
+  Numéro de la démarche.
   """
   number: Int
 }
@@ -4334,14 +4984,22 @@ type GeoJSONGeometry {
 }
 
 """
-Un groupe instructeur
+Groupe instructeur d’une démarche.
 """
 type GroupeInstructeur {
   """
-  L’état du groupe instructeur.
+  Le groupe instructeur est-il fermé ? Un groupe fermé ne reçoit plus de nouveaux dossiers.
   """
   closed: Boolean!
+
+  """
+  Identifiant du groupe instructeur.
+  """
   id: ID!
+
+  """
+  Instructeurs du groupe.
+  """
   instructeurs: [Profile!]!
 
   """
@@ -4350,7 +5008,7 @@ type GroupeInstructeur {
   label: String!
 
   """
-  Le numero du groupe instructeur.
+  Numéro du groupe instructeur.
   """
   number: Int!
 }
@@ -4365,7 +5023,7 @@ input GroupeInstructeurAjouterInstructeursInput {
   clientMutationId: String
 
   """
-  Groupe instructeur ID.
+  Identifiant du groupe instructeur.
   """
   groupeInstructeurId: ID!
 
@@ -4383,8 +5041,20 @@ type GroupeInstructeurAjouterInstructeursPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
+
+  """
+  Groupe instructeur modifié. Nul en cas d’erreur.
+  """
   groupeInstructeur: GroupeInstructeur
+
+  """
+  Alertes qui n’ont pas empêché la mutation.
+  """
   warnings: [WarningMessage!]
 }
 
@@ -4393,7 +5063,7 @@ Attributs pour l’ajout d’un groupe instructeur.
 """
 input GroupeInstructeurAttributes {
   """
-  L’état du groupe instructeur.
+  Le groupe instructeur est-il fermé ?
   """
   closed: Boolean = false
 
@@ -4403,7 +5073,7 @@ input GroupeInstructeurAttributes {
   instructeurs: [ProfileInput!] = []
 
   """
-  Libelle du groupe instructeur.
+  Libellé du groupe instructeur.
   """
   label: String!
 }
@@ -4418,12 +5088,12 @@ input GroupeInstructeurCreerInput {
   clientMutationId: String
 
   """
-  Demarche ID ou numéro.
+  La démarche.
   """
   demarche: FindDemarcheInput!
 
   """
-  Groupes instructeur à ajouter.
+  Groupe instructeur à créer.
   """
   groupeInstructeur: GroupeInstructeurAttributes!
 }
@@ -4436,8 +5106,20 @@ type GroupeInstructeurCreerPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
+
+  """
+  Groupe instructeur créé. Nul en cas d’erreur.
+  """
   groupeInstructeur: GroupeInstructeur
+
+  """
+  Alertes qui n’ont pas empêché la mutation.
+  """
   warnings: [WarningMessage!]
 }
 
@@ -4451,12 +5133,12 @@ input GroupeInstructeurModifierInput {
   clientMutationId: String
 
   """
-  L’état du groupe instructeur.
+  Le groupe instructeur est-il fermé ?
   """
   closed: Boolean
 
   """
-  Groupe instructeur ID.
+  Identifiant du groupe instructeur.
   """
   groupeInstructeurId: ID!
 
@@ -4474,7 +5156,15 @@ type GroupeInstructeurModifierPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
+
+  """
+  Groupe instructeur modifié. Nul en cas d’erreur.
+  """
   groupeInstructeur: GroupeInstructeur
 }
 
@@ -4488,7 +5178,7 @@ input GroupeInstructeurSupprimerInstructeursInput {
   clientMutationId: String
 
   """
-  Groupe instructeur ID.
+  Identifiant du groupe instructeur.
   """
   groupeInstructeurId: ID!
 
@@ -4506,16 +5196,24 @@ type GroupeInstructeurSupprimerInstructeursPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
+
+  """
+  Groupe instructeur modifié. Nul en cas d’erreur.
+  """
   groupeInstructeur: GroupeInstructeur
 }
 
 """
-Un groupe instructeur avec ses dossiers
+Groupe instructeur d’une démarche, avec ses dossiers.
 """
 type GroupeInstructeurWithDossiers {
   """
-  L’état du groupe instructeur.
+  Le groupe instructeur est-il fermé ? Un groupe fermé ne reçoit plus de nouveaux dossiers.
   """
   closed: Boolean!
 
@@ -4534,7 +5232,7 @@ type GroupeInstructeurWithDossiers {
     before: String
 
     """
-    Dossiers supprimés depuis la date.
+    Seulement les dossiers supprimés à partir de cette date (incluse).
     """
     deletedSince: ISO8601DateTime
 
@@ -4564,7 +5262,7 @@ type GroupeInstructeurWithDossiers {
     after: String
 
     """
-    Seulement les dossiers à archiver.
+    Seulement les dossiers archivés (`true`) ou non archivés (`false`).
     """
     archived: Boolean
 
@@ -4574,7 +5272,8 @@ type GroupeInstructeurWithDossiers {
     before: String
 
     """
-    Dossiers déposés depuis la date.
+    Seulement les dossiers déposés à partir de cette date (incluse), selon
+    `dateDepot`. Ignoré si `updatedSince` est renseigné.
     """
     createdSince: ISO8601DateTime
 
@@ -4589,12 +5288,12 @@ type GroupeInstructeurWithDossiers {
     last: Int
 
     """
-    Seulement les dossiers pour les révisons avant la révision donnée.
+    Seulement les dossiers sur cette révision ou une révision antérieure. Ignoré si `revision` est renseigné.
     """
     maxRevision: ID
 
     """
-    Seulement les dossiers pour les révisons après la révision donnée.
+    Seulement les dossiers sur cette révision ou une révision postérieure. Ignoré si `revision` est renseigné.
     """
     minRevision: ID
 
@@ -4604,21 +5303,29 @@ type GroupeInstructeurWithDossiers {
     order: Order = ASC @deprecated(reason: "Utilisez l’argument `last` à la place.")
 
     """
-    Seulement les dossiers pour la révision donnée.
+    Seulement les dossiers sur cette révision de la démarche.
     """
     revision: ID
 
     """
-    Dossiers avec statut.
+    Seulement les dossiers dans cet état.
     """
     state: DossierState
 
     """
-    Dossiers mis à jour depuis la date.
+    Seulement les dossiers modifiés à partir de cette date (incluse), selon `dateDerniereModification`.
     """
     updatedSince: ISO8601DateTime
   ): DossierConnection!
+
+  """
+  Identifiant du groupe instructeur.
+  """
   id: ID!
+
+  """
+  Instructeurs du groupe.
+  """
   instructeurs: [Profile!]!
 
   """
@@ -4627,7 +5334,7 @@ type GroupeInstructeurWithDossiers {
   label: String!
 
   """
-  Le numero du groupe instructeur.
+  Numéro du groupe instructeur.
   """
   number: Int!
 
@@ -4646,7 +5353,7 @@ type GroupeInstructeurWithDossiers {
     before: String
 
     """
-    Dossiers en attente de suppression depuis la date.
+    Seulement les dossiers mis en attente de suppression à partir de cette date (incluse).
     """
     deletedSince: ISO8601DateTime
 
@@ -4925,28 +5632,78 @@ type IntegerNumberChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Label qu’un instructeur peut associer aux dossiers d’une démarche.
+"""
 type Label {
   """
-  Couleur du label
+  Couleur du label.
   """
   color: LabelColorEnum!
+
+  """
+  Identifiant du label.
+  """
   id: ID!
+
+  """
+  Nom du label.
+  """
   name: String!
 }
 
 """
-Couleurs disponibles pour les labels
+Couleurs disponibles pour les labels.
 """
 enum LabelColorEnum {
+  """
+  Galet
+  """
   beige_gris_galet
+
+  """
+  Écume
+  """
   blue_ecume
+
+  """
+  Café
+  """
   brown_cafe_creme
+
+  """
+  Bourgeon
+  """
   green_bourgeon
+
+  """
+  Émeraude
+  """
   green_emeraude
+
+  """
+  Menthe
+  """
   green_menthe
+
+  """
+  Tilleul
+  """
   green_tilleul_verveine
+
+  """
+  Macaron
+  """
   pink_macaron
+
+  """
+  Glycine
+  """
   purple_glycine
+
+  """
+  Tournesol
+  """
   yellow_tournesol
 }
 
@@ -5052,14 +5809,45 @@ type LinkedDropDownListChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Message de la messagerie d’un dossier.
+"""
 type Message {
   attachment: File @deprecated(reason: "Utilisez le champ `attachments` à la place.")
+
+  """
+  Pièces jointes au message.
+  """
   attachments: [File!]!
+
+  """
+  Texte du message.
+  """
   body: String!
+
+  """
+  Demande de correction portée par le message, le cas échéant.
+  """
   correction: Correction
+
+  """
+  Date d’envoi du message.
+  """
   createdAt: ISO8601DateTime!
+
+  """
+  Date de suppression du message. Nulle si le message n’a pas été supprimé.
+  """
   discardedAt: ISO8601DateTime
+
+  """
+  Adresse électronique de l’auteur du message.
+  """
   email: String!
+
+  """
+  Identifiant du message.
+  """
   id: ID!
 }
 
@@ -5159,9 +5947,13 @@ type MultipleDropDownListChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Point d’entrée des modifications de l’API. Elles demandent un jeton avec accès en écriture.
+"""
 type Mutation {
   """
-  File information required to prepare a direct upload
+  Préparer le téléversement d’un fichier, à joindre ensuite par une autre
+  mutation (justificatif, pièce jointe d’un message, annotation).
   """
   createDirectUpload(
     """
@@ -5171,9 +5963,9 @@ type Mutation {
   ): CreateDirectUploadPayload
 
   """
-  Ajouter un administrateur existant a une démarche. A moins que utilisiez cette
-  mutation sur une instance autre que demarche.numerique.gouv.fr avec la
-  fonctionnalité activée, l'administrateur doit avoir été crée a priori.
+  Ajouter un administrateur existant à une démarche. Sauf sur une instance autre
+  que demarche.numerique.gouv.fr où la fonctionnalité est activée,
+  l’administrateur doit déjà avoir un compte.
   """
   demarcheAjouterAdministrateur(
     """
@@ -5203,7 +5995,7 @@ type Mutation {
   ): DemarcheModifierParametresPayload
 
   """
-  Publier une démarche
+  Publier une démarche.
   """
   demarchePublier(
     """
@@ -5213,7 +6005,7 @@ type Mutation {
   ): DemarchePublierPayload
 
   """
-  Supprimer un administrateur d'une démarche
+  Retirer un administrateur d’une démarche.
   """
   demarcheSupprimerAdministrateur(
     """
@@ -5233,7 +6025,7 @@ type Mutation {
   ): DossierAccepterPayload
 
   """
-  Ajouter un label à un dossier
+  Ajouter un label à un dossier.
   """
   dossierAjouterLabel(
     """
@@ -5261,6 +6053,10 @@ type Mutation {
     """
     input: DossierArchiverInput!
   ): DossierArchiverPayload
+
+  """
+  Suivre ou ne plus suivre un dossier, pour un instructeur.
+  """
   dossierBasculeSuivi(
     """
     Paramètres de la mutation.
@@ -5355,7 +6151,7 @@ type Mutation {
   ): DossierModifierAnnotationDecimalNumberPayload @deprecated(reason: "Utilisez la mutation `dossierModifierAnnotations` à la place.")
 
   """
-  Modifier l’annotation d’un champs de type dropdown list.
+  Modifier l’annotation au format choix simple.
   """
   dossierModifierAnnotationDropDownList(
     """
@@ -5375,7 +6171,7 @@ type Mutation {
   ): DossierModifierAnnotationIntegerNumberPayload @deprecated(reason: "Utilisez la mutation `dossierModifierAnnotations` à la place.")
 
   """
-  Modifier l’annotation au format text.
+  Modifier l’annotation au format texte.
   """
   dossierModifierAnnotationText(
     """
@@ -5415,7 +6211,7 @@ type Mutation {
   ): DossierRefuserPayload
 
   """
-  Re-passer le dossier en construction.
+  Repasser le dossier en construction.
   """
   dossierRepasserEnConstruction(
     """
@@ -5425,7 +6221,7 @@ type Mutation {
   ): DossierRepasserEnConstructionPayload
 
   """
-  Re-passer le dossier en instruction.
+  Repasser le dossier en instruction.
   """
   dossierRepasserEnInstruction(
     """
@@ -5435,7 +6231,7 @@ type Mutation {
   ): DossierRepasserEnInstructionPayload
 
   """
-  Supprimer un label d’un dossier
+  Retirer un label d’un dossier.
   """
   dossierSupprimerLabel(
     """
@@ -5465,7 +6261,7 @@ type Mutation {
   ): GroupeInstructeurAjouterInstructeursPayload
 
   """
-  Crée un groupe instructeur.
+  Créer un groupe instructeur.
   """
   groupeInstructeurCreer(
     """
@@ -5599,14 +6395,17 @@ type NumberChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Ordre de tri.
+"""
 enum Order {
   """
-  L’ordre ascendant.
+  Ordre croissant.
   """
   ASC
 
   """
-  L’ordre descendant.
+  Ordre décroissant.
   """
   DESC
 }
@@ -5790,6 +6589,10 @@ type PersonneMorale implements Demandeur {
   codePostal: String! @deprecated(reason: "Utilisez le champ `address.postalCode` à la place.")
   complementAdresse: String @deprecated(reason: "Utilisez le champ `address` à la place.")
   entreprise: Entreprise
+
+  """
+  Identifiant du demandeur.
+  """
   id: ID!
   libelleNaf: String!
   libelleNaf2025: String
@@ -5804,12 +6607,25 @@ type PersonneMorale implements Demandeur {
 }
 
 type PersonneMoraleIncomplete implements Demandeur {
+  """
+  Identifiant du demandeur.
+  """
   id: ID!
   siret: String!
 }
 
+"""
+Personne physique pour laquelle un dossier est déposé.
+"""
 type PersonnePhysique implements Demandeur {
+  """
+  Civilité.
+  """
   civilite: Civilite
+
+  """
+  Date de naissance, si la démarche la demande.
+  """
   dateDeNaissance: ISO8601Date
 
   """
@@ -5819,8 +6635,20 @@ type PersonnePhysique implements Demandeur {
   est celle du bénéficiaire, si elle a été renseignée)
   """
   email: String
+
+  """
+  Identifiant du demandeur.
+  """
   id: ID!
+
+  """
+  Nom de famille.
+  """
   nom: String!
+
+  """
+  Prénom.
+  """
   prenom: String!
 }
 
@@ -5999,28 +6827,38 @@ type PreRempliChampDescriptor implements ChampDescriptor {
 }
 
 """
-Profil d’un usager connecté (déposant un dossier, instruisant un dossier...)
+Profil d’un utilisateur : usager, instructeur, expert ou administrateur.
 """
 type Profile {
   """
-  Adresse électronique de l’usager
+  Adresse électronique.
   """
   email: String!
+
+  """
+  Identifiant du profil.
+  """
   id: ID!
 }
 
+"""
+Désigne un utilisateur par son adresse électronique ou par son identifiant (l’un ou l’autre).
+"""
 input ProfileInput @oneOf {
   """
-  Email
+  Adresse électronique.
   """
   email: String
 
   """
-  ID
+  Identifiant du profil.
   """
   id: ID
 }
 
+"""
+Point d’entrée des lectures de l’API.
+"""
 type Query {
   """
   Informations concernant une démarche.
@@ -6031,6 +6869,10 @@ type Query {
     """
     number: Int!
   ): Demarche!
+
+  """
+  Métadonnées d’une démarche, sans ses dossiers.
+  """
   demarcheDescriptor(
     """
     La démarche.
@@ -6621,19 +7463,33 @@ type RepetitionChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Révision du formulaire d’une démarche : chaque publication de modifications crée une nouvelle révision.
+"""
 type Revision {
+  """
+  Annotations privées, remplies par les instructeurs. Vide si le jeton n’a pas accès à la démarche.
+  """
   annotationDescriptors: [ChampDescriptor!]!
+
+  """
+  Champs du formulaire, remplis par l’usager.
+  """
   champDescriptors: [ChampDescriptor!]!
 
   """
-  Date de la création.
+  Date de création de la révision.
   """
   dateCreation: ISO8601DateTime!
 
   """
-  Date de la publication.
+  Date de publication de la révision. Nulle pour une révision brouillon.
   """
   datePublication: ISO8601DateTime
+
+  """
+  Identifiant de la révision.
+  """
   id: ID!
 }
 
@@ -6700,30 +7556,37 @@ type SelectionUtilisateur implements GeoArea {
   source: GeoAreaSource!
 }
 
+"""
+Service qui met en œuvre une démarche.
+"""
 type Service {
   """
-  département où se situe le service qui met en oeuvre la démarche
+  Département où se situe le service.
   """
   departement: String
+
+  """
+  Identifiant du service.
+  """
   id: ID!
 
   """
-  nom du service qui met en oeuvre la démarche
+  Nom du service.
   """
   nom: String!
 
   """
-  nom de l’organisme qui met en oeuvre la démarche
+  Nom de l’organisme dont relève le service.
   """
   organisme: String!
 
   """
-  n° siret du service qui met en oeuvre la démarche
+  Numéro SIRET du service.
   """
   siret: String
 
   """
-  type d’organisme qui met en oeuvre la démarche
+  Type d’organisme du service.
   """
   typeOrganisme: TypeOrganisme!
 }
@@ -7085,78 +7948,109 @@ enum TitreIdentiteGrantType {
   piece_justificative
 }
 
+"""
+Changement d’état d’un dossier.
+"""
 type Traitement {
   """
-  Liste des changements par colonne
+  Valeurs modifiées, colonne par colonne.
   """
   changedColumns: [Column!]!
+
+  """
+  Date du changement d’état.
+  """
   dateTraitement: ISO8601DateTime!
+
+  """
+  Adresse électronique de l’instructeur à l’origine du changement. Nulle pour un
+  changement fait par l’usager ou automatiquement.
+  """
   emailAgentTraitant: String
+
+  """
+  Évènement à l’origine du changement d’état.
+  """
   event: TraitementEvent!
+
+  """
+  Identifiant du changement d’état.
+  """
   id: ID!
+
+  """
+  Motivation de la décision, le cas échéant.
+  """
   motivation: String
+
+  """
+  Révision de la démarche sur laquelle était le dossier lors du changement d’état.
+  """
   revision: Revision
   state: DossierState! @deprecated(reason: "Utilisez le champ `event` à la place.")
 }
 
+"""
+Évènement à l’origine d’un changement d’état de dossier.
+"""
 enum TraitementEvent {
   """
-  Accepte
+  Accepté.
   """
   accepte
 
   """
-  Accepte automatiquement
+  Accepté automatiquement.
   """
   accepte_automatiquement
 
   """
-  Classe sans suite
+  Classé sans suite.
   """
   classe_sans_suite
 
   """
-  Depose
+  Dossier déposé par l’usager.
   """
   depose
 
   """
-  Depose correction instructeur
+  Modifications déposées par un instructeur sur le dossier en construction.
   """
   depose_correction_instructeur
 
   """
-  Depose correction usager
+  Modifications déposées par l’usager sur son dossier en construction.
   """
   depose_correction_usager
 
   """
-  Passe en instruction
+  Passé en instruction.
   """
   passe_en_instruction
 
   """
-  Passe en instruction automatiquement
+  Passé en instruction automatiquement.
   """
   passe_en_instruction_automatiquement
 
   """
-  Refuse
+  Refusé.
   """
   refuse
 
   """
-  Refuse automatiquement
+  Refusé automatiquement.
   """
   refuse_automatiquement
 
   """
-  Repasse en construction
+  Repassé en construction.
   """
   repasse_en_construction
 
   """
-  Repasse en instruction
+  Repassé en instruction.
   """
   repasse_en_instruction
 }
@@ -7366,6 +8260,9 @@ enum TypeDeChamp {
   yes_no
 }
 
+"""
+Type d’organisme.
+"""
 enum TypeOrganisme {
   """
   Administration centrale
@@ -7409,21 +8306,21 @@ A valid URL, transported as a string
 scalar URL
 
 """
-Éreur de validation
+Erreur de validation.
 """
 type ValidationError {
   """
-  A description of the error
+  Description de l’erreur.
   """
   message: String!
 }
 
 """
-Message d’alerte
+Message d’alerte.
 """
 type WarningMessage {
   """
-  La description de l’alerte
+  Description de l’alerte.
   """
   message: String!
 }
@@ -7457,6 +8354,10 @@ type Webhook {
   Types d’évènements auxquels le webhook est abonné.
   """
   eventTypes: [WebhookEventTypeEnum!]!
+
+  """
+  Identifiant du webhook.
+  """
   id: ID!
 
   """
@@ -7508,7 +8409,15 @@ type WebhookActiverPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
+
+  """
+  Webhook modifié. Nul en cas d’erreur.
+  """
   webhook: Webhook
 }
 
@@ -7522,7 +8431,7 @@ input WebhookCreerInput {
   clientMutationId: String
 
   """
-  La démarche
+  La démarche.
   """
   demarche: FindDemarcheInput!
 
@@ -7550,12 +8459,20 @@ type WebhookCreerPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
 
   """
   Secret servant à vérifier la signature des livraisons.
   """
   secret: String
+
+  """
+  Webhook créé. Nul en cas d’erreur.
+  """
   webhook: Webhook
 }
 
@@ -7582,12 +8499,20 @@ type WebhookDesactiverPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
+
+  """
+  Webhook modifié. Nul en cas d’erreur.
+  """
   webhook: Webhook
 }
 
 """
-Types d’évènements auxquels un webhook peut être abonné
+Types d’évènements auxquels un webhook peut être abonné.
 """
 enum WebhookEventTypeEnum {
   """
@@ -7714,7 +8639,15 @@ type WebhookModifierPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
+
+  """
+  Webhook modifié. Nul en cas d’erreur.
+  """
   webhook: Webhook
 }
 
@@ -7747,12 +8680,20 @@ type WebhookRenouvelerSecretPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
 
   """
   Nouveau secret servant à vérifier la signature des livraisons.
   """
   secret: String
+
+  """
+  Webhook modifié. Nul en cas d’erreur.
+  """
   webhook: Webhook
 }
 
@@ -7779,6 +8720,10 @@ type WebhookSupprimerPayload {
   Valeur de `clientMutationId` transmise en paramètre.
   """
   clientMutationId: String
+
+  """
+  Erreurs qui ont empêché la mutation. Nul si elle a réussi.
+  """
   errors: [ValidationError!]
 
   """

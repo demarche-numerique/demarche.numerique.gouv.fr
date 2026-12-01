@@ -6,11 +6,11 @@ module Mutations
 
     description "Changer le groupe instructeur du dossier."
 
-    argument :dossier_id, ID, "Dossier ID", required: true, loads: Types::DossierType
-    argument :groupe_instructeur_id, ID, "Group instructeur a affecter", required: true, loads: Types::GroupeInstructeurType
+    argument :dossier_id, ID, "Identifiant du dossier.", required: true, loads: Types::DossierType
+    argument :groupe_instructeur_id, ID, "Groupe instructeur auquel affecter le dossier.", required: true, loads: Types::GroupeInstructeurType
 
-    field :dossier, Types::DossierType, null: true
-    field :errors, [Types::ValidationErrorType], null: true
+    field :dossier, Types::DossierType, "Dossier modifié. Nul en cas d’erreur.", null: true
+    field :errors, [Types::ValidationErrorType], "Erreurs qui ont empêché la mutation. Nul si elle a réussi.", null: true
 
     def resolve(dossier:, groupe_instructeur:)
       dossier.assign_to_groupe_instructeur(groupe_instructeur, DossierAssignment.modes.fetch(:manual), current_administrateur)
