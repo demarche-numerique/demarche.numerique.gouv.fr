@@ -5,7 +5,7 @@ module Types::Champs::Descriptor
     description "Description d’un champ « Choix multiple ». Sa valeur se lit dans un `MultipleDropDownListChamp`."
     implements Types::ChampDescriptorType
 
-    field :options, [String], "List des options d’un champ avec selection.", null: true
+    field :options, [String], "Options proposées.", null: true
 
     def options
       object.drop_down_options

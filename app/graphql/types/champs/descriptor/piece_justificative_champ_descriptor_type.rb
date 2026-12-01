@@ -5,7 +5,7 @@ module Types::Champs::Descriptor
     description "Description d’un champ « Pièce à joindre ». Sa valeur se lit dans un `PieceJustificativeChamp`."
     implements Types::ChampDescriptorType
 
-    field :file_template, Types::File, "Modèle de la pièce justificative.", null: true, extensions: [
+    field :file_template, Types::File, "Modèle de la pièce à joindre, téléchargeable par l’usager.", null: true, extensions: [
       { Extensions::Attachment => { attachment: :piece_justificative_template } },
     ]
   end
