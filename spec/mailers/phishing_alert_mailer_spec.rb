@@ -3,7 +3,7 @@
 RSpec.describe PhishingAlertMailer, type: :mailer do
   describe '.notify' do
     let(:user) { users.usager }
-    let(:mail) { I18n.with_locale(:fr) { described_class.notify(user).deliver_now } }
+    let(:mail) { described_class.notify(user).deliver_now }
 
     it 'warns the account owner that their password was reset' do
       body = mail.html_part.body.to_s
@@ -16,9 +16,10 @@ RSpec.describe PhishingAlertMailer, type: :mailer do
     it "is written in the account owner's locale, not the sender's" do
       user.update!(locale: 'en')
 
-      body = mail.html_part.body.to_s
+      english = I18n.with_locale(:fr) { mail }
+      body = english.html_part.body.to_s
 
-      expect(mail.subject).to eq('Possible fraudulent use of your account detected')
+      expect(english.subject).to eq('Possible fraudulent use of your account detected')
       expect(body).to include("We believe your account <b>#{user.email}</b> has been targeted by a")
       expect(body).to include('<b>we have reset your password</b>')
       expect(body).not_to include('Nous pensons')
