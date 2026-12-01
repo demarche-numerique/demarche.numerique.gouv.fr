@@ -2,14 +2,17 @@
 
 module Types::Champs
   class DepartementChampType < Types::BaseObject
+    description "Champ « Département »."
     implements Types::ChampType
 
     class DepartementType < Types::BaseObject
-      field :name, String, null: false
-      field :code, String, null: false
+      description "Département français."
+
+      field :name, String, "Nom du département.", null: false
+      field :code, String, "Code du département (ex : 75, 2A, 971).", null: false
     end
 
-    field :departement, DepartementType, null: true
+    field :departement, DepartementType, "Département choisi.", null: true
 
     def departement
       object if object.external_id.present?

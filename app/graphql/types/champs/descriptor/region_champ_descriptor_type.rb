@@ -2,6 +2,7 @@
 
 module Types::Champs::Descriptor
   class RegionChampDescriptorType < Types::BaseObject
+    description "Description d’un champ « Région ». Sa valeur se lit dans un `RegionChamp`."
     implements Types::ChampDescriptorType
 
     field :options, [Types::Champs::RegionChampType::RegionType], "List des regions.", null: true

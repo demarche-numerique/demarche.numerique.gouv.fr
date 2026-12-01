@@ -2,11 +2,12 @@
 
 module Types::Champs
   class AddressChampType < Types::BaseObject
+    description "Champ « Adresse »."
     implements Types::ChampType
 
-    field :address, Types::AddressType, null: true
-    field :commune, Types::Champs::CommuneChampType::CommuneType, null: true
-    field :departement, Types::Champs::DepartementChampType::DepartementType, null: true
+    field :address, Types::AddressType, "Adresse structurée. Nulle si l’adresse saisie est incomplète (voie ou commune manquante).", null: true
+    field :commune, Types::Champs::CommuneChampType::CommuneType, "Commune de l’adresse.", null: true
+    field :departement, Types::Champs::DepartementChampType::DepartementType, "Département de l’adresse.", null: true
 
     def address
       if object.full_address?
