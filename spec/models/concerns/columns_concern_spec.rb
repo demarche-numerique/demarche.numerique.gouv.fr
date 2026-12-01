@@ -489,6 +489,22 @@ describe ColumnsConcern do
       expect(sections).to eq(['1. Parent', '1.1. Enfant'])
     end
 
+    it 'groups a champ following a section outside of it with the ones outside any section' do
+      procedure = create(:procedure, :published, public_type_de_champs: [
+        { type: :text, libelle: 'Avant' },
+        { type: :header_section, libelle: 'Section' },
+        { type: :text, libelle: 'Dedans' },
+        { type: :text, libelle: 'Après' },
+      ])
+      revision = procedure.published_revision
+      section, after = revision.public_flat_type_de_champs.values_at(1, 3)
+      revision.update_columns(type_de_champ_tree: revision.type_de_champ_tree.move(after.stable_id, parent: :public, after: section.stable_id))
+      procedure.reload
+
+      labels = procedure.customizable_columns_by_section.map { |_stable_id, section_label, columns| [section_label, columns.map(&:label)] }
+      expect(labels).to eq([[nil, ['Avant', 'Après']], ['1. Section', ['Dedans']]])
+    end
+
     it 'does not auto-number when the admin already numbered at least one section' do
       procedure = create(:procedure, :published, public_type_de_champs: [
         { type: :header_section, libelle: '1. Identité' },

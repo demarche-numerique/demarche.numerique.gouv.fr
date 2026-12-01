@@ -569,6 +569,11 @@ class TypeDeChamp < ApplicationRecord
     ancestors.last
   end
 
+  # the ones its parent holds, itself included, or the top of its side of the form
+  def siblings
+    parent&.children || (private? ? revision.private_type_de_champs : revision.public_type_de_champs)
+  end
+
   def in_repetition?
     ancestors.any?(&:repetition?)
   end
@@ -591,6 +596,21 @@ class TypeDeChamp < ApplicationRecord
   # holding it: the heading outline of the whole form, up to 6.
   def level
     ancestors.count(&:header_section?) + (header_section? ? 1 : 0)
+  end
+
+  # The number of a header section in the outline of its block, "2.1" for the
+  # first one the second section holds: each section holding it, then itself,
+  # counted among the header sections of its siblings. The block given tells
+  # which ones count (the visible ones of a dossier); one that does not still
+  # holds its own.
+  def section_number
+    sections = [*ancestors.reverse_each.take_while(&:header_section?).reverse, self]
+
+    sections.map do |section|
+      count = section.siblings.take(section.position + 1).count { it.header_section? && (!block_given? || yield(it)) }
+      # under a first section that does not count
+      [count, 1].max
+    end.join('.')
   end
 
   def used_by_routing_rules?

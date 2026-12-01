@@ -140,6 +140,8 @@ module ColumnsConcern
       .uniq(&:stable_id)
   end
 
+  # The customizable columns under the header section holding them, nil for
+  # the ones outside any section, in the order of the form.
   def customizable_columns_by_section
     current_revision = published_revision || active_revision
     tdcs_public = current_revision.public_root_type_de_champs
@@ -147,30 +149,14 @@ module ColumnsConcern
 
     customizable_by_stable_id = customizable_columns.index_by(&:stable_id)
 
-    current_section = [nil, nil]
-    counters = []
-    grouped = {}
+    tdcs_public
+      .filter { customizable_by_stable_id.key?(it.stable_id) }
+      .group_by(&:enclosing_section)
+      .map do |section, tdcs|
+        label = section && (auto_numbering ? "#{section.section_number}. #{section.libelle}" : section.libelle)
 
-    tdcs_public.each do |type_de_champ|
-      if type_de_champ.header_section?
-        label = type_de_champ.libelle
-        if auto_numbering
-          level = type_de_champ.level
-          counters = counters.first(level)
-          counters[level - 1] = (counters[level - 1] || 0) + 1
-          counters.map! { it || 1 }
-          label = "#{counters.join('.')}. #{label}"
-        end
-        current_section = [type_de_champ.stable_id, label]
-        next
+        [section&.stable_id, label, customizable_by_stable_id.values_at(*tdcs.map(&:stable_id))]
       end
-      column = customizable_by_stable_id[type_de_champ.stable_id]
-      next if column.nil?
-
-      (grouped[current_section] ||= []) << column
-    end
-
-    grouped.map { |(stable_id, label), columns| [stable_id, label, columns] }
   end
 
   private
