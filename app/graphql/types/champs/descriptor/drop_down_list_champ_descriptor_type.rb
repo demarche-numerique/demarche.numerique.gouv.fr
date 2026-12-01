@@ -2,6 +2,7 @@
 
 module Types::Champs::Descriptor
   class DropDownListChampDescriptorType < Types::BaseObject
+    description "Description d’un champ « Choix simple ». Sa valeur se lit dans un `DropDownListChamp`."
     implements Types::ChampDescriptorType
 
     field :options, [String], "List des options d’un champ avec selection.", null: true

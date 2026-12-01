@@ -2,6 +2,7 @@
 
 module Types::Champs
   class DateChampType < Types::BaseObject
+    description "Champ « Date »."
     implements Types::ChampType
 
     field :value, GraphQL::Types::ISO8601DateTime, "La valeur du champ formaté en ISO8601 (DateTime).", null: true, deprecation_reason: "Utilisez le champ `date` ou le fragment `DatetimeChamp` à la place."

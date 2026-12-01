@@ -2,9 +2,10 @@
 
 module Types::Champs
   class DossierLinkChampType < Types::BaseObject
+    description "Champ « Lien vers un autre dossier »."
     implements Types::ChampType
 
-    field :dossier, Types::DossierType, null: true
+    field :dossier, Types::DossierType, "Dossier lié. Nul si aucun dossier n’est lié, ou si le dossier lié est en brouillon ou supprimé. Si le jeton n’a pas accès à la démarche du dossier lié, le champ est nul et la réponse contient une erreur `unauthorized`.", null: true
 
     def dossier
       if object.value.present?

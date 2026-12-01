@@ -2,9 +2,10 @@
 
 module Types::Champs
   class CheckboxChampType < Types::BaseObject
+    description "Champ « Case à cocher seule »."
     implements Types::ChampType
 
-    field :value, Boolean, null: false
+    field :value, Boolean, "La case est-elle cochée ? Vaut `false` si le champ n’est pas renseigné.", null: false
 
     def value
       case object.value

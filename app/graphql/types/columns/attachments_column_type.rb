@@ -2,9 +2,11 @@
 
 module Types::Columns
   class AttachmentsColumnType < Types::BaseObject
+    description "Colonne dont la valeur est une liste de fichiers."
+
     implements Types::ColumnType
 
-    field :value, [Types::File], null: true, extras: [:parent]
+    field :value, [Types::File], "Valeur de la colonne.", null: true, extras: [:parent]
 
     def value(parent:)
       # In the dossier → champs → columns path, `parent` is a Champ and we

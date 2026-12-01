@@ -2,6 +2,7 @@
 
 module Types::Champs::Descriptor
   class EpciChampDescriptorType < Types::BaseObject
+    description "Description d’un champ « EPCI ». Sa valeur se lit dans un `EpciChamp`."
     implements Types::ChampDescriptorType
   end
 end

@@ -2,9 +2,10 @@
 
 module Types::Champs
   class IntegerNumberChampType < Types::BaseObject
+    description "Champ « Nombre entier »."
     implements Types::ChampType
 
-    field :value, GraphQL::Types::BigInt, null: true
+    field :value, GraphQL::Types::BigInt, "Nombre saisi.", null: true
 
     def value
       object.value.presence&.to_i

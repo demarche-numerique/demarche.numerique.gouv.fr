@@ -2,15 +2,18 @@
 
 module Types::Champs
   class EpciChampType < Types::BaseObject
+    description "Champ « EPCI » (établissement public de coopération intercommunale)."
     implements Types::ChampType
 
     class EpciType < Types::BaseObject
-      field :name, String, null: false
-      field :code, String, null: false
+      description "Établissement public de coopération intercommunale."
+
+      field :name, String, "Nom de l’EPCI.", null: false
+      field :code, String, "Numéro SIREN de l’EPCI.", null: false
     end
 
-    field :epci, EpciType, null: true
-    field :departement, Types::Champs::DepartementChampType::DepartementType, null: true
+    field :epci, EpciType, "EPCI choisi.", null: true
+    field :departement, Types::Champs::DepartementChampType::DepartementType, "Département choisi pour trouver l’EPCI.", null: true
 
     def epci
       object if object.external_id.present?
