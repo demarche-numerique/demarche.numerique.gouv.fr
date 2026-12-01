@@ -27,7 +27,7 @@ One coherent English register: **public-sector application review**. The
 sentence everything must read against is:
 
 > An **applicant** submits an **application** to a **procedure**; the procedure
-> routes it to a **team**; **reviewers** review it, ask **experts** for
+> routes it to a **review group**; **reviewers** review it, ask **experts** for
 > **opinions** and the applicant for **changes**, and issue a **decision**.
 
 Two traps produced the current English UI and are banned:
@@ -104,10 +104,10 @@ Two traps produced the current English UI and are banned:
   review"), actions are imperative verbs ("Start review"), and the two never
   share a word that would change meaning across the pair.
 - Quotation marks follow the [GOV.UK style guide](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/style-guides/a-to-z-style-guide/#quotes-and-speech-marks):
-  single curly quotes around a name or a term inserted in a sentence (the team
-  ‘%{label}’, the ‘Submit’ button), double curly quotes only for something a
-  person said or wrote. Never French guillemets « » in English copy; French
-  copy keeps « » with non-breaking spaces inside.
+  single curly quotes around a name or a term inserted in a sentence (the
+  review group ‘%{label}’, the ‘Submit’ button), double curly quotes only for
+  something a person said or wrote. Never French guillemets « » in English
+  copy; French copy keeps « » with non-breaking spaces inside.
 
 ## Actors
 
@@ -119,7 +119,7 @@ Two traps produced the current English UI and are banned:
 | expert | expert | `expert`, `Expert` | `experts` table, `Experts::` namespace | settled | Invited on one dossier to give an opinion. |
 | administrateur | administrator | `administrator`, `Administrateur` (model) | `administrateurs` table, `Administrateurs::` namespace, v2 `demarcheAjouterAdministrateur` | settled | Creates and publishes procedures. "Admin" only where space is short. |
 | gestionnaire | group manager | `group_manager`, `Gestionnaire` (model) | `gestionnaires` table, `Gestionnaires::` namespace | proposed | Manages a tree of administrator groups. Not "manager" alone: `manager/` is the super admin backoffice. Current copy says "admins group manager". |
-| groupe gestionnaire | administrator group | `administrator_group`, `GroupeGestionnaire` (model) | `groupe_gestionnaires` table | proposed | Always qualified: the bare word "team" is reserved for groupe instructeur. |
+| groupe gestionnaire | administrator group | `administrator_group`, `GroupeGestionnaire` (model) | `groupe_gestionnaires` table | proposed | Always qualified, like "review group" for groupe instructeur. |
 | super admin | super admin | `super_admin`, `SuperAdmin` | `super_admins` table, `manager/` namespace (Administrate) | settled | The `manager/` namespace name is legacy; do not reuse "manager" for anything else. |
 | invité | guest | `guest`, `Invite` (model) | `invites` table | settled | Invited by the applicant to view or edit one dossier. |
 | demandeur | person or organisation concerned; **applicant details** for the identity block | `Individual`, `Etablissement` (models); `applicant_identity` for the block | `individuals`, `etablissements` tables; v2 `Demandeur`, `PersonnePhysique`, `PersonneMorale` | proposed | The person or organisation the dossier is *about*. Usually the applicant, unless filed on someone's behalf. API v3 drops the concept: identity lives in fields. |
@@ -165,10 +165,10 @@ Two traps produced the current English UI and are banned:
 | libellé (d'un champ, d'une option) | label | `label`; `libelle` (column) | `types_de_champ.libelle`; v2 `label` | settled | The standard form word. Disambiguate as "field label" where a reviewer `Label` is on the same screen. |
 | description (d'un champ) | description | `description` | | settled | |
 | notice explicative | guidance document | `guidance_document`; `notice` | `procedures.notice` attachment | proposed | The PDF an administrator attaches to help applicants. |
-| groupe instructeur | team | `team`; `GroupeInstructeur` (model); v3 `Team` | `groupe_instructeurs` table; v2 `GroupeInstructeur` | settled | The unit a dossier is routed to and worked by. The bare word "team" means this; any other group is qualified. |
+| groupe instructeur | review group | `review_group`; `GroupeInstructeur` (model); v3 `ReviewGroup` | `groupe_instructeurs` table; v2 `GroupeInstructeur` | settled | The unit a dossier is routed to and worked by. Qualified wherever it stands alone: headings, labels, emails, notifications. The short form "group" is allowed only where the French says "groupe" on a screen already about review groups. Rejected: team. |
 | routage | routing | `routing`, `RoutingEngine`, `routing_rules` | `procedures.routing_enabled` | settled | |
 | règle de routage | routing rule | `routing_rule` | `groupe_instructeurs.routing_rule` | settled | |
-| réaffecter (un dossier) | reassign | `reassign` | routes `reaffecter`, `reaffectation`; v2 `dossierChangerGroupeInstructeur` | settled | Move a dossier to another team. |
+| réaffecter (un dossier) | reassign | `reassign` | routes `reaffecter`, `reaffectation`; v2 `dossierChangerGroupeInstructeur` | settled | Move a dossier to another review group. |
 | service (unité administrative) | agency | `Service` (model); `agency` in new identifiers; v3 `Agency` | `services` table; v2 `Service` | settled | "Service" sounds like a microservice; "department" collides with département. |
 | type d'organisme | organisation type | `type_organisme` (enum) | `services.type_organisme` | settled | Values: central administration, association, local authority, educational institution, state operator, devolved state service, other. |
 | zone | zone | `Zone` (model) | `zones` table | settled | A ministerial perimeter. Keep the word. |
@@ -232,7 +232,7 @@ English verbs name what the actor *does*, not the French state they reach.
 | terminer (rendre une décision) | — (`can_terminer?`) | — | — | Decide | `decide`, `can_decide?` | settled | The generic word for the three decisions. |
 | archiver / désarchiver | `archiver!` / `desarchiver!` | — | `dossierArchiver` / `dossierDesarchiver` | Archive / Unarchive | `archive` / `unarchive` | settled | Hides a decided dossier from the reviewer's default lists. |
 | suivre / ne plus suivre | `follow` / `unfollow` | — | `dossierBasculeSuivi` | Follow / Unfollow | `follow` / `unfollow` | settled | Toggles are a poor primitive; v3 has two mutations. |
-| changer de groupe instructeur | — | — | `dossierChangerGroupeInstructeur` | Reassign to a team | `assign_team` | settled | |
+| changer de groupe instructeur | — | — | `dossierChangerGroupeInstructeur` | Reassign to a review group | `assign_review_group` | settled | |
 | envoyer un message | — | — | `dossierEnvoyerMessage` | Send message | `send_message` | settled | |
 | demander un avis | `demander_un_avis!` | — | — | Request an opinion | `request_opinion` | settled | |
 | rendre un avis | — | — | — | Give an opinion | `submit_opinion` | settled | |
@@ -444,8 +444,8 @@ differs).
 - **Reference dataset** for référentiel: alternatives are "external list" and
   "lookup". Decide when the administrator UI for référentiels is next touched.
 - **Unassigned** for "à suivre": it is the closest English for "nobody follows
-  it yet", but a dossier in that tab *is* assigned to a team. "Not followed"
-  is the literal alternative.
+  it yet", but a dossier in that tab *is* assigned to a review group. "Not
+  followed" is the literal alternative.
 - **English HTTP paths**: French paths stay (code policy, rule 6). Whether the
   English UI should one day get translated path aliases (`/applications/` next
   to `/dossiers/`), or every path should move to English behind permanent
@@ -460,3 +460,5 @@ differs).
   with the API v3 design record (Reviewer, Team, Opinion, DecisionNotice,
   Field/FieldValue, Decision/StateChange).
 - **2026-10-05** — `cojo` (Accréditation Paris 2024) removed from the field types.
+- **2026-12-01** — Groupe instructeur is a "review group" (`review_group`, v3
+  `ReviewGroup`), no longer a "team".
