@@ -21,3 +21,10 @@ en:
       never_used: It has never been used.
       what_to_do: If your team uses it, duplicate it from your profile, then replace the old token with the new one wherever it is used.
       other_recipients: "Also sent to: %{emails}."
+    transfer_proposed:
+      subject: "%{email} would like you to take over an API token"
+      title: "Take over the token ‘%{name}’"
+      hello: Hello,
+      proposal: "%{email} would like you to take over their API token ‘%{name}’."
+      consequence: If you accept, the token will move to your account, and what it changes will be changed in your name.
+      see: See the proposal

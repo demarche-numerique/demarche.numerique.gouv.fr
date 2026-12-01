@@ -26,6 +26,14 @@ class APITokenMailer < ApplicationMailer
     mail(to: administrateur.email, subject: default_i18n_subject(email: @owner.email, date: l(api_token.expires_at, format: :long)))
   end
 
+  def transfer_proposed(api_token, recipient)
+    @api_token = api_token
+    @owner = api_token.administrateur
+    use_recipient_locale(recipient.user)
+
+    mail(to: recipient.email, subject: default_i18n_subject(email: @owner.email))
+  end
+
   # One-off announcement sent when a token created without an expiration date is
   # given one. Grouped per administrateur: some of them own a dozen tokens.
   def becomes_expirable(user, api_tokens, expires_on)
@@ -36,14 +44,14 @@ class APITokenMailer < ApplicationMailer
     mail(to: user.email, subject:, reply_to: CONTACT_EMAIL)
   end
 
-  # Every mail here announces that an API access is about to stop working, which
-  # is service information about a token the administrateur owns, or that reads
-  # their procedures, not outreach. Missing one means discovering the outage in
-  # production, so they all bypass unsubscriptions — the recurring notices most
-  # of all, since they land when there is still time to act.
+  # Every mail here tells who holds an API access, or when it stops working:
+  # service information about a token the administrateur owns or owned, is
+  # proposed, or that accesses their procedures, not outreach. Missing one means
+  # discovering the outage or the change of hands in production, so they all
+  # bypass unsubscriptions — the recurring notices most of all, since they land
+  # when there is still time to act.
   #
-  # Worth revisiting if this mailer ever carries something that is not a
-  # countdown to a broken integration.
+  # Worth revisiting if this mailer ever carries something else.
   def self.critical_email?(action_name)
     true
   end

@@ -13,6 +13,10 @@ class APITokenMailerPreview < ActionMailer::Preview
     APITokenMailer.expiration_for_co_administrator(api_token, co_administrator, [co_administrator.email])
   end
 
+  def transfer_proposed
+    APITokenMailer.transfer_proposed(transfer_api_token, co_administrator)
+  end
+
   def becomes_expirable
     APITokenMailer.becomes_expirable(user, [api_token], Date.new(2027, 8, 31))
   end
@@ -30,6 +34,10 @@ class APITokenMailerPreview < ActionMailer::Preview
       expires_at: 1.week.from_now,
       name: 'My API token'
     )
+  end
+
+  def transfer_api_token
+    APIToken.new(id: SecureRandom.uuid, administrateur:, name: 'Jeton prod')
   end
 
   def administrateur

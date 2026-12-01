@@ -49,6 +49,24 @@ RSpec.describe APITokenMailer, type: :mailer do
     end
   end
 
+  describe 'transfer' do
+    let(:owner) { administrateurs.default }
+    let(:api_token) { APIToken.generate(owner, name: 'Prod', allowed_procedure_ids: [procedures.individual.id]).first }
+
+    it 'shows the proposal to its recipient' do
+      mail = described_class.transfer_proposed(api_token, administrateur)
+
+      expect(mail.to).to eq([user.email])
+      expect(mail.body.decoded).to include("/admin/api_tokens/#{api_token.id}/transfer")
+    end
+
+    it "shows the proposal in its recipient's locale" do
+      user.update!(locale: 'en')
+
+      expect(described_class.transfer_proposed(api_token, administrateur).subject).to eq("#{owner.email} would like you to take over an API token")
+    end
+  end
+
   describe '#becomes_expirable' do
     # The cap itself, so the date is always within the create validations, and
     # a fixed one would silently expire. It is also what the backfill passes.

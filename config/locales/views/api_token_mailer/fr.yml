@@ -21,3 +21,10 @@ fr:
       never_used: Il n’a jamais été utilisé.
       what_to_do: S’il sert à votre équipe, dupliquez-le depuis votre profil, puis remplacez l’ancien jeton par le nouveau partout où il est utilisé.
       other_recipients: "Ont aussi reçu ce message : %{emails}."
+    transfer_proposed:
+      subject: "%{email} vous propose de reprendre un jeton d’API"
+      title: "Reprendre le jeton « %{name} »"
+      hello: Bonjour,
+      proposal: "%{email} vous propose de reprendre son jeton d’API « %{name} »."
+      consequence: Si vous acceptez, le jeton passera dans votre compte, et ce qu’il modifie le sera en votre nom.
+      see: Voir la proposition

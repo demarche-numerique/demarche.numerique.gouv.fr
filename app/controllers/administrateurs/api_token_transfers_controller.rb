@@ -14,6 +14,7 @@ module Administrateurs
       recipient = Administrateur.find_by(id: params[:recipient_id])
 
       if recipient.present? && @api_token.propose_transfer!(recipient, by: current_administrateur)
+        APITokenMailer.transfer_proposed(@api_token, recipient).deliver_later
         redirect_to edit_admin_api_token_path(@api_token), notice: t('.proposed', email: recipient.email)
       else
         set_recipients

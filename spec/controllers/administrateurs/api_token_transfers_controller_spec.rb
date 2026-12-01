@@ -39,8 +39,9 @@ describe Administrateurs::APITokenTransfersController, type: :controller do
     describe 'create' do
       render_views
 
-      it 'proposes the token' do
-        post :create, params: { api_token_id: api_token.id, recipient_id: recipient.id }
+      it 'proposes the token and tells the recipient' do
+        expect { post :create, params: { api_token_id: api_token.id, recipient_id: recipient.id } }
+          .to have_enqueued_mail(APITokenMailer, :transfer_proposed)
         expect(api_token.reload.transfer_recipient).to eq(recipient)
         expect(response).to redirect_to(edit_admin_api_token_path(api_token))
       end
