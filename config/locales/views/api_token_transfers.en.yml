@@ -18,6 +18,14 @@ en:
         submit: Propose the hand-over
         cancel: Cancel
         nobody: No other administrator administers all the procedures of this token.
+        ineligible_administrators:
+          one: "%{count} administrator cannot receive it"
+          other: "%{count} administrators cannot receive it"
+        ineligible_administrators_hint: They do not administer every procedure of this token. Add them as administrators of these procedures to be able to hand it over to them.
+        missing_html:
+          one: "<strong>%{email}</strong>: %{count} procedure missing"
+          other: "<strong>%{email}</strong>: %{count} procedures missing"
+        procedure_number: "no. %{id}"
       create:
         proposed: Proposal sent to %{email}.
         choose_a_recipient: Choose an administrator who administers all the procedures of the token.

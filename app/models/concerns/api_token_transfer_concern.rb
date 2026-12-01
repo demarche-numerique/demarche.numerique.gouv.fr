@@ -19,17 +19,18 @@ module APITokenTransferConcern
     administrateur.id != administrateur_id && missing_procedure_ids_for(administrateur).empty?
   end
 
-  def missing_procedure_count_by_co_administrator
-    ids = procedure_ids
-    counts = AdministrateursProcedure.without_manager
-      .where(procedure_id: ids)
+  def missing_procedures_by_co_administrator
+    named_procedures = procedures.order(:libelle).pluck(:id, :libelle)
+    administered_ids = AdministrateursProcedure.without_manager
+      .where(procedure_id: named_procedures.map(&:first))
       .where.not(administrateur_id:)
-      .group(:administrateur_id)
-      .count
+      .pluck(:administrateur_id, :procedure_id)
+      .group_by(&:first)
+      .transform_values { it.map(&:last).to_set }
 
-    Administrateur.where(id: counts.keys)
-      .map { [it, ids.size - counts[it.id]] }
-      .sort_by { |administrateur, missing| [missing, administrateur.email] }
+    Administrateur.where(id: administered_ids.keys)
+      .map { |administrateur| [administrateur, named_procedures.reject { |id, _| id.in?(administered_ids[administrateur.id]) }] }
+      .sort_by { |administrateur, missing| [missing.size, administrateur.email] }
       .to_h
   end
 

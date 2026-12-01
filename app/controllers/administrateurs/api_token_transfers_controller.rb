@@ -34,8 +34,9 @@ module Administrateurs
     end
 
     def set_recipients
-      missing_counts = @api_token.missing_procedure_count_by_co_administrator
-      @eligible_administrators = missing_counts.filter { |_, missing| missing.zero? }.keys
+      missing_procedures = @api_token.missing_procedures_by_co_administrator
+      @eligible_administrators = missing_procedures.filter { |_, missing| missing.empty? }.keys
+      @ineligible_administrators = missing_procedures.reject { |_, missing| missing.empty? }
     end
   end
 end

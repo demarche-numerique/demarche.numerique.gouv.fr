@@ -16,6 +16,7 @@ describe Administrateurs::APITokenTransfersController, type: :controller do
 
       let(:partial) { create(:administrateur) }
       let(:support) { create(:administrateur) }
+      let(:ineligible_administrators) { response.parsed_body.at_css('#ineligible-administrators') }
 
       before do
         api_token.update!(allowed_procedure_ids: [shared.id, procedures.brouillon.id])
@@ -24,10 +25,14 @@ describe Administrateurs::APITokenTransfersController, type: :controller do
         [shared, procedures.brouillon].each { AdministrateursProcedure.create!(procedure: it, administrateur: support, manager: true) }
       end
 
-      it 'proposes the token to the co-administrateurs covering it outside support' do
+      it 'proposes the token to the co-administrateurs covering it outside support, and lists what the others miss' do
         get :new, params: { api_token_id: api_token.id }
 
         expect(response.parsed_body.css('input[name="recipient_id"]').map { it['value'] }).to eq([recipient.id.to_s])
+
+        missing = ineligible_administrators.at_css('details')
+        expect(missing.at_css('summary').text.squish).to eq("#{partial.email} : il manque 1 démarche")
+        expect(missing.css('li a').map { [it.text, it['href']] }).to eq([[procedures.brouillon.libelle, admin_procedure_administrateurs_path(procedures.brouillon)]])
       end
     end
 

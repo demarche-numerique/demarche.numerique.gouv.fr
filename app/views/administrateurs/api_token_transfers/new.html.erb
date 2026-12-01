@@ -55,6 +55,42 @@
           <% end %>
         <% end %>
       <% end %>
+
+      <% if @ineligible_administrators.any? %>
+        <%= render Dsfr::AccordionComponent.new(id: 'ineligible-administrators', expanded: @eligible_administrators.none? || @ineligible_administrators.size < 5, title_tag: :h2) do |c| %>
+          <% c.with_title { t('.ineligible_administrators', count: @ineligible_administrators.size) } %>
+
+          <p class="fr-text--sm">
+            <%= t('.ineligible_administrators_hint') %>
+          </p>
+
+          <ul class="fr-raw-list">
+            <% @ineligible_administrators.each do |administrateur, missing_procedures| %>
+              <li class="fr-py-1w">
+                <details>
+                  <summary>
+                    <%= t('.missing_html', email: administrateur.email, count: missing_procedures.size) %>
+                  </summary>
+
+                  <ul class="fr-mt-1w api-token-missing-procedures">
+                    <% missing_procedures.each do |id, libelle| %>
+                      <li>
+                        <span class="fr-text-mention--grey api-token-missing-procedures__number">
+                          <%= t('.procedure_number', id:) %>
+                        </span>
+
+                        <span>
+                          <%= link_to libelle, admin_procedure_administrateurs_path(id) %>
+                        </span>
+                      </li>
+                    <% end %>
+                  </ul>
+                </details>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+      <% end %>
     </div>
   </div>
 </div>

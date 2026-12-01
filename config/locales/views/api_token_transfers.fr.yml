@@ -18,6 +18,14 @@ fr:
         submit: Proposer la transmission
         cancel: Annuler
         nobody: Aucun autre administrateur n’administre toutes les démarches de ce jeton.
+        ineligible_administrators:
+          one: "%{count} administrateur ne peut pas le recevoir"
+          other: "%{count} administrateurs ne peuvent pas le recevoir"
+        ineligible_administrators_hint: Il leur manque des démarches de ce jeton. Ajoutez-les comme administrateurs de ces démarches pour pouvoir le leur transmettre.
+        missing_html:
+          one: "<strong>%{email}</strong> : il manque %{count} démarche"
+          other: "<strong>%{email}</strong> : il manque %{count} démarches"
+        procedure_number: "n° %{id}"
       create:
         proposed: Proposition envoyée à %{email}.
         choose_a_recipient: Choisissez un administrateur qui administre toutes les démarches du jeton.
