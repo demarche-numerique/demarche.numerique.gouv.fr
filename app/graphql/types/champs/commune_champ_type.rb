@@ -7,9 +7,9 @@ module Types::Champs
 
     class CommuneType < Types::BaseObject
       description "Commune française."
-      field :name, String, "Le nom de la commune", null: false
-      field :code, String, "Le code INSEE", null: false
-      field :postal_code, String, "Le code postal", null: true
+      field :name, String, "Nom de la commune.", null: false
+      field :code, String, "Code INSEE de la commune.", null: false
+      field :postal_code, String, "Code postal de la commune.", null: true
     end
 
     field :commune, CommuneType, "Commune choisie.", null: true

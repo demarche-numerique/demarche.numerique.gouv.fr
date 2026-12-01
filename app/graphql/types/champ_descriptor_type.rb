@@ -19,7 +19,7 @@ module Types
     global_id_field :id, description: "Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le `champDescriptorId` des champs des dossiers."
     field :label, String, "Libellé du champ.", null: false, method: :libelle
     field :description, String, "Description du champ.", null: true
-    field :required, Boolean, "Est-ce que le champ est obligatoire ?", null: false, method: :mandatory?
+    field :required, Boolean, "Le champ est-il obligatoire ?", null: false, method: :mandatory?
 
     field :champ_descriptors, [Types::ChampDescriptorType], "Description des champs d’un bloc répétable.", null: true, deprecation_reason: 'Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.'
     field :type, TypeDeChampType, "Type de la valeur du champ.", null: false, method: :type_champ, deprecation_reason: 'Utilisez le champ `__typename` à la place.'

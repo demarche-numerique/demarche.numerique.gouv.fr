@@ -7,13 +7,13 @@ module Types
     description "Valeur d’un champ d’un dossier, saisie par l’usager (`champs`) ou par l’instructeur (`annotations`). Le type concret dépend du type de champ, décrit par son `ChampDescriptor`."
 
     global_id_field :id, description: "Identifiant du champ. Hors bloc répétable, c’est celui de son `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne."
-    field :champ_descriptor_id, String, "L’identifiant du champDescriptor de ce champ", null: false
+    field :champ_descriptor_id, String, "Identifiant du `ChampDescriptor` de ce champ.", null: false
     field :label, String, "Libellé du champ.", null: false, method: :libelle
-    field :string_value, String, "La valeur du champ sous forme texte.", null: true
+    field :string_value, String, "Valeur du champ sous forme de texte.", null: true
     field :updated_at, GraphQL::Types::ISO8601DateTime, "Date de dernière modification du champ.", null: false, method: :value_updated_at
     field :prefilled, Boolean, "Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?", null: false, method: :prefilled?
     field :prefilled_value_modified, Boolean, "La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage par un champ référentiel conserve la valeur d’origine : pour les autres champs, vaut toujours `false`.", null: false, method: :prefilled_value_modified?
-    field :columns, [Types::ColumnType], "Les colonnes sont des données associées à un champ. ex: Pour un champ adresse, nous pouvons renvoyer les composant (rue, code postal, departement, region) sous formes de colonne", null: false
+    field :columns, [Types::ColumnType], "Données tirées du champ, exposées comme des colonnes : par exemple la rue, le code postal, le département et la région d’un champ « Adresse ». Vide pour un bloc répétable.", null: false
 
     def string_value
       object.type_de_champ.champ_value_for_api(object)
