@@ -489,7 +489,7 @@ en:
       avis:
         introduction_file_explaination: "File attached to the request for advice"
       search:
-        dossier_not_in_instructor_group: "File no. %{dossier_id} of the procedure ‘%{procedure_libelle}’ matches your search but it is attached to another team."
+        dossier_not_in_instructor_group: "File no. %{dossier_id} of the procedure ‘%{procedure_libelle}’ matches your search but it is attached to another review group."
         deleted_dossier: "The File no. %{dossier_id} of the procedure ‘%{procedure_libelle}’ matches your search but it was deleted on %{deleted_at}. You can find a record of it in the "
         deleted_dossier_link: "deleted files history"
         hidden_dossier: "The File no. %{dossier_id} of the procedure ‘%{procedure_libelle}’ matches your search but it was move to the "

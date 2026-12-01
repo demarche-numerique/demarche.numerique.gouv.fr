@@ -4,18 +4,18 @@ en:
       index:
         title: Reviewers
         heading: Reviewer management
-        groups_list: List of teams
+        groups_list: List of review groups
         view: view
-        view_group: "team ‘%{label}’"
+        view_group: "review group ‘%{label}’"
       show:
-        title_with_group: "Reviewers of team %{label}"
+        title_with_group: "Reviewers in the review group %{label}"
         title: Reviewers
-        group_heading: "Team ‘%{label}’"
+        group_heading: "Review group ‘%{label}’"
         procedure_heading: "Procedure ‘%{libelle}’"
       add_instructeurs:
         assignment:
-          one: "The reviewer %{emails} was assigned to the team ‘%{groupe}’."
-          other: "The reviewers %{emails} were assigned to the team ‘%{groupe}’."
+          one: "The reviewer %{emails} was assigned to the review group ‘%{groupe}’."
+          other: "The reviewers %{emails} were assigned to the review group ‘%{groupe}’."
         wrong_address:
           one: "%{emails} is not a valid email address"
           other: "%{emails} are not valid email addresses"

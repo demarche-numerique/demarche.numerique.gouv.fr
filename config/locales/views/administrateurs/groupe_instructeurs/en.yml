@@ -14,49 +14,49 @@ en:
       routing_modal:
         custom:
           title: Manual routing configuration
-          alert_title: Two default teams have been created
+          alert_title: Two default review groups have been created
           alert_body: "You now need to rename them and give them routing rules based on the ‘routable’ fields of your form, i.e. fields of type:"
         simple:
           title: Automatic routing configuration
-          alert_title: The teams have been created from the field ‘%{champ}’
+          alert_title: The review groups have been created from the field ‘%{champ}’
       index:
         procedures: Procedures
-        groupes: Teams
+        groupes: Review groups
         instructeurs: Reviewers
       options:
         procedures: Procedures
-        groupes: Teams
+        groupes: Review groups
         instructeurs: Reviewers
         options: Options
       show:
-        groupe_instructeurs: Teams
+        groupe_instructeurs: Review groups
       reaffecter_dossiers:
         title: Reassignment
-        groupe_instructeurs: Teams
+        groupe_instructeurs: Review groups
       simple_routing:
         procedures: Procedures
-        groupes: Teams
+        groupes: Review groups
         breadcrumb: Automatic routing configuration
         back_to_options: Back to options
         page_title: Routing
         title: Routing configuration
         subtitle: Automatic configuration
-        simple_routable_types_html: "Below is a list of fields of your form from which you can configure routing <strong>automatically</strong>. Teams will be created from the possible values of the field. Only the following fields support this configuration mode:"
+        simple_routable_types_html: "Below is a list of fields of your form from which you can configure routing <strong>automatically</strong>. Review groups will be created from the possible values of the field. Only the following fields support this configuration mode:"
         custom_routable_types_html: "If needed, you can then refine your configuration <strong>manually</strong>, also from the following fields:"
-        select_champ: Select the field from which to create teams
+        select_champ: Select the field from which to create review groups
         cancel: Cancel
-        submitting: Creating teams…
-        submit: Create teams
+        submitting: Creating review groups…
+        submit: Create review groups
       add_instructeurs:
         wrong_address:
           one: "%{emails} is not a valid email address"
           other: "%{emails} are not valid email addresses"
         assignment:
-          one: "The reviewer %{emails} was assigned to the team ‘%{groupe}’."
-          other: "The reviewers %{emails} were assigned to the team ‘%{groupe}’."
+          one: "The reviewer %{emails} was assigned to the review group ‘%{groupe}’."
+          other: "The reviewers %{emails} were assigned to the review group ‘%{groupe}’."
       routing_alert_sticky_header:
-        routing_alert_html: "<strong>%{count} applications</strong> have been submitted and are awaiting a decision in this procedure. These applications have <strong>not been routed according to the configured routing</strong>. You must launch the routing to distribute them to the different teams."
-        routing_alert_with_invalid_rules_html: "<strong>%{count} applications</strong> have been submitted and are awaiting a decision in this procedure. These applications have <strong>not yet been routed</strong>. Once you have configured your routing rules, you will need to launch the routing to distribute them to the different teams."
+        routing_alert_html: "<strong>%{count} applications</strong> have been submitted and are awaiting a decision in this procedure. These applications have <strong>not been routed according to the configured routing</strong>. You must launch the routing to distribute them to the different review groups."
+        routing_alert_with_invalid_rules_html: "<strong>%{count} applications</strong> have been submitted and are awaiting a decision in this procedure. These applications have <strong>not yet been routed</strong>. Once you have configured your routing rules, you will need to launch the routing to distribute them to the different review groups."
         bulk_route: Launch routing
         bulk_routing_in_progress: Routing in progress…
         bulk_routing_confirm: "Are you sure you want to launch the routing for the submitted applications awaiting a decision?"
@@ -68,23 +68,23 @@ en:
           one: "%{emails} is not a valid email address"
           other: "%{emails} are not valid email addresses"
         add_all_groupes_assignment:
-          one: "The reviewer %{emails} was assigned to all teams."
-          other: "The reviewers %{emails} were assigned to all teams."
+          one: "The reviewer %{emails} was assigned to all review groups."
+          other: "The reviewers %{emails} were assigned to all review groups."
       remove_instructeur_from_all_groupes:
         remove_all_groupes_assignment:
-          one: "The reviewer %{emails} was removed from all teams."
-          other: "The reviewers %{emails} were removed from all teams."
+          one: "The reviewer %{emails} was removed from all review groups."
+          other: "The reviewers %{emails} were removed from all review groups."
         remove_all_groupes_partial:
-          one: "The reviewer %{emails} was not removed from all teams because they are the only reviewer in some teams."
-          other: "The reviewers %{emails} were not removed from all teams because they are the only reviewers in some teams."
+          one: "The reviewer %{emails} was not removed from all review groups because they are the only reviewer in some of them."
+          other: "The reviewers %{emails} were not removed from all review groups because they are the only reviewers in some of them."
       reaffectation:
-        title: "Reassign applications from team ‘%{label}’"
+        title: "Reassign applications from review group ‘%{label}’"
         hint:
-          one: "The team ‘%{label}’ has applications. To delete it, you must reassign them to the other team."
-          other: "The team ‘%{label}’ has applications. To delete it, you must reassign them to one of the %{count} other teams."
-        label: New team
+          one: "The review group ‘%{label}’ has applications. To delete it, you must reassign them to the other review group."
+          other: "The review group ‘%{label}’ has applications. To delete it, you must reassign them to one of the %{count} other review groups."
+        label: New review group
         select: Select
-        submit: Reassign applications to this team
-        confirm: "Are you sure you want to reassign the applications from team ‘%{label}’?"
-        success: "Applications from team ‘%{group_label}’ have been reassigned to team ‘%{target_group_label}’"
-        error: "Please select a team from the list below"
+        submit: Reassign applications to this review group
+        confirm: "Are you sure you want to reassign the applications from review group ‘%{label}’?"
+        success: "Applications from review group ‘%{group_label}’ have been reassigned to review group ‘%{target_group_label}’"
+        error: "Please select a review group from the list below"

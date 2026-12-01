@@ -132,8 +132,8 @@ class Administrateur < ApplicationRecord
   end
 
   # Used when this admin replaces one who left. On top of the merge, the old
-  # admin's instructeur profile hands over its teams on the transferred
-  # procedures, otherwise it would keep reading their dossiers.
+  # admin's instructeur profile hands over its review groups on the
+  # transferred procedures, otherwise it would keep reading their dossiers.
   def take_over(old_admin)
     return if old_admin == self
 

@@ -40,10 +40,10 @@ en:
         submit: "Delete the gestionnaire"
     instructeurs:
       show:
-        cannot_be_deleted: "This reviewer cannot be deleted: they are an administrator, or one of their procedures has a single reviewer in its default group."
+        cannot_be_deleted: "This reviewer cannot be deleted: they are an administrator, or one of their procedures has a single reviewer in its default review group."
       delete_edit:
         title: "Delete reviewer %{id}"
-        warning_html: "You are about to delete the reviewer role of <strong>%{email}</strong>. Their assignments to teams, their dossier follows, their bulk messages, their exports and their archives are destroyed."
+        warning_html: "You are about to delete the reviewer role of <strong>%{email}</strong>. Their assignments to review groups, their dossier follows, their bulk messages, their exports and their archives are destroyed."
         account: "Their sign-in account is not deleted: only the reviewer role is. The messages they wrote in the mailboxes stay visible."
         submit: "Delete the reviewer"
     administrateurs:
