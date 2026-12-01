@@ -3,7 +3,7 @@
 describe Instructeurs::ExportTemplatesController, type: :controller do
   before { sign_in(instructeur.user) }
 
-  let_it_be(:instructeur) { create(:instructeur) }
+  let_it_be(:instructeur, reload: true) { create(:instructeur) }
   let_it_be(:procedure) do
     create(
       :procedure, instructeurs: [instructeur],
