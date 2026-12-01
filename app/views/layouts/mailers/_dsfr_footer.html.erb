@@ -144,8 +144,7 @@
                     <span
                       style="font-family:'Marianne', Arial, Helvetica, sans-serif !important;"
                     >
-                      <%= APPLICATION_NAME %> est un service fourni par
-                      <%= t("links.provider.provided_by") %>
+                      <%= t(".provided_by", application_name: APPLICATION_NAME, provider: t("links.provider.provided_by")) %>
                     </span>
                   </td>
                 </tr>

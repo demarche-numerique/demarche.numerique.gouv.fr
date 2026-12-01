@@ -19,6 +19,8 @@ en:
         faq_link: Consult the online help
         contact_link: Consult the administration contact page
         other_contact_info: "Other contact informations :"
+      dsfr_footer:
+        provided_by: "%{application_name} is a service provided by %{provider}"
       signature:
         team: "The team"
       for_tiers:
