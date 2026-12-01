@@ -90,14 +90,11 @@ module ProcedurePublishConcern
   # The new revision takes the tree as it is, and lays out the same types de
   # champ.
   def create_new_revision(revision = nil)
-    transaction do
-      (revision || draft_revision)
-        .deep_clone
-        .tap { |revision| revision.published_at = nil }
-        .tap { |revision| revision.administrateur_id = nil }
-        .tap(&:save!)
-        .write_coordinates
-    end
+    (revision || draft_revision)
+      .deep_clone
+      .tap { |revision| revision.published_at = nil }
+      .tap { |revision| revision.administrateur_id = nil }
+      .tap(&:save!)
   end
 
   private

@@ -1679,9 +1679,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_100000) do
   add_foreign_key "parked_api_entreprise_fetches", "etablissements", on_delete: :cascade
   add_foreign_key "procedure_paths", "procedures"
   add_foreign_key "procedure_presentations", "assign_tos"
-  add_foreign_key "procedure_revision_types_de_champ", "procedure_revision_types_de_champ", column: "parent_id"
-  add_foreign_key "procedure_revision_types_de_champ", "procedure_revisions", column: "revision_id"
-  add_foreign_key "procedure_revision_types_de_champ", "types_de_champ"
   add_foreign_key "procedure_revisions", "dossier_submitted_messages"
   add_foreign_key "procedure_revisions", "procedures"
   add_foreign_key "procedure_user_overlaps", "procedures", column: "left_procedure_id"
