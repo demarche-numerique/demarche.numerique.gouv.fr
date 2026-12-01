@@ -15,7 +15,6 @@
           Une erreur empêche le chargement de cette page.
         </p>
 
-        <%# valid error code %>
         <% if @error_name.present? %>
           <p class="fr-text--sm fr-mb-5w">
             <%= link_to("Qu’est-ce que cela veut dire ?", "https://developer.mozilla.org/fr/docs/Web/HTTP/Status/#{@status}", **external_link_attributes("Qu’est-ce que cela veut dire ?")) %>

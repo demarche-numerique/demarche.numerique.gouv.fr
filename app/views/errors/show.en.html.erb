@@ -15,7 +15,6 @@
           An error prevents this page from loading.
         </p>
 
-        <%# valid error code %>
         <% if @error_name.present? %>
           <p class="fr-text--sm fr-mb-5w">
             <%= link_to("What does that mean?", "https://developer.mozilla.org/en/docs/Web/HTTP/Status/#{@status}", **external_link_attributes("What does that mean?")) %>
