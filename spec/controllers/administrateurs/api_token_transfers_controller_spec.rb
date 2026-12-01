@@ -82,12 +82,28 @@ describe Administrateurs::APITokenTransfersController, type: :controller do
       sign_in(recipient.user)
     end
 
+    describe 'accept' do
+      it 'takes the token over' do
+        post :accept, params: { api_token_id: api_token.id }
+        expect(api_token.reload.administrateur).to eq(recipient)
+      end
+
+      it 'shows the name its former owner gave it as text' do
+        api_token.update!(name: '<a href="https://example.com">Prod</a>')
+        post :accept, params: { api_token_id: api_token.id }
+        expect(flash.notice).to include('&lt;a href=')
+      end
+    end
+
     context 'when the proposal can no longer be accepted' do
       before { api_token.update_column(:expires_at, 1.day.ago.to_date) }
 
-      it 'shows nothing of it' do
+      it 'shows nothing of it, and does not hand it over' do
         get :show, params: { api_token_id: api_token.id }
         expect(response).to redirect_to(profil_path)
+
+        post :accept, params: { api_token_id: api_token.id }
+        expect(api_token.reload.administrateur).to eq(owner)
       end
     end
 

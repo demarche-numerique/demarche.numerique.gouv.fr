@@ -49,4 +49,39 @@ module APITokenTransferConcern
       pending
     end
   end
+
+  def accept_transfer!(by:)
+    with_lock do
+      outcome = transfer_outcome_for(by)
+
+      if outcome == :accepted
+        pin_procedures(procedure_ids_handed_over_to(by))
+        update!(administrateur: by, transfer_recipient: nil)
+      end
+
+      outcome
+    end
+  end
+
+  private
+
+  def procedure_ids_handed_over_to(recipient)
+    ids = procedure_ids_administered_by(administrateur)
+    ids = ids.intersection(allowed_procedure_ids) if !full_access?
+    ids.intersection(procedure_ids_administered_by(recipient))
+  end
+
+  def procedure_ids_administered_by(administrateur)
+    administrateur.procedures.with_discarded.merge(AdministrateursProcedure.without_manager).ids
+  end
+
+  def transfer_outcome_for(recipient)
+    if transfer_recipient_id != recipient.id || !transferable?
+      :withdrawn
+    elsif !transferable_to?(recipient)
+      :ineligible
+    else
+      :accepted
+    end
+  end
 end

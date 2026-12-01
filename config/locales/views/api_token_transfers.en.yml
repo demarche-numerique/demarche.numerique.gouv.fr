@@ -36,6 +36,16 @@ en:
         title: Take over the token ‘%{name}’
         dashboard: Dashboard
         proposal: "%{email} would like you to take over this token."
+        expiring_soon: This token expires soon. The reminders already sent to its owner will not be sent again.
+        full_access: This token accesses all the procedures of %{email} today. Once taken over, it will only access these procedures and their future clones.
+        consequences_html: What this token does will be done <strong>in your name</strong>, including by anyone who knows its secret. If in doubt about who knows it, you can duplicate it once accepted, use the copy in your API integrations, then delete the original.
+        missing:
+          one: "You do not administer this procedure of the token. Ask to become one of its administrators, then come back:"
+          other: "You do not administer these %{count} procedures of the token. Ask to become one of their administrators, then come back:"
+        accept: Accept
         decline: Decline
+      accept:
+        accepted: The token ‘%{name}’ is now in your name.
+        ineligible: You do not administer every procedure of this token.
       decline:
         declined: You declined to take over the token.

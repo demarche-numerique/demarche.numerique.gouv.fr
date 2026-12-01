@@ -446,6 +446,76 @@ describe APIToken, type: :model do
         expect(api_token.propose_transfer!(third, by: owner)).to be false
       end
     end
+
+    describe '#accept_transfer!' do
+      before { api_token.propose_transfer!(recipient, by: owner) }
+
+      def accept = api_token.accept_transfer!(by: recipient)
+
+      context 'with a list keeping a procedure its owner left, and leaving out one both administer' do
+        let(:left) { create(:procedure, administrateurs: [recipient]) }
+
+        before do
+          create(:procedure, administrateurs: [owner, recipient])
+          api_token.update_column(:allowed_procedure_ids, [shared.id, left.id])
+        end
+
+        it 'hands the token over, pinned on what it accessed' do
+          expect(accept).to eq(:accepted)
+          expect(api_token.reload).to have_attributes(administrateur: recipient, transfer_recipient: nil, allowed_procedure_ids: [shared.id], follows_clones: false)
+        end
+      end
+
+      context 'with procedures in the bin' do
+        let(:binned) { create(:procedure, administrateurs: [owner, recipient]) }
+        let(:supported_by_owner) { create(:procedure, administrateurs: [recipient]) }
+        let(:supported_by_recipient) { create(:procedure, administrateurs: [owner]) }
+
+        before do
+          AdministrateursProcedure.create!(procedure: supported_by_owner, administrateur: owner, manager: true)
+          AdministrateursProcedure.create!(procedure: supported_by_recipient, administrateur: recipient, manager: true)
+          api_token.update!(allowed_procedure_ids: [shared.id, binned.id, supported_by_owner.id, supported_by_recipient.id])
+          [binned, supported_by_owner, supported_by_recipient].each(&:discard!)
+        end
+
+        it 'keeps those both administer outside support, for when they are restored' do
+          expect(accept).to eq(:accepted)
+          expect(api_token.reload.allowed_procedure_ids).to contain_exactly(shared.id, binned.id)
+        end
+      end
+
+      context 'with a full access token' do
+        let(:api_token) { APIToken.generate(owner).first }
+        let(:shared_procedures) { owner.procedures.to_a }
+
+        before { create(:procedure, administrateurs: [recipient]) }
+
+        it 'pins it on the procedures of its former owner, following their clones' do
+          expect(accept).to eq(:accepted)
+          expect(api_token.reload).to have_attributes(allowed_procedure_ids: match_array(shared_procedures.map(&:id)), follows_clones: true)
+        end
+      end
+
+      it 'refuses once the recipient left one of its procedures' do
+        AdministrateursProcedure.where(procedure: shared, administrateur: recipient).delete_all
+        expect(accept).to eq(:ineligible)
+      end
+
+      it 'does not undo a cancellation sent meanwhile' do
+        stale = APIToken.find(api_token.id)
+        api_token.cancel_transfer!(by: owner)
+
+        expect(stale.accept_transfer!(by: recipient)).to eq(:withdrawn)
+      end
+
+      it 'is not undone by a cancellation sent meanwhile' do
+        stale = APIToken.find(api_token.id)
+        accept
+
+        expect(stale.cancel_transfer!(by: owner)).to be false
+        expect(api_token.reload.administrateur).to eq(recipient)
+      end
+    end
   end
 
   describe '#authenticate' do

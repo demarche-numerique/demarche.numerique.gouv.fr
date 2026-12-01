@@ -36,6 +36,16 @@ fr:
         title: Reprendre le jeton « %{name} »
         dashboard: Tableau de bord
         proposal: "%{email} vous propose de reprendre ce jeton."
+        expiring_soon: Ce jeton expire bientôt. Les rappels déjà envoyés à son propriétaire ne seront pas renvoyés.
+        full_access: Ce jeton accède aujourd’hui à toutes les démarches de %{email}. Une fois repris, il n’accédera plus qu’à ces démarches et à leurs futurs clones.
+        consequences_html: Ce que fera ce jeton sera fait <strong>en votre nom</strong>, y compris par toute personne qui connaît son secret. En cas de doute sur qui le connaît, vous pourrez le dupliquer une fois accepté, utiliser la copie dans vos intégrations de l’API, puis supprimer l’original.
+        missing:
+          one: "Vous n’administrez pas cette démarche du jeton. Demandez à en devenir administrateur, puis revenez :"
+          other: "Vous n’administrez pas ces %{count} démarches du jeton. Demandez à en devenir administrateur, puis revenez :"
+        accept: Accepter
         decline: Refuser
+      accept:
+        accepted: Le jeton « %{name} » est maintenant à votre nom.
+        ineligible: Il vous manque des démarches de ce jeton.
       decline:
         declined: Vous avez refusé de reprendre le jeton.

@@ -4,7 +4,7 @@ module Administrateurs
   class APITokenTransfersController < AdministrateurController
     before_action :set_owned_api_token, only: [:new, :create, :destroy]
     before_action :ensure_transferable, only: [:new, :create]
-    before_action :set_api_token_as_transfer_recipient, only: [:show, :decline]
+    before_action :set_api_token_as_transfer_recipient, only: [:show, :accept, :decline]
 
     def new
       set_recipients
@@ -32,6 +32,18 @@ module Administrateurs
 
     def show
       redirect_no_longer_pending if !@api_token.transferable?
+    end
+
+    def accept
+      case @api_token.accept_transfer!(by: current_administrateur)
+      in :accepted
+        redirect_to profil_path, notice: t('.accepted', name: ERB::Util.html_escape(@api_token.name))
+      in :ineligible
+        flash.now.alert = t('.ineligible')
+        render :show, status: :unprocessable_content
+      in :withdrawn
+        redirect_no_longer_pending
+      end
     end
 
     def decline

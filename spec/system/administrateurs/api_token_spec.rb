@@ -242,6 +242,14 @@ describe 'As an administrateur I create an API token', js: true do
     expect(page).to have_current_path(edit_admin_api_token_path(token))
     expect(page).to have_text("Transmission proposée à #{co_admin.email}")
     expect(page).to have_button('Annuler la transmission')
+
+    login_as co_admin.user, scope: :user
+    visit profil_path
+    click_on 'Voir la proposition'
+    click_on 'Accepter'
+
+    expect(page).to have_text('Le jeton « Jeton à transmettre » est maintenant à votre nom.')
+    expect(token.reload.administrateur).to eq(co_admin)
   end
 
   scenario 'seeing every procedure a token reads' do
