@@ -1,11 +1,12 @@
 import { ApplicationController } from './application_controller';
 
 export class MoveCardsPositionController extends ApplicationController {
-  static targets = ['status'];
+  static targets = ['status', 'libelle'];
   static values = { movedMessage: String };
 
   declare readonly hasStatusTarget: boolean;
   declare readonly statusTarget: HTMLElement;
+  declare readonly libelleTargets: HTMLElement[];
   declare readonly movedMessageValue: string;
 
   connect() {
@@ -48,14 +49,14 @@ export class MoveCardsPositionController extends ApplicationController {
 
     if (this.hasStatusTarget) {
       const cards = [...card.parentElement!.children];
-      const message = this.movedMessageValue
+      const libelle = this.libelleTargets.find((target) =>
+        card.contains(target)
+      );
+      // the libelle makes every message differ from the previous one, which VoiceOver would skip
+      this.statusTarget.textContent = this.movedMessageValue
+        .replace('%{libelle}', libelle?.textContent?.trim() ?? '')
         .replace('%{position}', String(cards.indexOf(card) + 1))
         .replace('%{total}', String(cards.length));
-      // VoiceOver skips a message identical to the previous one, even after emptying the region:
-      // a trailing no-break space, every other time, makes it differ without being heard
-      const status = this.statusTarget;
-      status.textContent =
-        status.textContent === message ? `${message}\u00A0` : message;
     }
   }
 

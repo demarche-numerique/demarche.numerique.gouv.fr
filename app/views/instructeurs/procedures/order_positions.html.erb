@@ -24,7 +24,10 @@
                 </span>
               <% end %>
 
-              <span id="procedure-<%= procedure.id %>-libelle">
+              <span
+                id="procedure-<%= procedure.id %>-libelle"
+                data-move-cards-position-target="libelle"
+              >
                 <%= "#{procedure.libelle} - n°#{procedure.id}" %>
               </span>
 

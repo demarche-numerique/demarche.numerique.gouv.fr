@@ -19,8 +19,6 @@ describe 'Reorder procedures with a keyboard and a screen reader', js: true do
 
   def focused?(locator) = locator.evaluate('el => el === document.activeElement')
 
-  def status_text = page.driver.with_playwright_page { it.locator('[role=status]').text_content }
-
   scenario 'each move is announced and keeps the focus' do
     initial = names
     first, second = initial
@@ -31,25 +29,23 @@ describe 'Reorder procedures with a keyboard and a screen reader', js: true do
     expect(page).to have_css("ol > li:first-child [id$='-libelle'] ~ .order-first button", count: 2)
 
     button("Déplacer vers le haut #{second}").press('Enter')
-    expect(page).to have_css('[role=status]', text: "Déplacée à la position 1 sur #{total}", visible: :all)
+    expect(page).to have_css('[role=status]', text: "#{second} : déplacée à la position 1 sur #{total}", visible: :all)
     expect(names.first(2)).to eq([second, first])
     # the up button is now disabled: focus goes to the other button of the same procedure
     expect(focused?(button("Déplacer vers le bas #{second}"))).to be(true)
 
     button("Déplacer vers le bas #{second}").press('Enter')
-    expect(page).to have_css('[role=status]', text: "Déplacée à la position 2 sur #{total}", visible: :all)
+    expect(page).to have_css('[role=status]', text: "#{second} : déplacée à la position 2 sur #{total}", visible: :all)
     expect(names).to eq(initial)
     expect(focused?(button("Déplacer vers le bas #{second}"))).to be(true)
 
     button("Déplacer vers le haut #{last}").press('Enter')
-    # same message as the previous move: wait for the move itself
-    expect(page).to have_css("ol > li:nth-child(#{total - 1})", text: last)
-    # a trailing no-break space makes it differ, otherwise VoiceOver does not announce it again
-    expect(status_text).to eq("Déplacée à la position #{total - 1} sur #{total} ")
+    # same position as the previous move: the libelle still makes the message differ, so VoiceOver announces it
+    expect(page).to have_css('[role=status]', text: "#{last} : déplacée à la position #{total - 1} sur #{total}", visible: :all)
     expect(focused?(button("Déplacer vers le haut #{last}"))).to be(true)
 
     button("Déplacer vers le bas #{last}").press('Enter')
-    expect(page).to have_css('[role=status]', text: "Déplacée à la position #{total} sur #{total}", visible: :all)
+    expect(page).to have_css('[role=status]', text: "#{last} : déplacée à la position #{total} sur #{total}", visible: :all)
     expect(names).to eq(initial)
     expect(focused?(button("Déplacer vers le haut #{last}"))).to be(true)
 
