@@ -2,15 +2,18 @@
 
 module Types::Champs
   class RepetitionChampType < Types::BaseObject
+    description "Champ « Bloc répétable » : une liste de lignes qui contiennent chacune les mêmes champs."
     implements Types::ChampType
 
     class Row < Types::BaseObject
-      global_id_field :id
-      field :champs, [Types::ChampType], null: false
+      description "Ligne d’un bloc répétable."
+
+      global_id_field :id, description: "Identifiant de la ligne."
+      field :champs, [Types::ChampType], "Champs de la ligne, hors champs masqués par une condition.", null: false
     end
 
     field :champs, [Types::ChampType], null: false, deprecation_reason: 'Utilisez le champ `rows` à la place.'
-    field :rows, [Row], null: false
+    field :rows, [Row], "Lignes du bloc.", null: false
 
     def champs
       object.rows.flat_map { it.flat_children.filter(&:visible?) }

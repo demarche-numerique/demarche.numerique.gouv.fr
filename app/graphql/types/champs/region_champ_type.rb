@@ -2,14 +2,17 @@
 
 module Types::Champs
   class RegionChampType < Types::BaseObject
+    description "Champ « Région »."
     implements Types::ChampType
 
     class RegionType < Types::BaseObject
-      field :name, String, null: false
-      field :code, String, null: false
+      description "Région française."
+
+      field :name, String, "Nom de la région.", null: false
+      field :code, String, "Code INSEE de la région.", null: false
     end
 
-    field :region, RegionType, null: true
+    field :region, RegionType, "Région choisie.", null: true
 
     def region
       object if object.external_id.present?

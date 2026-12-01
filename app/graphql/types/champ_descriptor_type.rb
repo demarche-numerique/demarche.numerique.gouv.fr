@@ -4,7 +4,11 @@ module Types
   module ChampDescriptorType
     include Types::BaseInterface
 
+    description "Description d’un champ du formulaire d’une démarche, dans une révision donnée."
+
     class TypeDeChampType < Types::BaseEnum
+      description "Type d’un champ. Utilisez plutôt `__typename` sur le `ChampDescriptor`."
+
       TypeDeChamp.type_champs.each do |symbol_name, string_name|
         value(string_name,
           I18n.t(symbol_name, scope: [:activerecord, :attributes, :type_de_champ, :type_champs], app_name: APPLICATION_NAME),
@@ -12,7 +16,7 @@ module Types
       end
     end
 
-    global_id_field :id
+    global_id_field :id, description: "Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le `champDescriptorId` des champs des dossiers."
     field :label, String, "Libellé du champ.", null: false, method: :libelle
     field :description, String, "Description du champ.", null: true
     field :required, Boolean, "Est-ce que le champ est obligatoire ?", null: false, method: :mandatory?
