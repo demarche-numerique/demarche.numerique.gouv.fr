@@ -36,8 +36,11 @@ module Administrateurs
     end
 
     def accept
+      former_owner = @api_token.administrateur
+
       case @api_token.accept_transfer!(by: current_administrateur)
       in :accepted
+        APITokenMailer.transfer_accepted(api_token_name: @api_token.name, former_owner_email: former_owner.email, new_owner_email: current_administrateur.email).deliver_later
         redirect_to profil_path, notice: t('.accepted', name: ERB::Util.html_escape(@api_token.name))
       in :ineligible
         flash.now.alert = t('.ineligible')
@@ -49,6 +52,7 @@ module Administrateurs
 
     def decline
       if @api_token.cancel_transfer!(by: current_administrateur)
+        APITokenMailer.transfer_declined(api_token_name: @api_token.name, owner_email: @api_token.administrateur.email, recipient_email: current_administrateur.email).deliver_later
         redirect_to profil_path, notice: t('.declined')
       else
         redirect_no_longer_pending

@@ -34,6 +34,25 @@ class APITokenMailer < ApplicationMailer
     mail(to: recipient.email, subject: default_i18n_subject(email: @owner.email))
   end
 
+  # The answers come as plain values: the token may be deleted, or handed over
+  # again, before the delivery job runs, and a record that no longer
+  # deserializes makes it discard the mail.
+  def transfer_accepted(api_token_name:, former_owner_email:, new_owner_email:)
+    @api_token_name = api_token_name
+    @new_owner_email = new_owner_email
+    use_recipient_locale(former_owner_email)
+
+    mail(to: former_owner_email, subject: default_i18n_subject(name: api_token_name))
+  end
+
+  def transfer_declined(api_token_name:, owner_email:, recipient_email:)
+    @api_token_name = api_token_name
+    @recipient_email = recipient_email
+    use_recipient_locale(owner_email)
+
+    mail(to: owner_email, subject: default_i18n_subject(name: api_token_name))
+  end
+
   # One-off announcement sent when a token created without an expiration date is
   # given one. Grouped per administrateur: some of them own a dozen tokens.
   def becomes_expirable(user, api_tokens, expires_on)

@@ -84,8 +84,9 @@ describe Administrateurs::APITokenTransfersController, type: :controller do
     end
 
     describe 'accept' do
-      it 'takes the token over' do
-        post :accept, params: { api_token_id: api_token.id }
+      it 'takes the token over and tells the former owner' do
+        expect { post :accept, params: { api_token_id: api_token.id } }
+          .to have_enqueued_mail(APITokenMailer, :transfer_accepted)
         expect(api_token.reload.administrateur).to eq(recipient)
       end
 
@@ -109,8 +110,9 @@ describe Administrateurs::APITokenTransfersController, type: :controller do
     end
 
     describe 'decline' do
-      it 'withdraws the proposal' do
-        post :decline, params: { api_token_id: api_token.id }
+      it 'withdraws the proposal and tells the owner' do
+        expect { post :decline, params: { api_token_id: api_token.id } }
+          .to have_enqueued_mail(APITokenMailer, :transfer_declined)
         expect(api_token.reload.transfer_recipient).to be_nil
       end
     end

@@ -28,3 +28,13 @@ fr:
       proposal: "%{email} vous propose de reprendre son jeton d’API « %{name} »."
       consequence: Si vous acceptez, le jeton passera dans votre compte, et ce qu’il modifie le sera en votre nom.
       see: Voir la proposition
+    transfer_accepted:
+      subject: "Votre jeton d’API « %{name} » a été transmis"
+      title: "Jeton « %{name} » transmis"
+      hello: Bonjour,
+      body: "%{email} a repris le jeton « %{name} ». Il est désormais à son nom. Son secret ne change pas : rien à modifier dans vos intégrations de l’API."
+    transfer_declined:
+      subject: "Transmission du jeton « %{name} » refusée"
+      title: Transmission refusée
+      hello: Bonjour,
+      body: "%{email} a refusé de reprendre le jeton « %{name} ». Il reste à votre nom."

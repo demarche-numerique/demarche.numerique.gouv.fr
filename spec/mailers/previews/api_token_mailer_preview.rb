@@ -17,6 +17,14 @@ class APITokenMailerPreview < ActionMailer::Preview
     APITokenMailer.transfer_proposed(transfer_api_token, co_administrator)
   end
 
+  def transfer_accepted
+    APITokenMailer.transfer_accepted(api_token_name: 'Jeton prod', former_owner_email: user.email, new_owner_email: co_administrator.email)
+  end
+
+  def transfer_declined
+    APITokenMailer.transfer_declined(api_token_name: 'Jeton prod', owner_email: user.email, recipient_email: co_administrator.email)
+  end
+
   def becomes_expirable
     APITokenMailer.becomes_expirable(user, [api_token], Date.new(2027, 8, 31))
   end

@@ -28,3 +28,13 @@ en:
       proposal: "%{email} would like you to take over their API token ‘%{name}’."
       consequence: If you accept, the token will move to your account, and what it changes will be changed in your name.
       see: See the proposal
+    transfer_accepted:
+      subject: "Your API token ‘%{name}’ was handed over"
+      title: "Token ‘%{name}’ handed over"
+      hello: Hello,
+      body: "%{email} took over the token ‘%{name}’. It is now in their name. Its secret does not change: nothing to update in your API integrations."
+    transfer_declined:
+      subject: "Hand-over of the token ‘%{name}’ declined"
+      title: Hand-over declined
+      hello: Hello,
+      body: "%{email} declined to take over the token ‘%{name}’. It stays in your name."
