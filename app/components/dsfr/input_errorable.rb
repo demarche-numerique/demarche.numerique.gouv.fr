@@ -132,9 +132,18 @@ module Dsfr
           aria_describedby << hint_id
         end
 
-        aria_describedby << object.error_id(attribute) if errors_on_attribute? && object.respond_to?(:error_id)
+        if errors_on_attribute?
+          # A champ owns its error id; any other object relies on the component's own one.
+          if object.respond_to?(:error_id)
+            aria_describedby << object.error_id(attribute)
+          elsif respond_to?(:error_id)
+            aria_describedby << error_id
+          end
+          # React props are checked against a strict schema: an unknown key breaks the mount.
+          @opts.deep_merge!('aria-invalid': true) if !react
+        end
 
-        @opts.deep_merge!('aria-describedby': aria_describedby.join(' ')) if aria_describedby.present?
+        @opts.deep_merge!('aria-describedby': aria_describedby.uniq.join(' ')) if aria_describedby.present?
 
         if @required
           @opts[react ? :is_required : :required] = true
