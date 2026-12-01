@@ -2923,7 +2923,7 @@ type DossierEnvoyerMessagePayload {
 }
 
 """
-Champ « Lien vers un autre dossier ».
+Champ « Lien vers un autre dossier demarche.numerique.gouv.fr ».
 """
 type DossierLinkChamp implements Champ {
   """
@@ -2978,7 +2978,8 @@ type DossierLinkChamp implements Champ {
 }
 
 """
-Description d’un champ « Lien vers un autre dossier ». Sa valeur se lit dans un `DossierLinkChamp`.
+Description d’un champ « Lien vers un autre dossier demarche.numerique.gouv.fr
+». Sa valeur se lit dans un `DossierLinkChamp`.
 """
 type DossierLinkChampDescriptor implements ChampDescriptor {
   """
@@ -6158,7 +6159,7 @@ type RNA {
 }
 
 """
-Champ « RNA » : numéro d’une association au Répertoire national des associations.
+Champ « RNA (Répertoire national des associations) » : numéro d’une association.
 """
 type RNAChamp implements Champ {
   """
@@ -6279,7 +6280,7 @@ type RNF {
 }
 
 """
-Champ « RNF » : numéro d’une fondation au Répertoire national des fondations.
+Champ « RNF (Répertoire national des fondations) » : numéro d’une fondation.
 """
 type RNFChamp implements Champ {
   """
@@ -6380,7 +6381,7 @@ type RNFChampDescriptor implements ChampDescriptor {
 }
 
 """
-Description d’un champ « Référentiel configurable ». Sa valeur se lit dans un `TextChamp`.
+Description d’un champ « Référentiel configurable (avancé) ». Sa valeur se lit dans un `TextChamp`.
 """
 type ReferentielChampDescriptor implements ChampDescriptor {
   """
@@ -7243,7 +7244,7 @@ enum TypeDeChamp {
   email
 
   """
-  Translation missing: fr.activerecord.attributes.type_de_champ.type_champs.engagement_juridique
+  Engagement juridique
   """
   engagement_juridique
 

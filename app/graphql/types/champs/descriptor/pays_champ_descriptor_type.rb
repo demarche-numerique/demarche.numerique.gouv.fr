@@ -2,7 +2,7 @@
 
 module Types::Champs::Descriptor
   class PaysChampDescriptorType < Types::BaseObject
-    description "Description d’un champ « Pays ». Sa valeur se lit dans un `PaysChamp`."
+    description "Description d’un champ « #{Types::TypeDeChampLabel[:pays]} ». Sa valeur se lit dans un `PaysChamp`."
     implements Types::ChampDescriptorType
 
     field :options, [Types::Champs::PaysChampType::PaysType], "Liste des pays.", null: true

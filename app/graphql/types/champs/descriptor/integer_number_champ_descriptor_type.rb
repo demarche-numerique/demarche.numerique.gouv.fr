@@ -2,7 +2,7 @@
 
 module Types::Champs::Descriptor
   class IntegerNumberChampDescriptorType < Types::BaseObject
-    description "Description d’un champ « Nombre entier ». Sa valeur se lit dans un `IntegerNumberChamp`."
+    description "Description d’un champ « #{Types::TypeDeChampLabel[:integer_number]} ». Sa valeur se lit dans un `IntegerNumberChamp`."
     implements Types::ChampDescriptorType
   end
 end

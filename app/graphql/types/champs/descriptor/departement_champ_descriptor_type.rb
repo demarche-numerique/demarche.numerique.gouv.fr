@@ -2,7 +2,7 @@
 
 module Types::Champs::Descriptor
   class DepartementChampDescriptorType < Types::BaseObject
-    description "Description d’un champ « Département ». Sa valeur se lit dans un `DepartementChamp`."
+    description "Description d’un champ « #{Types::TypeDeChampLabel[:departements]} ». Sa valeur se lit dans un `DepartementChamp`."
     implements Types::ChampDescriptorType
 
     field :options, [Types::Champs::DepartementChampType::DepartementType], "Liste des départements.", null: true

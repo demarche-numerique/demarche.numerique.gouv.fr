@@ -10,9 +10,7 @@ module Types
       description "Type d’un champ. Utilisez plutôt `__typename` sur le `ChampDescriptor`."
 
       TypeDeChamp.type_champs.each do |symbol_name, string_name|
-        value(string_name,
-          I18n.t(symbol_name, scope: [:activerecord, :attributes, :type_de_champ, :type_champs], app_name: APPLICATION_NAME),
-          value: symbol_name)
+        value(string_name, Types::TypeDeChampLabel[symbol_name], value: symbol_name)
       end
     end
 

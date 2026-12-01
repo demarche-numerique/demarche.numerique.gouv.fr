@@ -2,7 +2,7 @@
 
 module Types::Champs
   class DropDownListChampType < Types::BaseObject
-    description "Champ « Choix simple »."
+    description "Champ « #{Types::TypeDeChampLabel[:drop_down_list]} »."
     implements Types::ChampType
 
     field :value, String, "Option choisie, ou texte saisi par l’usager pour l’option « Autre ».", null: true

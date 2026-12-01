@@ -2,7 +2,7 @@
 
 module Types::Champs::Descriptor
   class DatetimeChampDescriptorType < Types::BaseObject
-    description "Description d’un champ « Date et heure ». Sa valeur se lit dans un `DatetimeChamp`."
+    description "Description d’un champ « #{Types::TypeDeChampLabel[:datetime]} ». Sa valeur se lit dans un `DatetimeChamp`."
     implements Types::ChampDescriptorType
   end
 end

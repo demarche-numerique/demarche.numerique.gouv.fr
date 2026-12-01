@@ -13,7 +13,7 @@ module Types
     field :updated_at, GraphQL::Types::ISO8601DateTime, "Date de dernière modification du champ.", null: false, method: :value_updated_at
     field :prefilled, Boolean, "Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?", null: false, method: :prefilled?
     field :prefilled_value_modified, Boolean, "La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage par un champ référentiel conserve la valeur d’origine : pour les autres champs, vaut toujours `false`.", null: false, method: :prefilled_value_modified?
-    field :columns, [Types::ColumnType], "Données tirées du champ, exposées comme des colonnes : par exemple la rue, le code postal, le département et la région d’un champ « Adresse ». Vide pour un bloc répétable.", null: false
+    field :columns, [Types::ColumnType], "Données tirées du champ, exposées comme des colonnes : par exemple la rue, le code postal, le département et la région d’un champ « #{Types::TypeDeChampLabel[:address]} ». Vide pour un bloc répétable.", null: false
 
     def string_value
       object.type_de_champ.champ_value_for_api(object)

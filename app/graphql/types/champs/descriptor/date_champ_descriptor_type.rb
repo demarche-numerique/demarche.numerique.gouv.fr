@@ -2,7 +2,7 @@
 
 module Types::Champs::Descriptor
   class DateChampDescriptorType < Types::BaseObject
-    description "Description d’un champ « Date ». Sa valeur se lit dans un `DateChamp`."
+    description "Description d’un champ « #{Types::TypeDeChampLabel[:date]} ». Sa valeur se lit dans un `DateChamp`."
     implements Types::ChampDescriptorType
 
     field :birthdate, Boolean, "Le champ est-il une date de naissance ?", null: true

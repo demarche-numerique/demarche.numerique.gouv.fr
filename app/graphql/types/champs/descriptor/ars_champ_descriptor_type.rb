@@ -2,7 +2,7 @@
 
 module Types::Champs::Descriptor
   class ARSChampDescriptorType < Types::BaseObject
-    description "Description d’un champ « Statut allocation de rentrée scolaire ». Sa valeur se lit dans un `TextChamp`."
+    description "Description d’un champ « #{Types::TypeDeChampLabel[:ars]} ». Sa valeur se lit dans un `TextChamp`."
     implements Types::ChampDescriptorType
   end
 end
