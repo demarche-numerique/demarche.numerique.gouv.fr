@@ -35,6 +35,16 @@ describe Instructeurs::BatchOperationsController, type: :controller do
 
       it 'fails when procedure does not belongs to instructeur' do
         expect(subject).to have_http_status(302)
+        expect(flash.alert).to eq("Vous n’avez pas accès à cette démarche")
+      end
+
+      context 'when the instructeur uses the english interface' do
+        before { instructeur.user.update!(locale: 'en') }
+
+        it 'translates the alert' do
+          subject
+          expect(flash.alert).to eq("You do not have access to this procedure")
+        end
       end
     end
 

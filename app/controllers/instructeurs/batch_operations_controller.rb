@@ -173,7 +173,7 @@ module Instructeurs
 
     def ensure_ownership!
       if !current_instructeur.procedures.exists?(@procedure.id)
-        flash[:alert] = "Vous n’avez pas accès à cette démarche"
+        flash[:alert] = t('instructeurs.procedures.access_denied')
         redirect_to root_path
       end
     end

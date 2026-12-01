@@ -128,11 +128,11 @@ module Instructeurs
 
     def ensure_allowed!
       if !(current_administrateur&.owns?(procedure) || procedure.instructeurs_self_management_enabled?)
-        flash[:alert] = "Vous n’avez pas le droit de gérer les instructeurs de cette démarche"
+        flash[:alert] = t('instructeurs.groupe_instructeurs.manage_denied')
         redirect_to instructeur_procedure_path(procedure)
       end
     rescue ActiveRecord::RecordNotFound
-      flash[:alert] = "Vous n’avez pas accès à cette démarche"
+      flash[:alert] = t('instructeurs.procedures.access_denied')
       redirect_to root_path
     end
   end
