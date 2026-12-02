@@ -125,19 +125,11 @@ module DossierChampsConcern
   end
 
   def merge_user_buffer_stream!
-    buffer_ids, changed_ids = changed_champ_data_ids_for_merge(Dossier::USER_BUFFER_STREAM)
-
-    return if buffer_ids.blank?
-
-    merge_buffer_champ_data(buffer_ids, changed_ids, Dossier::USER_BUFFER_STREAM)
+    merge_buffer_champ_data(Dossier::USER_BUFFER_STREAM)
   end
 
   def merge_instructeur_buffer_stream!
-    buffer_ids, changed_ids = changed_champ_data_ids_for_merge(Dossier::INSTRUCTEUR_BUFFER_STREAM)
-
-    return if buffer_ids.blank?
-
-    merge_buffer_champ_data(buffer_ids, changed_ids, Dossier::INSTRUCTEUR_BUFFER_STREAM)
+    merge_buffer_champ_data(Dossier::INSTRUCTEUR_BUFFER_STREAM)
   end
 
   def reset_user_buffer_stream!
@@ -238,35 +230,28 @@ module DossierChampsConcern
     [stream_ids, changed_ids]
   end
 
-  def merge_buffer_champ_data(buffer_ids, changed_ids, stream)
+  def merge_buffer_champ_data(stream)
     now = Time.zone.now
     history_stream = "#{Dossier::HISTORY_STREAM}#{now}"
-    buffer_champ_data = champ_data.filter { buffer_ids.member?(it.id) }
 
-    transaction do
+    buffer_champ_data = transaction do
+      # a concurrent merge of this buffer waits here, then finds it merged
+      Dossier.where(id:).lock.pick(:id)
+
+      buffer_ids, changed_ids = changed_champ_data_ids_for_merge(stream)
+      next if buffer_ids.empty?
+
       # if merging user buffer, discard any instructeur made changes
-      if stream == Dossier::USER_BUFFER_STREAM
-        champ_data.where(id: buffer_ids, stream:).pluck(:stable_id, :row_id).each do |(stable_id, row_id)|
-          champ_data.where(stream: Dossier::INSTRUCTEUR_BUFFER_STREAM, stable_id:, row_id:).destroy_all
-        end
-      end
+      discard_instructeur_buffer_conflicts(buffer_ids) if stream == Dossier::USER_BUFFER_STREAM
 
-      # move champ_data with changes from "main" to "history" stream
-      champ_data.where(id: changed_ids, stream: Dossier::MAIN_STREAM).update_all(stream: history_stream)
-      # move champ_data from "buffer" to "main"
-      champ_data.where(id: buffer_ids, stream:).update_all(stream: Dossier::MAIN_STREAM, updated_at: now, value_updated_at: now, checkpoint: history_stream)
-      update_champs_timestamps(buffer_champ_data, stream)
-    end
+      # "main" to "history" first: a buffer row cannot reach "main" while its counterpart is there
+      move_champ_data(changed_ids, from: Dossier::MAIN_STREAM, stream: history_stream)
+      move_champ_data(buffer_ids, from: stream, stream: Dossier::MAIN_STREAM, updated_at: now, value_updated_at: now, checkpoint: history_stream)
 
-    # update loaded champ data instances
-    champ_data.each do |data|
-      if data.id.in?(changed_ids)
-        data.stream = history_stream
-      elsif data.id.in?(buffer_ids)
-        data.stream = Dossier::MAIN_STREAM
-        data.checkpoint = history_stream
-      end
+      buffer_ids = buffer_ids.to_set
+      champ_data.filter { buffer_ids.member?(it.id) }.tap { update_champs_timestamps(it, stream) }
     end
+    return if buffer_champ_data.nil?
 
     reset_champs_cache
 
@@ -277,14 +262,39 @@ module DossierChampsConcern
     history_stream
   end
 
-  # The loaded champ data go through the association, which drops them from
-  # its target; the rows written on the stream since the load were never loaded.
-  def destroy_champ_data_on_stream(stream)
-    loaded = champ_data.filter { it.stream == stream }
-    champ_data.destroy(*loaded)
-    champ_data.where(stream:).where.not(id: loaded.map(&:id)).destroy_all
+  def discard_instructeur_buffer_conflicts(buffer_ids)
+    stable_and_row_ids = champ_data.where(id: buffer_ids).pluck(:stable_id, :row_id)
+    conflicting = stable_and_row_ids.to_set
 
+    destroy_champ_data(champ_data.where(stream: Dossier::INSTRUCTEUR_BUFFER_STREAM).where([:stable_id, :row_id] => stable_and_row_ids)) do
+      it.instructeur_buffer_stream? && conflicting.include?([it.stable_id, it.row_id])
+    end
+  end
+
+  # Through the loaded instances, written with their rows and left without
+  # changes for an autosave to write again; then the rows written since the load.
+  # No callbacks and no timestamps, unless given.
+  def move_champ_data(ids, from:, **attributes)
+    ids = ids.to_set
+    loaded = champ_data.filter { ids.member?(it.id) }
+    loaded.each { it.update_columns(attributes) }
+
+    unloaded_ids = ids - loaded.map(&:id)
+    champ_data.where(id: unloaded_ids.to_a, stream: from).update_all(attributes) if unloaded_ids.any?
+  end
+
+  def destroy_champ_data_on_stream(stream)
+    destroy_champ_data(champ_data.where(stream:)) { it.stream == stream }
     reset_champs_cache
+  end
+
+  # The loaded champ data the block selects go through the association, which
+  # drops them from its target with their rows; the rows of the scope written
+  # since the load were never loaded.
+  def destroy_champ_data(scope, &selected)
+    loaded = champ_data.filter(&selected)
+    champ_data.destroy(*loaded)
+    scope.where.not(id: loaded.map(&:id)).destroy_all
   end
 
   def revision_stable_ids
