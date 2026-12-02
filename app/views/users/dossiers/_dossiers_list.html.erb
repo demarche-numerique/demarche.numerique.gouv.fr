@@ -38,7 +38,7 @@
       <% end %>
 
       <% if dossier.pending_response? %>
-        <%= render Dsfr::NoticeComponent.new(state: 'warning', extra_class_names: "fr-mb-2w") do |c| %>
+        <%= render Dsfr::NoticeComponent.new(state: 'warning', extra_class_names: "fr-mb-2w notice-sm-icon") do |c| %>
           <% c.with_title { t('views.users.dossiers.dossiers_list.pending_response.title') } %>
           <% c.with_desc { t('views.users.dossiers.dossiers_list.pending_response.message_html', link: messagerie_dossier_path(dossier), id: number_with_html_delimiter(dossier.id)) } %>
         <% end %>

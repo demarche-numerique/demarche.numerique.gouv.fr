@@ -329,6 +329,11 @@ trix-editor.fr-input {
   }
 }
 
+.notice-sm-icon .fr-notice__title::before,
+.notice-sm-icon .fr-notice__title [class*='fr-icon-']::before {
+  --icon-size: 1rem;
+}
+
 // Supprime l'ombre du composant fr-tabs pour que l'onglet actif s'affiche sans ombre
 .fr-tabs {
   box-shadow: none;
