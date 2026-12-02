@@ -83,8 +83,7 @@ module DossierHelper
   def status_badge(state, alignment_class = '', profile: nil)
     status_text = dossier_display_state(state, lower: true, profile:)
     tag.span status_text, class: class_names(
-      'fr-badge fr-badge--sm' => true,
-      'fr-badge--no-icon' => Dossier.states.fetch(:accepte).exclude?(state),
+      'fr-badge fr-badge--sm fr-badge--no-icon' => true,
       class_badge_state(state) => true,
       alignment_class => true
     )
