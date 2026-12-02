@@ -10,22 +10,25 @@ class Champs::ChampController < ApplicationController
   def find_champ
     dossier = Dossier.with_revision.includes(:champ_data).find(params[:dossier_id])
     authorize dossier, :read?
-
-    # The stream is chosen before the champ can be laid out: a row added by the
-    # usager since the dossier was submitted only exists on their buffer stream.
-    stable_id, row_id = champ_public_id_param.split('-', 2)
-    type_de_champ = dossier.revision.type_de_champ(stable_id) || raise(DossierChampsConcern::ChampNotInRevisionError.new(champ_public_id_param))
-    dossier.with_update_stream(current_user) if type_de_champ.public?
     @dossier = dossier
 
-    if type_de_champ.repetition?
+    # A row added by the usager since the dossier was submitted only exists on
+    # their buffer stream, which lays out the annotations of the main stream too.
+    dossier.with_update_stream(current_user)
+    champ = dossier.champ(champ_public_id)
+    dossier.with_main_stream if champ.private?
+
+    # The stream switch and the preloads reset the champs: `champ` only says which one to get.
+    if champ.repetition?
       DossierPreloader.load_one(dossier, pj_template: true)
-      dossier.champ(type_de_champ.public_id(nil))
+      dossier.champ(champ.public_id)
     else
-      dossier.with_champs if type_de_champ.public? && type_de_champ.enclosing_repetition&.min_repetitions?
-      dossier.champ_for_update(type_de_champ, row_id:, updated_by: current_user.email)
+      dossier.with_champs if champ.public? && champ.type_de_champ.enclosing_repetition&.min_repetitions?
+      dossier.champ_for_update(champ.type_de_champ, row_id: champ.row_id, updated_by: current_user.email)
     end
   end
+
+  def champ_public_id = champ_public_id_param
 
   def set_champ
     @champ = find_champ
