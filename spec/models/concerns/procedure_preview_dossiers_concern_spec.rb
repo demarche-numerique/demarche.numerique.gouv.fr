@@ -25,6 +25,27 @@ describe ProcedurePreviewDossiersConcern do
       expect(states.()).to eq(current: ['en_construction', 'en_instruction'], previous: ['accepte'])
     end
 
+    it 'merges the latest deposits of every groupe instructeur' do
+      older = seeded.fetch('accepte')
+      other_groupe = create(:groupe_instructeur, procedure:)
+      recent = create(:dossier, :accepte, procedure:, groupe_instructeur: other_groupe, depose_at: 1.minute.from_now)
+
+      dossiers = procedure.preview_dossiers(states: ['accepte'], limit: 1)[:current]
+
+      expect(dossiers).to eq([recent])
+      expect(dossiers).not_to include(older)
+    end
+
+    it 'walks each groupe instructeur on its own index, never the whole dossiers table' do
+      queries = []
+      callback = -> (*, payload) { queries << payload[:sql] if payload[:sql].include?('"dossiers"."state" =') }
+
+      ActiveSupport::Notifications.subscribed(callback, 'sql.active_record') { states.() }
+
+      expect(queries.size).to eq(3)
+      expect(queries).to all(include('CROSS JOIN LATERAL'))
+    end
+
     it 'keeps to the given groupes' do
       expect(procedure.preview_dossiers(states: ['accepte'], groupe_instructeur_ids: [])).to eq({})
     end
