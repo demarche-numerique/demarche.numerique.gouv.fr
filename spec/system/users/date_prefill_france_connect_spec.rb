@@ -24,7 +24,7 @@ describe 'Prefill date champ from FranceConnect:', js: true do
     expect(page).to have_current_path(brouillon_dossier_path(dossier))
     expect(page).to have_field('Votre date de naissance', with: '1976-02-24')
 
-    champ = dossier.project_champ(tdc)
+    champ = dossier.champ(tdc.public_id(nil))
     expect(champ.value).to eq('1976-02-24')
     expect(champ.data['prefilled_from_france_connect_information']).to be true
 

@@ -832,7 +832,7 @@ describe Instructeurs::DossiersController, type: :controller do
     subject { patch :proposition, params: { procedure_id: procedure.id, dossier_id: dossier.id } }
 
     def prefilled_value
-      dossier.reload.with_main_stream { dossier.project_champ(dossier.find_type_de_champ_by_stable_id(99)).value }
+      dossier.reload.with_main_stream { dossier.champ('99').value }
     end
 
     before do

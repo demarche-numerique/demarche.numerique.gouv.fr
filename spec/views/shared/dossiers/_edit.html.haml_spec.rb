@@ -18,9 +18,9 @@ describe 'shared/dossiers/edit', type: :view do
     let(:type_de_champ_checkbox) { procedure.public_draft_type_de_champs.find(&:checkbox?) }
     let(:type_de_champ_textarea) { procedure.public_draft_type_de_champs.find(&:textarea?) }
 
-    let(:champ_checkbox) { dossier.project_champ(type_de_champ_checkbox) }
-    let(:champ_dossier_link) { dossier.project_champ(type_de_champ_dossier_link) }
-    let(:champ_textarea) { dossier.project_champ(type_de_champ_textarea) }
+    let(:champ_checkbox) { dossier.champ(type_de_champ_checkbox.public_id(nil)) }
+    let(:champ_dossier_link) { dossier.champ(type_de_champ_dossier_link.public_id(nil)) }
+    let(:champ_textarea) { dossier.champ(type_de_champ_textarea.public_id(nil)) }
 
     let(:public_type_de_champs) { [{ type: :checkbox }, { type: :header_section }, { type: :explication }, { type: :dossier_link }, { type: :textarea }] }
 

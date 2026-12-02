@@ -60,19 +60,18 @@ module Instructeurs
     end
 
     def set_rib_champ
-      type_de_champ, row_id = find_rib_type_de_champ!
-      @rib_champ = @dossier.project_champ(type_de_champ, row_id:)
+      @rib_champ = find_rib_champ!
     end
 
     def set_rib_champ_for_update
-      type_de_champ, row_id = find_rib_type_de_champ!
-      @rib_champ_for_update = @dossier.champ_for_update(type_de_champ, row_id:, updated_by: current_instructeur.email)
+      champ = find_rib_champ!
+      @rib_champ_for_update = @dossier.champ_for_update(champ.type_de_champ, row_id: champ.row_id, updated_by: current_instructeur.email)
     end
 
-    def find_rib_type_de_champ!
-      type_de_champ, row_id = @dossier.find_type_de_champ_by_public_id!(params[:public_id])
-      raise ActiveRecord::RecordNotFound if !(type_de_champ.piece_justificative? && type_de_champ.rib?)
-      [type_de_champ, row_id]
+    def find_rib_champ!
+      champ = @dossier.champ(params[:public_id])
+      raise ActiveRecord::RecordNotFound if !(champ.piece_justificative? && champ.rib?)
+      champ
     end
 
     def rib_params = params.require(:rib).permit(:account_holder, :bank_name, :bic, :iban)

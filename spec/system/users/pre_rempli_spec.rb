@@ -11,7 +11,7 @@ describe 'Pre-rempli champ:', js: true do
     let(:tdc) { procedure.active_revision.public_root_type_de_champs.first }
 
     before do
-      dossier.project_champ(tdc).update!(value: 'REF-42')
+      dossier.champ(tdc.public_id(nil)).update!(value: 'REF-42')
       login_as user, scope: :user
     end
 
@@ -37,7 +37,7 @@ describe 'Pre-rempli champ:', js: true do
 
         dossier.reload
         expect(dossier.state).to eq('en_construction')
-        expect(dossier.project_champ(tdc).value).to eq('REF-42')
+        expect(dossier.champ(tdc.public_id(nil)).value).to eq('REF-42')
 
         visit demande_dossier_path(dossier)
         expect(page).not_to have_text('Référence interne')
@@ -71,7 +71,7 @@ describe 'Pre-rempli champ:', js: true do
       expect(page).to have_current_path(brouillon_dossier_path(dossier))
       expect(page).to have_field('Code projet', with: 'PROJ-2026', disabled: true)
 
-      champ = dossier.project_champ(tdc)
+      champ = dossier.champ(tdc.public_id(nil))
       expect(champ.value).to eq('PROJ-2026')
       expect(champ.prefilled).to eq(true)
     end
@@ -83,7 +83,7 @@ describe 'Pre-rempli champ:', js: true do
     let(:tdc) { procedure.active_revision.public_root_type_de_champs.first }
 
     before do
-      dossier.project_champ(tdc).update!(value: 'REF-INSTR-99')
+      dossier.champ(tdc.public_id(nil)).update!(value: 'REF-INSTR-99')
       login_as instructeur.user, scope: :user
     end
 
@@ -104,7 +104,7 @@ describe 'Pre-rempli champ:', js: true do
     let!(:avis) { create(:avis, dossier:, claimant: instructeur, experts_procedure:) }
 
     before do
-      dossier.project_champ(tdc).update!(value: 'EXP-VALUE')
+      dossier.champ(tdc.public_id(nil)).update!(value: 'EXP-VALUE')
       login_as expert.user, scope: :user
     end
 

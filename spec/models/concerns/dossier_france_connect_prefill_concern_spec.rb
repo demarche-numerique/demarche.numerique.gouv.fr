@@ -15,21 +15,21 @@ describe DossierFranceConnectPrefillConcern do
 
     it 'prefills the date champ with the FranceConnect birthdate' do
       subject
-      champ = dossier.reload.project_champ(tdc)
+      champ = dossier.reload.champ(tdc.public_id(nil))
       expect(champ.value).to eq('1976-02-24')
       expect(champ.data['prefilled_from_france_connect_information']).to be true
     end
 
     context 'when the champ already has a value' do
       before do
-        champ = dossier.project_champ(tdc)
+        champ = dossier.champ(tdc.public_id(nil))
         champ.value = '2000-01-01'
         champ.save!
       end
 
       it 'does not overwrite' do
         subject
-        expect(dossier.project_champ(tdc).value).to eq('2000-01-01')
+        expect(dossier.champ(tdc.public_id(nil)).value).to eq('2000-01-01')
       end
     end
 
@@ -38,7 +38,7 @@ describe DossierFranceConnectPrefillConcern do
 
       it 'does not prefill' do
         subject
-        expect(dossier.project_champ(tdc).value).to be_blank
+        expect(dossier.champ(tdc.public_id(nil)).value).to be_blank
       end
     end
 
@@ -47,7 +47,7 @@ describe DossierFranceConnectPrefillConcern do
 
       it 'does not prefill' do
         subject
-        expect(dossier.project_champ(tdc).value).to be_blank
+        expect(dossier.champ(tdc.public_id(nil)).value).to be_blank
       end
     end
 
@@ -56,14 +56,14 @@ describe DossierFranceConnectPrefillConcern do
 
       it 'does not prefill' do
         subject
-        expect(dossier.project_champ(tdc).value).to be_blank
+        expect(dossier.champ(tdc.public_id(nil)).value).to be_blank
       end
     end
 
     context 'clears the prefilled_from_france_connect_information flag if the user later modifies the value' do
       it do
         subject
-        champ = dossier.reload.project_champ(tdc)
+        champ = dossier.reload.champ(tdc.public_id(nil))
         champ.value = '2010-05-15'
         champ.save!
         expect(champ.reload.data['prefilled_from_france_connect_information']).to be_nil

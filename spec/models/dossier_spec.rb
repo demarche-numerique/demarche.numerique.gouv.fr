@@ -1080,6 +1080,32 @@ describe Dossier, type: :model do
         ])
       end
     end
+
+    # a champ moved into a repetition by a later revision keeps its tag in the template
+    context "with a tag on a champ within a repetition" do
+      let(:attestation_acceptation_template) { nil }
+      let(:repetition_procedure) do
+        create(:procedure, public_type_de_champs: [
+          { libelle: "unspecified root champ" },
+          { type: :repetition, children: [{ libelle: "champ in repetition" }] },
+        ])
+      end
+      let(:repetition_dossier) { create(:dossier, :en_instruction, procedure: repetition_procedure) }
+
+      before do
+        mentions = ["unspecified root champ", "champ in repetition"].map do |libelle|
+          stable_id = repetition_procedure.active_revision.type_de_champs.find { _1.libelle == libelle }.stable_id
+          { "type" => "mention", "attrs" => { "id" => "tdc#{stable_id}", "label" => libelle } }
+        end
+        template = build(:attestation_template, :v2, procedure: repetition_procedure)
+        template.json_body["content"][-1]["content"].concat(mentions)
+        template.save!(validate: false) # saved before the move: the tags validator would reject it now
+      end
+
+      subject { repetition_dossier.unspecified_attestation_champs(AttestationTemplate.kinds.fetch(:acceptation)).map(&:libelle) }
+
+      it { is_expected.to eq(["unspecified root champ"]) }
+    end
   end
 
   describe 'updated_at' do

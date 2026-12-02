@@ -267,6 +267,29 @@ describe TagsSubstitutionConcern, type: :model do
       it { is_expected.to eq("Répétition\n\nNom : Paul\nPrénom : Chavard\n\nNom : Pierre\nPrénom : de La Morinerie") }
     end
 
+    context 'when the type de champ repetition is hidden by a condition' do
+      include Logic
+
+      let(:template) { '--Répétition--' }
+      let(:public_type_de_champs) do
+        [
+          { type: :yes_no, libelle: 'Avec répétition', stable_id: 1 },
+          { type: :repetition, libelle: 'Répétition', stable_id: 2, condition: ds_eq(champ_value(1), constant(true)), children: [{ libelle: 'Nom' }] },
+        ]
+      end
+      let(:dossier) { create(:dossier, procedure:) }
+
+      before do
+        repetition = dossier.public_root_champs.find(&:repetition?)
+        repetition.add_row(updated_by: 'test')
+        repetition.rows.flat_map(&:flat_children).each { champ_for_update(it).update(value: 'Paul') }
+        champ_for_update(dossier.public_root_champs.find(&:yes_no?)).update(value: 'false')
+        dossier.reload
+      end
+
+      it { is_expected.to eq('') }
+    end
+
     context 'when the procedure has a type de champ carte' do
       let(:template) { '--Carte--' }
       let(:public_type_de_champs) { [{ type: :carte, libelle: 'Carte' }] }

@@ -15,7 +15,7 @@ describe TypeDeChamp do
 
       it do
         dossier.revision.public_root_type_de_champs.each do |type_de_champ|
-          champ = dossier.project_champ(type_de_champ)
+          champ = dossier.champ(type_de_champ.public_id(nil))
           expect(type_de_champ.class.name).to match(/^TypesDeChamp::/)
           expect(champ.class.name).to match(/^Champs::/)
         end

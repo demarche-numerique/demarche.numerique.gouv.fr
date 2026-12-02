@@ -80,7 +80,7 @@ describe DossierSectionsConcern do
     context "when there are invisible sections" do
       it "index accordingly header sections" do
         expect(dossier.index_for_section_header(headers[0])).to eq("1")
-        expect(dossier.project_champ(headers[1])).not_to be_visible
+        expect(dossier.champ(headers[1].public_id(nil))).not_to be_visible
         expect(dossier.index_for_section_header(headers[2])).to eq("2")
       end
     end
@@ -89,7 +89,7 @@ describe DossierSectionsConcern do
       let(:number_value) { 5 }
       it "index accordingly header sections" do
         expect(dossier.index_for_section_header(headers[0])).to eq("1")
-        expect(dossier.project_champ(headers[1])).to be_visible
+        expect(dossier.champ(headers[1].public_id(nil))).to be_visible
         expect(dossier.index_for_section_header(headers[1])).to eq("2")
         expect(dossier.index_for_section_header(headers[2])).to eq("3")
       end
@@ -147,7 +147,7 @@ describe DossierSectionsConcern do
 
       it "skips invisible sub-headers in the hierarchical numbering" do
         expect(dossier.index_for_section_header(headers[0])).to eq("1")
-        expect(dossier.project_champ(headers[1])).not_to be_visible
+        expect(dossier.champ(headers[1].public_id(nil))).not_to be_visible
         expect(dossier.index_for_section_header(headers[1])).to be_nil
         expect(dossier.index_for_section_header(headers[2])).to eq("1.1")
       end
@@ -164,7 +164,7 @@ describe DossierSectionsConcern do
       }
 
       it "numbers it after the visible sections before, as the form does" do
-        expect(dossier.project_champ(headers[1])).not_to be_visible
+        expect(dossier.champ(headers[1].public_id(nil))).not_to be_visible
         expect(dossier.index_for_section_header(headers[2])).to eq("1.1")
       end
     end
