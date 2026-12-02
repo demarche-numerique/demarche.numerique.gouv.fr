@@ -50,26 +50,6 @@ module DossierChampsConcern
     champ_layout.champ(public_id) || raise(ChampNotInRevisionError.new(public_id))
   end
 
-  def find_type_de_champ_by_stable_id(stable_id, scope = nil)
-    type_de_champ = revision.type_de_champ(stable_id)
-
-    case scope
-    when :public
-      type_de_champ if type_de_champ&.public?
-    when :private
-      type_de_champ if type_de_champ&.private?
-    else
-      type_de_champ
-    end
-  end
-
-  # A public_id designates a champ: its stable_id, followed by its row_id inside a repetition.
-  def find_type_de_champ_by_public_id!(public_id, scope = nil)
-    stable_id, row_id = public_id.to_s.split('-', 2)
-    type_de_champ = find_type_de_champ_by_stable_id(stable_id, scope) || raise(ChampNotInRevisionError.new(public_id))
-    [type_de_champ, row_id]
-  end
-
   def champs_for_prefill(stable_ids)
     repetitions, type_de_champs = revision
       .type_de_champs
@@ -102,13 +82,13 @@ module DossierChampsConcern
   end
 
   def public_champ_for_update(public_id, updated_by:)
-    type_de_champ, row_id = find_type_de_champ_by_public_id!(public_id, :public)
-    champ_for_update(type_de_champ, row_id:, updated_by:)
+    champ = public_champ(public_id)
+    champ_for_update(champ.type_de_champ, row_id: champ.row_id, updated_by:)
   end
 
   def private_champ_for_update(public_id, updated_by:)
-    type_de_champ, row_id = find_type_de_champ_by_public_id!(public_id, :private)
-    champ_for_update(type_de_champ, row_id:, updated_by:)
+    champ = private_champ(public_id)
+    champ_for_update(champ.type_de_champ, row_id: champ.row_id, updated_by:)
   end
 
   def repetition_add_row(type_de_champ, updated_by:, prefilled_by: nil)
