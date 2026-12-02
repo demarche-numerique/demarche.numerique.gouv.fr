@@ -41,10 +41,10 @@ module Mutations
 
     def find_annotation(dossier, annotation_id)
       stable_id, row_id = ChampData.decode_typed_id(annotation_id)
-      type_de_champ = dossier.revision.type_de_champ(stable_id)
+      champ = dossier.private_champ(TypeDeChamp.public_id(stable_id, row_id))
 
-      return nil if !type_de_champ&.private? || !type_de_champ.type_champ.in?(annotation_type_champ)
-      dossier.champ_for_update(type_de_champ, row_id:, updated_by: current_administrateur.email)
+      return nil if !champ.type_champ.in?(annotation_type_champ)
+      dossier.champ_for_update(champ.type_de_champ, row_id: champ.row_id, updated_by: current_administrateur.email)
     rescue DossierChampsConcern::ChampNotInRevisionError
       nil
     end
