@@ -39,8 +39,9 @@ module Administrateurs
         end
 
         # the editor form can submit options of another type (type change, or a
-        # stale tab autosaving after one): drop the ones the type does not define
-        update_params = update_params.except(*update_params.keys.reject { type_de_champ.respond_to?("#{it}=") })
+        # stale tab autosaving after one): drop the ones the type does not define.
+        # The level of a header section is given to the edit, not to the type de champ.
+        update_params = update_params.except(*update_params.keys.reject { it == 'header_section_level' || type_de_champ.respond_to?("#{it}=") })
 
         if draft.update_type_de_champ(type_de_champ, update_params)
           # as the draft lays it out by now, of another type or not

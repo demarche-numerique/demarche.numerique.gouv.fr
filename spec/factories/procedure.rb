@@ -314,10 +314,10 @@ def lay_type_de_champs_for_factory(type_de_champs, procedure:, scope:)
   open_sections = []
 
   type_de_champs.each do |attributes|
-    type_de_champ = create_type_de_champ_for_factory(attributes.except(:children), procedure:, scope:)
+    type_de_champ = create_type_de_champ_for_factory(attributes.except(:children, :level), procedure:, scope:)
 
     if type_de_champ.header_section?
-      level = type_de_champ.header_section_level_value
+      level = attributes[:level]&.to_i || 1
       open_sections.pop while open_sections.any? && open_sections.last.first >= level
       held = []
       (open_sections.last&.last || root) << [type_de_champ, held]
@@ -366,10 +366,6 @@ def create_type_de_champ_for_factory(source_attributes, procedure:, scope: :publ
 
   if type == :carte && layers.present?
     type_de_champ_attributes[:editable_options] = layers.index_with { '1' }
-  end
-
-  if type == :header_section
-    type_de_champ_attributes[:header_section_level] = type_de_champ_attributes.delete(:level)
   end
 
   traits = scope == :private ? [:private] : []

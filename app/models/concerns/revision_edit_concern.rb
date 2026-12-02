@@ -17,9 +17,11 @@ module RevisionEditConcern
   # FOR KEY SHARE.
   TYPE_DE_CHAMP_TREE_LOCK = 'FOR NO KEY UPDATE'
 
+  # A header section is added at level 1 of its block, unless given another.
   def add_type_de_champ(params)
     parent_stable_id = params.delete(:parent_stable_id)
     after_stable_id = params.delete(:after_stable_id)
+    level = params.delete(:header_section_level)
 
     type_de_champ = TypeDeChamp.new(params)
     type_de_champ.procedure = procedure
@@ -32,7 +34,7 @@ module RevisionEditConcern
     added = edit_flat_type_de_champ_tree do |flat, levels|
       next [false, flat] if !type_de_champ.save
 
-      levels[type_de_champ.id] = type_de_champ.header_section_level_value if type_de_champ.header_section?
+      levels[type_de_champ.id] = level.to_i if level.present? && type_de_champ.header_section?
 
       node = TypeDeChampNode.new(stable_id: type_de_champ.stable_id, type_de_champ_id: type_de_champ.id)
       parent = parent_stable_id.presence&.to_i || (type_de_champ.private? ? :private : :public)
@@ -77,15 +79,18 @@ module RevisionEditConcern
   end
 
   # The type (header section, repetition) and the header section level shape
-  # the tree as much as the order does.
+  # the tree as much as the order does: a header_section_level given moves a
+  # header section to it, otherwise it keeps the level it has in the tree.
   # The lock lays the revision out anew: read the type de champ again
   # (type_de_champ(stable_id)) rather than keep the one given.
   #
   # A repetition holding champs keeps its type: the fold would leave them out
   # of the draft for good. Read under the lock, and answered as a failed save.
   def update_type_de_champ(type_de_champ, params)
+    level = params[:header_section_level]
+
     edit_type_de_champs do |levels|
-      type_de_champ.assign_attributes(params)
+      type_de_champ.assign_attributes(params.except(:header_section_level))
 
       if type_de_champ.type_champ_changed?(from: TypeDeChamp.type_champs.fetch(:repetition)) && holds_type_de_champs?(type_de_champ.stable_id)
         type_de_champ.errors.add(:base, I18n.t('activerecord.errors.type_de_champ.locked.update.repetition_holding_champs', type_de_champ: type_de_champ.libelle))
@@ -93,7 +98,7 @@ module RevisionEditConcern
       end
 
       saved = type_de_champ.save
-      levels[type_de_champ.id] = type_de_champ.header_section_level_value if saved && type_de_champ.header_section? && params.key?(:header_section_level)
+      levels[type_de_champ.id] = level.to_i if saved && level.present? && type_de_champ.header_section?
       saved
     end
   end
