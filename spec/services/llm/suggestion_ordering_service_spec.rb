@@ -77,13 +77,26 @@ RSpec.describe LLM::SuggestionOrderingService do
       end
     end
 
-    context 'with cycle detection' do
-      it 'raises error when duplicate after_stable_id detected' do
+    context 'with suggestions sharing an after_stable_id' do
+      it 'keeps the first one' do
         originals = [mock_original(1), mock_original(2)]
         suggestions = [
-          mock_suggestion(generated_stable_id: -1, after_stable_id: 1),
+          mock_suggestion(generated_stable_id: -1, after_stable_id: nil),
           mock_suggestion(generated_stable_id: -2, after_stable_id: 1),
+          mock_suggestion(generated_stable_id: -3, after_stable_id: 1),
+          mock_suggestion(generated_stable_id: -4, after_stable_id: nil),
         ]
+        llm_rule_suggestion = mock_llm_rule_suggestion(suggestions, originals)
+
+        result = described_class.merge_suggestions_into_originals(llm_rule_suggestion)
+        expect(stable_ids(result)).to eq([-1, 1, -2, 2])
+      end
+    end
+
+    context 'with cycle detection' do
+      it 'raises error when the suggestions form a closed chain' do
+        originals = [mock_original(1)]
+        suggestions = [mock_suggestion(generated_stable_id: -1, after_stable_id: -1)]
         llm_rule_suggestion = mock_llm_rule_suggestion(suggestions, originals)
 
         expect {
