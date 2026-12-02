@@ -19,17 +19,6 @@ module DossierChampsConcern
     end
   end
 
-  # The live rows of a repetition, as the champs marking them, in row order,
-  # read without laying out the champs (exports). The layout reads its rows
-  # off the same champ data.
-  def project_rows(type_de_champ)
-    return [] if !type_de_champ.repetition?
-    @projected_rows ||= {}
-    @projected_rows[type_de_champ.stable_id] ||= champ_data_on_stream
-      .filter { it.row? && it.stable_id == type_de_champ.stable_id && !it.discarded? }
-      .sort_by(&:row_id)
-  end
-
   # The champs laid out as the types de champ of the revision are, until the
   # champs change (reset_champs_cache): the same champ whoever asks.
   def champ_layout
@@ -417,7 +406,8 @@ module DossierChampsConcern
     repetition = type_de_champ.enclosing_repetition
     return true if repetition.nil?
 
-    project_rows(repetition).any? { it.row_id == row_id }
+    champ = champ_layout.champ(repetition.public_id(nil))
+    champ&.repetition? && champ.row_ids.include?(row_id)
   end
 
   def check_valid_row_id_on_read?(type_de_champ, row_id)
@@ -432,7 +422,6 @@ module DossierChampsConcern
 
   def reset_champs_cache
     @champ_layout = nil
-    @projected_rows = nil
     @revision_stable_ids = nil
     @champ_data_on_stream = nil
   end
