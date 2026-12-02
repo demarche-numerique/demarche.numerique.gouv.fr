@@ -97,6 +97,7 @@ class BlobProcessorJob < ApplicationJob
     return if !mutations_needed
 
     write_opts = uninterlace_needed ? { interlace: false } : {}
+    uploaded_key = blob.key
 
     Tempfile.create(["processed", Rack::Mime::MIME_TYPES.key(blob.content_type)]) do |output|
       if watermark_needed
@@ -107,11 +108,13 @@ class BlobProcessorJob < ApplicationJob
         rewrite(path, output.path, autorotate: autorotate_needed, **write_opts)
       end
 
+      blob.key = uploaded_key.delete_prefix(BlobProcessorConcern::TRANSIENT_KEY_PREFIX)
       blob.upload(output)
     end
 
     blob.watermarked_at = Time.current if watermark_needed
     blob.save!
+    blob.service.delete(uploaded_key) if uploaded_key != blob.key
   rescue Vips::Error => error
     # A source vips cannot decode is not a transient failure, so skip the mutations and
     # let the rest of the job run (the blob still gets marked processed) instead of
