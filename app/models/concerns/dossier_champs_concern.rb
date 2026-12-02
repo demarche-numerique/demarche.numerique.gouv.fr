@@ -141,21 +141,11 @@ module DossierChampsConcern
   end
 
   def reset_user_buffer_stream!
-    champ_data.where(stream: Dossier::USER_BUFFER_STREAM).destroy_all
-
-    # update loaded champ instances
-    association(:champ_data).target = champ_data.reject(&:user_buffer_stream?)
-
-    reset_champs_cache
+    destroy_champ_data_on_stream(Dossier::USER_BUFFER_STREAM)
   end
 
   def reset_instructeur_buffer_stream!
-    champ_data.where(stream: Dossier::INSTRUCTEUR_BUFFER_STREAM).destroy_all
-
-    # update loaded champ instances
-    association(:champ_data).target = champ_data.reject(&:instructeur_buffer_stream?)
-
-    reset_champs_cache
+    destroy_champ_data_on_stream(Dossier::INSTRUCTEUR_BUFFER_STREAM)
   end
 
   # Sans édition instructeur sur ces démarches, le buffer ne porte que des propositions de
@@ -168,8 +158,7 @@ module DossierChampsConcern
     discarded = buffer.filter { it.stable_id.in?(target_stable_ids) || it.row_id.in?(row_ids) }
     return if discarded.empty?
 
-    champ_data.where(id: discarded.map(&:id)).destroy_all
-    association(:champ_data).target = champ_data - discarded
+    champ_data.destroy(*discarded)
     reset_champs_cache
   end
 
@@ -286,6 +275,16 @@ module DossierChampsConcern
     end
 
     history_stream
+  end
+
+  # The loaded champ data go through the association, which drops them from
+  # its target; the rows written on the stream since the load were never loaded.
+  def destroy_champ_data_on_stream(stream)
+    loaded = champ_data.filter { it.stream == stream }
+    champ_data.destroy(*loaded)
+    champ_data.where(stream:).where.not(id: loaded.map(&:id)).destroy_all
+
+    reset_champs_cache
   end
 
   def revision_stable_ids
