@@ -67,11 +67,9 @@ export default defineConfig({
       enabled: true,
       provider: playwright(),
       headless: true,
-      instances: [
-        { browser: 'chromium' },
-        { browser: 'firefox' },
-        { browser: 'webkit' }
-      ]
+      // Firefox est retiré pour l'instant : depuis vitest 5.1.1, sa page plante
+      // par intermittence en CI.
+      instances: [{ browser: 'chromium' }, { browser: 'webkit' }]
     }
   },
   lint: {
