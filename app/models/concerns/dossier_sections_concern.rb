@@ -23,30 +23,10 @@ module DossierSectionsConcern
     sections_for(type_de_champ)&.none? { _1.libelle =~ /^\d/ }
   end
 
+  # nil for a header section the usager does not see
   def index_for_section_header(header)
-    type_de_champs = header.private? ? revision.private_root_type_de_champs : revision.public_root_type_de_champs
-    counters = []
+    visible = -> (section) { champ(section.public_id(nil)).visible? }
 
-    type_de_champs
-      .filter(&:header_section?)
-      .filter { project_champ(it).visible? }
-      .each do |tdc|
-      level = tdc.level
-
-      # drop counter with a higher level
-      # ex: counters = [1,2,2], new header of level 2, drop last
-      counters = counters.first(level)
-
-      # increase current counter
-      counters[level - 1] = (counters[level - 1] || 0) + 1
-
-      # in case of missing level (nil), fill it with 1
-      counters.map! { it || 1 }
-
-      return counters.join('.') if tdc.stable_id == header.stable_id
-    end
-
-    # invisible header: no number
-    nil
+    header.section_number(&visible) if visible.call(header)
   end
 end

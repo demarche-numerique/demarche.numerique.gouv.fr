@@ -18,14 +18,15 @@ class ExportTemplate::ChampsComponent < ApplicationComponent
     end
   end
 
+  # The champs under each header section at the top of the form, in the order
+  # of the form. A section without any column is left out.
   def sections
     @type_de_champs
-      .reject { it.header_section? && it.level > 1 }
-      .slice_before(&:header_section?)
-      .filter_map do |(head, *rest)|
-        libelle = head.libelle if head.header_section?
-        columns = [head.header_section? ? nil : head, *rest].compact.map { tdc_to_columns(_1) }
-        { libelle:, columns: } if columns.present?
+      .reject(&:header_section?)
+      .slice_when { |type_de_champ, next_type_de_champ| top_section(type_de_champ) != top_section(next_type_de_champ) }
+      .filter_map do |type_de_champs|
+        columns = type_de_champs.map { tdc_to_columns(it) }.reject(&:empty?)
+        { libelle: top_section(type_de_champs.first)&.libelle, columns: } if columns.present?
       end
   end
 
@@ -34,6 +35,8 @@ class ExportTemplate::ChampsComponent < ApplicationComponent
   end
 
   private
+
+  def top_section(type_de_champ) = type_de_champ.ancestors.find(&:header_section?)
 
   def tdc_to_columns(type_de_champ)
     prefix = type_de_champ.repetition? ? "Bloc répétable" : nil

@@ -6,7 +6,7 @@
     <div class="<%= class_names(flex: true, "top-bordered" => first_level?) %>">
       <%= render EditableChamp::HeaderSectionComponent.new(champ: header_section, with_visual_heading: false,html_class: { 'fr-m-0 fr-text--md fr-px-4v flex-grow': true, "fr-text-action-high--blue-france fr-py-2w": first_level?, 'fr-py-1v': !first_level? }) %>
 
-      <% if ![champs, sections].map(&:empty?).all? && first_level? %>
+      <% if @champs.any? && first_level? %>
         <button
           type="button"
           aria-controls="<%= section_id %>"
@@ -30,12 +30,8 @@
   <% end %>
 
   <div id="<%= section_id %>" data-expand-target="content">
-    <% if !champs.empty? %>
-      <%= render Dossiers::ChampsRowsShowComponent.new(champs:, seen_at: @demande_seen_at, profile: @profile, repetition_heading_level: repetition_heading_level) %>
-    <% end %>
-
-    <% sections.each do |section| %>
-      <%= render section %>
+    <% parts.each do |part| %>
+      <%= render part %>
     <% end %>
   </div>
 </div>

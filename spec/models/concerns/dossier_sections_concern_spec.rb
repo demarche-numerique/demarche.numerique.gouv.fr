@@ -148,6 +148,23 @@ describe DossierSectionsConcern do
       it "skips invisible sub-headers in the hierarchical numbering" do
         expect(dossier.index_for_section_header(headers[0])).to eq("1")
         expect(dossier.project_champ(headers[1])).not_to be_visible
+        expect(dossier.index_for_section_header(headers[1])).to be_nil
+        expect(dossier.index_for_section_header(headers[2])).to eq("1.1")
+      end
+    end
+
+    context "with a visible sub-section of an invisible section" do
+      let(:type_de_champs) {
+        [
+          { type: :integer_number, stable_id: number_stable_id },
+          { type: :header_section, libelle: "Visible", level: 1 },
+          { type: :header_section, libelle: "Invisible", level: 1, condition: ds_eq(champ_value(number_stable_id), constant(5)) },
+          { type: :header_section, libelle: "Visible enfant", level: 2 },
+        ]
+      }
+
+      it "numbers it after the visible sections before, as the form does" do
+        expect(dossier.project_champ(headers[1])).not_to be_visible
         expect(dossier.index_for_section_header(headers[2])).to eq("1.1")
       end
     end

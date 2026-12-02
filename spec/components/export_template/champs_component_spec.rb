@@ -42,4 +42,29 @@ describe ExportTemplate::ChampsComponent, type: :component do
       expect(sections).to eq([['Première partie', ['a', 'b']], ['Seconde partie', ['c']]])
     end
   end
+
+  context 'with a champ following a section outside of it' do
+    let(:public_type_de_champs) do
+      [
+        { type: :header_section, libelle: 'Partie' },
+        { type: :text, libelle: 'dedans' },
+        { type: :text, libelle: 'après' },
+      ]
+    end
+
+    let(:procedure) do
+      create(:procedure, :published, public_type_de_champs:, for_individual:).tap do |procedure|
+        revision = procedure.published_revision
+        section, _, after = revision.public_flat_type_de_champs
+        revision.update_columns(type_de_champ_tree: revision.type_de_champ_tree.move(after.stable_id, parent: :public, after: section.stable_id))
+        procedure.reload
+      end
+    end
+
+    it 'does not hold it in the section' do
+      sections = component.sections.map { [it[:libelle], it[:columns].flatten.map(&:libelle)] }
+
+      expect(sections).to eq([['Partie', ['dedans']], [nil, ['après']]])
+    end
+  end
 end
