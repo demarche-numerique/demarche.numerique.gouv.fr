@@ -25,8 +25,18 @@ describe ProcedurePreviewDossiersConcern do
       expect(states.()).to eq(current: ['en_construction', 'en_instruction'], previous: ['accepte'])
     end
 
-    it 'keeps to the given groupes' do
+    it 'merges the latest deposits of every groupe, or keeps to the given ones' do
+      own = seeded.fetch('accepte')
+      other_groupe = create(:groupe_instructeur, procedure:)
+      recent = create(:dossier, :accepte, procedure:, groupe_instructeur: other_groupe, depose_at: 1.minute.from_now)
+
+      expect(procedure.preview_dossiers(states: ['accepte'], limit: 1)).to eq(current: [recent])
+      expect(procedure.preview_dossiers(states: ['accepte'], groupe_instructeur_ids: [own.groupe_instructeur_id])).to eq(current: [own])
       expect(procedure.preview_dossiers(states: ['accepte'], groupe_instructeur_ids: [])).to eq({})
+    end
+
+    it 'fetches the latest dossiers groupe by groupe, to stay on the groupe index' do
+      expect(count_queries(matching: /FROM groupe_instructeurs CROSS JOIN LATERAL/) { procedure.preview_dossiers(states: ['accepte']) }).to eq(1)
     end
   end
 
