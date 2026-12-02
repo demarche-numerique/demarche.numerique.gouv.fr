@@ -19,6 +19,16 @@ module DossierChampsConcern
     end
   end
 
+  # What a type change resets on the champ data: its value, and the
+  # établissement it destroys. updated_at is the time of the change.
+  # external_state too: a champ left "fetched" with nil data crashes the
+  # components rendering the fetched external data.
+  RESET_ON_TYPE_CHANGE = %w[
+    id type updated_at
+    value value_json external_id data external_state fetch_external_data_exceptions
+    etablissement_id
+  ].freeze
+
   # The champs laid out as the types de champ of the revision are, until the
   # champs change (reset_champs_cache): the same champ whoever asks.
   def champ_layout
@@ -327,29 +337,15 @@ module DossierChampsConcern
     data = champ_data.find { _1.stream == stream && _1.public_id == type_de_champ.public_id(row_id) }
 
     if data.nil?
-      data = Dossier.no_touching do
-        champ_data
-          .create_with(**type_de_champ.params_for_champ, source_stream: stream)
-          .create_or_find_by!(stable_id: type_de_champ.stable_id, row_id:, stream:)
+      data = create_champ_data!(type_de_champ, row_id)
+
+      if !main_stream? && data.previously_new_record?
+        main_stream_data = champ_data.find_by(stable_id: type_de_champ.stable_id, row_id:, stream: Dossier::MAIN_STREAM)
+        data.clone_value_from(main_stream_data) if main_stream_data.present?
       end
     end
 
-    # Needed when a revision change the champ type in this case, we reset the champ data
-    if data.class != type_de_champ.champ_class
-      data = data.becomes!(type_de_champ.champ_class)
-      # external_state must be reset too: a champ left "fetched" with nil data
-      # crashes the components rendering the fetched external data
-      data.assign_attributes(value: nil, value_json: nil, external_id: nil, data: nil, external_state: nil, fetch_external_data_exceptions: [])
-    elsif !main_stream? && data.previously_new_record?
-      main_stream_data = champ_data.find_by(stable_id: type_de_champ.stable_id, row_id:, stream: Dossier::MAIN_STREAM)
-      data.clone_value_from(main_stream_data) if main_stream_data.present?
-    end
-
-    # If the champ data returned from `create_or_find_by` is not the same as the one already loaded in `dossier.champ_data`, we need to update the association cache
-    loaded_data = champ_data.find { [_1.stream, _1.public_id] == [data.stream, data.public_id] }
-    if loaded_data.present? && loaded_data.object_id != data.object_id
-      association(:champ_data).target = champ_data - [loaded_data] + [data]
-    end
+    data = recreate_champ_data!(data, type_de_champ) if data.class != type_de_champ.champ_class
 
     # If the dossier instance on the champ data has changed we need to update the association cache
     if data.dossier.object_id != object_id
@@ -361,6 +357,26 @@ module DossierChampsConcern
     data.save!
     data.type_de_champ = type_de_champ
     data
+  end
+
+  def create_champ_data!(type_de_champ, row_id, **attributes)
+    data = Dossier.no_touching do
+      champ_data
+        .create_with(**type_de_champ.params_for_champ, source_stream: stream, **attributes)
+        .create_or_find_by!(stable_id: type_de_champ.stable_id, row_id:, stream:)
+    end
+    # found, not created: another request created it since the champ data were loaded
+    champ_data << data if !data.previously_new_record?
+    data
+  end
+
+  # A revision changed the type of the champ: what it held means nothing to the
+  # new type, the rest of the row carries over. The champ data of another class
+  # is a record of its own, which goes with its attachments and geo areas.
+  def recreate_champ_data!(data, type_de_champ)
+    attributes = data.attributes.except(*RESET_ON_TYPE_CHANGE).merge("value_updated_at" => data.value_updated_at)
+    Dossier.no_touching { champ_data.destroy(data) }
+    create_champ_data!(type_de_champ, data.row_id, **attributes.symbolize_keys)
   end
 
   def check_valid_stream_on_write?(type_de_champ)
