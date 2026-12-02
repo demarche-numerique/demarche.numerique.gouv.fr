@@ -652,6 +652,21 @@ RSpec.describe DossierChampsConcern do
           expect(laid_out_champ.is_a?(Champs::CheckboxChamp)).to be_truthy
         }
 
+        it "replaces the champ data in the association, the row carried over but its value" do
+          previous = dossier.champ_data.find { it.stable_id == 99 && it.main_stream? }
+          previous.update_columns(prefilled: true, prefilled_original_value: "on", checkpoint: "history:checkpoint", source_stream: Dossier::USER_BUFFER_STREAM, rebased_at: 1.day.ago, value_updated_at: 2.days.ago)
+          carried = previous.reload.attributes.slice("created_at", "prefilled", "prefilled_original_value", "checkpoint", "source_stream", "rebased_at", "value_updated_at")
+
+          champ = subject
+
+          expect(dossier.champ_data).not_to include(previous)
+          expect(ChampData.exists?(previous.id)).to be(false)
+          expect(dossier.champ_data).to include(champ)
+          expect(laid_out_champ).to equal(champ)
+          expect(champ).to have_attributes(carried)
+          expect(champ.reload).to have_attributes(carried)
+        end
+
         context "when the previous champ had fetched external data" do
           before do
             dossier.champ_data.first.update_columns(external_state: 'fetched', data: { 'title' => 'stale' })
@@ -662,6 +677,70 @@ RSpec.describe DossierChampsConcern do
             expect(subject.data).to be_nil
             expect(subject.fetched?).to be(false)
           end
+        end
+      end
+
+      context "pièce justificative with type change" do
+        let(:procedure) { create(:procedure, :published, public_type_de_champs: [{ type: :piece_justificative, libelle: "Un justificatif", stable_id: 99 }]) }
+        let(:dossier) { create(:dossier, :with_populated_champs, procedure:) }
+
+        before do
+          tdc = dossier.procedure.draft_revision.find_and_ensure_exclusive_use(99)
+          tdc.update!(type_champ: TypeDeChamp.type_champs.fetch(:text))
+          dossier.procedure.publish_revision!(procedure.administrateurs.first)
+          perform_enqueued_jobs
+          dossier.reload
+        end
+
+        it "leaves the attachments of the previous champ behind" do
+          previous = dossier.champ_data.find { it.stable_id == 99 && it.main_stream? }
+          expect(previous.piece_justificative_file).to be_attached
+
+          expect(subject).to be_a(Champs::TextChamp)
+          expect(subject.piece_justificative_file).not_to be_attached
+          expect(ActiveStorage::Attachment.where(record_type: "Champ", record_id: previous.id)).to be_empty
+        end
+      end
+
+      context "champ on the user buffer with type change" do
+        let(:procedure) { create(:procedure, :published, public_type_de_champs: [{ type: :text, libelle: "Un champ text", stable_id: 99 }]) }
+        let(:dossier) { create(:dossier, :en_construction, :with_populated_champs, procedure:) }
+
+        before do
+          text = dossier.find_type_de_champ_by_stable_id(99)
+          dossier.with_update_stream(dossier.user) { dossier.champ_for_update(text, updated_by: dossier.user.email).update!(value: "buffer") }
+          tdc = dossier.procedure.draft_revision.find_and_ensure_exclusive_use(99)
+          tdc.update!(type_champ: TypeDeChamp.type_champs.fetch(:textarea))
+          dossier.procedure.publish_revision!(procedure.administrateurs.first)
+          perform_enqueued_jobs
+          dossier.reload
+          dossier.with_update_stream(dossier.user)
+        end
+
+        it "resets the value instead of taking the main stream one" do
+          expect(dossier.champ_data.find { it.stable_id == 99 && it.main_stream? }.value).to be_present
+
+          expect(subject).to be_a(Champs::TextareaChamp)
+          expect(subject).to have_attributes(stream: Dossier::USER_BUFFER_STREAM, value: nil)
+        end
+      end
+
+      context "created by another request since the champ data were loaded" do
+        let(:dossier) { create(:dossier, :en_construction, procedure:) }
+
+        before do
+          dossier.with_update_stream(dossier.user)
+          dossier.champ_data.load
+          Dossier.find(dossier.id).then do |other|
+            other.with_update_stream(other.user) { other.champ_for_update(other.find_type_de_champ_by_stable_id(99), updated_by: other.user.email) }
+          end
+        end
+
+        it "joins the loaded champ data, laid out as it is returned" do
+          champ = subject
+
+          expect(dossier.champ_data).to include(champ)
+          expect(dossier.champ(type_de_champ_public.public_id(nil))).to equal(champ)
         end
       end
 
@@ -787,7 +866,7 @@ RSpec.describe DossierChampsConcern do
     end
 
     # A published revision changing a champ's type must rewrite the existing
-    # champ data in place: same stable_id, new class, new last_write_type_champ.
+    # champ data: same stable_id, new class, new last_write_type_champ.
     # Each row is (from type, to type, assigned attributes, resulting value).
     [
       { from: :text,     to: :linked_drop_down_list, assign: { primary_value: "primary" }, value: '["primary",""]', to_params: { drop_down_options: ["--primary--", "secondary"] } },
