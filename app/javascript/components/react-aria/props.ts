@@ -1,131 +1,119 @@
 import type { ReactNode } from 'react';
-import * as s from 'superstruct';
+import * as v from 'valibot';
 
 import type { Loader } from './hooks';
 
-export const Item = s.object({
-  id: s.optional(s.string()),
-  label: s.string(),
-  value: s.string(),
-  data: s.any(),
-  mandatory: s.optional(s.boolean()),
-  icon: s.optional(s.string()),
-  description: s.optional(s.string())
+export const Item = v.strictObject({
+  id: v.optional(v.string()),
+  label: v.string(),
+  value: v.string(),
+  data: v.optional(v.any()),
+  mandatory: v.optional(v.boolean()),
+  icon: v.optional(v.string()),
+  description: v.optional(v.string())
 });
-export type Item = s.Infer<typeof Item>;
+export type Item = v.InferOutput<typeof Item>;
 
-const ArrayOfTuples = s.coerce(
-  s.array(Item),
-  s.array(s.tuple([s.string(), s.union([s.string(), s.number()])])),
-  (items) =>
-    items.map<Item>(([label, value]) => ({ label, value: String(value) }))
+// Server-rendered items may also be plain strings or [label, value] pairs.
+const ItemsSchema = v.array(
+  v.union([
+    Item,
+    v.pipe(
+      v.string(),
+      v.transform((label): Item => ({ label, value: label }))
+    ),
+    v.pipe(
+      v.strictTuple([v.string(), v.union([v.string(), v.number()])]),
+      v.transform(([label, value]): Item => ({ label, value: String(value) }))
+    )
+  ])
 );
 
-const ArrayOfStrings = s.coerce(s.array(Item), s.array(s.string()), (items) =>
-  items.map<Item>((label) => ({ label, value: label }))
-);
-
-const ItemsSchema = s.union([s.array(Item), ArrayOfStrings, ArrayOfTuples]);
-
-export const Section = s.object({
-  id: s.optional(s.string()),
-  label: s.string(),
+export const Section = v.strictObject({
+  id: v.optional(v.string()),
+  label: v.string(),
   items: ItemsSchema
 });
-export type Section = { id?: string; label: string; items: Item[] };
+export type Section = v.InferOutput<typeof Section>;
 
-const ComboBoxPropsSchema = s.partial(
-  s.object({
-    id: s.string(),
-    inputId: s.string(),
-    className: s.string(),
-    name: s.string(),
-    label: s.string(),
-    labelId: s.string(),
-    ariaLabelledbyPrefix: s.string(),
-    description: s.string(),
-    isRequired: s.boolean(),
-    isDisabled: s.boolean(),
-    'aria-label': s.string(),
-    'aria-labelledby': s.string(),
-    'aria-describedby': s.string(),
-    items: ItemsSchema,
-    formValue: s.enums(['text', 'key']),
-    form: s.string(),
-    data: s.record(s.string(), s.string())
+const BaseEntries = {
+  id: v.string(),
+  className: v.string(),
+  name: v.string(),
+  label: v.string(),
+  labelId: v.string(),
+  ariaLabelledbyPrefix: v.string(),
+  description: v.string(),
+  placeholder: v.string(),
+  isRequired: v.boolean(),
+  isDisabled: v.boolean(),
+  'aria-label': v.string(),
+  'aria-labelledby': v.string(),
+  'aria-describedby': v.string(),
+  items: ItemsSchema,
+  data: v.record(v.string(), v.string())
+};
+
+const ComboBoxEntries = {
+  ...BaseEntries,
+  inputId: v.string(),
+  formValue: v.picklist(['text', 'key']),
+  form: v.string()
+};
+
+export const MultiComboBoxProps = v.partial(
+  v.strictObject({
+    ...ComboBoxEntries,
+    selectedKeys: v.array(v.string()),
+    allowsCustomValue: v.boolean(),
+    valueSeparator: v.union([v.string(), v.literal(false)])
   })
 );
-export const MultiComboBoxProps = s.assign(
-  ComboBoxPropsSchema,
-  s.partial(
-    s.object({
-      selectedKeys: s.array(s.string()),
-      allowsCustomValue: s.boolean(),
-      valueSeparator: s.union([s.string(), s.literal(false)]),
-      placeholder: s.string()
+export type MultiComboBoxProps = v.InferInput<typeof MultiComboBoxProps>;
+
+// Fields with a default stay out of v.partial, which would drop the default.
+export const RemoteComboBoxProps = v.strictObject({
+  ...v.partial(
+    v.strictObject({
+      ...ComboBoxEntries,
+      selectedKey: v.nullable(v.string()),
+      minimumInputLength: v.number(),
+      limit: v.number(),
+      debounce: v.number(),
+      coerce: v.picklist(['Default', 'AnnuaireEducation']),
+      translations: v.record(v.string(), v.string())
     })
-  )
-);
-export const RemoteComboBoxProps = s.assign(
-  ComboBoxPropsSchema,
-  s.partial(
-    s.object({
-      selectedKey: s.nullable(s.string()),
-      minimumInputLength: s.number(),
-      limit: s.number(),
-      debounce: s.number(),
-      coerce: s.enums(['Default', 'AnnuaireEducation']),
-      placeholder: s.string(),
-      usePost: s.defaulted(s.boolean(), false),
-      translations: s.record(s.string(), s.string())
-    })
-  )
-);
-export type MultiComboBoxProps = s.Infer<typeof MultiComboBoxProps>;
-export type RemoteComboBoxProps = s.Infer<typeof RemoteComboBoxProps> & {
+  ).entries,
+  usePost: v.optional(v.boolean(), false)
+});
+export type RemoteComboBoxProps = v.InferInput<typeof RemoteComboBoxProps> & {
   children?: ReactNode;
   loader: Loader | string;
-  translation?: Record<string, string>;
   onChange?: (item: Item | null) => void;
 };
 
-const SelectProps = s.partial(
-  s.object({
-    items: s.union([s.array(Item), ArrayOfStrings, ArrayOfTuples]),
-    sections: s.array(Section),
-    id: s.string(),
-    triggerId: s.string(),
-    className: s.string(),
-    name: s.string(),
-    label: s.string(),
-    description: s.string(),
-    isRequired: s.boolean(),
-    isDisabled: s.boolean(),
-    'aria-label': s.string(),
-    'aria-labelledby': s.string(),
-    'aria-describedby': s.string(),
-    placeholder: s.string(),
-    data: s.record(s.string(), s.string()),
-    labelId: s.string(),
-    ariaLabelledbyPrefix: s.string(),
-    alwaysShowKey: s.string(),
-    disabledKeys: s.array(s.string()),
-    emptyHint: s.optional(s.string()),
-    searchPlaceholder: s.string(),
-    selectedLabels: s.object({ one: s.string(), other: s.string() })
+const SelectProps = v.partial(
+  v.strictObject({
+    ...BaseEntries,
+    sections: v.array(Section),
+    triggerId: v.string(),
+    alwaysShowKey: v.string(),
+    disabledKeys: v.array(v.string()),
+    emptyHint: v.string(),
+    searchPlaceholder: v.string(),
+    selectedLabels: v.strictObject({ one: v.string(), other: v.string() })
   })
 );
+export type ParsedSelectProps = v.InferOutput<typeof SelectProps>;
 
-export const SingleSelectProps = s.assign(
-  SelectProps,
-  s.object({
-    value: s.defaulted(s.nullable(s.string()), '')
-  })
-);
+export const SingleSelectProps = v.strictObject({
+  ...SelectProps.entries,
+  value: v.optional(v.nullable(v.string()), '')
+});
+export type SingleSelectProps = v.InferInput<typeof SingleSelectProps>;
 
-export const MultipleSelectProps = s.assign(
-  SelectProps,
-  s.object({
-    value: s.defaulted(s.array(s.string()), [])
-  })
-);
+export const MultipleSelectProps = v.strictObject({
+  ...SelectProps.entries,
+  value: v.optional(v.array(v.string()), [])
+});
+export type MultipleSelectProps = v.InferInput<typeof MultipleSelectProps>;

@@ -1,8 +1,23 @@
 import { suite, test, expect } from 'vite-plus/test';
 
-import { show, hide, toggle, toggleExpandIcon } from './utils';
+import { getConfig, show, hide, toggle, toggleExpandIcon } from './utils';
 
 suite('@utils', () => {
+  test('getConfig fills in defaults', () => {
+    Object.assign(window, { gon: { crisp: { enabled: true } } });
+
+    const config = getConfig();
+    expect(config.autosave).toEqual({
+      debounce_delay: 0,
+      status_visible_duration: 0
+    });
+    expect(config.locale).toEqual('fr');
+    expect(config.crisp).toEqual({
+      enabled: true,
+      user: { email: '', emailSignature: null, segments: [] }
+    });
+  });
+
   test('show', () => {
     const input = document.createElement('input');
     input.classList.add('hidden');

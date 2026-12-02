@@ -1,29 +1,31 @@
 import type { SuggestionOptions, SuggestionProps } from '@tiptap/suggestion';
-import * as s from 'superstruct';
+import * as v from 'valibot';
 import tippy, { type Instance as TippyInstance } from 'tippy.js';
 import { matchSorter } from 'match-sorter';
 
-export const tagSchema = s.coerce(
-  s.object({
-    label: s.string(),
-    id: s.string(),
-    mandatory: s.optional(s.boolean()),
-    conditional: s.optional(s.boolean())
+export type TagSchema = {
+  label: string;
+  id: string;
+  mandatory?: boolean;
+  conditional?: boolean;
+};
+
+export const tagSchema = v.pipe(
+  v.looseObject({
+    tagLabel: v.string(),
+    tagId: v.string(),
+    tagMandatory: v.optional(v.string()),
+    tagConditional: v.optional(v.string())
   }),
-  s.type({
-    tagLabel: s.string(),
-    tagId: s.string(),
-    tagMandatory: s.optional(s.string()),
-    tagConditional: s.optional(s.string())
-  }),
-  ({ tagId, tagLabel, tagMandatory, tagConditional }) => ({
-    label: tagLabel,
-    id: tagId,
-    mandatory: tagMandatory === 'true',
-    conditional: tagConditional === 'true'
-  })
+  v.transform(
+    ({ tagId, tagLabel, tagMandatory, tagConditional }): TagSchema => ({
+      label: tagLabel,
+      id: tagId,
+      mandatory: tagMandatory === 'true',
+      conditional: tagConditional === 'true'
+    })
+  )
 );
-export type TagSchema = s.Infer<typeof tagSchema>;
 
 export function tagDisplay({
   label,

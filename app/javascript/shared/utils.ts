@@ -1,62 +1,48 @@
 import { session } from '@hotwired/turbo';
-import * as s from 'superstruct';
+import * as v from 'valibot';
 
-function nullish<T, S>(struct: s.Struct<T, S>) {
-  return s.optional(s.union([s.literal(null), struct]));
-}
-
-const Gon = s.defaulted(
-  s.type({
-    autosave: s.defaulted(
-      s.type({
-        debounce_delay: s.defaulted(s.number(), 0),
-        status_visible_duration: s.defaulted(s.number(), 0)
+const Gon = v.optional(
+  v.looseObject({
+    autosave: v.optional(
+      v.looseObject({
+        debounce_delay: v.optional(v.number(), 0),
+        status_visible_duration: v.optional(v.number(), 0)
       }),
       {}
     ),
-    autocomplete: s.defaulted(
-      s.partial(
-        s.type({
-          api_geo_url: s.string(),
-          api_adresse_url: s.string(),
-          api_education_url: s.string()
-        })
-      ),
-      {}
-    ),
-    locale: s.defaulted(s.string(), 'fr'),
-    matomo: s.defaulted(
-      s.type({
-        cookieDomain: s.optional(s.string()),
-        domain: s.optional(s.string()),
-        enabled: s.defaulted(s.boolean(), false),
-        host: s.optional(s.string()),
-        key: nullish(s.union([s.string(), s.number()]))
+    locale: v.optional(v.string(), 'fr'),
+    matomo: v.optional(
+      v.looseObject({
+        cookieDomain: v.optional(v.string()),
+        domain: v.optional(v.string()),
+        enabled: v.optional(v.boolean(), false),
+        host: v.optional(v.string()),
+        key: v.nullish(v.union([v.string(), v.number()]))
       }),
       {}
     ),
-    sentry: s.defaulted(
-      s.type({
-        key: nullish(s.string()),
-        enabled: s.defaulted(s.boolean(), false),
-        environment: nullish(s.string()),
-        user: s.defaulted(s.type({ id: s.string() }), { id: '' }),
-        browser: s.defaulted(s.type({ modern: s.boolean() }), {
+    sentry: v.optional(
+      v.looseObject({
+        key: v.nullish(v.string()),
+        enabled: v.optional(v.boolean(), false),
+        environment: v.nullish(v.string()),
+        user: v.optional(v.looseObject({ id: v.string() }), { id: '' }),
+        browser: v.optional(v.looseObject({ modern: v.boolean() }), {
           modern: false
         }),
-        release: nullish(s.string())
+        release: v.nullish(v.string())
       }),
       {}
     ),
-    crisp: s.defaulted(
-      s.type({
-        websiteId: nullish(s.string()),
-        enabled: s.defaulted(s.boolean(), false),
-        user: s.defaulted(
-          s.type({
-            email: s.string(),
-            emailSignature: nullish(s.string()),
-            segments: s.defaulted(s.array(s.string()), [])
+    crisp: v.optional(
+      v.looseObject({
+        websiteId: v.nullish(v.string()),
+        enabled: v.optional(v.boolean(), false),
+        user: v.optional(
+          v.looseObject({
+            email: v.string(),
+            emailSignature: v.nullish(v.string()),
+            segments: v.optional(v.array(v.string()), [])
           }),
           {
             email: '',
@@ -73,7 +59,7 @@ const Gon = s.defaulted(
 declare const window: Window & typeof globalThis & { gon: unknown };
 
 export function getConfig() {
-  return s.create(window.gon, Gon);
+  return v.parse(Gon, window.gon);
 }
 
 export function show(el: Element | null) {
@@ -266,15 +252,15 @@ export function httpRequest(
   };
 }
 
-const JSONErrorBody = s.type({ errors: s.array(s.string()) });
+const JSONErrorBody = v.looseObject({ errors: v.array(v.string()) });
 
 async function getResponseErrors(response: Response): Promise<string[]> {
   const contentType = response.headers.get('content-type');
   try {
     if (contentType?.match('json')) {
       const json = await response.clone().json();
-      const [, body] = s.validate(json, JSONErrorBody);
-      return body?.errors ?? [];
+      const result = v.safeParse(JSONErrorBody, json);
+      return result.success ? result.output.errors : [];
     }
     return [];
   } catch {
