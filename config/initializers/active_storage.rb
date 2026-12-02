@@ -18,13 +18,20 @@ Rails.application.config.active_storage.analyzers = []
 # Callers (web `DirectUploadsController`, GraphQL `CreateDirectUpload`) pass the
 # `procedure_id`; the flag is the single source of truth and `ProcedureFlipperActor`
 # checks it without loading the procedure.
+#
+# A `transient` upload is one whose bytes will be replaced (an identity document,
+# before its watermark). On S3 it is stored under `tmp/`, a prefix whose deleted
+# objects the bucket lifecycle can purge sooner than the others:
+#
+#   2026/12/02/ab/token  ->  tmp/2026/12/02/ab/token
 module ActiveStorageBlobServicePerProcedure
-  def create_before_direct_upload!(procedure_id: nil, service_name: nil, **args)
+  def create_before_direct_upload!(procedure_id: nil, service_name: nil, transient: false, key: nil, **args)
     if service_name.nil? && procedure_id.present? && Flipper.enabled?(:s3_storage, ProcedureFlipperActor.new(procedure_id))
       service_name = :amazon
+      key = "#{BlobProcessorConcern::TRANSIENT_KEY_PREFIX}#{generate_unique_secure_token(length: self::MINIMUM_TOKEN_LENGTH)}" if transient
     end
 
-    super(service_name:, **args)
+    super(service_name:, key:, **args)
   end
 end
 
@@ -125,13 +132,13 @@ ActiveSupport.on_load(:active_storage_attachment) do
   include AttachmentProcessorConcern
 end
 
-# Forward the `procedure_id` (sent by the web direct upload URL) down to
-# `create_before_direct_upload!` so it can pick the storage service.
+# Forward the `procedure_id` and `transient` (sent by the web direct upload URL) down
+# to `create_before_direct_upload!` so it can pick the storage service and the key.
 module DirectUploadsProcedureScope
   private
 
   def blob_args
-    super.merge(procedure_id: params[:procedure_id])
+    super.merge(procedure_id: params[:procedure_id], transient: ActiveModel::Type::Boolean.new.cast(params[:transient]))
   end
 end
 
