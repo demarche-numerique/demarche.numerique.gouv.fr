@@ -1111,6 +1111,60 @@ RSpec.describe DossierChampsConcern do
         expect(dossier.champ_data.where(stream: Dossier::USER_BUFFER_STREAM)).to be_empty
       end
     end
+
+    describe "#merge_user_buffer_stream!" do
+      def loaded(stream, public_id) = dossier.champ_data.find { it.stream == stream && it.public_id == public_id }
+
+      before do
+        dossier.with_instructeur_buffer_stream { assign_champs_attributes({ "99" => { value: "instructeur" }, "991" => { value: "kept" } }) }
+        dossier.with_update_stream(dossier.user) { assign_champs_attributes({ "99" => { value: "usager" } }) }
+        dossier.save!
+      end
+
+      it "moves the loaded champ data with their rows, leaving nothing for an autosave to write" do
+        main = loaded(Dossier::MAIN_STREAM, "99")
+        buffer = loaded(Dossier::USER_BUFFER_STREAM, "99")
+        main_updated_at = ChampData.find(main.id).updated_at
+
+        checkpoint = dossier.merge_user_buffer_stream!
+
+        expect(main.stream).to eq(checkpoint)
+        expect(buffer).to have_attributes(stream: Dossier::MAIN_STREAM, checkpoint:)
+        expect(dossier.champ_data.filter(&:changed_for_autosave?)).to be_empty
+        expect(ChampData.find(main.id)).to have_attributes(stream: checkpoint, updated_at: main_updated_at)
+        expect(ChampData.find(buffer.id)).to have_attributes(stream: Dossier::MAIN_STREAM, checkpoint:)
+      end
+
+      it "drops the conflicting instructeur edit from the association with its row" do
+        conflicting = loaded(Dossier::INSTRUCTEUR_BUFFER_STREAM, "99")
+
+        dossier.merge_user_buffer_stream!
+
+        expect(dossier.champ_data).not_to include(conflicting)
+        expect(ChampData.exists?(conflicting.id)).to be(false)
+        expect(dossier.champ_data.filter(&:instructeur_buffer_stream?).map(&:public_id)).to eq(["991"])
+      end
+
+      it "drops a conflicting instructeur edit written since the champ data were loaded" do
+        conflicting = loaded(Dossier::INSTRUCTEUR_BUFFER_STREAM, "99")
+        dossier.champ_data.destroy(conflicting)
+        Dossier.find(dossier.id).then do |other|
+          other.with_instructeur_buffer_stream { other.public_champ_for_update("99", updated_by: "instructeur").update!(value: "late") }
+        end
+
+        dossier.merge_user_buffer_stream!
+
+        expect(ChampData.where(dossier:, stream: Dossier::INSTRUCTEUR_BUFFER_STREAM).map(&:public_id)).to eq(["991"])
+      end
+
+      it "leaves a buffer another instance merged as it is" do
+        other = Dossier.find(dossier.id).tap { it.champ_data.load }
+        dossier.merge_user_buffer_stream!
+
+        expect { expect(other.merge_user_buffer_stream!).to be_nil }
+          .not_to change { ChampData.where(dossier:).pluck(:id, :stream, :checkpoint).sort }
+      end
+    end
   end
 
   context 'en_construction(instructeur)' do
