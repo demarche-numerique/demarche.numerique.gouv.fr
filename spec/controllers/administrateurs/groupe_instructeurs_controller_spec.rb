@@ -79,6 +79,11 @@ describe Administrateurs::GroupeInstructeursController, type: :controller do
         expect(response).to have_http_status(:ok)
         expect(response.body).not_to include('Seules les adresses du même domaine')
       end
+
+      it 'keeps the group sections as h2' do
+        expect(response.body).to have_selector('h2#affectation-instructeurs')
+        expect(response.body).to have_selector('h2#informations-contact')
+      end
     end
 
     context 'when the routage is not activated on the procedure' do

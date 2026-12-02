@@ -1,5 +1,5 @@
 - if procedure.routing_enabled?
-  %h2.fr-h3#affectation-instructeurs= t('views.shared.groupe_instructeurs.instructeur_assignation')
+  = content_tag(local_assigns.fetch(:heading_level, :h2), t('views.shared.groupe_instructeurs.instructeur_assignation'), id: 'affectation-instructeurs', class: 'fr-h3')
 
 .card
   .card-title= t('views.shared.groupe_instructeurs.title')

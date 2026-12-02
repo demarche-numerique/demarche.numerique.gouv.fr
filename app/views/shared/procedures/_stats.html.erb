@@ -1,17 +1,20 @@
+<% heading_level = local_assigns.fetch(:heading_level, :h1) %>
+<% subheading_level = "h#{heading_level[-1].to_i + 1}" %>
+
 <div class="fr-container fr-my-4w">
-  <h1 class="fr-h4"><%= title %></h1>
+  <%= content_tag(heading_level, title, class: "fr-h4") %>
 
   <div class="fr-grid-row fr-grid-row--gutters">
     <% if @usual_traitement_time.present? && (local_assigns[:show_user_indication] || @procedure.estimated_processing_duration_visible?) -%>
       <div class="fr-col-xs-12">
         <div class="fr-callout">
-          <h2 class="fr-callout__title">
+          <%= content_tag(subheading_level, class: "fr-callout__title") do %>
             <%= t('.usual_processing_time') %>
 
             <% if local_assigns[:show_user_indication] -%>
               <%= t('.user_indication') %>
             <% end -%>
-          </h2>
+          <% end %>
 
           <%= render Procedure::EstimatedDelayComponent.new(procedure: @procedure, fallback_to_placeholder: local_assigns[:show_user_indication]) %>
         </div>
@@ -20,7 +23,7 @@
 
     <div class="fr-col-xs-12 fr-col-sm-12 fr-col-lg-6">
       <div class="fr-callout" data-controller="chartkick">
-        <h2 class="fr-callout__title"><%= t('.processing_time') %></h2>
+        <%= content_tag(subheading_level, t('.processing_time'), class: "fr-callout__title") %>
 
         <p class="fr-callout__text fr-text--md">
           <%= t('.since_procedure_creation') %>
@@ -38,7 +41,7 @@
 
     <div class="fr-col-xs-12 fr-col-sm-12 fr-col-lg-6">
       <div class="fr-callout">
-        <h2 class="fr-callout__title"><%= t('.status_evolution') %></h2>
+        <%= content_tag(subheading_level, t('.status_evolution'), class: "fr-callout__title") %>
 
         <p class="fr-callout__text fr-text--md">
           <%= t('.status_evolution_details') %>
@@ -56,7 +59,7 @@
 
     <div class="fr-col-xs-12 fr-col-sm-12 fr-col-lg-6">
       <div class="fr-callout">
-        <h2 class="fr-callout__title"><%= t('.acceptance_rate') %></h2>
+        <%= content_tag(subheading_level, t('.acceptance_rate'), class: "fr-callout__title") %>
 
         <p class="fr-callout__text fr-text--md">
           <%= t('.acceptance_rate_details') %>
@@ -77,7 +80,7 @@
 
     <div class="fr-col-xs-12 fr-col-sm-12 fr-col-lg-6">
       <div class="fr-callout">
-        <h2 class="fr-callout__title"><%= t('.weekly_distribution') %></h2>
+        <%= content_tag(subheading_level, t('.weekly_distribution'), class: "fr-callout__title") %>
 
         <p class="fr-callout__text fr-text--md">
           <%= t('.weekly_distribution_details') %>

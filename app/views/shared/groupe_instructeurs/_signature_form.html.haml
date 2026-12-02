@@ -1,4 +1,4 @@
-%h2.fr-h3#tampon-attestation Tampon de l’attestation d’acceptation
+= content_tag(local_assigns.fetch(:heading_level, :h2), 'Tampon de l’attestation d’acceptation', id: 'tampon-attestation', class: 'fr-h3')
 .card.fr-mt-4v
   = render NestedForms::FormOwnerComponent.new
   = form_with url: { action: :add_signature }, method: :post, html: { multipart: true , 'data-controller': 'enable-submit-if-uploaded' } do |f|

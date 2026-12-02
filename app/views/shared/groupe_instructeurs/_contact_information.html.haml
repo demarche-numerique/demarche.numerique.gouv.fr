@@ -1,4 +1,4 @@
-%h2.fr-h3#informations-contact Informations de contact
+= content_tag(local_assigns.fetch(:heading_level, :h2), 'Informations de contact', id: 'informations-contact', class: 'fr-h3')
 .card.fr-mt-4v
   - service = groupe_instructeur.contact_information
   - if service.nil?
