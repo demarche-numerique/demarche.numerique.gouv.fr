@@ -31,11 +31,11 @@ export class ClosingNotificationController extends ApplicationController {
 
   displayBrouillonInput() {
     if (this.hasBrouillonToggleTarget) {
-      const brouillonToggleElement = this
-        .brouillonToggleTarget as HTMLInputElement;
+      const brouillonToggleElement =
+        this.brouillonToggleTarget as HTMLInputElement;
 
-      const emailContentBrouillonElement = this
-        .emailContentBrouillonTarget as HTMLElement;
+      const emailContentBrouillonElement =
+        this.emailContentBrouillonTarget as HTMLElement;
 
       if (emailContentBrouillonElement) {
         if (brouillonToggleElement.checked) {
@@ -51,8 +51,8 @@ export class ClosingNotificationController extends ApplicationController {
     if (this.hasEnCoursToggleTarget) {
       const enCoursToggleElement = this.enCoursToggleTarget as HTMLInputElement;
 
-      const emailContentEnCoursElement = this
-        .emailContentEnCoursTarget as HTMLElement;
+      const emailContentEnCoursElement =
+        this.emailContentEnCoursTarget as HTMLElement;
 
       if (emailContentEnCoursElement) {
         if (enCoursToggleElement.checked) {
