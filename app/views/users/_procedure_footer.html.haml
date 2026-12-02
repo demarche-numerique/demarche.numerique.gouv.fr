@@ -13,7 +13,7 @@
             %ul.fr-footer__top-list
               - politiques.each do |politique|
                 %li
-                  = link_to t("users.procedure_footer.legals.data_retention_url"), class: "fr-footer__link", **external_link_attributes(t("users.procedure_footer.legals.data_retention_title", data_retention_title: politiques_conservation_de_donnees(procedure).join)) do
+                  = link_to ARCHIVAGE_DOC_URL, class: "fr-footer__link", **external_link_attributes(t("users.procedure_footer.legals.data_retention_title", data_retention_title: politiques_conservation_de_donnees(procedure).join)) do
                     = politique
               - if procedure.deliberation.attached?
                 %li
