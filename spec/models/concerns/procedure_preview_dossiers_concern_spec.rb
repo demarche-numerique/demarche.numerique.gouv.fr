@@ -33,6 +33,7 @@ describe ProcedurePreviewDossiersConcern do
       expect(procedure.preview_dossiers(states: ['accepte'], limit: 1)).to eq(current: [recent])
       expect(procedure.preview_dossiers(states: ['accepte'], groupe_instructeur_ids: [own.groupe_instructeur_id])).to eq(current: [own])
       expect(procedure.preview_dossiers(states: ['accepte'], groupe_instructeur_ids: [])).to eq({})
+      expect(procedures.entreprise.preview_dossiers(states: ['accepte'], groupe_instructeur_ids: [own.groupe_instructeur_id])).to eq({})
     end
 
     it 'fetches the latest dossiers groupe by groupe, to stay on the groupe index' do

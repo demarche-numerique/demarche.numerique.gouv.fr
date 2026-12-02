@@ -7,7 +7,10 @@ module ProcedurePreviewDossiersConcern
   # The last given state comes first, as it fills the most tags.
   # An instructeur passes their groupes, to see only their dossiers.
   # Fetched groupe by groupe: an IN over every groupe makes PostgreSQL walk the depose_at index of all dossiers.
-  def preview_dossiers(states:, limit: 20, groupe_instructeur_ids: self.groupe_instructeur_ids)
+  def preview_dossiers(states:, limit: 20, groupe_instructeur_ids: nil)
+    groupes = { procedure_id: id }
+    groupes[:id] = groupe_instructeur_ids if groupe_instructeur_ids
+
     latest_by_state = states.map do |state|
       latest_of_groupe = Dossier.visible_by_administration
         .where(state:)
@@ -17,7 +20,7 @@ module ProcedurePreviewDossiersConcern
 
       Dossier
         .from("groupe_instructeurs CROSS JOIN LATERAL (#{latest_of_groupe.to_sql}) dossiers")
-        .where(groupe_instructeurs: { id: groupe_instructeur_ids })
+        .where(groupe_instructeurs: groupes)
         .order_by_depose_at
         .includes(:individual, :etablissement)
         .limit(limit)
