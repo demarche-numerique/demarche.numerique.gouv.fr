@@ -29,10 +29,11 @@ module Mutations
 
     def find_annotation(dossier, annotation_id)
       stable_id, _row_id = ChampData.decode_typed_id(annotation_id)
-      type_de_champ = dossier.revision.type_de_champ(stable_id)
+      champ = dossier.private_champ(stable_id)
 
-      return nil if !type_de_champ&.private? || !type_de_champ.repetition?
-      dossier.champ(type_de_champ.public_id(nil))
+      champ if champ.repetition?
+    rescue DossierChampsConcern::ChampNotInRevisionError
+      nil
     end
   end
 end

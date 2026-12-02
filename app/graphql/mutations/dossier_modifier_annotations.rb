@@ -61,20 +61,22 @@ module Mutations
 
     def update_annotations(dossier, annotations)
       errors = []
-      annotations, invalid_annotations = annotations
-        .filter_map do
-          annotation = find_annotation(dossier, _1)
-          case annotation
-          when :not_found
-            errors << "L‘annotation \"#{_1.id}\" n’existe pas"
-            nil
-          when :wrong_type
-            errors << "L‘annotation \"#{_1.id}\" n’est pas de type attendu"
-            nil
-          else
-            annotation
-          end
+      # All looked up before the first write: each write lays the champs out again.
+      found = annotations.filter_map do
+        champ = find_annotation(dossier, _1)
+        case champ
+        when :not_found
+          errors << "L‘annotation \"#{_1.id}\" n’existe pas"
+          nil
+        when :wrong_type
+          errors << "L‘annotation \"#{_1.id}\" n’est pas de type attendu"
+          nil
+        else
+          [champ, annotation_value(_1, champ)]
         end
+      end
+      annotations, invalid_annotations = found
+        .map { |champ, value| write_annotation(dossier, champ, value) }
         .partition { _1.repetition? || (_1.validate(:champ_value) && _1.save) }
       errors += invalid_annotations.flat_map { _1.errors.full_messages }
 
@@ -83,20 +85,25 @@ module Mutations
 
     def find_annotation(dossier, annotation)
       stable_id, row_id = ChampData.decode_typed_id(annotation.id)
-      type_de_champ = dossier.revision.type_de_champ(stable_id)
-      return :not_found if !type_de_champ&.private? || !type_de_champ.type_champ.in?(accepted_types)
+      champ = dossier.private_champ(TypeDeChamp.public_id(stable_id, row_id))
+      return :not_found if !champ.type_champ.in?(accepted_types)
+      return :wrong_type if annotation_value(annotation, champ).nil?
+      champ
+    rescue DossierChampsConcern::ChampNotInRevisionError
+      :not_found
+    end
 
-      value = annotation.value.public_send(type_de_champ.type_champ.to_sym)
-      return :wrong_type if value.nil?
+    def annotation_value(annotation, champ) = annotation.value.public_send(champ.type_champ.to_sym)
 
-      if type_de_champ.repetition?
+    def write_annotation(dossier, champ, value)
+      if champ.repetition?
         value.times do
-          dossier.repetition_add_row(type_de_champ, updated_by: current_administrateur.email)
+          dossier.repetition_add_row(champ.type_de_champ, updated_by: current_administrateur.email)
         end
-        return dossier.champ(type_de_champ.public_id(nil))
+        return dossier.champ(champ.public_id)
       end
 
-      champ = dossier.champ_for_update(type_de_champ, row_id:, updated_by: current_administrateur.email)
+      champ = dossier.champ_for_update(champ.type_de_champ, row_id: champ.row_id, updated_by: current_administrateur.email)
       case champ.type_champ
       when 'piece_justificative'
         champ.piece_justificative_file.attach(*value)
@@ -109,8 +116,6 @@ module Mutations
         champ.value = value.to_s
       end
       champ
-    rescue DossierChampsConcern::ChampNotInRevisionError
-      :not_found
     end
 
     def accepted_types

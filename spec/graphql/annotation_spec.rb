@@ -196,6 +196,19 @@ RSpec.describe Mutations::DossierModifierAnnotations, type: :graphql do
         expect(annotation.reload.value).to eq('12.34')
         expect(other_annotation.reload.value).not_to eq('12.34')
       end
+
+      context 'on a row the dossier does not have' do
+        let(:annotation_id) { GraphQL::Schema::UniqueWithinType.encode('Champ', "#{annotation.stable_id}|#{ULID.generate}") }
+        let(:variables) { super().deep_merge(input: { annotationId: annotation_id }) }
+
+        it 'returns error, without writing it' do
+          expect { subject }.not_to change { dossier.champ_data.count }
+          expect(data).to eq(dossierModifierAnnotationDecimalNumber: {
+            annotation: nil,
+            errors: [{ message: "L’annotation \"#{annotation_id}\" n’existe pas" }],
+          })
+        end
+      end
     end
   end
 
@@ -282,6 +295,19 @@ RSpec.describe Mutations::DossierModifierAnnotations, type: :graphql do
         })
         expect(annotation.reload.value).to eq('12.34')
         expect(other_annotation.reload.value).not_to eq('12.34')
+      end
+
+      context 'on a row the dossier does not have' do
+        let(:annotation_id) { GraphQL::Schema::UniqueWithinType.encode('Champ', "#{annotation.stable_id}|#{ULID.generate}") }
+        let(:annotations) { [{ id: annotation_id, value: }] }
+
+        it 'returns error, without writing it' do
+          expect { subject }.not_to change { dossier.champ_data.count }
+          expect(data).to eq(dossierModifierAnnotations: {
+            annotations: [],
+            errors: [{ message: "L‘annotation \"#{annotation_id}\" n’existe pas" }],
+          })
+        end
       end
     end
 
