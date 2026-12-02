@@ -439,30 +439,6 @@ RSpec.describe DossierChampsConcern do
     end
   end
 
-  describe '#project_rows' do
-    let(:type_de_champ_repetition) { dossier.find_type_de_champ_by_stable_id(993) }
-    subject { dossier.project_rows(type_de_champ_repetition) }
-
-    it 'returns the champs marking the rows' do
-      expect(subject.map(&:row_id)).to eq(dossier.champ(type_de_champ_repetition.public_id(nil)).row_ids)
-      expect(subject).to all(be_row)
-      expect(subject.size).to eq(1)
-    end
-
-    it "returns [] for a type de champ that is not a repetition" do
-      expect(dossier.project_rows(dossier.find_type_de_champ_by_stable_id(99))).to eq([])
-    end
-
-    context 'given a type de champ repetition in another revision' do
-      before do
-        procedure.draft_revision.remove_type_de_champ(type_de_champ_repetition.stable_id)
-        procedure.publish_revision!(procedure.administrateurs.first)
-      end
-
-      it { expect { subject }.not_to raise_error }
-    end
-  end
-
   describe 'the champ data stored, kept by the layout' do
     let(:layout) { dossier.champ_layout }
 

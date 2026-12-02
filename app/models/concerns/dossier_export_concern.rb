@@ -53,7 +53,7 @@ module DossierExportConcern
   end
 
   def inline_repetition_values_for_export(type_de_champ, inline_repetition, format:)
-    row_ids = project_rows(type_de_champ).map(&:row_id)
+    row_ids = ProcedureExportService::RepetitionRow.row_ids(self, type_de_champ)
 
     (1..inline_repetition.max_rows).flat_map do |index|
       row_id = row_ids[index - 1]

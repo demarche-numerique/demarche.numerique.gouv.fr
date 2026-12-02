@@ -21,6 +21,10 @@ class ChampLayout < Data.define(
 
   def self.lay_out(dossier, stored_champ_data) = Builder.new(dossier, stored_champ_data).build
 
+  # A write resets the layout: the rows are read off their markers, nothing
+  # is projected.
+  def self.live_row?(dossier, champ_data, repetition, row_id) = Builder.new(dossier, champ_data).live_row?(repetition.stable_id, row_id)
+
   # All champs in document order, the content of header sections and rows
   # inlined after them.
   def champs = public_flat_champs + private_flat_champs
@@ -66,6 +70,8 @@ class ChampLayout < Data.define(
       @rows = {}
       @row_of = {}
     end
+
+    def live_row?(stable_id, row_id) = @row_markers_by_stable_id.fetch(stable_id, []).any? { it.row_id == row_id }
 
     def build
       public_flat_champs = []
