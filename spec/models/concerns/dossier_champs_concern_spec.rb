@@ -1047,13 +1047,13 @@ RSpec.describe DossierChampsConcern do
 
       def main_row(stable_id, row_id)
         dossier.with_main_stream do
-          dossier.send(:champ_data_on_stream).find { _1.stable_id == stable_id && _1.row_id == row_id }
+          dossier.champ_layout.stored_champ_data(TypeDeChamp.public_id(stable_id, row_id))
         end
       end
 
       def draft_row(stable_id, row_id)
         dossier.with_update_stream(dossier.user) do
-          dossier.send(:champ_data_on_stream).find { _1.stable_id == stable_id && _1.row_id == row_id }
+          dossier.champ_layout.stored_champ_data(TypeDeChamp.public_id(stable_id, row_id))
         end
       end
 

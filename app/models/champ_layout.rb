@@ -1,10 +1,11 @@
 # frozen_string_literal: true
 
 # The champs of a dossier on its stream, laid out as the types de champ of its
-# revision are (Dossier#champ_layout), from the champ data stored. A champ data
-# instance is shared by every stream the dossier switches to, so a champ holds
-# no place of its own: it finds it here by public id. The rows are built here,
-# and hold their children. The champ data stored is kept as it is (exports).
+# revision are (Dossier#champ_layout), from the champ data on that stream. A
+# champ data instance is shared by every stream the dossier switches to, so a
+# champ holds no place of its own: it finds it here by public id. The rows are
+# built here, and hold their children. The champ data is kept as stored, the
+# main stream data outside the revision included (exports).
 class ChampLayout < Data.define(
   :public_champs, :private_champs,
   :public_flat_champs, :private_flat_champs,
@@ -19,7 +20,7 @@ class ChampLayout < Data.define(
     end
   end
 
-  def self.lay_out(dossier, stored_champ_data) = Builder.new(dossier, stored_champ_data).build
+  def self.lay_out(dossier) = Builder.new(dossier).build
 
   # All champs in document order, the content of header sections and rows
   # inlined after them.
@@ -51,10 +52,9 @@ class ChampLayout < Data.define(
   def fetch(by_public_id, champ) = by_public_id.fetch(champ.public_id) { raise NotLaidOutError, champ }
 
   class Builder
-    # Only the public ids of the revision are laid out: champ data outside it
-    # is kept, never projected.
-    def initialize(dossier, champ_data)
+    def initialize(dossier)
       @dossier = dossier
+      champ_data = champ_data_on_stream
       @champ_data_by_public_id = champ_data.index_by(&:public_id)
       # the live rows of each repetition, as the champs marking them, in row order
       @row_markers_by_stable_id = champ_data
@@ -91,6 +91,35 @@ class ChampLayout < Data.define(
     end
 
     private
+
+    # The champ data on the stream of the dossier, over all its main stream
+    # data: the fields of other revisions included, never laid out.
+    def champ_data_on_stream
+      main = @dossier.champ_data.filter(&:main_stream?)
+
+      if @dossier.user_buffer_stream?
+        (buffer_champ_data(:user_buffer_stream?) + main).uniq(&:public_id)
+      elsif @dossier.instructeur_buffer_stream?
+        (buffer_champ_data(:instructeur_buffer_stream?) + main).uniq(&:public_id)
+      elsif @dossier.user_history_stream?
+        @dossier.champ_data
+          # only "main" and "history"
+          .reject(&:buffer_stream?)
+          # only updates made before last submission
+          .filter { it.value_updated_at <= @dossier.en_construction_at }
+          # take last change
+          .sort_by(&:value_updated_at).reverse
+          # compact
+          .uniq(&:public_id)
+      else
+        main
+      end
+    end
+
+    # a buffer row outside the revision is left behind, not laid over main
+    def buffer_champ_data(stream)
+      @dossier.champ_data.filter { it.public_send(stream) && @dossier.stable_id_in_revision?(it.stable_id) }
+    end
 
     def walk(type_de_champs, ancestors:, row:, flat:)
       type_de_champs.map do |type_de_champ|
