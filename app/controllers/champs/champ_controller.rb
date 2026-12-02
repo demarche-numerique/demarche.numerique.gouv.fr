@@ -11,7 +11,10 @@ class Champs::ChampController < ApplicationController
     dossier = Dossier.with_revision.includes(:champ_data).find(params[:dossier_id])
     authorize dossier, :read?
 
-    type_de_champ, row_id = dossier.find_type_de_champ_by_public_id!(champ_public_id_param)
+    # The stream is chosen before the champ can be laid out: a row added by the
+    # usager since the dossier was submitted only exists on their buffer stream.
+    stable_id, row_id = champ_public_id_param.split('-', 2)
+    type_de_champ = dossier.revision.type_de_champ(stable_id) || raise(DossierChampsConcern::ChampNotInRevisionError.new(champ_public_id_param))
     dossier.with_update_stream(current_user) if type_de_champ.public?
     @dossier = dossier
 

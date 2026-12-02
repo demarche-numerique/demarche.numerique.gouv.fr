@@ -92,7 +92,7 @@ RSpec.describe Cron::RetryDegradedExternalDataJob, type: :job do
 
       let!(:buffer_champ) do
         dossier.with_update_stream(dossier.user) do
-          dossier.champ_for_update(dossier.find_type_de_champ_by_stable_id(42), updated_by: 'usager')
+          dossier.champ_for_update(dossier.revision.type_de_champ(42), updated_by: 'usager')
         end
       end
 

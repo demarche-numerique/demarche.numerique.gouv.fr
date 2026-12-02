@@ -58,7 +58,7 @@ RSpec.describe ChangedColumn do
     end
 
     context 'when a repetition row is added' do
-      let(:type_de_champ) { dossier.find_type_de_champ_by_stable_id(993) }
+      let(:type_de_champ) { dossier.revision.type_de_champ(993) }
       let(:row_id) { dossier.with_instructeur_buffer_stream { dossier.repetition_add_row(type_de_champ, updated_by: instructeur.email) } }
 
       before do
@@ -89,7 +89,7 @@ RSpec.describe ChangedColumn do
       let(:public_type_de_champs) do
         [{ type: :repetition, libelle: "Répétition", stable_id: 993, children: [{ type: :text, libelle: 'Nom', stable_id: 994 }, { type: :checkbox, libelle: 'Case', stable_id: 995 }] }]
       end
-      let(:type_de_champ) { dossier.find_type_de_champ_by_stable_id(993) }
+      let(:type_de_champ) { dossier.revision.type_de_champ(993) }
       let(:row_id) { dossier.champ(type_de_champ.public_id(nil)).row_ids.first }
 
       before do

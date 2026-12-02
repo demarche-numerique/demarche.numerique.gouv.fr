@@ -294,8 +294,8 @@ RSpec.describe ReferentielService, type: :service do
       ])
     end
     let(:dossier) { create(:dossier, procedure:) }
-    let(:repetition) { dossier.find_type_de_champ_by_stable_id(100) }
-    let(:type_de_champ) { dossier.find_type_de_champ_by_stable_id(102) }
+    let(:repetition) { dossier.revision.type_de_champ(100) }
+    let(:type_de_champ) { dossier.revision.type_de_champ(102) }
     let(:row_ids) do
       Array.new(2) { dossier.repetition_add_row(repetition, updated_by: 'test') }
     end

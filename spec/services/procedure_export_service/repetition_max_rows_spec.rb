@@ -13,7 +13,7 @@ describe ProcedureExportService::RepetitionMaxRows do
   let(:dossiers) { Dossier.where(id: [dossier_a, dossier_b]) }
 
   def add_rows(dossier, stable_id, count)
-    type_de_champ = dossier.find_type_de_champ_by_stable_id(stable_id)
+    type_de_champ = dossier.revision.type_de_champ(stable_id)
     Array.new(count) { dossier.repetition_add_row(type_de_champ, updated_by: 'test') }
   end
 
@@ -43,7 +43,7 @@ describe ProcedureExportService::RepetitionMaxRows do
 
   it 'ignores discarded rows' do
     row_ids = add_rows(dossier_a, 10, 2)
-    type_de_champ = dossier_a.find_type_de_champ_by_stable_id(10)
+    type_de_champ = dossier_a.revision.type_de_champ(10)
     dossier_a.repetition_remove_row(type_de_champ, row_ids.first, updated_by: 'test')
 
     expect(max_rows[10]).to eq(2)
@@ -70,13 +70,13 @@ describe ProcedureExportService::RepetitionMaxRows do
 
   it 'counts the rows the export reads' do
     add_rows(dossier_a, 10, 2)
-    type_de_champ = dossier_b.find_type_de_champ_by_stable_id(10)
+    type_de_champ = dossier_b.revision.type_de_champ(10)
     dossier_b.repetition_remove_row(type_de_champ, add_rows(dossier_b, 10, 1).first, updated_by: 'test')
     dossier_a.with_instructeur_buffer_stream { add_rows(dossier_a, 10, 2) }
 
     projected = dossiers.map do |dossier|
       dossier = Dossier.find(dossier.id)
-      ProcedureExportService::RepetitionRow.for(dossier, dossier.find_type_de_champ_by_stable_id(10)).size
+      ProcedureExportService::RepetitionRow.for(dossier, dossier.revision.type_de_champ(10)).size
     end
 
     expect(max_rows[10]).to eq(projected.max)

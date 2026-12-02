@@ -83,8 +83,8 @@ module Mutations
 
     def find_annotation(dossier, annotation)
       stable_id, row_id = ChampData.decode_typed_id(annotation.id)
-      type_de_champ = dossier.find_type_de_champ_by_stable_id(stable_id, :private)
-      return :not_found if type_de_champ.nil? || !type_de_champ.type_champ.in?(accepted_types)
+      type_de_champ = dossier.revision.type_de_champ(stable_id)
+      return :not_found if !type_de_champ&.private? || !type_de_champ.type_champ.in?(accepted_types)
 
       value = annotation.value.public_send(type_de_champ.type_champ.to_sym)
       return :wrong_type if value.nil?

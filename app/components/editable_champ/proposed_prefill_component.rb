@@ -61,5 +61,5 @@ class EditableChamp::ProposedPrefillComponent < ApplicationComponent
 
   def repetition(column) = type_de_champ(column).enclosing_repetition
 
-  def type_de_champ(column) = @champ.dossier.find_type_de_champ_by_stable_id(column.stable_id, :public)
+  def type_de_champ(column) = @champ.dossier.revision.type_de_champ(column.stable_id)
 end

@@ -12,7 +12,7 @@ RSpec.describe Traitement do
   let(:dossier) { create(:dossier, :en_construction, :with_populated_champs, procedure:) }
 
   def repetition_row_id
-    type_de_champ = dossier.find_type_de_champ_by_stable_id(993)
+    type_de_champ = dossier.revision.type_de_champ(993)
     dossier.champ(type_de_champ.public_id(nil)).row_ids.first
   end
 
@@ -82,7 +82,7 @@ RSpec.describe Traitement do
 
     context "when the usager correction removes a repetition row" do
       subject(:traitement) do
-        type_de_champ = dossier.find_type_de_champ_by_stable_id(993)
+        type_de_champ = dossier.revision.type_de_champ(993)
         row_id = repetition_row_id
         submit_usager_correction do
           dossier.repetition_remove_row(type_de_champ, row_id, updated_by: dossier.user.email)
@@ -217,7 +217,7 @@ RSpec.describe Traitement do
       # Unlike the usager submit, the instructeur submit does not purge the
       # discarded row champ: it stays on main with the checkpoint.
       it "reports a row edited then removed as removed" do
-        type_de_champ = dossier.find_type_de_champ_by_stable_id(993)
+        type_de_champ = dossier.revision.type_de_champ(993)
         row_id = repetition_row_id
         traitement = submit_instructeur_correction(instructeur) do
           dossier.public_champ_for_update("994-#{row_id}", updated_by: instructeur.email)
