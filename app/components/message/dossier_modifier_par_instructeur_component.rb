@@ -25,7 +25,7 @@ class Message::DossierModifierParInstructeurComponent < ApplicationComponent
   end
 
   def service_name
-    @dossier.service_or_contact_information.nom
+    @dossier.service_or_contact_information&.nom
   end
 
   def self.render(dossier:, changed_columns:, motivation: nil)
