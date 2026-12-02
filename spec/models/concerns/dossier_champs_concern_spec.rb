@@ -1082,6 +1082,35 @@ RSpec.describe DossierChampsConcern do
         expect(dossier.history.map(&:public_id)).to match_array(["993-#{row_id}", "994-#{row_id}"])
       }
     end
+
+    describe "#reset_user_buffer_stream!" do
+      before do
+        dossier.with_update_stream(dossier.user) { assign_champs_attributes({ "99" => { value: "Hello" } }) }
+        dossier.save!
+      end
+
+      it "drops the loaded buffer champ data from the association with their rows" do
+        buffer = dossier.champ_data.filter(&:user_buffer_stream?)
+        expect(buffer).to be_present
+
+        dossier.reset_user_buffer_stream!
+
+        expect(dossier.champ_data).not_to include(*buffer)
+        expect(ChampData.where(id: buffer.map(&:id))).to be_empty
+        expect(dossier.user_buffer_changes?).to be(false)
+      end
+
+      it "destroys the buffer rows written since the champ data were loaded" do
+        dossier.champ_data.load
+        Dossier.find(dossier.id).then do |other|
+          other.with_update_stream(other.user) { other.public_champ_for_update("991", updated_by: other.user.email).update!(value: "World") }
+        end
+
+        dossier.reset_user_buffer_stream!
+
+        expect(dossier.champ_data.where(stream: Dossier::USER_BUFFER_STREAM)).to be_empty
+      end
+    end
   end
 
   context 'en_construction(instructeur)' do
