@@ -116,6 +116,32 @@ describe Champs::PieceJustificativeController, type: :controller do
     end
   end
 
+  describe '#update in a row' do
+    let(:procedure) { create(:procedure, :published, public_type_de_champs: [{ type: :repetition, children: [{ type: :piece_justificative, stable_id: 903 }] }]) }
+    let(:dossier) { create(:dossier, :en_construction, user:, procedure:) }
+    let(:repetition_type_de_champ) { procedure.active_revision.public_root_type_de_champs.first }
+    let(:file) { fixture_file_upload('spec/fixtures/files/piece_justificative_0.pdf', 'application/pdf') }
+
+    before { sign_in user }
+
+    it 'writes the champ of a row added since submission, on the user buffer stream' do
+      row_id = dossier.with_update_stream(user) { dossier.repetition_add_row(repetition_type_de_champ, updated_by: user.email) }
+
+      put :update, params: { dossier_id: dossier.id, public_id: TypeDeChamp.public_id(903, row_id), blob_signed_id: file }, format: :turbo_stream
+
+      expect(response).to have_http_status(:ok)
+      expect(dossier.champ_data.reload.find { it.public_id == TypeDeChamp.public_id(903, row_id) }).to have_attributes(stream: Dossier::USER_BUFFER_STREAM)
+    end
+
+    it 'drops the input of a row the dossier does not have, without writing it' do
+      public_id = TypeDeChamp.public_id(903, ULID.generate)
+
+      expect { put :update, params: { dossier_id: dossier.id, public_id:, blob_signed_id: file }, format: :turbo_stream }
+        .not_to change { dossier.champ_data.count }
+      expect(response.body).to include(%(turbo-stream action="remove"))
+    end
+  end
+
   describe '#update in a repetition with min items edited in the user buffer stream' do
     include Logic
     render_views

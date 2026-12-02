@@ -20,6 +20,9 @@ class Champs::RepetitionController < Champs::ChampController
 
   private
 
+  # row_id names the row to remove, not a champ of it
+  def champ_public_id = params.require(:public_id)
+
   def policy_class
     Champs::RepetitionChampPolicy
   end
