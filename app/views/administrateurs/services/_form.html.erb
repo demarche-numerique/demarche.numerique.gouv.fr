@@ -72,29 +72,7 @@
     required: false
   ) %>
 
-  <div class="fr-input-group">
-    <%= f.label :contact_link, class: "fr-label" do %>
-      <%= t(".contact_required") %>
-      <%= render EditableChamp::AsteriskMandatoryComponent.new %>
-    <% end %>
-
-    <div class="border-left-dark fr-mt-1w">
-      <%= render Dsfr::InputComponent.new(
-        form: f,
-        attribute: :contact_link,
-        input_type: :text_field,
-        required: false
-      ) %>
-
-      <%= render Dsfr::InputComponent.new(
-        form: f,
-        attribute: :email,
-        input_type: :email_field,
-        required: false,
-        opts: { class: "fr-mb-3w" }
-      ) %>
-    </div>
-  </div>
+  <%= render "shared/contact_means_fields", f: %>
 
   <%= render Dsfr::InputComponent.new(
     form: f,

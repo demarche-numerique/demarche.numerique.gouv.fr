@@ -119,7 +119,7 @@ module Administrateurs
     private
 
     def service_params
-      params.require(:service).permit(:nom, :organisme, :type_organisme, :email, :telephone, :horaires, :adresse, :siret, :faq_link, :contact_link, :other_contact_info)
+      params.require(:service).permit(:nom, :organisme, :type_organisme, :email, :telephone, :horaires, :adresse, :siret, :faq_link, :contact_link, :contact_by_link, :contact_by_email, :other_contact_info)
     end
 
     def service

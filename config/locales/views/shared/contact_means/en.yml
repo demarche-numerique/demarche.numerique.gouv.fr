@@ -1,0 +1,9 @@
+---
+en:
+  shared:
+    contact_means_fields:
+      legend: How can applicants contact you?
+      hint: Select at least one option.
+      contact_by_link: Through an online contact page or form
+      contact_by_email: By email
+      none_chosen: Select at least one contact option

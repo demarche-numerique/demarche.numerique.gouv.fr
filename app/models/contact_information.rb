@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class ContactInformation < ApplicationRecord
+  include ContactMeansConcern
+
   belongs_to :groupe_instructeur
 
   validates :nom, presence: { message: 'doit être renseigné' }, allow_nil: false

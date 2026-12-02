@@ -1,0 +1,53 @@
+<%# Each checked contact mean reveals its field, following the DSFR checkbox group with a group-level error. %>
+<%# with no mean chosen, the model errors sit on hidden fields: the group carries a single message %>
+<% none_chosen = !f.object.contact_by_link && !f.object.contact_by_email %>
+<% error_messages = none_chosen && (f.object.errors.include?(:email) || f.object.errors.include?(:contact_link)) ? [t(".none_chosen")] : [] %>
+<% legend_id = "#{f.object_name}_contact_means_legend" %>
+<% messages_id = "#{f.object_name}_contact_means_messages" %>
+
+<fieldset
+  class="<%= class_names('fr-fieldset', 'fr-fieldset--error': error_messages.any?) %>"
+  id="<%= f.object_name %>_contact_means"
+  aria-labelledby="<%= legend_id %> <%= messages_id %>"
+>
+  <legend
+    class="fr-fieldset__legend fr-fieldset__legend--regular"
+    id="<%= legend_id %>"
+  >
+    <%= t(".legend") %>
+    <%= render EditableChamp::AsteriskMandatoryComponent.new %>
+    <span class="fr-hint-text"><%= t(".hint") %></span>
+  </legend>
+
+  <% [
+    [:contact_by_link, :contact_link, :text_field],
+    [:contact_by_email, :email, :email_field]
+  ].each do |checkbox, attribute, input_type| %>
+    <% checked = f.object.public_send(checkbox) %>
+    <% panel_id = "#{f.object_name}_#{attribute}_panel" %>
+
+    <div class="fr-fieldset__element" data-controller="hide-target">
+      <div class="fr-checkbox-group">
+        <%= f.check_box checkbox,
+          checked:,
+          aria: { controls: panel_id },
+          data: { "hide-target-target": "source" } %>
+
+        <%= f.label checkbox, t(".#{checkbox}"), class: "fr-label" %>
+      </div>
+
+      <%# not required: a hidden field would block the browser validation, the model checks it %>
+      <%= tag.div class: class_names("fr-pl-4w fr-mt-2w", "fr-hidden": !checked),
+        id: panel_id,
+        data: { "hide-target-target": "toHide" } do %>
+        <%= render Dsfr::InputComponent.new(form: f, attribute:, input_type:, required: false) %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div class="fr-messages-group" id="<%= messages_id %>" aria-live="assertive">
+    <% error_messages.each do |message| %>
+      <p class="fr-message fr-message--error"><%= message %></p>
+    <% end %>
+  </div>
+</fieldset>

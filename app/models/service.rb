@@ -2,6 +2,7 @@
 
 class Service < ApplicationRecord
   include PrefillableFromServicePublicConcern
+  include ContactMeansConcern
 
   has_many :procedures
   belongs_to :administrateur, optional: false

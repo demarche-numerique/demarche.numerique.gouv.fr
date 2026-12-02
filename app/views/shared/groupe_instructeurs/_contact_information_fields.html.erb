@@ -27,22 +27,7 @@
   <% end %>
 <% end %>
 
-<fieldset class="fr-fieldset" aria-labelledby="contact-required-legend">
-  <legend
-    class="fr-fieldset__legend fr-fieldset__legend--regular"
-    id="contact-required-legend"
-  >
-    <%= t(".contact_required") %>
-    <%= render EditableChamp::AsteriskMandatoryComponent.new %>
-  </legend>
-
-  <div class="fr-fieldset__element">
-    <div class="border-left-dark">
-      <%= render Dsfr::InputComponent.new(form: f, attribute: :contact_link, input_type: :text_field, required: false) %>
-      <%= render Dsfr::InputComponent.new(form: f, attribute: :email, input_type: :email_field, required: false) %>
-    </div>
-  </div>
-</fieldset>
+<%= render "shared/contact_means_fields", f: %>
 
 <%= render Dsfr::InputComponent.new(form: f, attribute: :telephone, input_type: :telephone_field) %>
 <%= render Dsfr::InputComponent.new(form: f, attribute: :horaires, input_type: :text_area) %>

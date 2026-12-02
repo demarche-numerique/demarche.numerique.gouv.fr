@@ -18,7 +18,8 @@ describe Administrateurs::ContactInformationsController, type: :controller do
       expect(assigns(:contact_information)).to be_a_new(ContactInformation)
       expect(response.body).to have_css('h1', text: 'Informations de contact')
       expect(response.body).to have_field('contact_information[nom]')
-      expect(response.body).to have_field('contact_information[contact_link]')
+      expect(response.body).to have_unchecked_field('Par une page ou un formulaire de contact en ligne')
+      expect(response.body).to have_css('.fr-hidden #contact_information_contact_link')
       expect(response.body).not_to have_button('Supprimer')
     end
   end

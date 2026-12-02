@@ -1,0 +1,9 @@
+---
+fr:
+  shared:
+    contact_means_fields:
+      legend: Comment les usagers peuvent-ils vous contacter ?
+      hint: Cochez au moins une option.
+      contact_by_link: Par une page ou un formulaire de contact en ligne
+      contact_by_email: Par adresse électronique
+      none_chosen: Cochez au moins un moyen de contact

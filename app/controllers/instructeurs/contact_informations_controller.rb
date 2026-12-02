@@ -50,7 +50,7 @@ module Instructeurs
     end
 
     def contact_information_params
-      params.require(:contact_information).permit(:nom, :email, :contact_link, :telephone, :horaires, :adresse)
+      params.require(:contact_information).permit(:nom, :email, :contact_link, :contact_by_link, :contact_by_email, :telephone, :horaires, :adresse)
     end
   end
 end
