@@ -231,23 +231,25 @@ class Champs::ReferentielChamp < ChampData
     end
   end
 
+  # Le type est relevé sur un exemple : une réponse qui a changé de forme depuis
+  # (tableau, objet) n'est pas affichée, plutôt que de bloquer l'enregistrement.
   def cast_display_value(type, value)
     case [type&.to_sym, value]
-    in [:integer_number, v] if v.present?
+    in [:integer_number, String | Numeric => v] if v.present?
       v.to_i
-    in [:decimal_number, v] if v.present?
+    in [:decimal_number, String | Numeric => v] if v.present?
       v.to_f
-    in [:datetime, v] if DateDetectionUtils.likely_string_timestamp?(v)
+    in [:datetime, String | Numeric => v] if DateDetectionUtils.likely_string_timestamp?(v)
       timestamp = DateDetectionUtils.convert_unix_timestamp(v)
       return nil if timestamp.nil?
       Time.zone.at(timestamp).iso8601
-    in [:datetime, v]
+    in [:datetime, String => v]
       DateDetectionUtils.convert_to_iso8601_datetime(v)
-    in [:date, v] if DateDetectionUtils.likely_string_timestamp?(v)
+    in [:date, String | Numeric => v] if DateDetectionUtils.likely_string_timestamp?(v)
       timestamp = DateDetectionUtils.convert_unix_timestamp(v)
       return nil if timestamp.nil?
       Time.zone.at(timestamp).to_date.iso8601
-    in [:date, v]
+    in [:date, String => v]
       DateDetectionUtils.convert_to_iso8601_date(v)
     in [:boolean, v]
       ActiveModel::Type::Boolean.new.cast(v)
