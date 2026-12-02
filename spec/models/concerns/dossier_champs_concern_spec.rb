@@ -463,6 +463,28 @@ RSpec.describe DossierChampsConcern do
     end
   end
 
+  describe 'the champ data stored, kept by the layout' do
+    let(:layout) { dossier.champ_layout }
+
+    it 'holds the champ data of the revision, and the main stream data outside it, not laid out' do
+      outside = dossier.champ_data.create!(type: 'Champs::TextChamp', stable_id: 12345, stream: Dossier::MAIN_STREAM, value: 'outside')
+      dossier.reload
+
+      expect(layout.stored_champ_data('12345')).to eq(outside)
+      expect(layout.champ('12345')).to be_nil
+      expect(layout.stored_champ_data('99')).to equal(layout.champ('99'))
+    end
+
+    it 'holds a champ data of another type as stored, the champ projected being of its type de champ' do
+      dossier.champ_data.where(stable_id: 992).destroy_all
+      dossier.champ_data.create!(type: 'Champs::TextChamp', stable_id: 992, stream: Dossier::MAIN_STREAM, value: 'hello')
+      dossier.reload
+
+      expect(layout.stored_champ_data('992')).to have_attributes(class: Champs::TextChamp, value: 'hello')
+      expect(layout.champ('992')).to be_a(Champs::YesNoChamp)
+    end
+  end
+
   describe '#repetition_add_row' do
     let(:type_de_champ_repetition) { dossier.find_type_de_champ_by_stable_id(993) }
     let(:row_ids) { dossier.champ(type_de_champ_repetition.public_id(nil)).row_ids }

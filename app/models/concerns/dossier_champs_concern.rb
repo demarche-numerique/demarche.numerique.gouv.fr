@@ -33,7 +33,7 @@ module DossierChampsConcern
   # The champs laid out as the types de champ of the revision are, until the
   # champs change (reset_champs_cache): the same champ whoever asks.
   def champ_layout
-    @champ_layout ||= ChampLayout.lay_out(self, champ_data_on_stream)
+    @champ_layout ||= ChampLayout.lay_out(self, champ_data_on_stream + champ_data_outside_revision)
   end
 
   # public_champs and private_champs hold the top of the form, the rest being
@@ -299,14 +299,6 @@ module DossierChampsConcern
     history_stream
   end
 
-  def champ_data_by_public_id
-    @champ_data_by_public_id ||= champ_data_on_stream.index_by(&:public_id)
-  end
-
-  def discarded_champ_data_by_public_id
-    @discarded_champ_data_by_public_id ||= discarded_champ_data_on_main_stream.index_by(&:public_id)
-  end
-
   def champ_data_on_stream
     @champ_data_on_stream ||= if user_buffer_stream?
       (champ_data_on_user_buffer_stream + champ_data_on_main_stream).uniq(&:public_id)
@@ -335,7 +327,8 @@ module DossierChampsConcern
     champ_data.filter { stable_id_in_revision?(_1.stable_id) }
   end
 
-  def discarded_champ_data_on_main_stream
+  # main stream only: what exports read for the fields of other revisions
+  def champ_data_outside_revision
     champ_data.filter(&:main_stream?).reject { stable_id_in_revision?(_1.stable_id) }
   end
 
@@ -349,25 +342,6 @@ module DossierChampsConcern
 
   def champ_data_on_instructeur_buffer_stream
     champ_data_in_revision.filter(&:instructeur_buffer_stream?)
-  end
-
-  def filled_champ(type_de_champ, row_id: nil, with_discarded: false)
-    champ_public_id = type_de_champ.public_id(row_id)
-    data = champ_data_by_public_id[champ_public_id]
-
-    if data.nil? && with_discarded
-      data = discarded_champ_data_by_public_id[champ_public_id]
-    end
-
-    return nil if type_de_champ.champ_blank?(data)
-
-    if discarded_champ_data_by_public_id.key?(champ_public_id)
-      data
-    elsif !data.visible?
-      nil
-    else
-      data
-    end
   end
 
   def champ_upsert_by!(type_de_champ, row_id)
@@ -457,9 +431,7 @@ module DossierChampsConcern
   end
 
   def reset_champs_cache
-    @champ_data_by_public_id = nil
     @champ_layout = nil
-    @discarded_champ_data_by_public_id = nil
     @projected_rows = nil
     @revision_stable_ids = nil
     @champ_data_on_stream = nil

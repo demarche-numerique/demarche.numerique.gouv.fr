@@ -20,7 +20,7 @@ module DossierExportConcern
       inline_repetition = inline_repetitions[type_de_champ.stable_id]
       next inline_repetition_values_for_export(type_de_champ, inline_repetition, format:) if inline_repetition
 
-      champ = filled_champ(type_de_champ, row_id:, with_discarded: true)
+      champ = champ_for_export(type_de_champ, row_id:)
       if export_template.present?
         export_template
           .columns_for_stable_id(type_de_champ.stable_id)
@@ -40,13 +40,25 @@ module DossierExportConcern
 
   private
 
+  # The champ data of a type de champ of any revision, nil when blank or
+  # hidden. Data the layout does not lay out is outside the revision, with no
+  # condition left to hide it.
+  def champ_for_export(type_de_champ, row_id: nil)
+    public_id = type_de_champ.public_id(row_id)
+    data = champ_layout.stored_champ_data(public_id)
+    return nil if type_de_champ.champ_blank?(data)
+
+    champ = champ_layout.champ(public_id)
+    data if champ.nil? || champ.visible?
+  end
+
   def inline_repetition_values_for_export(type_de_champ, inline_repetition, format:)
     row_ids = project_rows(type_de_champ).map(&:row_id)
 
     (1..inline_repetition.max_rows).flat_map do |index|
       row_id = row_ids[index - 1]
       inline_repetition.columns_by_child.flat_map do |child, exported_columns|
-        champ = row_id ? filled_champ(child, row_id:, with_discarded: true) : nil
+        champ = row_id ? champ_for_export(child, row_id:) : nil
         exported_columns.map do |exported_column|
           libelle, value, type = exported_column.libelle_with_value(champ, format:)
           ["#{libelle} [#{index}]", value, type]
