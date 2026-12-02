@@ -22,6 +22,39 @@ RSpec.describe Dsfr::InputComponent, type: :component do
     end
   end
 
+  context "when the attribute of an object that is not a champ has an error" do
+    let(:user) { User.new(email: "pas-un-email@exemple").tap { it.errors.add(:email, :invalid) } }
+    let(:html) do
+      cmp = nil
+      ActionView::Base.empty.form_with(model: user, url: "/fake") do |form|
+        cmp = described_class.new(form:, attribute: :email, input_type: :email_field)
+      end
+      Nokogiri::HTML.fragment(render_inline(cmp).to_html)
+    end
+    let(:input) { html.at_css("input#user_email") }
+
+    it "links the input to the error message and flags it as invalid" do
+      expect(input["aria-describedby"]).to eq(html.at_css(".fr-error-text")["id"])
+      expect(input["aria-invalid"]).to eq("true")
+    end
+
+    it "keeps aria-invalid out of the React props, whose schema rejects unknown keys" do
+      cmp = nil
+      ActionView::Base.empty.form_with(model: user, url: "/fake") do |form|
+        cmp = described_class.new(form:, attribute: :email, input_type: :email_field)
+      end
+      expect(cmp.send(:react_input_opts)).not_to have_key(:'aria-invalid')
+    end
+  end
+
+  context "when the attribute has no error" do
+    let(:html) { Nokogiri::HTML.fragment(render_with_form(attribute: :libelle)) }
+
+    it "does not flag the input as invalid" do
+      expect(html.at_css("input")["aria-invalid"]).to be_nil
+    end
+  end
+
   context "with a password_field whose attribute has no dedicated aria_label translation" do
     let(:html) { render_with_form(attribute: :libelle, input_type: :password_field, required: false) }
 
