@@ -79,6 +79,21 @@ RSpec.describe LLM::StructureImprover do
       end
     end
 
+    context 'sections placed after the same champ' do
+      let(:calls) do
+        [
+          { name: rule, arguments: { 'add' => { 'generated_stable_id' => -1, 'after_stable_id' => 1, 'libelle' => 'Identité', 'header_section_level' => 1 } } },
+          { name: rule, arguments: { 'add' => { 'generated_stable_id' => -2, 'after_stable_id' => 1, 'libelle' => 'Vous', 'header_section_level' => 1 } } },
+          { name: rule, arguments: { 'add' => { 'generated_stable_id' => -3, 'after_stable_id' => nil, 'libelle' => 'Début', 'header_section_level' => 1 } } },
+          { name: rule, arguments: { 'add' => { 'generated_stable_id' => -4, 'after_stable_id' => nil, 'libelle' => 'Préambule', 'header_section_level' => 1 } } },
+        ]
+      end
+
+      it 'keeps the first section for each position' do
+        expect(tool_calls.map { it[:payload]['generated_stable_id'] }).to eq([-1, -3])
+      end
+    end
+
     context 'token usage' do
       let(:arguments) { {} } # dummy, not used
 

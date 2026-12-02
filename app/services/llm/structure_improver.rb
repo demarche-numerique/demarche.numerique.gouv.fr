@@ -262,6 +262,11 @@ module LLM
       TXT
     end
 
+    # Two sections cannot be placed after the same champ: keep the first one
+    def aggregate_calls(tool_calls, suggestion)
+      super.uniq { it[:payload]['after_stable_id'] }
+    end
+
     def build_item(args, tdc_index: {})
       return nil unless args['add']
 

@@ -27,7 +27,10 @@ class LLM::SuggestionOrderingService
 
     validate_no_cycles!(suggestions)
 
-    suggestions_by_after_id = suggestions.index_by { |s| s.payload['after_stable_id'] }
+    # Suggestions stored before StructureImprover dropped duplicates can share an after_stable_id: show the first one
+    suggestions_by_after_id = suggestions
+      .uniq { |s| s.payload['after_stable_id'] }
+      .index_by { |s| s.payload['after_stable_id'] }
 
     # Commencer par les suggestions en première position (after_stable_id: nil)
     result = suggestions_by_after_id[nil] ? [suggestions_by_after_id[nil]] : []
@@ -44,12 +47,7 @@ class LLM::SuggestionOrderingService
 
     after_ids = suggestions.map { |s| s.payload['after_stable_id'] }.compact
 
-    # CAS 1 : Duplication - deux suggestions ne peuvent pas avoir le même after_stable_id
-    if after_ids.uniq.length != after_ids.length
-      raise "Cycle détecté : duplication d'after_stable_id"
-    end
-
-    # CAS 2 : Cycle fermé - tous les éléments se référencent mutuellement sans point d'entrée
+    # Cycle fermé - tous les éléments se référencent mutuellement sans point d'entrée
     has_start = suggestions.any? { |s| s.payload['after_stable_id'].nil? }
     suggestion_ids = suggestions.map { |s| stable_id_of(s) }
 
