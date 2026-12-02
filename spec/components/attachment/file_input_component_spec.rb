@@ -200,6 +200,30 @@ RSpec.describe Attachment::FileInputComponent, type: :component do
       expect(subject).to have_selector("input[data-direct-upload-url*='procedure_id=#{procedure.id}']")
     end
 
+    it 'does not flag a supporting document as transient' do
+      expect(subject).not_to have_selector("input[data-direct-upload-url*='transient']")
+    end
+
+    context 'with a champ of every type' do
+      before_all { seed "cases/champs" }
+
+      context 'when the champ is an identity document' do
+        let(:champ) { dossiers.tous_champs.champ_data.find { it.piece_justificative? && it.titre_identite? } }
+
+        it 'flags the upload as transient, its bytes being replaced by the watermarked ones' do
+          expect(subject).to have_selector("input[data-direct-upload-url*='transient=true']")
+        end
+      end
+
+      context 'when the champ takes a file without being a supporting document' do
+        let(:champ) { dossiers.tous_champs.champ_data.find(&:quotient_familial?) }
+
+        it 'does not flag the upload as transient' do
+          expect(subject).not_to have_selector("input[data-direct-upload-url*='transient']")
+        end
+      end
+    end
+
     context 'when direct upload is disabled' do
       let(:context_kwargs) { { direct_upload: false } }
 

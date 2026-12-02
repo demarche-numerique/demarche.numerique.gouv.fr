@@ -83,8 +83,10 @@ class Attachment::FileInputComponent < ApplicationComponent
   end
 
   def direct_upload_url
-    helpers.rails_direct_uploads_url(procedure_id: champ&.procedure&.id)
+    helpers.rails_direct_uploads_url(procedure_id: champ&.procedure&.id, transient: identity_document?.presence)
   end
+
+  def identity_document? = champ&.piece_justificative? && champ.titre_identite?
 
   def field_name_or_default
     field_name = form_object_name || ActiveModel::Naming.param_key(attached_file.record)
