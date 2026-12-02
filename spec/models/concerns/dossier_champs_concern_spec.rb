@@ -607,7 +607,7 @@ RSpec.describe DossierChampsConcern do
 
       context "in repetition" do
         let(:type_de_champ_public) { dossier.find_type_de_champ_by_stable_id(994) }
-        let(:row_id) { ULID.generate }
+        let(:row_id) { dossier.project_champ(type_de_champ_repetition).row_ids.first }
 
         it {
           expect(subject.persisted?).to be_truthy
@@ -625,7 +625,7 @@ RSpec.describe DossierChampsConcern do
 
         context "in repetition" do
           let(:type_de_champ_public) { dossier.find_type_de_champ_by_stable_id(994) }
-          let(:row_id) { ULID.generate }
+          let(:row_id) { dossier.project_champ(type_de_champ_repetition).row_ids.first }
 
           it {
             expect(subject.persisted?).to be_truthy
@@ -746,7 +746,7 @@ RSpec.describe DossierChampsConcern do
 
   describe "#public_champ_for_update" do
     let(:type_de_champ_repetition) { dossier.find_type_de_champ_by_stable_id(993) }
-    let(:row_id) { ULID.generate }
+    let(:row_id) { dossier.project_champ(type_de_champ_repetition).row_ids.first }
 
     let(:attributes) do
       {
@@ -1613,7 +1613,7 @@ RSpec.describe DossierChampsConcern do
       let(:type_de_champ) { dossier.find_type_de_champ_by_stable_id(993) }
       let(:row_id) { dossier.project_champ(type_de_champ).row_ids.first }
 
-      before do
+      def remove_row
         dossier.with_instructeur_buffer_stream do
           dossier.repetition_remove_row(type_de_champ, row_id, updated_by: 'instructeur@exemple.fr')
         end
@@ -1621,6 +1621,7 @@ RSpec.describe DossierChampsConcern do
       end
 
       it "reports the removed row champs with their previous value" do
+        remove_row
         column = dossier.instructeur_changed_columns.find { _1.stable_id == 994 }
 
         expect(column).not_to be_nil
@@ -1628,21 +1629,24 @@ RSpec.describe DossierChampsConcern do
         expect(column.previous_value).to be_present
       end
 
-      context "after editing a champ of the row" do
-        before do
-          dossier.with_instructeur_buffer_stream do
-            dossier.public_champ_for_update("994-#{row_id}", updated_by: 'instructeur@exemple.fr')
-              .assign_attributes(value: "Modifié puis supprimé")
-          end
-          dossier.save!
+      it "still reports the row champs as removed after editing a champ of the row" do
+        dossier.with_instructeur_buffer_stream do
+          dossier.public_champ_for_update("994-#{row_id}", updated_by: 'instructeur@exemple.fr')
+            .assign_attributes(value: "Modifié puis supprimé")
         end
+        dossier.save!
+        remove_row
+        column = dossier.instructeur_changed_columns.find { _1.stable_id == 994 }
 
-        it "still reports the row champs as removed" do
-          column = dossier.instructeur_changed_columns.find { _1.stable_id == 994 }
+        expect(column.value).to be_nil
+        expect(column.previous_value).not_to eq("Modifié puis supprimé")
+      end
 
-          expect(column.value).to be_nil
-          expect(column.previous_value).not_to eq("Modifié puis supprimé")
-        end
+      it "refuses to edit a champ of the removed row" do
+        remove_row
+
+        expect { dossier.with_instructeur_buffer_stream { dossier.public_champ_for_update("994-#{row_id}", updated_by: 'instructeur@exemple.fr') } }
+          .to raise_error(DossierChampsConcern::ChampNotInRevisionError)
       end
     end
   end

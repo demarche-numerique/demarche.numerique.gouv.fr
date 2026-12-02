@@ -457,7 +457,17 @@ module DossierChampsConcern
       end
     else
       check_valid_row_id_on_read?(type_de_champ, row_id)
+      # a row removed since the page was rendered (an upload finishing after it)
+      raise ChampNotInRevisionError.new(type_de_champ.public_id(row_id)) if !live_row?(type_de_champ, row_id)
     end
+  end
+
+  # a champ outside any repetition always is
+  def live_row?(type_de_champ, row_id)
+    repetition = type_de_champ.enclosing_repetition
+    return true if repetition.nil?
+
+    project_rows(repetition).any? { it.row_id == row_id }
   end
 
   def check_valid_row_id_on_read?(type_de_champ, row_id)

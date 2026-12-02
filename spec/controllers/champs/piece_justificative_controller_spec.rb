@@ -96,6 +96,26 @@ describe Champs::PieceJustificativeController, type: :controller do
     end
   end
 
+  describe '#update in a row removed while the file was uploading' do
+    let(:procedure) { create(:procedure, :published, public_type_de_champs: [{ type: :repetition, children: [{ type: :piece_justificative }] }]) }
+    let(:repetition) { dossier.public_root_champs.first }
+    let(:row_id) { repetition.row_ids.first }
+    let(:public_id) { TypeDeChamp.public_id(repetition.type_de_champ.children.first.stable_id, row_id) }
+    let(:file) { fixture_file_upload('spec/fixtures/files/piece_justificative_0.pdf', 'application/pdf') }
+
+    before do
+      sign_in user
+      repetition.remove_row(row_id, updated_by: user.email)
+    end
+
+    it 'drops the input of the removed row' do
+      put :update, params: { dossier_id: dossier.id, public_id:, blob_signed_id: file }, format: :turbo_stream
+
+      expect(response.body).to include(%(<turbo-stream action="remove" targets="##{TypeDeChamp.html_id(public_id)}">))
+      expect(dossier.reload.champ_data.where(row_id:).filter(&:piece_justificative?)).to all(satisfy { !it.piece_justificative_file.attached? })
+    end
+  end
+
   describe '#update in a repetition with min items edited in the user buffer stream' do
     include Logic
     render_views
