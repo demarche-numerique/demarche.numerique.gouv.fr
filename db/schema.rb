@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_111931) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_buffercache"
   enable_extension "pg_catalog.plpgsql"
@@ -1065,6 +1065,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_100000) do
     t.datetime "created_at", null: false
     t.bigint "groupe_instructeur_ids", array: true
     t.bigint "parent_id"
+    t.uuid "pinned_api_token_ids", default: [], null: false, array: true
     t.string "pro_connect_email"
     t.bigint "procedure_ids", array: true
     t.boolean "shared"

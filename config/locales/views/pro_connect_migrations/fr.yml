@@ -31,6 +31,9 @@ fr:
       closed_html: L’accès à ce compte avec l’adresse %{source_email} sera <strong>désactivé</strong>.
       only_holder_html: Vous êtes maintenant la seule personne à avoir accès à ce compte via ProConnect avec l’adresse <strong>%{email}</strong>.
       others_must_migrate: Les autres personnes qui avaient accès à ce compte en tant qu’administrateur devront également migrer vers ProConnect.
+      pinned_html:
+        one: Votre jeton d’API « toutes démarches » <strong>%{names}</strong> n’accède plus qu’à vos démarches d’avant la migration et à leurs futurs clones. Ajoutez-y depuis votre profil celles du compte %{source_email} qui lui manquent.
+        other: Vos jetons d’API « toutes démarches » <strong>%{names}</strong> n’accèdent plus qu’à vos démarches d’avant la migration et à leurs futurs clones. Ajoutez-y depuis votre profil celles du compte %{source_email} qui leur manquent.
       procedures: Voir mes démarches
     code:
       title: Migrer vers ProConnect

@@ -217,6 +217,47 @@ describe ProConnectMigration do
       end
     end
 
+    context 'with the address of an administrateur who has api tokens' do
+      let(:administrateur) { create(:administrateur) }
+      let(:email) { administrateur.email }
+      let!(:own_procedure) { create(:procedure, administrateur:) }
+      let!(:support_procedure) { create(:procedure).tap { AdministrateursProcedure.create!(administrateur:, procedure: it, manager: true) } }
+      let!(:full_access) { APIToken.generate(administrateur).first }
+
+      before { APIToken.generate(administrateur).first.update_column(:expires_at, 1.day.ago) }
+
+      it 'pins the valid full access ones on its own procedures before granting the others' do
+        migration.grant!(auth:)
+
+        expect(full_access.reload).to have_attributes(allowed_procedure_ids: contain_exactly(own_procedure.id, support_procedure.id), follows_clones: true)
+        expect(migration.pinned_api_token_ids).to eq([full_access.id])
+        expect(administrateur.reload.procedures).to include(procedure)
+      end
+    end
+
+    context 'with the address of the first migrant' do
+      let(:email) { account.email }
+
+      it 'gives up, leaving their api tokens as they were' do
+        origin.update!(target_user: account)
+        token = APIToken.generate(account.administrateur).first
+
+        expect(migration.grant!(auth:)).to be false
+        expect(token.reload.allowed_procedure_ids).to be_nil
+      end
+    end
+
+    context 'with the address of a co-holder who already migrated' do
+      let(:email) { users.usager.email }
+
+      it 'gives up' do
+        ProConnectMigration.create!(user: account, source_email: 'contact@exemple.fr', parent: origin, state: :granted, target_user: users.usager)
+
+        expect(migration.grant!(auth:)).to be false
+        expect(users.usager.reload.administrateur).to be_nil
+      end
+    end
+
     context 'with the ProConnect identity of another address' do
       let(:email) { 'dominique.martin@exemple.fr' }
 

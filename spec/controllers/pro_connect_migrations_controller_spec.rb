@@ -247,6 +247,16 @@ describe ProConnectMigrationsController, type: :controller do
       expect(response.body).not_to include('et non plus avec l’adresse')
     end
 
+    it 'names the full access tokens of a co-holder that the migration pinned' do
+      token = APIToken.generate(account.administrateur, name: 'SI RH').first
+      origin = ProConnectMigration.create!(user: users.usager, source_email: 'contact@exemple.fr', state: :renamed, shared: true)
+      ProConnectMigration.create!(user: users.usager, source_email: 'contact@exemple.fr', parent: origin, state: :granted, target_user: account, pinned_api_token_ids: [token.id])
+
+      get :completed
+
+      expect(response.body).to include('<strong>SI RH</strong>')
+    end
+
     context 'after a rename' do
       let(:shared) { true }
 

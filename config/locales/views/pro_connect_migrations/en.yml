@@ -31,6 +31,9 @@ en:
       closed_html: Access to this account with %{source_email} will be <strong>disabled</strong>.
       only_holder_html: You are now the only person with access to this account with ProConnect, with the address <strong>%{email}</strong>.
       others_must_migrate: The other people who had access to this account as an administrator will also have to switch to ProConnect.
+      pinned_html:
+        one: Your ‘all procedures’ API token <strong>%{names}</strong> now accesses only your procedures from before the migration, and their future clones. Add to it, from your profile, those of the account %{source_email} it needs.
+        other: Your ‘all procedures’ API tokens <strong>%{names}</strong> now access only your procedures from before the migration, and their future clones. Add to them, from your profile, those of the account %{source_email} they need.
       procedures: See my procedures
     code:
       title: Switch to ProConnect
