@@ -17,9 +17,7 @@
     <%= t('.more_information_fetched') %>
   </p>
 
-  <p>
-    <%= t('.exercices') %>
-  </p>
+  <p><%= t('.exercices') %></p>
 
   <% api_token = etablissement.dossier.procedure.api_entreprise_token %>
 
@@ -32,12 +30,10 @@
   <% end %>
 
   <% if api_token.can_fetch_bilans_bdf? %>
-    <p>
-      <%= t('.bilans_bdf') %>
-    </p>
+    <p><%= t('.bilans_bdf') %></p>
   <% end %>
 </ul>
 
 <p>
-  <%= link_to t('.annuaire_link'), annuaire_link(etablissement.siret), **external_link_attributes(t('.annuaire_link_title')) %>
+  <%= link_to "➡ #{t('.annuaire_link')}", annuaire_link(etablissement.siret), **external_link_attributes(t('.annuaire_link')) %>
 </p>
