@@ -37,12 +37,9 @@ class Referentiels::MappingFormBase < ApplicationComponent
     "border-background-contrast-grey fr-p-4w"
   end
 
+  # back where the referentiel is configured from: the options of its type de champ
   def cancel_url
-    if type_de_champ.public?
-      champs_admin_procedure_path(procedure)
-    else
-      annotations_admin_procedure_path(procedure)
-    end
+    helpers.type_de_champ_properties_path(procedure, type_de_champ, tab: :options)
   end
 
   private

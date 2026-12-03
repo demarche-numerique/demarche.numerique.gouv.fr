@@ -692,8 +692,9 @@ describe Administrateurs::ReferentielsController, type: :controller do
             stable_id: type_de_champ.stable_id,
             type_de_champ: update_params,
           }
-          expect(response).to redirect_to(champs_admin_procedure_path(procedure))
-          expect(flash[:notice]).to eq("La configuration du pré remplissage des champs et/ou affichage des données récupérées a bien été enregistrée")
+          expect(response).to redirect_to(champs_admin_procedure_path(procedure, properties: type_de_champ.stable_id, tab: :options))
+          # the drawer opens over the page, on what was saved
+          expect(flash[:notice]).to be_nil
           updated_mapping = type_de_champ.reload.referentiel_mapping
           expect(updated_mapping.dig('$.jsonpath1', "type")).to eq("Chaine de caractères")
           expect(updated_mapping.dig('$.jsonpath1', "prefill")).to eq("1")
@@ -715,7 +716,7 @@ describe Administrateurs::ReferentielsController, type: :controller do
               stable_id: type_de_champ.stable_id,
               type_de_champ: update_params,
           }
-          expect(response).to redirect_to(annotations_admin_procedure_path(procedure))
+          expect(response).to redirect_to(annotations_admin_procedure_path(procedure, properties: type_de_champ.stable_id, tab: :options))
         end
       end
     end

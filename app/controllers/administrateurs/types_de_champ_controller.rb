@@ -28,7 +28,7 @@ module Administrateurs
       @type_de_champ = draft.type_de_champ(params[:stable_id])
       raise ActiveRecord::RecordNotFound if @type_de_champ.nil?
 
-      redirect_to helpers.type_de_champ_editor_path(@procedure, @type_de_champ, anchor: helpers.dom_id(@type_de_champ, :editor_error)) if !turbo_frame_request?
+      redirect_to helpers.type_de_champ_properties_path(@procedure, @type_de_champ) if !turbo_frame_request?
     end
 
     def update

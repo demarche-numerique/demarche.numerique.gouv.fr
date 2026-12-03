@@ -210,6 +210,7 @@ class TypesDeChampEditor::CardComponent < ApplicationComponent
         fr_opened: 'false',
         action: 'type-de-champ-drawer#load',
         type_de_champ_drawer_url_param: edit_admin_procedure_type_de_champ_path(procedure, type_de_champ.stable_id),
+        type_de_champ_drawer_stable_id_param: type_de_champ.stable_id,
         controller: (@focused ? 'autofocus' : nil),
       }.compact,
     }
