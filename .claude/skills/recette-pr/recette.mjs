@@ -369,7 +369,11 @@ async function main() {
   const browser = await chromium.launch({
     headless: mode !== 'guide' || !!process.env.RECETTE_HEADLESS,
     slowMo: mode === 'guide' ? 100 : 0,
-    args: process.env.RECETTE_CDP_PORT ? [`--remote-debugging-port=${process.env.RECETTE_CDP_PORT}`] : []
+    // Native widgets ignore the context locale in headless mode: a date field shows mm/dd/yyyy.
+    // --lang fixes the order; the full Chromium (not the headless shell) carries the French
+    // strings (jj/mm/aaaa).
+    channel: 'chromium',
+    args: ['--lang=fr-FR', ...(process.env.RECETTE_CDP_PORT ? [`--remote-debugging-port=${process.env.RECETTE_CDP_PORT}`] : [])]
   });
   const viewport = { width: 1280, height: 800 };
   const auth = await browser.newContext({ baseURL, viewport });
