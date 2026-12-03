@@ -51,7 +51,7 @@ class TypesDeChampEditor::PropertiesComponent < ApplicationComponent
       role: 'tab',
       aria: { selected: selected.to_s, controls: panel_id(name) },
       # as DSFR has it once rendered again: a morph would keep the selection, not the tabindex
-      data: { turbo_force: :browser },
+      data: { type_de_champ_drawer_target: 'tab', tab: name, turbo_force: :browser },
     }
   end
 

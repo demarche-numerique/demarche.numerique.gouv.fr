@@ -77,6 +77,12 @@ module ProcedureHelper
     end
   end
 
+  # the drawer open on the properties of the type de champ
+  # (type_de_champ_drawer_controller reads the parameters)
+  def type_de_champ_properties_path(procedure, type_de_champ, tab: nil)
+    type_de_champ_editor_path(procedure, type_de_champ, properties: type_de_champ.stable_id, tab:)
+  end
+
   def admin_procedures_back_path(procedure)
     statut = if procedure.discarded?
       'supprimees'

@@ -56,7 +56,7 @@ RSpec.describe Referentiels::MappingFormComponent, type: :component do
       end
 
       it 'cancels back to the champs list for a public champ' do
-        expect(page).to have_link("Annuler", href: url_helpers.champs_admin_procedure_path(procedure))
+        expect(page).to have_link("Annuler", href: url_helpers.champs_admin_procedure_path(procedure, properties: type_de_champ.stable_id, tab: :options))
       end
 
       context 'when the champ is a private annotation' do
@@ -64,7 +64,7 @@ RSpec.describe Referentiels::MappingFormComponent, type: :component do
         let(:type_de_champ) { procedure.draft_revision.type_de_champs.find(&:referentiel?) }
 
         it 'cancels back to the annotations list' do
-          expect(page).to have_link("Annuler", href: url_helpers.annotations_admin_procedure_path(procedure))
+          expect(page).to have_link("Annuler", href: url_helpers.annotations_admin_procedure_path(procedure, properties: type_de_champ.stable_id, tab: :options))
         end
       end
     end
