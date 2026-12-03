@@ -180,6 +180,7 @@ describe 'user dossiers list', js: true do
     end
 
     it 'applies from the drawer, then closes it' do
+      create(:dossier, user: user)
       visit dossiers_path
       open_dsfr_modal('#dossiers-filter-modal') { click_button(text: /Filtrer les dossiers/i) }
       within('#dossiers-filter-modal') do
@@ -194,6 +195,7 @@ describe 'user dossiers list', js: true do
 
     it 'closes the drawer once the filters are reset' do
       visit dossiers_path(state: ['en_construction'])
+      expect(page).to have_button(text: /Filtrer les dossiers\s*\(1\)/i)
       open_dsfr_modal('#dossiers-filter-modal') { click_button(text: /Filtrer les dossiers/i) }
       within('#dossiers-filter-modal') { click_link('Réinitialiser', wait: 5) }
 
