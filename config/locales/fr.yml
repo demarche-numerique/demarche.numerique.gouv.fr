@@ -1095,8 +1095,8 @@ fr:
         user_request_info_html: "Si ce dossier a été mis à la corbeille à votre demande :<br>Vous pouvez encore le <strong>restaurer</strong>."
         automatic_info_html: "Si ce dossier a été mis à la corbeille automatiquement car son délai maximal de conservation a été atteint :<br>Nous vous invitons à le <strong>télécharger</strong> au plus vite avant qu’il ne soit supprimé définitivement."
       show_deleted:
-        page_title: "Dossier n° %{numero} - Supprimé définitivement"
-        title: "Le dossier n° %{numero} a été supprimé"
+        page_title: "Dossier n° %{numero} - Supprimé définitivement"
+        title: "Le dossier n° %{numero} a été supprimé"
         explanation: "Vous ne pouvez plus récupérer ce dossier pour une des raisons suivantes :"
         reason_user_request: "Il a été mis à la corbeille à votre demande, puis automatiquement supprimé."
         reason_automatic: "Il a été supprimé car son délai maximal de conservation a été atteint."
