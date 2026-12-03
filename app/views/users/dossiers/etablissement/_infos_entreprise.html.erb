@@ -1,47 +1,43 @@
 <ul>
-  <li>Siret : <%= pretty_siret(etablissement.siret) %></li>
+  <li><%= t('.siret') %> <%= pretty_siret(etablissement.siret) %></li>
 
-  <li>Libellé NAF : <%= etablissement.libelle_naf %></li>
+  <li><%= t('.libelle_naf') %> <%= etablissement.libelle_naf %></li>
 
-  <li>Code NAF : <%= etablissement.naf %></li>
+  <li><%= t('.code_naf') %> <%= etablissement.naf %></li>
 
   <li>
-    Adresse :
+    <%= t('.adresse') %>
+
     <% etablissement.adresse.split("\n").each do |line| %>
       <%= line %>
     <% end %>
   </li>
 
   <p>
-    Nous allons également récupérer la forme juridique, la date de création, les
-    effectifs, le numéro TVA intracommunautaire, le capital social de votre
-    organisation. Pour les associations, nous récupérerons également l’objet, la
-    date de création, de déclaration et de publication.
+    <%= t('.more_information_fetched') %>
   </p>
 
   <p>
-    Les exercices comptables des trois dernières années pourront être joints à
-    votre dossier.
+    <%= t('.exercices') %>
   </p>
 
   <% api_token = etablissement.dossier.procedure.api_entreprise_token %>
 
   <% if api_token.can_fetch_attestation_sociale? %>
-    <p>Une attestation sociale sera jointe à votre dossier</p>
+    <p><%= t('.attestation_sociale') %></p>
   <% end %>
 
   <% if api_token.can_fetch_attestation_fiscale? %>
-    <p>Une attestation fiscale sera jointe à votre dossier</p>
+    <p><%= t('.attestation_fiscale') %></p>
   <% end %>
 
   <% if api_token.can_fetch_bilans_bdf? %>
     <p>
-      Les 3 derniers bilans connus de votre entreprise par la Banque de France
-      ont été joints à votre dossier.
+      <%= t('.bilans_bdf') %>
     </p>
   <% end %>
 </ul>
 
 <p>
-  <%= link_to "➡ Autres informations sur l’organisme sur « annuaire-entreprises.data.gouv.fr »", annuaire_link(etablissement.siret), **external_link_attributes("Autres informations sur l’organisme sur « annuaire-entreprises.data.gouv.fr »") %>
+  <%= link_to t('.annuaire_link'), annuaire_link(etablissement.siret), **external_link_attributes(t('.annuaire_link_title')) %>
 </p>
