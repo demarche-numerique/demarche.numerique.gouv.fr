@@ -12,7 +12,7 @@ en:
           procedure_close_content: You can still view your application, but it will not be processed by the administration.
           new_procedure_link: see the procedure
           new_procedure_content: "A new procedure is available, consult it here:"
-          contact_service_html: For more information, please contact the service %{service_name}, available at %{service_phone_number} or by email at <a href="mailto:%{service_email}">%{service_email}</a>.
+          contact_service_html: For more information, please contact the agency %{service_name}, available at %{service_phone_number} or by email at <a href="mailto:%{service_email}">%{service_email}</a>.
           states:
             brouillon: Your application is a draft and will soon be deleted without having been submitted. If you want to keep it to continue the procedure, you can extend its retention period by clicking the button below.
             termine: Your application has been processed, but it will soon be deleted. If you want to keep a record of it, you can download it as a PDF.
