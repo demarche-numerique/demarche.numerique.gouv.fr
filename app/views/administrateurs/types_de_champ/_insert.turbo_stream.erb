@@ -54,6 +54,11 @@
   <%= turbo_stream.replace dom_id(@procedure.draft_revision, :estimated_fill_duration), render(TypesDeChampEditor::EstimatedFillDurationComponent.new(revision: @procedure.draft_revision, is_annotation: @private)) %>
 <% end %>
 
+<% if @repetition %>
+  <% c = TypesDeChampEditor::ChildrenCountComponent.new(repetition: @repetition) %>
+  <%= turbo_stream.replace c.id, render(c) %>
+<% end %>
+
 <% if @created.present? && @repetition %>
   <%= turbo_stream.hide dom_id(@repetition, :type_de_champ_add_button) %>
 <% elsif @destroyed.present? && @repetition && @siblings.empty? %>

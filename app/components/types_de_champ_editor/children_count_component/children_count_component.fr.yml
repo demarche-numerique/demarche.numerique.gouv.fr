@@ -1,0 +1,5 @@
+fr:
+  count:
+    zero: "Aucun champ"
+    one: "1 champ"
+    other: "%{count} champs"

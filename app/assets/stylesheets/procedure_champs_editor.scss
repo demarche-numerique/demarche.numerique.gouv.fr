@@ -120,9 +120,30 @@
   &__children {
     padding: 0 1.25rem 1rem;
 
-    > .types-de-champ-block {
+    .types-de-champ-block {
       padding-left: 0;
     }
+  }
+
+  &__fold {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.75rem -0.75rem;
+
+    .fr-btn {
+      gap: 0.25rem;
+    }
+
+    // unfolded, they are there to count
+    [aria-expanded='true'] + .type-de-champ-card__count {
+      display: none;
+    }
+  }
+
+  &__count {
+    color: var(--text-mention-grey);
+    font-size: 0.875rem;
   }
 
   &__footer {
