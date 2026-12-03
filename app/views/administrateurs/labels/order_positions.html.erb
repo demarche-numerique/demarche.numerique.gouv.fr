@@ -66,21 +66,18 @@
   </fr-container>
 </div>
 
-<div class="sticky-footer fr-py-1w">
-  <div
-    class="
-      fr-btns-group fr-btns-group--center fr-btns-group--inline
-      fr-btns-group--inline-lg
-    "
-  >
-    <%= link_to t('.cancel'), admin_procedure_labels_path, class: 'fr-btn fr-btn--secondary fr-my-1w' %>
+<%= render FixedFooterComponent.new(centered: true) do |footer| %>
+  <% footer.with_action do %>
+    <%= link_to t('.cancel'), admin_procedure_labels_path, class: 'fr-btn fr-btn--secondary' %>
+  <% end %>
 
+  <% footer.with_action do %>
     <button
-      class="fr-btn fr-my-1w"
+      class="fr-btn"
       type="submit"
       form="order-admin-procedure-labels-form"
     >
       <%= t('.submit') %>
     </button>
-  </div>
-</div>
+  <% end %>
+<% end %>
