@@ -49,6 +49,7 @@ import {
 } from './react-aria/props';
 import { TagGroup } from './react-aria/components/TagGroup';
 import { dataAttributes } from './react-aria/hooks';
+import { ModalPortalProvider } from './react-aria/ModalPortalProvider';
 import { announce, isAppleDevice } from './react-aria/announce';
 
 type SelectionMode = 'single' | 'multiple';
@@ -80,6 +81,7 @@ function Select<M extends SelectionMode = 'single'>({
   ...props
 }: SelectProps<M>) {
   const { t } = useLingui();
+  const selectRef = useRef<HTMLDivElement>(null);
   const { contains } = useFilter({ sensitivity: 'base', numeric: true });
   const { locale } = useLocale();
   const containsTypedAccents = useMemo(
@@ -110,7 +112,7 @@ function Select<M extends SelectionMode = 'single'>({
   }
 
   return (
-    <AriaSelect {...props}>
+    <AriaSelect {...props} ref={selectRef}>
       {label ? (
         <Label className="fr-label">
           {label}
@@ -132,44 +134,46 @@ function Select<M extends SelectionMode = 'single'>({
           selectedLabels={selectedLabels}
         />
       )}
-      <Popover
-        className="react-aria-Popover select-popover"
-        style={{ display: 'flex', flexDirection: 'column' }}
-      >
-        <Autocomplete<Item> filter={filter}>
-          <SearchField
-            autoFocus
-            aria-label={labelId ? undefined : t`Rechercher dans la liste`}
-            aria-labelledby={labelId}
-            placeholder={searchPlaceholder ?? t`Rechercher`}
-            style={{ margin: 4 }}
-          />
-          <Virtualizer layout={ListLayout}>
-            <SelectListBox items={sections ? undefined : items}>
-              {sections ? (
-                <Collection items={sections}>
-                  {(section) => (
-                    // Section keys share the collection with item keys, and a
-                    // key collision sends react-aria's filter into infinite
-                    // recursion. Item values are strings, so a numeric key
-                    // can never collide with one.
-                    <ListBoxSection id={sections.indexOf(section)}>
-                      <Header className="dropdown-section-header">
-                        {section.label}
-                      </Header>
-                      <Collection items={section.items}>
-                        {selectOption}
-                      </Collection>
-                    </ListBoxSection>
-                  )}
-                </Collection>
-              ) : (
-                selectOption
-              )}
-            </SelectListBox>
-          </Virtualizer>
-        </Autocomplete>
-      </Popover>
+      <ModalPortalProvider anchor={selectRef}>
+        <Popover
+          className="react-aria-Popover select-popover"
+          style={{ display: 'flex', flexDirection: 'column' }}
+        >
+          <Autocomplete<Item> filter={filter}>
+            <SearchField
+              autoFocus
+              aria-label={labelId ? undefined : t`Rechercher dans la liste`}
+              aria-labelledby={labelId}
+              placeholder={searchPlaceholder ?? t`Rechercher`}
+              style={{ margin: 4 }}
+            />
+            <Virtualizer layout={ListLayout}>
+              <SelectListBox items={sections ? undefined : items}>
+                {sections ? (
+                  <Collection items={sections}>
+                    {(section) => (
+                      // Section keys share the collection with item keys, and a
+                      // key collision sends react-aria's filter into infinite
+                      // recursion. Item values are strings, so a numeric key
+                      // can never collide with one.
+                      <ListBoxSection id={sections.indexOf(section)}>
+                        <Header className="dropdown-section-header">
+                          {section.label}
+                        </Header>
+                        <Collection items={section.items}>
+                          {selectOption}
+                        </Collection>
+                      </ListBoxSection>
+                    )}
+                  </Collection>
+                ) : (
+                  selectOption
+                )}
+              </SelectListBox>
+            </Virtualizer>
+          </Autocomplete>
+        </Popover>
+      </ModalPortalProvider>
     </AriaSelect>
   );
 }
