@@ -75,11 +75,20 @@ class ProConnectMigrationsController < ApplicationController
   def complete_migration
     auth = kept_pro_connect_authentication
     forget_pro_connect_migration
-    return redirect_to new_user_session_path, alert: t('pro_connect_migrations.conflict') if !yield(auth)
+    return redirect_to new_user_session_path, alert: refusal_message if !yield(auth)
 
     sign_in_with_pro_connect(@migration.target_user, id_token: auth.id_token, mfa: true)
     remember_administrateur_device
     redirect_to pro_connect_migration_completed_path
+  end
+
+  def refusal_message
+    reason = @migration.refusal_for(User.find_by(email: @migration.pro_connect_email)) if @migration.parent
+
+    case reason
+    when :already_migrated then t('pro_connect_migrations.already_migrated', email: @migration.pro_connect_email)
+    else t('pro_connect_migrations.conflict')
+    end
   end
 
   def retry_or_start_over

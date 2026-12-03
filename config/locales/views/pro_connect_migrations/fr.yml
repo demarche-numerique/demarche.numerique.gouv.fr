@@ -69,3 +69,4 @@ fr:
       sent: Un nouveau code de sécurité a été envoyé à %{source_email}.
       too_soon: Un code vient d’être envoyé. Patientez une minute avant d’en demander un nouveau.
     conflict: Ce compte a changé entre-temps. Reconnectez-vous pour reprendre la migration.
+    already_migrated: "Vous avez déjà migré vers ProConnect avec l’adresse %{email} : connectez-vous directement avec ProConnect."

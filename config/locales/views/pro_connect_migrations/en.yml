@@ -69,3 +69,4 @@ en:
       sent: A new security code was sent to %{source_email}.
       too_soon: A code was just sent. Wait a minute before asking for a new one.
     conflict: This account changed in the meantime. Sign in again to resume the switch.
+    already_migrated: "You already switched to ProConnect with the address %{email}: sign in with ProConnect directly."
