@@ -1,7 +1,7 @@
-.batch-alert-component{ id: dom_id(@batch, :alert), data: should_refresh? ? { controller: "turbo-poll", turbo_poll_url_value: polling_batch_operation_instructeur_procedure_path(@procedure, batch: @batch), turbo_poll_interval_value: 2_000 } : {} }
+.batch-alert-component{ id: dom_id(@batch, :alert), data: wrapper_data }
   .fr-mb-5v
     - if @batch.finished_at.present?
-      = render Dsfr::AlertComponent.new(title: t(".title.finish"), state: (@batch.errors? ? :warning : :success),heading_level: 'h2', extra_class_names: 'fr-my-2w', closable: @batch.errors?, data: @batch.errors? ? { controller: "element-remove" } : { controller: "auto-remove", auto_remove_delay_value: 5000 }) do |c|
+      = render Dsfr::AlertComponent.new(title: t(".title.finish"), state: (@batch.errors? ? :warning : :success),heading_level: 'h2', extra_class_names: 'fr-my-2w', closable: @batch.errors?) do |c|
         - c.with_body do
           %p
             = t(".#{batch.operation}.finish.text_success", count: @batch.total_count, success_count: @batch.success_count)
