@@ -165,6 +165,16 @@ describe ProConnectMigrationsController, type: :controller do
           get :sharing
 
           expect(response.body).to include("&quot;#{account.email}&quot; étaient partagés")
+          expect(response.body).not_to include('rien à modifier dans vos intégrations de l’API')
+        end
+
+        it 'says the api tokens of the account will be in the name of the holder' do
+          allow(SecureRandom).to receive(:random_number).and_call_original
+          APIToken.generate(account.administrateur)
+
+          get :sharing
+
+          expect(response.body.scan('rien à modifier dans vos intégrations de l’API').size).to eq(2)
         end
       end
 
@@ -279,7 +289,15 @@ describe ProConnectMigrationsController, type: :controller do
         get :completed
 
         expect(response.body).to include('et non plus avec l’adresse contact@exemple.fr', 'Les autres personnes qui avaient accès')
-        expect(response.body).not_to include('Les dossiers déposés en tant qu’usager')
+        expect(response.body).not_to include('Les dossiers déposés en tant qu’usager', 'Quand vos collègues auront migré')
+      end
+
+      it 'tells the holder of a shared address that the api tokens can be handed over later' do
+        APIToken.generate(account.administrateur)
+
+        get :completed
+
+        expect(response.body).to include('Quand vos collègues auront migré')
       end
 
       it 'tells the holder of a shared address where its applications are' do

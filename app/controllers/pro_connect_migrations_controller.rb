@@ -30,6 +30,7 @@ class ProConnectMigrationsController < ApplicationController
   end
 
   def sharing
+    @api_tokens_count = @migration.api_tokens_for_first_migrant.size
   end
 
   def update_sharing

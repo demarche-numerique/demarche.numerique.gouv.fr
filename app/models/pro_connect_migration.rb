@@ -130,6 +130,10 @@ class ProConnectMigration < ApplicationRecord
 
   def granted_to?(user) = children.granted.exists?(target_user: user)
 
+  def api_tokens_for_first_migrant
+    user.administrateur.api_tokens.authenticable.unexpired.to_a
+  end
+
   private
 
   def copy_rights_to(user, procedure_ids:, groupe_instructeur_ids:)

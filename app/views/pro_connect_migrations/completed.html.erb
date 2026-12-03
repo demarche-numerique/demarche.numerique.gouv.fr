@@ -54,6 +54,12 @@
         </p>
 
         <p><strong><%= t('.others_must_migrate') %></strong></p>
+
+        <% if current_administrateur.api_tokens.authenticable.unexpired.exists? %>
+          <p class="fr-mt-1w">
+            <%= t('.hand_over_later_html', profile_link: link_to(t('.profile'), profil_path)) %>
+          </p>
+        <% end %>
       <% end %>
     <% end %>
   <% end %>
