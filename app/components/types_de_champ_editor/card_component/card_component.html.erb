@@ -70,7 +70,7 @@
       <%= move_button(:down) %>
     </div>
 
-    <%= render TypesDeChampEditor::SelectChampPositionComponent.new(type_de_champ:, form_class: 'type-de-champ-card__move-after') %>
+    <%= render TypesDeChampEditor::SelectChampPositionComponent.new(type_de_champ:) %>
 
     <% if !type_de_champ.type_champ_locked? %>
       <%= button_to admin_procedure_type_de_champ_path(procedure, type_de_champ.stable_id), class: 'fr-btn fr-btn--tertiary-no-outline fr-icon-delete-line', title: t('.delete_title'), method: :delete, form: { data: { turbo_confirm: } } do %>
