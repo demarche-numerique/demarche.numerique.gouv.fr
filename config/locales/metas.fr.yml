@@ -18,6 +18,8 @@ fr:
           title: "Dossier %{number} en brouillon (%{procedure_label}) - Étape 2 : Formulaire"
         merci:
           title: "Dossier envoyé (%{procedure_label})"
+        modifier:
+          title: "Modifier · Dossier n° %{number} (%{procedure_label})"
         rendez_vous:
           title: "Rendez-vous · Dossier %{number} (%{procedure_label})"
       activate:
