@@ -224,6 +224,17 @@ describe ProConnectMigrationsController, type: :controller do
           expect(response).to redirect_to(pro_connect_migration_completed_path)
         end
 
+        it 'completes an account that appeared at the ProConnect address since the code, and signs it in' do
+          existing = create(:user, email: 'camille.dupont@exemple.fr')
+
+          post :update_sharing, params: { shared: 'true' }
+
+          expect(controller.current_user).to eq(existing)
+          expect(account.reload.email).to eq(migration.source_email)
+          expect(migration.reload).to be_granted
+          expect(response).to redirect_to(pro_connect_migration_completed_path)
+        end
+
         it 'starts over 30 minutes after the ProConnect return' do
           migration.update_columns(updated_at: 31.minutes.ago)
 

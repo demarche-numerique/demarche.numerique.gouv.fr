@@ -87,11 +87,17 @@ class ProConnectMigration < ApplicationRecord
 
   def attempts_spent? = code_attempts >= MAX_CODE_ATTEMPTS
 
+  def complete!(auth:, shared:)
+    pro_connect_email_taken? ? copy_to_existing_account!(auth:, shared:) : rename!(auth:, shared:)
+  end
+
+  def pro_connect_email_taken? = User.exists?(email: pro_connect_email)
+
   def rename!(auth:, shared:)
     transaction do
       # Without the default eager_load: PostgreSQL refuses FOR UPDATE on an outer join.
       account = User.unscope(:eager_load).lock.find(user_id)
-      next false if account.email != source_email || auth.email != pro_connect_email || User.exists?(email: pro_connect_email)
+      next false if taken_over?(account) || auth.email != pro_connect_email || User.exists?(email: pro_connect_email)
 
       update!(
         state: :renamed, target_user: account, shared:,
@@ -101,6 +107,25 @@ class ProConnectMigration < ApplicationRecord
       account.update!(email: pro_connect_email, email_verified_at: Time.current, unconfirmed_email: nil, requested_merge_into: nil)
       account.administrateur.update!(pro_connect_required_at: Time.current)
       ProConnectInformation.record!(user: account, auth:)
+      true
+    end
+  end
+
+  # The shared account stays, closed: its co-holders still sign in with it to migrate.
+  def copy_to_existing_account!(auth:, shared:)
+    transaction do
+      shared_account = User.unscope(:eager_load).lock.find(user_id)
+      next false if taken_over?(shared_account) || auth.email != pro_connect_email
+
+      target = User.find_or_create_for_pro_connect!(pro_connect_email)
+      procedure_ids = owned_procedure_ids(shared_account)
+      groupe_instructeur_ids = assigned_groupe_instructeur_ids(shared_account)
+      copy_rights_to(target, procedure_ids:, groupe_instructeur_ids:)
+
+      shared_account.update!(unconfirmed_email: nil, requested_merge_into: nil)
+      shared_account.administrateur.update!(pro_connect_required_at: Time.current)
+      ProConnectInformation.record!(user: target, auth:)
+      update!(state: :granted, target_user: target, shared:, procedure_ids:, groupe_instructeur_ids:)
       true
     end
   end
@@ -138,6 +163,10 @@ class ProConnectMigration < ApplicationRecord
 
   private
 
+  def taken_over?(account)
+    account.email != source_email || self.class.completed.exists?(user: account, parent_id: nil)
+  end
+
   def copy_rights_to(user, procedure_ids:, groupe_instructeur_ids:)
     user.create_instructeur! if user.instructeur.nil?
     user.become_administrateur! if user.administrateur.nil?
@@ -171,8 +200,6 @@ class ProConnectMigration < ApplicationRecord
       :awaiting_code
     elsif email == source_email
       :same_email
-    elsif User.exists?(email:)
-      :existing_account
     else
       :awaiting_code
     end
