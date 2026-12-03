@@ -12,7 +12,6 @@ describe Users::DossiersController, type: :controller do
     let(:procedure) { create(:procedure, :for_individual, :published, *procedure_traits, public_type_de_champs:) }
     let(:public_type_de_champs) { [{ type: :text, mandatory: false }] }
     let(:dossier) { create(:dossier, :en_construction, :with_individual, *dossier_traits, procedure:, user: owner).tap { _1.with_update_stream(_1.user) } }
-    let(:now) { Time.current.change(usec: 0) }
     let(:params) { { id: dossier.id } }
     let(:champs) { dossier.public_root_champs }
     let(:make_changes) do
@@ -24,7 +23,7 @@ describe Users::DossiersController, type: :controller do
 
     subject do
       make_changes
-      travel_to(now) { post :submit_en_construction, params: }
+      post :submit_en_construction, params:
     end
 
     context 'when the owner signs in' do
@@ -120,10 +119,14 @@ describe Users::DossiersController, type: :controller do
         context 'and sva enabled' do
           let(:procedure_traits) { [:sva] }
           let(:pending_correction) { "1" }
-          let(:now) { Time.current }
           let(:params) { { id: dossier.id, dossier: { pending_correction: } } }
 
-          before { correction }
+          # the factory deposits the dossier ten minutes ago, and the sva only starts for a
+          # dossier deposited today: pin the clock away from midnight
+          before do
+            travel_to(Time.current.noon)
+            correction
+          end
 
           context 'when resolving correction' do
             it 'passe automatiquement en instruction' do
