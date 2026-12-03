@@ -21,7 +21,7 @@ RSpec.describe Referentiels::StepperComponent, type: :component do
 
     it 'back links goes to annotations' do
       expect(rendered_component)
-        .to have_link('Annotations privées', href: Rails.application.routes.url_helpers.annotations_admin_procedure_path(procedure))
+        .to have_link('Annotations privées', href: Rails.application.routes.url_helpers.annotations_admin_procedure_path(procedure, properties: type_de_champ.stable_id, tab: :options))
     end
   end
 
@@ -31,7 +31,7 @@ RSpec.describe Referentiels::StepperComponent, type: :component do
 
     it 'back links goes to champs' do
       expect(rendered_component)
-        .to have_link('Champs du formulaire', href: Rails.application.routes.url_helpers.champs_admin_procedure_path(procedure))
+        .to have_link('Champs du formulaire', href: Rails.application.routes.url_helpers.champs_admin_procedure_path(procedure, properties: type_de_champ.stable_id, tab: :options))
     end
   end
 end

@@ -137,6 +137,8 @@ describe 'Referentiel API:' do
         wait_until { referentiel_tdc.reload .referentiel_mapping.dig("$.status", "prefill_stable_id").present? }
         # back to champs and check it's considered as configured
         expect(page).to have_css('.type-de-champ-card .fr-message--info', text: 'Référentiel configuré')
+        # on the options it was configured from
+        expect(page).to have_css('#type-de-champ-drawer [role=tab][aria-selected=true]', text: 'Options', visible: true)
 
         # check referentiel deep option exists
         expect(referentiel_tdc.referentiel_mapping.dig("$.status", "prefill_stable_id").to_s).to eq(prefill_text_stable_id.to_s)

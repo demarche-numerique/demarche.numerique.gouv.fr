@@ -18,7 +18,7 @@ RSpec.describe Referentiels::NewFormComponent, type: :component do
       let(:referentiel) { type_de_champ.build_referentiel }
 
       it 'render back button as destroy' do
-        expect(page).to have_link("Annuler", href: url_helpers.champs_admin_procedure_path(procedure))
+        expect(page).to have_link("Annuler", href: url_helpers.champs_admin_procedure_path(procedure, properties: type_de_champ.stable_id, tab: :options))
       end
 
       context 'when mode was not selected' do

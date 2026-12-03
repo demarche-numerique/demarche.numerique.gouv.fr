@@ -83,6 +83,31 @@ describe 'As an administrateur I can edit types de champ as cards', js: true do
     expect(page).to have_css('#type-de-champ-drawer [role=tab][aria-selected=true]', text: 'Général')
   end
 
+  scenario 'a link opens the page on the properties of a type de champ, on the tab it names' do
+    ville = draft.public_root_type_de_champs.fourth
+    visit champs_admin_procedure_path(procedure, properties: ville.stable_id, tab: 'options')
+
+    expect(page).to have_css('#type-de-champ-drawer [role=tab][aria-selected=true]', text: 'Options', visible: true)
+    expect(page).to have_field('Options de la liste', visible: true)
+    # read once: loaded again, the page would open a drawer closed since
+    expect(page).to have_current_path(champs_admin_procedure_path(procedure))
+
+    # as if its card had opened it
+    close_champ_properties
+    expect(page.evaluate_script('document.activeElement.textContent')).to include('Ville')
+
+    # without a tab, or with one it does not have, on the first one
+    visit champs_admin_procedure_path(procedure, properties: ville.stable_id, tab: 'unknown')
+    expect(page).to have_css('#type-de-champ-drawer [role=tab][aria-selected=true]', text: 'Général', visible: true)
+    expect(page).to have_css('input[name="type_de_champ[libelle]"]:focus')
+
+    # a type de champ the form does not hold opens nothing
+    visit champs_admin_procedure_path(procedure, properties: 0)
+    expect(page).to have_css('.type-de-champ-card', count: 6)
+    expect(page).to have_current_path(champs_admin_procedure_path(procedure))
+    expect(page).to have_no_css('#type-de-champ-drawer', visible: true)
+  end
+
   scenario 'a type de champ changes type in the drawer' do
     open_champ_properties('Intitulé du projet')
     select_type_de_champ('Case à cocher seule')
