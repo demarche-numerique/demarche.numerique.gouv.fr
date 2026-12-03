@@ -1,104 +1,21 @@
 # frozen_string_literal: true
 
-describe TypesDeChampEditor::ChampComponent, type: :component do
+describe TypesDeChampEditor::OptionsComponent, type: :component do
+  # within the properties: the options are fields of their form
+  let(:component) { TypesDeChampEditor::PropertiesComponent.new(type_de_champ:) }
+
+  def render_properties
+    with_controller_class(Administrateurs::TypesDeChampController) { render_inline(component) }
+  end
+
   describe 'render' do
-    let(:component) { described_class.new(type_de_champ:) }
     let(:routing_rules_stable_ids) { [] }
     let(:ineligibilite_rules_used?) { false }
 
     before do
       allow_any_instance_of(Procedure).to receive(:stable_ids_used_by_routing_rules).and_return(routing_rules_stable_ids)
       allow_any_instance_of(TypeDeChamp).to receive(:used_by_ineligibilite_rules?).and_return(ineligibilite_rules_used?)
-      render_inline(component)
-    end
-
-    describe 'tdc dropdown' do
-      let(:procedure) { create(:procedure, public_type_de_champs:) }
-      let(:public_type_de_champs) { [{ type: :drop_down_list, libelle: 'Votre ville', options: ['Paris', 'Lyon', 'Marseille'] }] }
-      let(:tdc) { procedure.draft_revision.type_de_champs.first }
-      let(:type_de_champ) { tdc }
-
-      context 'drop down tdc not used for routing' do
-        it do
-          expect(page).not_to have_text(/utilisé pour\nle routage/)
-        end
-      end
-
-      context 'drop down tdc used for routing' do
-        let(:routing_rules_stable_ids) { [tdc.stable_id] }
-
-        it do
-          expect(page).to have_text(/utilisé pour\nle routage/)
-        end
-      end
-
-      context 'drop down tdc used for ineligibilite_rules' do
-        let(:ineligibilite_rules_used?) { true }
-
-        it do
-          expect(page).to have_text(/l’éligibilité des dossiers/)
-        end
-      end
-
-      context 'drop down tdc used by a reference dataset url' do
-        let(:public_type_de_champs) do
-          [
-            { type: :drop_down_list, stable_id: 2, libelle: 'Votre ville', options: ['Paris', 'Lyon'] },
-            {
-              type: :referentiel,
-              stable_id: 3,
-              referentiel: create(:api_referentiel, :exact_match, mentioned_stable_id: 2),
-            },
-          ]
-        end
-        let(:type_de_champ) { procedure.draft_revision.type_de_champ(2) }
-
-        it 'links to the reference dataset instead of offering to delete it' do
-          expect(page).to have_text(/utilisé par\nun référentiel avancé/)
-          expect(page).to have_link('un référentiel avancé', href: Rails.application.routes.url_helpers.edit_admin_procedure_referentiel_path(procedure, 3))
-          expect(page).not_to have_css('.fr-icon-delete-line')
-        end
-
-        context 'and by the ineligibilite rules' do
-          let(:ineligibilite_rules_used?) { true }
-
-          it 'gives the same reason as the type menu' do
-            expect(page).to have_link('un référentiel avancé')
-            expect(page).not_to have_text('l’éligibilité des dossiers')
-          end
-        end
-      end
-
-      context 'drop down tdc not used by a reference dataset url' do
-        it 'offers to delete it' do
-          expect(page).not_to have_text('un référentiel avancé')
-          expect(page).to have_css('.fr-icon-delete-line')
-        end
-      end
-
-      context 'tdc used for prefill' do
-        let(:public_type_de_champs) do
-          [
-            {
-              type: :referentiel,
-              stable_id: 1,
-              referentiel: create(:api_referentiel, :exact_match, :with_exact_match_response),
-              referentiel_mapping: {
-                '$.jsonpath' => {
-                  'prefill' => '1',
-                  'type' => 'drop_down_list',
-                  'prefill_stable_id' => 2,
-                },
-              },
-            },
-            { type: :drop_down_list, stable_id: 2, libelle: 'Votre ville', options: ['Paris', 'Lyon'] },
-          ]
-        end
-        let(:type_de_champ) { procedure.draft_revision.type_de_champ(2) }
-        it do
-          expect(page).to have_text(/Champ prérempli/)
-        end
-      end
+      render_properties
     end
 
     describe 'tdc explication' do
@@ -281,26 +198,15 @@ describe TypesDeChampEditor::ChampComponent, type: :component do
         expect(page).to have_field('Valeurs du référentiel à utiliser pour le conditionnel')
       end
     end
-
-    describe 'select champ position' do
-      let(:tdc) { procedure.draft_revision.type_de_champs.first }
-      let(:type_de_champ) { procedure.draft_revision.public_root_type_de_champs.first }
-      let(:procedure) { create(:procedure, public_type_de_champs: [{ type: :text, libelle: 'a' }]) }
-      it 'does not have select to move champs' do
-        expect(page).to have_css("select##{ActionView::RecordIdentifier.dom_id(type_de_champ, :move_and_morph)}")
-      end
-    end
   end
 
   describe 'piece_justificative field' do
     let(:procedure) { create(:procedure, piece_justificative_multiple: true, public_type_de_champs: [{ type: :piece_justificative }]) }
     let(:type_de_champ) { procedure.draft_revision.public_root_type_de_champs.first }
-    let(:component) { described_class.new(type_de_champ:) }
-
     before do
       allow_any_instance_of(Procedure).to receive(:stable_ids_used_by_routing_rules).and_return([])
       allow_any_instance_of(TypeDeChamp).to receive(:used_by_ineligibilite_rules?).and_return(false)
-      render_inline(component)
+      render_properties
     end
 
     it 'displays max file size hint' do
@@ -317,7 +223,7 @@ describe TypesDeChampEditor::ChampComponent, type: :component do
 
       before do
         type_de_champ.update!(pj_limit_formats: true, pj_format_families: ['document_texte'])
-        render_inline(component)
+        render_properties
       end
 
       it 'displays tooltip with trailing ellipsis' do
@@ -330,7 +236,7 @@ describe TypesDeChampEditor::ChampComponent, type: :component do
 
       before do
         type_de_champ.update!(nature: 'titre_identite')
-        render_inline(component)
+        render_properties
       end
 
       it 'does not display multi-file mention' do
@@ -349,7 +255,7 @@ describe TypesDeChampEditor::ChampComponent, type: :component do
 
       before do
         type_de_champ.update!(nature: 'rib')
-        render_inline(component)
+        render_properties
       end
 
       it 'does not display multi-file mention' do

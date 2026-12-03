@@ -1,108 +1,8 @@
-@import 'colors';
-@import 'constants';
-
 .types-de-champ-editor {
   > .types-de-champ-block {
     padding-left: 0;
-
-    .types-de-champ-errors {
-      background-color: $background-red;
-      padding: $default-padding;
-    }
   }
 
-  .type-de-champ {
-    width: 100%;
-    margin-bottom: $default-padding;
-    overflow: hidden;
-    scroll-margin: 1em;
-
-    .type-de-champ-container {
-      width: 100%;
-      border: 1px solid var(--border-default-grey);
-      padding-top: 12px;
-      border-left-width: 4px;
-      border-radius: 5px;
-      margin-bottom: 3 * $default-spacer;
-      box-shadow: 0px 2px 4px -4px;
-    }
-
-    &.type-header-section {
-      .type-de-champ-container {
-        border-left: 4px solid var(--background-action-high-blue-france);
-      }
-    }
-
-    .handle {
-      cursor: grab;
-
-      &:hover {
-        background-color: var(--hover-tint);
-      }
-    }
-
-    .right {
-      flex-grow: 1;
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-    }
-
-    &.first .move-up {
-      display: none;
-    }
-
-    &.last .move-down {
-      display: none;
-    }
-
-    .flex {
-      &.flex-gap {
-        column-gap: $default-spacer * 2;
-      }
-
-      &.section {
-        padding: $default-spacer $default-spacer * 2;
-
-        &.footer {
-          padding: 1.5 * $default-spacer $default-spacer * 2;
-          border-top: 1px solid var(--border-default-grey);
-        }
-      }
-    }
-
-    legend {
-      text-transform: uppercase;
-      padding: 0;
-      margin: 0;
-      font-size: 12px;
-      font-weight: bold;
-    }
-    .cell {
-      .checkboxes-fieldset {
-        padding: 0;
-        margin: 0;
-      }
-
-      .fr-fieldset {
-        margin-bottom: 0;
-      }
-
-      label:not(.fr-label),
-      legend label,
-      .fake-label {
-        margin-bottom: 8px;
-        text-transform: uppercase;
-        font-size: 12px;
-      }
-    }
-
-    .carte-options {
-      label {
-        font-weight: initial;
-      }
-    }
-  }
   .fill-duration {
     align-self: center;
     font-size: 14px;
@@ -121,8 +21,8 @@
   overflow: auto;
 }
 
-// The editor as cards (TypesDeChampEditor::CardComponent): a preview of each
-// type de champ, its properties in a drawer
+// A card for each type de champ (TypesDeChampEditor::CardComponent), previewing
+// it; its properties in a drawer
 .type-de-champ-item {
   width: 100%;
   scroll-margin: 1em;
