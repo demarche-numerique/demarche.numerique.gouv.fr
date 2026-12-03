@@ -1,0 +1,93 @@
+<div
+  class="type-de-champ-properties"
+  id="<%= dom_id(type_de_champ, :properties) %>"
+>
+  <h2 id="<%= title_id %>" class="fr-modal__title fr-icon-arrow-right-line">
+    <%= t('.title', type: type_label) %>
+  </h2>
+
+  <% if @errors.present? %>
+    <%= render Dsfr::AlertComponent.new(state: :error, size: :sm, extra_class_names: 'fr-mb-2w') do |c| %>
+      <% c.with_body { @errors } %>
+    <% end %>
+  <% end %>
+
+  <%# rendered first: its tab shows only if there is something to show %>
+  <% condition = render(conditions_component) %>
+
+  <div class="fr-tabs">
+    <ul
+      class="fr-tabs__list"
+      role="tablist"
+      aria-label="<%= t('.tabs_label') %>"
+    >
+      <li role="presentation">
+        <%= tag.button(t('.general'), **tab_options(:general, selected: true)) %>
+      </li>
+
+      <% if options? %>
+        <li role="presentation">
+          <%= tag.button(t('.options'), **tab_options(:options)) %>
+        </li>
+      <% end %>
+
+      <% if condition.present? %>
+        <li role="presentation">
+          <%= tag.button(t('.condition'), **tab_options(:condition)) %>
+        </li>
+      <% end %>
+    </ul>
+
+    <%= form_for(type_de_champ, form_options) do |form| %>
+      <%= tag.div(**panel_options(:general, selected: true)) do %>
+        <div class="type-de-champ-properties__field">
+          <%= render TypesDeChampEditor::TypeDeChampSelectorComponent.new(type_de_champ:, form:) %>
+        </div>
+
+        <hr class="fr-hr">
+
+        <% if mandatory_configurable? %>
+          <div class="fr-checkbox-group fr-mb-3w">
+            <%= form.check_box :mandatory, id: dom_id(type_de_champ, :mandatory) %>
+            <%= form.label :mandatory, t('.mandatory_label'), for: dom_id(type_de_champ, :mandatory), class: 'fr-label' %>
+          </div>
+        <% end %>
+
+        <% if libelle_configurable? %>
+          <div class="fr-input-group">
+            <%= form.label :libelle, type_de_champ.libelle_optionnal? ? t('.libelle_label_optionnal') : t('.libelle_label'), for: dom_id(type_de_champ, :libelle), class: 'fr-label' %>
+            <%= form.text_field :libelle, class: 'fr-input', id: dom_id(type_de_champ, :libelle), data: { type_de_champ_drawer_target: 'libelle' } %>
+          </div>
+        <% end %>
+
+        <% if description_configurable? %>
+          <div class="fr-input-group">
+            <%= form.label :description, t('.description_label'), for: dom_id(type_de_champ, :description), class: 'fr-label' %>
+            <%= form.text_area :description, class: 'fr-input resize-y', rows: 5, id: dom_id(type_de_champ, :description) %>
+          </div>
+        <% end %>
+      <% end %>
+
+      <%# no panel without its tab: the arrow keys of the tabs step through the panels %>
+      <% if options? %>
+        <%= tag.div(**panel_options(:options)) do %>
+          <%= render TypesDeChampEditor::OptionsComponent.new(type_de_champ:, form:) %>
+
+          <% if type_de_champ.referentiel? %>
+            <%= render(TypesDeChampEditor::InfoReferentielComponent.new(procedure:, type_de_champ:)) %>
+          <% end %>
+
+          <% if type_de_champ.france_connect? %>
+            <%= render(TypesDeChampEditor::FranceConnectComponent.new(procedure:, type_de_champ:)) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+
+    <% if condition.present? %>
+      <%= tag.div(**panel_options(:condition)) do %>
+        <%= condition %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

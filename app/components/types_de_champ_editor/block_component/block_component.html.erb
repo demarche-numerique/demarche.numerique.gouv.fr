@@ -7,7 +7,7 @@
   data-select-champ-position-template-template-id-value="<%= c.block_id %>"
 >
   <% @type_de_champs.each do |type_de_champ| %>
-    <%= render TypesDeChampEditor::NodeComponent.new(type_de_champ:) %>
+    <%= render TypesDeChampEditor::NodeComponent.new(type_de_champ:, editor_errors: @editor_errors) %>
   <% end %>
 
   <li class="hidden"><%= render c %></li>

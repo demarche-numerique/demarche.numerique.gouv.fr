@@ -24,6 +24,9 @@ describe Administrateurs::TypesDeChampController, type: :controller do
 
   def siblings = assigns(:siblings)&.map(&:libelle)
 
+  # why an edit was refused, as the drawer says it
+  def refusal = assigns(:properties)&.errors
+
   def morpheds
     assigns(:morphed)
       .map { |component| extract_libelle(component) }.to_a
@@ -90,6 +93,12 @@ describe Administrateurs::TypesDeChampController, type: :controller do
         expect(siblings).to be_nil
         expect(flash.alert).to eq(["Le champ « Type champ » doit être rempli"])
       end
+
+      it 'still reads the side of the form it was asked on' do
+        post :create, params: params.deep_merge(type_de_champ: { private: true }), format: :turbo_stream
+
+        expect(assigns(:private)).to be(true)
+      end
     end
 
     context "after a type de champ removed since (double click, another tab)" do
@@ -121,14 +130,14 @@ describe Administrateurs::TypesDeChampController, type: :controller do
     subject { post :update, params: params, format: :turbo_stream }
 
     # l1, l2, l3 => l1, updated, l3
-    # morphed: (updated, [l1]), (l3, [l1, updated])
+    # morphed: (updated, [l1]), its card only: the ones after it say nothing of it
     it do
       is_expected.to have_http_status(:ok)
       expect(flash.alert).to eq(nil)
       expect(second_type_de_champ.libelle).to eq('updated')
 
       expect(siblings).to eq(['l1', 'updated', 'l3'])
-      expect(morpheds).to eq([['updated', ['l1']], ['l3', ['l1', 'updated']]])
+      expect(morpheds).to eq([['updated', ['l1']]])
     end
 
     context 'when the champ was already removed (replayed autosave)' do
@@ -175,6 +184,12 @@ describe Administrateurs::TypesDeChampController, type: :controller do
         tree = procedure.draft_revision.reload.read_attribute(:type_de_champ_tree)
         expect(tree.public_children.map(&:stable_id)).to eq([first_type_de_champ.stable_id, second_type_de_champ.stable_id])
         expect(tree.public_children.second.children.map(&:stable_id)).to eq([third_type_de_champ.stable_id])
+      end
+
+      it 'renders the cards after it again: one may say what its type did for it' do
+        subject
+
+        expect(morpheds.map(&:first)).to eq(['updated', 'l3'])
       end
     end
 
@@ -407,7 +422,7 @@ describe Administrateurs::TypesDeChampController, type: :controller do
 
       it do
         is_expected.to have_http_status(:ok)
-        expect(flash.alert).to eq(I18n.t("activerecord.errors.type_de_champ.locked.update.used_by_routing_rules", type_de_champ: 'l2'))
+        expect(refusal).to eq(I18n.t("activerecord.errors.type_de_champ.locked.update.used_by_routing_rules", type_de_champ: 'l2'))
       end
     end
 
@@ -418,8 +433,8 @@ describe Administrateurs::TypesDeChampController, type: :controller do
 
       it 'leaves it as it is, and shows why' do
         is_expected.to have_http_status(:ok)
-        expect(flash.alert).to eq(I18n.t("activerecord.errors.type_de_champ.locked.update.repetition_holding_champs", type_de_champ: 'held'))
-        expect(morpheds).to eq([['held', []]])
+        expect(refusal).to eq(I18n.t("activerecord.errors.type_de_champ.locked.update.repetition_holding_champs", type_de_champ: 'held'))
+        expect(assigns(:refused)).to eq(stable_id => refusal)
         expect(procedure.draft_revision.reload.type_de_champs.map(&:libelle)).to eq(['held', 'child', 'empty'])
         expect(first_type_de_champ).to be_repetition
       end
@@ -446,7 +461,7 @@ describe Administrateurs::TypesDeChampController, type: :controller do
 
       it do
         is_expected.to have_http_status(:ok)
-        expect(flash.alert).to eq(I18n.t("activerecord.errors.type_de_champ.locked.update.used_by_referentiel_urls", type_de_champ: 'l2'))
+        expect(refusal).to eq(I18n.t("activerecord.errors.type_de_champ.locked.update.used_by_referentiel_urls", type_de_champ: 'l2'))
       end
     end
 
@@ -484,7 +499,7 @@ describe Administrateurs::TypesDeChampController, type: :controller do
 
       it 'rejects the type change' do
         is_expected.to have_http_status(:ok)
-        expect(flash.alert).to eq(I18n.t("activerecord.errors.type_de_champ.locked.update.used_by_ineligibilite_rules", type_de_champ: 'l1'))
+        expect(refusal).to eq(I18n.t("activerecord.errors.type_de_champ.locked.update.used_by_ineligibilite_rules", type_de_champ: 'l1'))
         expect(first_type_de_champ.type_champ).to eq('integer_number')
       end
 
@@ -547,8 +562,8 @@ describe Administrateurs::TypesDeChampController, type: :controller do
         end
 
         it 'verifies the file size limitation' do
-          expect(flash.alert).to be_present
-          expect(flash.alert).to eq("Importation impossible : le poids du fichier est supérieur à 1 Mo.")
+          expect(refusal).to be_present
+          expect(refusal).to eq("Importation impossible : le poids du fichier est supérieur à 1 Mo.")
         end
       end
 
@@ -558,8 +573,8 @@ describe Administrateurs::TypesDeChampController, type: :controller do
         before { subject }
 
         it 'checks file format acceptance' do
-          expect(flash.alert).to be_present
-          expect(flash.alert).to eq("Importation impossible : veuillez importer un fichier CSV.")
+          expect(refusal).to be_present
+          expect(refusal).to eq("Importation impossible : veuillez importer un fichier CSV.")
         end
       end
 
@@ -569,7 +584,7 @@ describe Administrateurs::TypesDeChampController, type: :controller do
         before { subject }
 
         it 'rejects the file based on sniffed content type, not declared content type' do
-          expect(flash.alert).to eq("Importation impossible : veuillez importer un fichier CSV.")
+          expect(refusal).to eq("Importation impossible : veuillez importer un fichier CSV.")
           expect(Referentiel.count).to eq(0)
         end
       end
@@ -588,8 +603,8 @@ describe Administrateurs::TypesDeChampController, type: :controller do
         before { subject }
 
         it 'catches smarter csv error' do
-          expect(flash.alert).to be_present
-          expect(flash.alert).to eq("Importation impossible : les colonnes doivent être séparées par un point-virgule (;) ou une virgule (,).")
+          expect(refusal).to be_present
+          expect(refusal).to eq("Importation impossible : les colonnes doivent être séparées par un point-virgule (;) ou une virgule (,).")
         end
       end
 
@@ -605,7 +620,7 @@ describe Administrateurs::TypesDeChampController, type: :controller do
             let(:referentiel_file) { fixture_file_upload("spec/fixtures/files/#{fixture}", 'text/csv') }
 
             it 'tells the admin what to fix' do
-              expect(flash.alert).to eq(message)
+              expect(refusal).to eq(message)
               expect(Referentiel.count).to eq(0)
             end
           end
@@ -951,12 +966,12 @@ describe Administrateurs::TypesDeChampController, type: :controller do
     end
 
     it 'are loaded at once for the types de champ a stream renders' do
-      params = { procedure_id: procedure.id, stable_id: first_type_de_champ.stable_id, type_de_champ: { libelle: 'updated' } }
+      params = { procedure_id: procedure.id, stable_id: first_type_de_champ.stable_id }
 
-      queries = count_type_de_champ_attachment_queries { post :update, params:, format: :turbo_stream }
+      queries = count_type_de_champ_attachment_queries { delete :destroy, params:, format: :turbo_stream }
 
       expect(response).to have_http_status(:ok)
-      expect(assigns(:morphed).size).to eq(5)
+      expect(assigns(:morphed).size).to eq(4)
       # the templates, the notices
       expect(queries).to eq(2)
     end
@@ -1485,6 +1500,101 @@ describe Administrateurs::TypesDeChampController, type: :controller do
 
           expect(response).to redirect_to(simplify_admin_procedure_types_de_champ_path(procedure, tunnel_id:, rule: 'cleaner'))
         end
+      end
+    end
+  end
+
+  context 'with the properties in the drawer' do
+    render_views
+
+    describe '#edit' do
+      let(:params) { { procedure_id: procedure.id, stable_id: second_type_de_champ.stable_id } }
+
+      it 'renders the properties in the frame of the drawer' do
+        request.headers['Turbo-Frame'] = 'type-de-champ-properties'
+        get(:edit, params:)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to have_css('turbo-frame#type-de-champ-properties h2', text: "Propriétés du champ «\u00a0Nombre entier\u00a0»")
+        expect(response.body).to have_field('Libellé du champ', with: 'l2')
+      end
+
+      it 'sends back to the editor when asked for out of the drawer' do
+        get(:edit, params:)
+
+        expect(response).to redirect_to(champs_admin_procedure_path(procedure, anchor: "editor_error_type_de_champ_#{second_type_de_champ.stable_id}"))
+      end
+
+      it 'does not find a type de champ the draft does not hold' do
+        expect { get :edit, params: params.merge(stable_id: 0) }.to raise_error(ActiveRecord::RecordNotFound)
+      end
+    end
+
+    describe '#update' do
+      let(:stable_id) { second_type_de_champ.stable_id }
+      let(:type_de_champ_params) { { libelle: 'updated' } }
+
+      subject { post :update, params: { procedure_id: procedure.id, stable_id:, type_de_champ: type_de_champ_params }, format: :turbo_stream }
+
+      it 'renders the card and the properties again' do
+        is_expected.to have_http_status(:ok)
+
+        expect(response.body).to include(%(<turbo-stream action="replace" target="type_de_champ_editor_type_de_champ_#{stable_id}">))
+        expect(response.body).to include(%(<turbo-stream action="replace" target="properties_type_de_champ_#{stable_id}">))
+        expect(response.body).to include(%(<turbo-stream action="replace" target="type-de-champ-drawer-notice">))
+      end
+
+      it 'shows again what stands against every card' do
+        post :update, params: { procedure_id: procedure.id, stable_id:, type_de_champ: { libelle: '' } }, format: :turbo_stream
+
+        expect(response.body).to include(%(<turbo-stream action="update" targets=".type-de-champ-card__errors">))
+        expect(response.body).to include(%(<turbo-stream action="update" target="editor_errors_type_de_champ_#{stable_id}">))
+      end
+
+      context 'when an import is refused on an annotation' do
+        let(:stable_id) { procedure.draft_revision.private_root_type_de_champs.first.stable_id }
+
+        it 'says why in the drawer and on its card, among the errors of the annotations' do
+          post :update, params: { procedure_id: procedure.id, stable_id:, referentiel_file: fixture_file_upload('spec/fixtures/files/french-flag.gif', 'image/gif') }, format: :turbo_stream
+
+          expect(refusal).to eq('Importation impossible : veuillez importer un fichier CSV.')
+          expect(assigns(:refused)).to eq(stable_id => refusal)
+          expect(assigns(:private)).to be(true)
+          expect(response.body).to include(%(<turbo-stream action="update" target="editor_errors_type_de_champ_#{stable_id}">))
+        end
+      end
+
+      context 'when the routing reads the type de champ and its type changes' do
+        let(:stable_id) { third_type_de_champ.stable_id }
+        let(:type_de_champ_params) { { type_champ: 'text' } }
+
+        before { allow_any_instance_of(Procedure).to receive(:stable_ids_used_by_routing_rules).and_return([stable_id]) }
+
+        it 'says why in the drawer, not in a flash that would show behind it' do
+          is_expected.to have_http_status(:ok)
+
+          expect(flash.alert).to be_nil
+          expect(third_type_de_champ.type_champ).to eq('drop_down_list')
+          expect(assigns(:properties)).to be_present
+          expect(response.body).to include('est utilisé pour le routage, vous ne pouvez pas modifier son type.')
+          expect(response.body).to include('Formulaire en erreur')
+          expect(response.body).not_to include('Formulaire enregistré')
+        end
+      end
+    end
+
+    describe '#destroy' do
+      let(:stable_id) { third_type_de_champ.stable_id }
+
+      before { allow_any_instance_of(Procedure).to receive(:stable_ids_used_by_routing_rules).and_return([stable_id]) }
+
+      it 'refuses in a flash: the drawer is closed' do
+        delete :destroy, params: { procedure_id: procedure.id, stable_id: }, format: :turbo_stream
+
+        expect(response.body).to include(%(<turbo-stream action="replace" target="flash_messages">))
+        expect(response.body).to include('vous ne pouvez pas le supprimer')
+        expect(assigns(:properties)).to be_nil
+        expect(response.body).to include(%(<turbo-stream action="update" target="editor_errors_type_de_champ_#{stable_id}">))
       end
     end
   end

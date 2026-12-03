@@ -1,0 +1,64 @@
+fr:
+  header_section_type: "%{label} (niveau %{level})"
+  position: "Position"
+  properties: "Propriétés"
+  properties_of: "du champ « %{libelle} »"
+  move_up_title: "Déplacer le champ vers le haut"
+  move_down_title: "Déplacer le champ vers le bas"
+  confirm_prefilled_removal: "Vous avez configuré un pré remplissage de ce champ à partir des données du référentiel du champ « %{libelle} ». Voulez-vous vraiment le supprimer ?"
+  confirm_removal: "Êtes vous sûr de vouloir supprimer ce champ ?"
+  delete_title: "Supprimer le champ"
+  delete_label: "Supprimer"
+  infos:
+    decimal_number: "Ce nombre peut comprendre des chiffres après la virgule (décimal)"
+    datetime: "Cette date comprend aussi un horaire (date et heure)"
+    birthdate: "Ce champ est une date de naissance"
+    prefill_with_france_connect_information: "Prérempli avec la date de naissance FranceConnect"
+    repetitions:
+      both: "L’usager doit ajouter entre %{min} et %{max} éléments"
+      min_only: "L’usager doit ajouter au moins %{min} éléments"
+      max_only: "L’usager peut ajouter jusqu’à %{max} éléments"
+    pj_format_families: "Formats acceptés : %{families}"
+    pj_auto_purge: "Le fichier est supprimé à la fin de l’instruction"
+    piece_justificative_template: "Modèle à télécharger : %{filename}"
+    drop_down_advanced: "Les options viennent d’un référentiel importé"
+    drop_down_other: "Une option « autre » avec un texte libre est proposée"
+    procedures_limit:
+      zero: "Limité à certaines démarches (aucune sélectionnée)"
+      one: "Limité aux dossiers d’une démarche"
+      other: "Limité aux dossiers de %{count} démarches"
+    collapsible_explanation: "Un texte complémentaire s’affiche au clic"
+    notice_explicative: "Notice explicative : %{filename}"
+    carte_layers: "Couches proposées : %{layers}"
+    formatted_advanced: "Expression régulière : %{expression}"
+    pre_rempli_hidden: "Masqué dans le formulaire usager"
+    referentiel_ready: "Référentiel configuré"
+    prefilled_referentiel: "Champ prérempli (référentiel)"
+    france_connect:
+      quotient_familial: "Ce champ permet de récupérer automatiquement et de façon fiable les données d’identité, le quotient familial CAF ou MSA et la composition familiale de l’usager connecté via FranceConnect"
+      etudiant_boursier: "Ce champ permet de récupérer automatiquement et de façon fiable les données du statut et de l’échelon boursier d’un étudiant connecté via FranceConnect"
+      aah: "Ce champ permet de récupérer automatiquement et de façon fiable les données du statut de bénéficiaire de l’allocation adulte handicapé (AAH) de l’usager connecté via FranceConnect"
+      aeeh: "Ce champ permet de récupérer automatiquement et de façon fiable les données du statut de bénéficiaire de l’allocation d’éducation de l’enfant handicapé (AEEH) de l’usager connecté via FranceConnect"
+      ars: "Ce champ permet de récupérer automatiquement et de façon fiable les données du statut de bénéficiaire de l’allocation de rentrée scolaire (ARS) de l’usager connecté via FranceConnect"
+  layers:
+    cadastres: Cadastres
+    rpg: RPG
+    unesco: UNESCO
+    arretes_protection: Arrêtés de protection
+    conservatoire_littoral: Conservatoire du Littoral
+    reserves_chasse_faune_sauvage: Réserves nationales de chasse et de faune sauvage
+    reserves_biologiques: Réserves biologiques
+    reserves_naturelles: Réserves naturelles
+    natura_2000: Natura 2000
+    zones_humides: Zones humides d’importance internationale
+    znieff: ZNIEFF
+  warnings:
+    communes_html: "Ne pas utiliser ce champ pour les <strong>communes de naissance</strong>."
+    used_by_routing_rules_html: "Utilisé pour %{link} : ce champ ne peut être ni supprimé ni changé de type."
+    routing_link: "le routage"
+    used_by_ineligibilite_rules_html: "Utilisé pour %{link} : ce champ ne peut être ni supprimé ni changé de type."
+    ineligibilite_link: "l’éligibilité des dossiers"
+    used_by_referentiel_urls_html: "Utilisé par %{link} : ce champ ne peut être ni supprimé ni changé de type."
+    referentiel_link: "un référentiel avancé"
+  info_remontees_button: "Liste des informations remontées"
+  communes_info_button: "Comment fonctionne ce champ ?"

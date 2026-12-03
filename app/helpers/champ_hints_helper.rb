@@ -68,23 +68,30 @@ module ChampHintsHelper
     end
 
     if source.range_date?
-      start_date = source.start_date.presence
-      end_date   = source.end_date.presence
+      start_date = date_bound(source.start_date)
+      end_date   = date_bound(source.end_date)
 
       if start_date && end_date
         hints << I18n.t('activerecord.attributes.champs/date_champ.hints.range.both',
-                        start_date: I18n.l(Time.zone.parse(start_date).to_date, format: :short),
-                        end_date: I18n.l(Time.zone.parse(end_date).to_date, format: :short))
+                        start_date: I18n.l(start_date, format: :short),
+                        end_date: I18n.l(end_date, format: :short))
       elsif start_date
         hints << I18n.t('activerecord.attributes.champs/date_champ.hints.range.start_date_only',
-                        start_date: I18n.l(Time.zone.parse(start_date).to_date, format: :short))
+                        start_date: I18n.l(start_date, format: :short))
       elsif end_date
         hints << I18n.t('activerecord.attributes.champs/date_champ.hints.range.end_date_only',
-                        end_date: I18n.l(Time.zone.parse(end_date).to_date, format: :short))
+                        end_date: I18n.l(end_date, format: :short))
       end
     end
 
     hints
+  end
+
+  # a bound that cannot be read is no bound, as for the validators
+  def date_bound(value)
+    Time.zone.parse(value.to_s)&.to_date
+  rescue ArgumentError
+    nil
   end
 
   def number_hints(source)

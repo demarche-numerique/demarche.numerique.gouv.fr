@@ -1,0 +1,64 @@
+en:
+  header_section_type: "%{label} (level %{level})"
+  position: "Position"
+  properties: "Properties"
+  properties_of: "of the field ‘%{libelle}’"
+  move_up_title: "Move the field up"
+  move_down_title: "Move the field down"
+  confirm_prefilled_removal: "You have configured a prefilling of this field from the referential data of the field ‘%{libelle}’. Are you sure you want to delete it?"
+  confirm_removal: "Are you sure you want to delete this field?"
+  delete_title: "Delete the field"
+  delete_label: "Delete"
+  infos:
+    decimal_number: "This number may include digits after the decimal point (decimal)"
+    datetime: "This date also includes a time (date and time)"
+    birthdate: "This field is a birth date"
+    prefill_with_france_connect_information: "Prefilled with the FranceConnect birth date"
+    repetitions:
+      both: "The applicant must add between %{min} and %{max} items"
+      min_only: "The applicant must add at least %{min} items"
+      max_only: "The applicant can add up to %{max} items"
+    pj_format_families: "Accepted formats: %{families}"
+    pj_auto_purge: "The file is deleted once the review ends"
+    piece_justificative_template: "Template to download: %{filename}"
+    drop_down_advanced: "The options come from an imported reference dataset"
+    drop_down_other: "An ‘other’ option with free text is offered"
+    procedures_limit:
+      zero: "Limited to specific procedures (none selected)"
+      one: "Limited to the applications of one procedure"
+      other: "Limited to the applications of %{count} procedures"
+    collapsible_explanation: "Additional text shows on click"
+    notice_explicative: "Explanatory notice: %{filename}"
+    carte_layers: "Layers offered: %{layers}"
+    formatted_advanced: "Regular expression: %{expression}"
+    pre_rempli_hidden: "Hidden in the applicant’s form"
+    referentiel_ready: "Reference dataset configured"
+    prefilled_referentiel: "Prefilled field (reference dataset)"
+    france_connect:
+      quotient_familial: "This field allows you to automatically and reliably retrieve the identity details, the CAF or MSA family quotient, and the family composition of the user logged in via FranceConnect"
+      etudiant_boursier: "This field allows you to automatically and reliably retrieve the status and grant tier details of a student logged in via FranceConnect"
+      aah: "This field allows you to automatically and reliably retrieve data on the status of the user logged in via FranceConnect as a recipient of the Adult Disability Allowance"
+      aeeh: "This field allows you to automatically and reliably retrieve data on the status of the user logged in via FranceConnect as a recipient of the Education Allowance for Disabled Children"
+      ars: "This field allows you to automatically and reliably retrieve data on the status of the user logged in via FranceConnect as a recipient of the Back to School Allowance"
+  layers:
+    cadastres: Cadastres
+    rpg: RPG
+    unesco: UNESCO
+    arretes_protection: Arrêtés de protection
+    conservatoire_littoral: Conservatoire du Littoral
+    reserves_chasse_faune_sauvage: Réserves nationales de chasse et de faune sauvage
+    reserves_biologiques: Réserves biologiques
+    reserves_naturelles: Réserves naturelles
+    natura_2000: Natura 2000
+    zones_humides: Zones humides d'importance internationale
+    znieff: ZNIEFF
+  warnings:
+    communes_html: "Do not use this field for <strong>birth municipalities</strong>."
+    used_by_routing_rules_html: "Used for %{link}: this field can neither be deleted nor change type."
+    routing_link: "routing"
+    used_by_ineligibilite_rules_html: "Used for %{link}: this field can neither be deleted nor change type."
+    ineligibilite_link: "application eligibility"
+    used_by_referentiel_urls_html: "Used by %{link}: this field can neither be deleted nor change type."
+    referentiel_link: "an advanced reference dataset"
+  info_remontees_button: "List of retrieved information"
+  communes_info_button: "How does this field work?"

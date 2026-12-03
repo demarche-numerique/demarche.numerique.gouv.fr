@@ -1,0 +1,13 @@
+<div id="<%= id %>">
+  <% if badges.present? %>
+    <ul class="fr-badges-group type-de-champ-card__badges">
+      <% badges.each do |(label, html_class)| %>
+        <li>
+          <p class="fr-badge fr-badge--icon-left <%= html_class %>">
+            <%= label %>
+          </p>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

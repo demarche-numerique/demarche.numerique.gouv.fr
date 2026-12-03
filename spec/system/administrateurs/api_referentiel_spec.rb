@@ -11,6 +11,13 @@ describe 'Referentiel API:' do
   let(:prefill_text_stable_id) { 42 }
   let(:public_type_de_champs) { [] }
   let(:private_type_de_champs) { [] }
+
+  # the configuration of a referentiel opens from the options of its champ
+  def configure_referentiel(libelle)
+    open_champ_properties(libelle, tab: 'Options')
+    click_on('Configurer le champ')
+  end
+
   before do
     login_as instructeur.user, scope: :user
   end
@@ -25,7 +32,7 @@ describe 'Referentiel API:' do
     before { visit champs_admin_procedure_path(procedure) }
 
     scenario 'Setup as admin, invalid url validation and auth checkbox state', js: true do
-      click_on('Configurer le champ')
+      configure_referentiel('qu’importe')
       expect(page).to have_unchecked_field("Ajouter une méthode d’authentification")
 
       fill_in_tiptap_url('http://google.com')
@@ -67,7 +74,7 @@ describe 'Referentiel API:' do
       end
       scenario 'Setup as admin, fill in as user, view it as instructeur', js: true, vcr: true do
         visit champs_admin_procedure_path(procedure)
-        click_on('Configurer le champ')
+        configure_referentiel('Numero de bâtiment')
 
         # configure connection
         VCR.use_cassette('referentiel/rnb_as_admin') do
@@ -129,7 +136,7 @@ describe 'Referentiel API:' do
 
         wait_until { referentiel_tdc.reload .referentiel_mapping.dig("$.status", "prefill_stable_id").present? }
         # back to champs and check it's considered as configured
-        expect(page).to have_content("Configuré")
+        expect(page).to have_css('.type-de-champ-card .fr-message--info', text: 'Référentiel configuré')
 
         # check referentiel deep option exists
         expect(referentiel_tdc.referentiel_mapping.dig("$.status", "prefill_stable_id").to_s).to eq(prefill_text_stable_id.to_s)
@@ -228,7 +235,7 @@ describe 'Referentiel API:' do
 
       scenario 'Setup as admin, fill in as user, view it as instructeur', js: true, vcr: true do
         visit champs_admin_procedure_path(procedure)
-        click_on('Configurer le champ')
+        configure_referentiel('Numéro FINESS')
 
         # configure connection
         VCR.use_cassette('referentiel/datagouv-finess') do # referentiel is called at autocomplete setup
@@ -344,7 +351,7 @@ describe 'Referentiel API:' do
 
       scenario 'prefill annotation : Setup as admin, fill in as user, view it as instructeur', js: true, vcr: true do
         visit champs_admin_procedure_path(procedure)
-        click_on('Configurer le champ')
+        configure_referentiel('Numero de bâtiment public')
 
         # configure connection
         VCR.use_cassette('referentiel/rnb_as_admin') do
@@ -451,7 +458,7 @@ describe 'Referentiel API:' do
 
       scenario 'civilite and address are prefilled from referentiel data', js: true do
         visit champs_admin_procedure_path(procedure)
-        click_on('Configurer le champ')
+        configure_referentiel('Numero de bâtiment')
 
         # admin: URL already configured by factory, fetch test data and go to mapping
         click_on('Étape suivante')
@@ -547,7 +554,7 @@ describe 'Referentiel API:' do
 
       scenario 'Setup as admin, fill in annotations', js: true, vcr: true do
         visit annotations_admin_procedure_path(procedure)
-        click_on('Configurer le champ')
+        configure_referentiel('Numero de bâtiment private inside repetition')
 
         # configure connection
         VCR.use_cassette('referentiel/rnb_as_admin') do
@@ -608,7 +615,7 @@ describe 'Referentiel API:' do
 
       scenario "Setup as admin, fill in annotations as instructeur", js: true, vcr: true do
         visit annotations_admin_procedure_path(procedure)
-        click_on('Configurer le champ')
+        configure_referentiel('Numéro FINESS')
 
         # configure connection
         VCR.use_cassette('referentiel/datagouv-finess') do # referentiel is called at autocomplete setup
