@@ -111,7 +111,7 @@ class ProConnectMigration < ApplicationRecord
       next false if auth.email != pro_connect_email
 
       target = User.find_or_create_for_pro_connect!(pro_connect_email)
-      next false if target == parent.target_user || parent.granted_to?(target)
+      next false if refusal_for(target)
 
       copy_rights_to(target, procedure_ids: parent.procedure_ids, groupe_instructeur_ids: parent.groupe_instructeur_ids)
       ProConnectInformation.record!(user: target, auth:)
@@ -127,6 +127,12 @@ class ProConnectMigration < ApplicationRecord
   end
 
   def granted_to?(user) = children.granted.exists?(target_user: user)
+
+  def migrated_by?(user) = user == target_user || granted_to?(user)
+
+  def refusal_for(target)
+    :already_migrated if parent.migrated_by?(target)
+  end
 
   def account_has_api_tokens? = APIToken.authenticable.unexpired.joins(:administrateur).exists?(administrateurs: { user_id: })
 

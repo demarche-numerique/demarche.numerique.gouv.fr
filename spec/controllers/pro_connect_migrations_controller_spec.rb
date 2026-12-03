@@ -271,6 +271,16 @@ describe ProConnectMigrationsController, type: :controller do
       expect(session[ProConnectMigrationConcern::SESSION_KEY]).to be_nil
       expect(response).to redirect_to(pro_connect_migration_completed_path)
     end
+
+    it 'tells a co-holder who already migrated to sign in with ProConnect directly' do
+      co_holder = create(:user, email: 'dominique.martin@exemple.fr')
+      ProConnectMigration.create!(user: account, source_email: 'contact@exemple.fr', parent: origin, state: :granted, target_user: co_holder)
+
+      post :verify_code, params: { code: '123456' }
+
+      expect(response).to redirect_to(new_user_session_path)
+      expect(flash[:alert]).to eq("Vous avez déjà migré vers ProConnect avec l’adresse dominique.martin@exemple.fr : connectez-vous directement avec ProConnect.")
+    end
   end
 
   describe '#completed' do
