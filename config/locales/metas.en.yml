@@ -22,5 +22,7 @@ en:
           title: "Edit · Application %{number} (%{procedure_label})"
         rendez_vous:
           title: "Rendez-vous · File %{number} (%{procedure_label})"
+        transferer:
+          title: "Transfer"
       activate:
         title: Activate my account on %{application_name}
