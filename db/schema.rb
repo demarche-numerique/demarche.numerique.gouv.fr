@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_buffercache"
   enable_extension "pg_catalog.plpgsql"
@@ -352,8 +352,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_100000) do
 
   create_table "contact_informations", force: :cascade do |t|
     t.text "adresse", null: false
+    t.string "contact_link"
     t.datetime "created_at", null: false
-    t.string "email", null: false
+    t.string "email"
     t.bigint "groupe_instructeur_id", null: false
     t.text "horaires", null: false
     t.string "nom", null: false

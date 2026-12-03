@@ -2,6 +2,8 @@
 en:
   shared:
     groupe_instructeurs:
+      contact_information_fields:
+        contact_required: Please provide at least one of the two contact options below
       contact_information_footer:
         cancel: Cancel
         submit: Save
