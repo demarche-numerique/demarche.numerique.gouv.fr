@@ -19,6 +19,17 @@
         </p>
         <% if @migration.granted? %>
           <p><strong><%= t('.others_must_migrate') %></strong></p>
+          <% pinned = @migration.pinned_api_tokens.pluck(:name) %>
+          <% if pinned.any? %>
+            <p class="fr-mt-1w">
+              <%= t('.pinned_html', count: pinned.size, names: pinned.to_sentence, source_email: @migration.source_email) %>
+            </p>
+          <% end %>
+          <% if @first_migrant_shares_api_tokens %>
+            <p class="fr-mt-1w">
+              <%= t('.ask_first_migrant_html', email: @first_migrant.email, profile_link: link_to(t('.profile'), profil_path)) %>
+            </p>
+          <% end %>
         <% elsif @migration.shared? %>
           <p>
             <%= t('.notifications_html', email: current_user.email, source_email: @migration.source_email) %>
@@ -43,6 +54,12 @@
         </p>
 
         <p><strong><%= t('.others_must_migrate') %></strong></p>
+
+        <% if current_administrateur.api_tokens.authenticable.unexpired.exists? %>
+          <p class="fr-mt-1w">
+            <%= t('.hand_over_later_html', profile_link: link_to(t('.profile'), profil_path)) %>
+          </p>
+        <% end %>
       <% end %>
     <% end %>
   <% end %>

@@ -30,6 +30,7 @@ class ProConnectMigrationsController < ApplicationController
   end
 
   def sharing
+    @api_tokens_count = @migration.api_tokens_for_first_migrant.size
   end
 
   def update_sharing
@@ -49,6 +50,8 @@ class ProConnectMigrationsController < ApplicationController
     return redirect_to admin_procedures_path if !current_administrateur.pro_connect_required_at?
 
     @migration = ProConnectMigration.completed.where(target_user: current_user).last
+    @first_migrant = @migration&.parent&.target_user
+    @first_migrant_shares_api_tokens = @first_migrant.present? && APIToken.visible_to(current_administrateur).exists?(administrateur: @first_migrant.administrateur)
   end
 
   private

@@ -107,24 +107,20 @@ class ProConnectMigration < ApplicationRecord
 
   def grant!(auth:)
     transaction do
+      lock!
       next false if auth.email != pro_connect_email
 
       target = User.find_or_create_for_pro_connect!(pro_connect_email)
-      target.create_instructeur! if target.instructeur.nil?
-      target.become_administrateur! if target.administrateur.nil?
-      administrateur = target.administrateur
-      administrateur.update!(pro_connect_required_at: Time.current) if !administrateur.pro_connect_required_at?
+      next false if target == parent.target_user || parent.granted_to?(target)
 
-      Procedure.with_discarded.where(id: parent.procedure_ids).find_each do |procedure|
-        AdministrateursProcedure.create_or_find_by!(administrateur:, procedure:)
-      end
-      GroupeInstructeur.where(id: parent.groupe_instructeur_ids).find_each { it.add(target.instructeur) }
-
+      pinned_api_token_ids = copy_rights_to(target, procedure_ids: parent.procedure_ids, groupe_instructeur_ids: parent.groupe_instructeur_ids)
       ProConnectInformation.record!(user: target, auth:)
-      update!(state: :granted, target_user: target)
+      update!(state: :granted, target_user: target, pinned_api_token_ids:)
       true
     end
   end
+
+  def pinned_api_tokens = target_user.administrateur.api_tokens.where(id: pinned_api_token_ids)
 
   # The account of a co-holder who kept the old address on ProConnect, or an unrelated one.
   # Either way User.find_for_database_authentication now finds it instead of the renamed account.
@@ -134,7 +130,32 @@ class ProConnectMigration < ApplicationRecord
 
   def granted_to?(user) = children.granted.exists?(target_user: user)
 
+  def api_tokens_for_first_migrant
+    user.administrateur.api_tokens.authenticable.unexpired.to_a
+  end
+
   private
+
+  def copy_rights_to(user, procedure_ids:, groupe_instructeur_ids:)
+    user.create_instructeur! if user.instructeur.nil?
+    user.become_administrateur! if user.administrateur.nil?
+    administrateur = user.administrateur
+    administrateur.update!(pro_connect_required_at: Time.current) if !administrateur.pro_connect_required_at?
+
+    own_procedure_ids = administrateur.procedures.with_discarded.ids
+    full_access_tokens = administrateur.api_tokens.authenticable.unexpired.where(allowed_procedure_ids: nil).lock.to_a
+    full_access_tokens.each do |token|
+      token.pin_procedures(own_procedure_ids)
+      token.save!
+    end
+
+    Procedure.with_discarded.where(id: procedure_ids).find_each do |procedure|
+      AdministrateursProcedure.create_or_find_by!(administrateur:, procedure:)
+    end
+    GroupeInstructeur.where(id: groupe_instructeur_ids).find_each { it.add(user.instructeur) }
+
+    full_access_tokens.map(&:id)
+  end
 
   def functional_mailbox?
     local_part = source_email.split('@').first

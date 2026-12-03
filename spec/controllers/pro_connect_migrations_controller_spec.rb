@@ -15,6 +15,7 @@ describe ProConnectMigrationsController, type: :controller do
         get :show
 
         expect(response.body).to include('et non l’adresse contact@exemple.fr')
+        expect(response.body).not_to include('Les équipes techniques')
       end
     end
 
@@ -25,6 +26,21 @@ describe ProConnectMigrationsController, type: :controller do
         get :show
 
         expect(response.body).not_to include('et non l’adresse')
+      end
+    end
+
+    context 'for a co-holder' do
+      let(:source_email) { 'contact@exemple.fr' }
+
+      before do
+        origin = ProConnectMigration.create!(user: account, source_email:, state: :renamed, shared: true)
+        session[ProConnectMigrationConcern::SESSION_KEY] = ProConnectMigration.create!(user: account, source_email:, parent: origin).id
+      end
+
+      it 'says technical teams need no account' do
+        get :show
+
+        expect(response.body).to include('Les équipes techniques')
       end
     end
   end
@@ -165,6 +181,16 @@ describe ProConnectMigrationsController, type: :controller do
           get :sharing
 
           expect(response.body).to include("&quot;#{account.email}&quot; étaient partagés")
+          expect(response.body).not_to include('rien à modifier dans vos intégrations de l’API')
+        end
+
+        it 'says the api tokens of the account will be in the name of the holder' do
+          allow(SecureRandom).to receive(:random_number).and_call_original
+          APIToken.generate(account.administrateur)
+
+          get :sharing
+
+          expect(response.body.scan('rien à modifier dans vos intégrations de l’API').size).to eq(2)
         end
       end
 
@@ -247,6 +273,29 @@ describe ProConnectMigrationsController, type: :controller do
       expect(response.body).not_to include('et non plus avec l’adresse')
     end
 
+    it 'names the full access tokens of a co-holder that the migration pinned' do
+      token = APIToken.generate(account.administrateur, name: 'SI RH').first
+      origin = ProConnectMigration.create!(user: users.usager, source_email: 'contact@exemple.fr', state: :renamed, shared: true)
+      ProConnectMigration.create!(user: users.usager, source_email: 'contact@exemple.fr', parent: origin, state: :granted, target_user: account, pinned_api_token_ids: [token.id])
+
+      get :completed
+
+      expect(response.body).to include('<strong>SI RH</strong>')
+    end
+
+    it 'tells a co-holder to ask the first migrant for the api tokens' do
+      first_migrant = administrateurs.blank
+      procedure = procedures.individual
+      AdministrateursProcedure.create!(administrateur: first_migrant, procedure:)
+      APIToken.generate(first_migrant, allowed_procedure_ids: [procedure.id])
+      origin = ProConnectMigration.create!(user: first_migrant.user, source_email: 'contact@exemple.fr', state: :renamed, shared: true, target_user: first_migrant.user)
+      ProConnectMigration.create!(user: first_migrant.user, source_email: 'contact@exemple.fr', parent: origin, state: :granted, target_user: account)
+
+      get :completed
+
+      expect(response.body).to include("<strong>#{first_migrant.email}</strong>", %(depuis <a href="#{profil_path}">votre profil</a>))
+    end
+
     context 'after a rename' do
       let(:shared) { true }
 
@@ -255,8 +304,16 @@ describe ProConnectMigrationsController, type: :controller do
       it 'warns the holder of a shared address that the others must migrate too' do
         get :completed
 
-        expect(response.body).to include('et non plus avec l’adresse contact@exemple.fr', 'Les autres personnes qui avaient accès')
-        expect(response.body).not_to include('Les dossiers déposés en tant qu’usager')
+        expect(response.body).to include('et non plus avec l’adresse contact@exemple.fr', 'Les autres personnes qui administrent')
+        expect(response.body).not_to include('Les dossiers déposés en tant qu’usager', 'Quand vos collègues auront migré')
+      end
+
+      it 'tells the holder of a shared address that the api tokens can be handed over later' do
+        APIToken.generate(account.administrateur)
+
+        get :completed
+
+        expect(response.body).to include('Quand vos collègues auront migré')
       end
 
       it 'tells the holder of a shared address where its applications are' do
@@ -274,7 +331,7 @@ describe ProConnectMigrationsController, type: :controller do
           get :completed
 
           expect(response.body).to include('contact@exemple.fr sera <strong>désactivé</strong>')
-          expect(response.body).not_to include('Les autres personnes qui avaient accès')
+          expect(response.body).not_to include('Les autres personnes qui administrent')
         end
       end
     end
@@ -285,7 +342,7 @@ describe ProConnectMigrationsController, type: :controller do
 
       get :completed
 
-      expect(response.body).to include('et non plus avec l’adresse contact@exemple.fr', '<strong>Les autres personnes qui avaient accès')
+      expect(response.body).to include('et non plus avec l’adresse contact@exemple.fr', '<strong>Les autres personnes qui administrent')
       expect(response.body).not_to include('Vous êtes maintenant la seule personne')
     end
 
