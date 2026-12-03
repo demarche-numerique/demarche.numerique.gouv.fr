@@ -2,10 +2,6 @@
 <% if @champ.html_label? %>
   <%= @form.label @champ.main_value_name, id: input_label_id(@champ), for: @champ.focusable_input_id, class: 'fr-label' do %>
     <%= render EditableChamp::ChampLabelContentComponent.new(champ: @champ, seen_at: @seen_at, row_number: @row_number) %>
-
-    <% hints_for_champ.each do |hint| %>
-      <span class="fr-hint-text" <%= tag.attributes(id: hint[:id], data: (hint[:controller] ? { controller: hint[:controller], turbo_force: :browser } : {})) %>><%= hint[:text] %></span>
-    <% end %>
   <% end %>
 <% elsif @champ.legend_label? %>
   <legend
@@ -13,13 +9,10 @@
     id="<%= champ_fieldset_legend_id(@champ) %>"
   >
     <%= render EditableChamp::ChampLabelContentComponent.new(champ: @champ, seen_at: @seen_at, row_number: @row_number) %>
-
-    <% hints_for_champ.each do |hint| %>
-      <span class="fr-hint-text" <%= tag.attributes(id: hint[:id], data: (hint[:controller] ? { controller: hint[:controller], turbo_force: :browser } : {})) %>><%= hint[:text] %></span>
-    <% end %>
   </legend>
 <% end %>
 
+<%# the automatic hints come last, just above the input %>
 <% if (@champ.html_label? || @champ.legend_label?) && describedby_present? %>
   <div
     class="<%= class_names('fr-hint-text', 'fr-mb-1w': @champ.html_label?) %>"
@@ -35,6 +28,14 @@
 
     <% if referentiel_hint.present? %>
       <p><%= t('.referentiel', hint: referentiel_hint) %></p>
+    <% end %>
+
+    <% hints_for_champ.each do |hint| %>
+      <p
+        <%= tag.attributes(id: hint[:id], data: (hint[:controller] ? { controller: hint[:controller], turbo_force: :browser } : {})) %>
+      >
+        <%= hint[:text] %>
+      </p>
     <% end %>
   </div>
 <% end %>
