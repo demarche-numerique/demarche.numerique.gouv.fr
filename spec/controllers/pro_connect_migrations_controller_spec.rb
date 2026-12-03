@@ -257,6 +257,19 @@ describe ProConnectMigrationsController, type: :controller do
       expect(response.body).to include('<strong>SI RH</strong>')
     end
 
+    it 'tells a co-holder to ask the first migrant for the api tokens' do
+      first_migrant = administrateurs.blank
+      procedure = procedures.individual
+      AdministrateursProcedure.create!(administrateur: first_migrant, procedure:)
+      APIToken.generate(first_migrant, allowed_procedure_ids: [procedure.id])
+      origin = ProConnectMigration.create!(user: first_migrant.user, source_email: 'contact@exemple.fr', state: :renamed, shared: true, target_user: first_migrant.user)
+      ProConnectMigration.create!(user: first_migrant.user, source_email: 'contact@exemple.fr', parent: origin, state: :granted, target_user: account)
+
+      get :completed
+
+      expect(response.body).to include("<strong>#{first_migrant.email}</strong>", %(depuis <a href="#{profil_path}">votre profil</a>))
+    end
+
     context 'after a rename' do
       let(:shared) { true }
 

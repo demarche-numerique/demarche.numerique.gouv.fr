@@ -25,6 +25,11 @@
               <%= t('.pinned_html', count: pinned.size, names: pinned.to_sentence, source_email: @migration.source_email) %>
             </p>
           <% end %>
+          <% if @first_migrant_shares_api_tokens %>
+            <p class="fr-mt-1w">
+              <%= t('.ask_first_migrant_html', email: @first_migrant.email, profile_link: link_to(t('.profile'), profil_path)) %>
+            </p>
+          <% end %>
         <% elsif @migration.shared? %>
           <p>
             <%= t('.notifications_html', email: current_user.email, source_email: @migration.source_email) %>

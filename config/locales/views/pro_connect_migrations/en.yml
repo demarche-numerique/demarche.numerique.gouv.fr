@@ -34,6 +34,8 @@ en:
       pinned_html:
         one: Your ‘all procedures’ API token <strong>%{names}</strong> now accesses only your procedures from before the migration, and their future clones. Add to it, from your profile, those of the account %{source_email} it needs.
         other: Your ‘all procedures’ API tokens <strong>%{names}</strong> now access only your procedures from before the migration, and their future clones. Add to them, from your profile, those of the account %{source_email} they need.
+      ask_first_migrant_html: "Some API tokens of this account are in the name of <strong>%{email}</strong>: ask them to hand them over to you from their profile, with the same secret. You can also duplicate them in your name from %{profile_link}."
+      profile: your profile
       procedures: See my procedures
     code:
       title: Switch to ProConnect
