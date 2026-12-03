@@ -24,7 +24,8 @@ class ChampMatchingResult
   attr_accessor :id,
                 :procedure_id, :stable_id, :libelle,
                 :partner_procedure_id, :partner_stable_id, :partner_libelle,
-                :common_users_count, :matching_users_count, :score, :confirmed, :namespace, :min_score
+                :common_users_count, :matching_users_count, :score, :confirmed, :namespace, :min_score,
+                :sections, :partner_sections
 
   def persisted? = true
 
@@ -54,7 +55,10 @@ class ChampMatchingResult
       id, procedure_id = param.to_s.split('-').map(&:to_i)
       match = TypeDeChampMatch.find(id)
 
-      oriented(match, procedure_id == match.right_procedure_id ? :right : :left, champs_of([match]))
+      oriented(match, procedure_id == match.right_procedure_id ? :right : :left, champs_of([match])).tap do |result|
+        result.sections = sections_of(result.procedure_id, result.stable_id)
+        result.partner_sections = sections_of(result.partner_procedure_id, result.partner_stable_id)
+      end
     end
 
     # One section per procedure, so a match appears under each of its two
@@ -113,6 +117,18 @@ class ChampMatchingResult
         namespace:,
         min_score: TypeDeChampMatch.min_score(namespace)
       )
+    end
+
+    # The header sections holding the champ, outermost first, in the last
+    # revision laying out the version of it whose libellé is shown.
+    def sections_of(procedure_id, stable_id)
+      type_de_champ = TypeDeChamp.where(procedure_id:, stable_id:).order(:id).last
+      return [] if type_de_champ.nil?
+
+      revision = ProcedureRevision.where(procedure_id:).laying_out(type_de_champ).order(:id).last
+      return [] if revision.nil?
+
+      revision.type_de_champ(stable_id).ancestors.filter(&:header_section?).map(&:libelle)
     end
 
     # Ordered by version, so the last libellé and type a champ was given win.

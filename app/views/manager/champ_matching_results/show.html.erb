@@ -34,6 +34,12 @@
       </tr>
 
       <tr>
+        <th scope="row">Section</th>
+        <td><%= result.sections.join(" › ").presence || "—" %></td>
+        <td><%= result.partner_sections.join(" › ").presence || "—" %></td>
+      </tr>
+
+      <tr>
         <th scope="row">Champ</th>
         <td><%= result.stable_id %> — <%= result.libelle %></td>
         <td><%= result.partner_stable_id %> — <%= result.partner_libelle %></td>

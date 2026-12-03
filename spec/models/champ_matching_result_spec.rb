@@ -4,9 +4,16 @@ describe ChampMatchingResult do
   empty_seeds TypeDeChampMatch, ProcedureUserOverlap
 
   let(:left) { create(:procedure, :published, public_type_de_champs: [{ type: :text, libelle: 'Votre adresse' }, { type: :text, libelle: 'Votre téléphone' }]) }
-  let(:right) { create(:procedure, :published, public_type_de_champs: [{ type: :text, libelle: 'Adresse du domicile' }, { type: :text, libelle: 'Téléphone mobile' }]) }
+  let(:right) do
+    create(:procedure, :published, public_type_de_champs: [
+      { type: :header_section, level: 1, libelle: 'Vous' },
+      { type: :header_section, level: 2, libelle: 'Vos coordonnées' },
+      { type: :text, libelle: 'Adresse du domicile' },
+      { type: :text, libelle: 'Téléphone mobile' },
+    ])
+  end
 
-  def stable_ids(procedure) = procedure.published_revision.public_root_type_de_champs.map(&:stable_id)
+  def stable_ids(procedure) = procedure.published_revision.public_root_type_de_champs.reject(&:header_section?).map(&:stable_id)
 
   def match!(index, matching_users_count)
     TypeDeChampMatch.create!(left_procedure_id: left.id, left_stable_id: stable_ids(left)[index],
@@ -27,6 +34,13 @@ describe ChampMatchingResult do
       expect(row.to_param).to eq("#{match.id}-#{right.id}")
       expect(described_class.find(row.to_param)).to have_attributes(procedure_id: right.id, libelle: 'Adresse du domicile', partner_libelle: 'Votre adresse', namespace: :text)
       expect(described_class.find("#{match.id}-#{left.id}")).to have_attributes(procedure_id: left.id, libelle: 'Votre adresse')
+    end
+
+    it 'reads the header sections holding each champ, outermost first' do
+      match = match!(0, 78)
+
+      expect(described_class.find("#{match.id}-#{left.id}")).to have_attributes(sections: [], partner_sections: ['Vous', 'Vos coordonnées'])
+      expect(described_class.find("#{match.id}-#{right.id}")).to have_attributes(sections: ['Vous', 'Vos coordonnées'], partner_sections: [])
     end
 
     it 'gives a champ the last libellé it was given' do
