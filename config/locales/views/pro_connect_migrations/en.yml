@@ -32,6 +32,10 @@ en:
       closed_html: Access to this account with %{source_email} will be <strong>disabled</strong>.
       only_holder_html: You are now the only person with access to this account with ProConnect, with the address <strong>%{email}</strong>.
       others_must_migrate: The other people who administer the procedures of this account will also have to switch to ProConnect.
+      copied: The procedures administered or reviewed with the account %{source_email} are now available from your account.
+      copied_notifications_html: Email notifications for these procedures keep arriving at the address %{source_email}, and also at <strong>%{email}</strong> according to its own settings.
+      copied_dossiers_html: "The applications submitted as an applicant with the address %{source_email} stay on that account, which is closed: contact us at %{contact_link} to get them back."
+      copied_entry_html: "The account <strong>%{source_email}</strong> is closed: it only serves the migration of the other people."
       ask_first_migrant_html: The API tokens of this account are in the name of <strong>%{email}</strong>. If you need to manage one of them, ask them to hand it over to you.
       hand_over_later: The API tokens of this account are now in your name, and you are the only person who can change them. Once a fellow administrator has migrated, you can hand a token over to them from your profile so they manage it themselves (the technical lead, for example).
       api_tokens_doc: Managing API tokens
@@ -58,6 +62,9 @@ en:
       "yes": "Yes"
       "no": "No"
       consequences: "Once the switch to ProConnect is complete:"
+      copied_html: The procedures administered or reviewed with the account %{source_email} will be available from your existing account <strong>%{pro_connect_email}</strong>
+      copied_entry_html: The account <strong>%{source_email}</strong> will only serve the migration of the other people
+      copied_notifications_html: Email notifications for these procedures will keep arriving at the address %{source_email}, and also at <strong>%{pro_connect_email}</strong> according to its own settings
       shared_only_holder_html: You will be the only person with access to this account with ProConnect, with the address <strong>%{pro_connect_email}</strong>
       shared_notifications_html: Email notifications will be sent to <strong>%{pro_connect_email}</strong> (and no longer to %{source_email})
       shared_others_html: The other people who administer the procedures of this account <strong>will also have to switch to ProConnect</strong>
