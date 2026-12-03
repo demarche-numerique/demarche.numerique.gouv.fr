@@ -40,6 +40,8 @@ fr:
         title: "Migrations ProConnect"
         open: "ancienne adresse de ce compte, ouverte aux co-titulaires"
         closed: "ancienne adresse de ce compte, fermée aux co-titulaires"
+        copied_open: "adresse de ce compte, fermé : droits copiés vers %{email}, ouverte aux co-titulaires"
+        copied_closed: "adresse de ce compte, fermé : droits copiés vers %{email}, fermée aux co-titulaires"
         granted: "adresse d’un compte migré : ce compte en a reçu les droits"
         taken: "ce compte a repris l’ancienne adresse d’un compte migré"
       delete_edit:

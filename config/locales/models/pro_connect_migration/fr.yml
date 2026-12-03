@@ -14,8 +14,8 @@ fr:
         target_user: Compte d’arrivée
         parent: Migration du titulaire
         children: Migrations des co-titulaires
-        procedure_ids: Démarches relevées au renommage
-        groupe_instructeur_ids: Groupes instructeurs relevés au renommage
+        procedure_ids: Démarches relevées à la migration
+        groupe_instructeur_ids: Groupes instructeurs relevés à la migration
         code_sent_at: Dernier code envoyé le
         code_attempts: Essais de code
         created_at: Commencée le
@@ -27,4 +27,4 @@ fr:
           existing_account: Compte existant, envoyée au support
           awaiting_code: Code envoyé
           renamed: Compte renommé
-          granted: Droits accordés à un co-titulaire
+          granted: Droits copiés vers un autre compte

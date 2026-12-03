@@ -37,7 +37,11 @@ class ProConnectMigration < ApplicationRecord
   scope :waiting_for_code, -> { awaiting_code.where(updated_at: PENDING_FOR.ago..) }
   scope :completed, -> { where(state: [:renamed, :granted]) }
   scope :joinable, -> { completed.where(parent_id: nil, shared: true) }
-  scope :shown_on_account, -> (user) { completed.where(target_user: user).or(renamed.where(source_email: user.email)) }
+  scope :shown_on_account, -> (user) do
+    completed.where(target_user: user)
+      .or(completed.where(parent_id: nil, user:))
+      .or(renamed.where(parent_id: nil, source_email: user.email))
+  end
 
   def self.joinable_for(email) = joinable.where(source_email: email).last
 

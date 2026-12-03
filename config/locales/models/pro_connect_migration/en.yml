@@ -14,8 +14,8 @@ en:
         target_user: Resulting account
         parent: Migration of the holder
         children: Migrations of the co-holders
-        procedure_ids: Procedures recorded at the renaming
-        groupe_instructeur_ids: Teams recorded at the renaming
+        procedure_ids: Procedures recorded at the migration
+        groupe_instructeur_ids: Teams recorded at the migration
         code_sent_at: Last code sent on
         code_attempts: Code attempts
         created_at: Started on
@@ -27,4 +27,4 @@ en:
           existing_account: Existing account, sent to support
           awaiting_code: Code sent
           renamed: Account renamed
-          granted: Rights granted to a co-holder
+          granted: Rights copied to another account
