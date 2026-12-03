@@ -41,7 +41,7 @@ describe 'Signin in:' do
       Flipper.enable(:pro_connect_required_for_all_administrateurs)
     end
 
-    scenario 'the password is refused and ProConnect is offered instead' do
+    scenario 'the password is refused and ProConnect is offered instead, without marking the browser' do
       visit root_path
       click_on 'Se connecter', match: :first
 
@@ -55,11 +55,72 @@ describe 'Signin in:' do
         expect(page).not_to have_link('Se connecter')
         expect(page).not_to have_link('Professionnel')
       end
+
+      visit new_user_session_path
+      expect(page).to have_field(:user_password)
     end
 
-    scenario 'the browser then offers only ProConnect, unless a citizen asks for the full form' do
-      visit new_user_session_path
-      try_sign_in_with admin.email, users.default_password
+    context 'when the migration to ProConnect is open' do
+      before { Flipper.enable(:administrateur_pro_connect_migration) }
+
+      scenario 'the password opens the migration page' do
+        visit new_user_session_path
+        try_sign_in_with admin.email, users.default_password
+
+        expect(page).to have_current_path(pro_connect_migration_path)
+        expect(page).to have_link('Migrer vers ProConnect', href: pro_connect_login_path(migration: true))
+      end
+
+      scenario 'a nominative address of the same domain takes the account over with the code sent to the old one, and a "no" closes the old address' do
+        old_email = admin.email
+        migrate(old_email, pro_connect_email: 'camille.dupont@exemple.fr')
+
+        expect(page).to have_text('Compte partagé ?')
+        choose 'Non'
+        click_on 'Terminer ma migration vers ProConnect'
+
+        expect(page).to have_text('Migration terminée')
+        expect(page).to have_text("L’accès à ce compte avec l’adresse #{old_email} sera désactivé")
+        expect(admin.user.reload.email).to eq('camille.dupont@exemple.fr')
+
+        Capybara.reset_sessions!
+        visit new_user_session_path
+        try_sign_in_with old_email, users.default_password
+        expect(page).to have_text('Adresse électronique ou mot de passe incorrect.')
+      end
+
+      scenario 'after a "yes", a co-holder migrates in turn with the old address and gets its procedures' do
+        old_email = admin.email
+        migrate(old_email, pro_connect_email: 'camille.dupont@exemple.fr')
+        choose 'Oui'
+        click_on 'Terminer ma migration vers ProConnect'
+        expect(page).to have_text('Vous êtes maintenant la seule personne')
+
+        Capybara.reset_sessions!
+        ActionMailer::Base.deliveries.clear
+        migrate(old_email, pro_connect_email: 'dominique.martin@exemple.fr')
+
+        expect(page).to have_text('Migration terminée')
+        expect(page).to have_text('Les autres personnes qui avaient accès')
+        expect(User.find_by!(email: 'dominique.martin@exemple.fr').administrateur.procedures).to match_array(admin.reload.procedures)
+      end
+
+      def migrate(old_email, pro_connect_email:)
+        stub_pro_connect(email: pro_connect_email)
+
+        visit new_user_session_path
+        try_sign_in_with old_email, users.default_password
+        click_on 'Migrer vers ProConnect'
+        perform_enqueued_jobs
+
+        expect(page).to have_text('Vérification de votre identité')
+        fill_in 'Code de sécurité', with: open_email(old_email).body.to_s[/>\s*(\d{6})\s*</, 1]
+        click_on 'Valider le code de sécurité'
+      end
+    end
+
+    scenario 'a ProConnect sign in makes the browser offer only ProConnect, unless a citizen asks for the full form' do
+      mark_browser_with_a_pro_connect_sign_in
 
       visit root_path
       within('.fr-header__tools') { expect(page).to have_link('Se connecter', href: pro_connect_path) }
@@ -86,10 +147,17 @@ describe 'Signin in:' do
     scenario 'the announcement shows on the sign-in pages, on a marked browser too' do
       expect_announcement_on_sign_in_pages
 
-      visit new_user_session_path
-      try_sign_in_with admin.email, users.default_password
+      mark_browser_with_a_pro_connect_sign_in
 
       expect_announcement_on_sign_in_pages
+    end
+
+    def mark_browser_with_a_pro_connect_sign_in
+      stub_pro_connect(email: admin.email)
+      visit pro_connect_path
+      click_on 'S’identifier avec ProConnect'
+      expect(page).to have_text('Voir mon profil')
+      click_on 'Se déconnecter'
     end
 
     def expect_announcement_on_sign_in_pages

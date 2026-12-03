@@ -16,7 +16,7 @@ describe ProConnectController, type: :controller do
     let(:state) { 'state' }
     let(:nonce) { 'nonce' }
 
-    before { expect(ProConnectService).to receive(:authorization_uri).and_return([uri, state, nonce]) }
+    before { allow(ProConnectService).to receive(:authorization_uri).and_return([uri, state, nonce]) }
 
     it do
       get :login
@@ -33,6 +33,48 @@ describe ProConnectController, type: :controller do
         get :login
 
         expect(cookies.encrypted[ProConnectController::MFA_FORCED_FOR_COOKIE_NAME]).to be_nil
+      end
+    end
+
+    context 'during a migration to ProConnect' do
+      let(:account) { administrateurs.default.user }
+      let(:source_email) { 'camille.dupont@exemple.fr' }
+      let(:migration) { ProConnectMigration.create!(user: account, source_email:) }
+
+      before { session[ProConnectMigrationConcern::SESSION_KEY] = migration.id }
+
+      it 'keeps it and suggests its old address from the migration page' do
+        get :login, params: { migration: true }
+
+        expect(session[ProConnectMigrationConcern::SESSION_KEY]).to eq(migration.id)
+        expect(ProConnectService).to have_received(:authorization_uri).with(login_hint: source_email)
+      end
+
+      context 'with what looks like a functional mailbox' do
+        let(:source_email) { 'contact@exemple.fr' }
+
+        it 'keeps it without suggesting the address' do
+          get :login, params: { migration: true }
+
+          expect(session[ProConnectMigrationConcern::SESSION_KEY]).to eq(migration.id)
+          expect(ProConnectService).to have_received(:authorization_uri).with(login_hint: nil)
+        end
+      end
+
+      it 'forgets it when ProConnect is not started from the migration page' do
+        get :login
+
+        expect(session[ProConnectMigrationConcern::SESSION_KEY]).to be_nil
+        expect(ProConnectService).to have_received(:authorization_uri).with(login_hint: nil)
+      end
+
+      it 'goes back to the code page, without ProConnect, while a code is waiting' do
+        migration.update!(state: :awaiting_code)
+
+        get :login, params: { migration: true }
+
+        expect(response).to redirect_to(pro_connect_migration_code_path)
+        expect(ProConnectService).not_to have_received(:authorization_uri)
       end
     end
   end
@@ -231,6 +273,48 @@ describe ProConnectController, type: :controller do
           end
         end
 
+        context 'and the user is an administrateur' do
+          let(:administrateur) { administrateurs.default }
+          let(:email) { administrateur.user.email }
+          let(:amr) { ['pwd', 'mfa'] }
+
+          before do
+            allow(ProConnectService).to receive(:enabled?).and_return(true)
+            freeze_time
+          end
+
+          context 'of the ProConnect wave' do
+            before { Flipper.enable(:pro_connect_required_for_all_administrateurs) }
+
+            it 'requires ProConnect from now on' do
+              subject
+
+              expect(controller.current_user).to eq(administrateur.user)
+              expect(administrateur.reload.pro_connect_required_at).to eq(Time.zone.now)
+            end
+
+            context 'but blocked' do
+              before { administrateur.user.update!(blocked_at: Time.zone.now) }
+
+              it 'is refused without being tied to ProConnect' do
+                subject
+
+                expect(controller.current_user).to be_nil
+                expect(administrateur.reload.pro_connect_required_at).to be_nil
+              end
+            end
+          end
+
+          context 'outside the wave' do
+            it 'keeps its password' do
+              subject
+
+              expect(controller.current_user).to eq(administrateur.user)
+              expect(administrateur.reload.pro_connect_required_at).to be_nil
+            end
+          end
+        end
+
         context 'and the user is an administrateur subject to ProConnect' do
           let(:administrateur) { administrateurs.default }
           let(:email) { administrateur.user.email }
@@ -310,6 +394,102 @@ describe ProConnectController, type: :controller do
 
               expect(controller.current_user).to eq(administrateur.user)
               expect(cookies[ProConnectSessionConcern::ADMINISTRATEUR_DEVICE_COOKIE_NAME]).to be_nil
+            end
+          end
+        end
+
+        context 'and a migration to ProConnect is pending' do
+          let(:administrateur) { administrateurs.default }
+          let(:migration) { ProConnectMigration.create!(user: administrateur.user, source_email: administrateur.email) }
+          let(:amr) { ['pwd', 'mfa'] }
+
+          before do
+            allow(ProConnectService).to receive(:enabled?).and_return(true)
+            Flipper.enable(:pro_connect_required_for_all_administrateurs)
+            session[ProConnectMigrationConcern::SESSION_KEY] = migration.id
+          end
+
+          context 'without MFA' do
+            let(:amr) { ['pwd'] }
+            let(:email) { 'camille.dupont@ailleurs.fr' }
+
+            it 'enforces the MFA before looking at the address' do
+              expect(ProConnectService).to receive(:authorization_uri)
+                .with(force_mfa: true, login_hint: email)
+                .and_return(['https://mfa.proconnect.gouv.fr', original_state, nonce])
+
+              subject
+
+              expect(migration.reload).to be_started
+              expect(User.exists?(email:)).to be false
+            end
+
+            context 'after the MFA was already enforced once' do
+              before { cookies.encrypted[ProConnectController::MFA_FORCED_FOR_COOKIE_NAME] = email }
+
+              it 'gives up back on the migration page' do
+                subject
+
+                expect(response).to redirect_to(pro_connect_migration_path)
+                expect(flash.alert).to eq(I18n.t('errors.messages.pro_connect.mfa_failed'))
+              end
+            end
+          end
+
+          context 'with the address of the account' do
+            let(:email) { administrateur.email }
+
+            it 'signs the account in, for good, and confirms the migration' do
+              controller.store_location_for(:user, admin_procedures_path)
+
+              subject
+
+              expect(controller.current_user).to eq(administrateur.user)
+              expect(administrateur.reload.pro_connect_required_at).not_to be_nil
+              expect(response).to redirect_to(pro_connect_migration_completed_path)
+              expect(controller.stored_location_for(:user)).to be_nil
+            end
+          end
+
+          context 'from another domain' do
+            let(:email) { 'camille.dupont@ailleurs.fr' }
+
+            it 'sends to the support page without creating an account' do
+              subject
+
+              expect(response).to redirect_to(pro_connect_migration_support_path)
+              expect(User.exists?(email:)).to be false
+              expect(controller.current_user).to be_nil
+            end
+          end
+
+          context 'with a free address of the same domain' do
+            let(:email) { 'camille.dupont@exemple.fr' }
+
+            it 'mails a code to the old address and asks for it, keeping the ProConnect session for the sign out' do
+              request.headers['User-Agent'] = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.7444.60 Safari/537.36'
+
+              expect { subject }.to have_enqueued_mail(UserMailer, :pro_connect_migration_code)
+                .with(migration, a_string_matching(/\A\d{6}\z/), 'Chrome 142.0.7444.60 (macOS)')
+
+              expect(response).to redirect_to(pro_connect_migration_code_path)
+              expect(controller.current_user).to be_nil
+              expect(User.exists?(email:)).to be false
+              expect(cookies.encrypted[ProConnectMigrationConcern::ID_TOKEN_COOKIE_NAME]).to eq(id_token)
+              expect(cookies.encrypted[ProConnectMigrationConcern::IDENTITY_COOKIE_NAME]).to eq('user_info' => user_info.except('idp_id'), 'amr' => amr, 'acr' => acr)
+            end
+          end
+
+          context 'started too long ago' do
+            let(:email) { 'camille.dupont@ailleurs.fr' }
+
+            before { migration.update!(created_at: 31.minutes.ago) }
+
+            it 'is ignored' do
+              subject
+
+              expect(migration.reload).to be_started
+              expect(User.exists?(email:)).to be true
             end
           end
         end

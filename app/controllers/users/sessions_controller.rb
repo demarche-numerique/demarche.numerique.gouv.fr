@@ -6,6 +6,7 @@ class Users::SessionsController < Devise::SessionsController
   include ActionView::Helpers::DateHelper
   include FranceConnectConcern
   include ProConnectSessionConcern
+  include ProConnectMigrationConcern
 
   layout 'login', only: [:new, :create]
 
@@ -25,7 +26,11 @@ class Users::SessionsController < Devise::SessionsController
       if resource.administrateur&.pro_connect_required?
         sign_out(resource)
         flash.discard(:notice)
-        remember_administrateur_device
+        return start_pro_connect_migration(resource) if resource.administrateur.may_migrate_to_pro_connect?
+
+        origin = ProConnectMigration.joinable_for(User.normalize_value_for(:email, sign_in_params[:email]))
+        return start_pro_connect_migration(resource, source_email: origin.source_email, parent: origin) if origin&.user_id == resource.id
+
         return redirect_to_pro_connect_required
       end
 
