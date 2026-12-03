@@ -34,7 +34,7 @@ class ProConnectMigrationsController < ApplicationController
 
   def update_sharing
     shared = params.expect(:shared) == 'true'
-    complete_migration { @migration.rename!(auth: it, shared:) }
+    complete_migration { @migration.complete!(auth: it, shared:) }
   end
 
   def resend_code

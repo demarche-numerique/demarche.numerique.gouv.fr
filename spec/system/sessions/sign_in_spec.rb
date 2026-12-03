@@ -105,6 +105,18 @@ describe 'Signin in:' do
         expect(User.find_by!(email: 'dominique.martin@exemple.fr').administrateur.procedures).to match_array(admin.reload.procedures)
       end
 
+      scenario 'a nominative address that already has an account receives the procedures of the shared account' do
+        old_email = admin.email
+        migrate(old_email, pro_connect_email: users.usager.email)
+
+        choose 'Oui'
+        click_on 'Terminer ma migration vers ProConnect'
+
+        expect(page).to have_text('Migration terminée')
+        expect(users.usager.reload.administrateur.procedures).to match_array(admin.reload.procedures)
+        expect(admin.user.reload.email).to eq(old_email)
+      end
+
       def migrate(old_email, pro_connect_email:)
         stub_pro_connect(email: pro_connect_email)
 

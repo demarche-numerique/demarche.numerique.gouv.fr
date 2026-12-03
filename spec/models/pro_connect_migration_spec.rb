@@ -35,10 +35,10 @@ describe ProConnectMigration do
       it { subject; expect(migration).to be_domain_mismatch }
     end
 
-    context 'with an address that already has an account, even an empty one' do
+    context 'with an address that already has an account' do
       let(:email) { users.usager.email }
 
-      it { subject; expect(migration).to be_existing_account }
+      it { subject; expect(migration).to be_awaiting_code }
     end
 
     context 'with a free address of the same domain' do
@@ -175,11 +175,63 @@ describe ProConnectMigration do
       expect(migration.rename!(auth:, shared: true)).to be false
     end
 
+    it 'gives up when another migration copied the account to an existing one in the meantime' do
+      ProConnectMigration.create!(user: account, source_email: account.email, state: :granted, target_user: users.usager)
+
+      expect(migration.rename!(auth:, shared: true)).to be false
+      expect(account.reload.email).to eq(migration.source_email)
+    end
+
     it 'gives up with the ProConnect identity of another address' do
       other = auth.with(user_info: { 'sub' => 'other', 'email' => 'dominique.martin@exemple.fr' })
 
       expect(migration.rename!(auth: other, shared: true)).to be false
       expect(account.reload.email).to eq(migration.source_email)
+    end
+  end
+
+  describe '#copy_to_existing_account!' do
+    let(:administrateur) { administrateurs.default }
+    let(:target) { administrateurs.blank }
+    let!(:migration) do
+      ProConnectMigration.create!(user: account, source_email: account.email, state: :awaiting_code, pro_connect_email: target.email)
+    end
+    let(:auth) { ProConnectService::Authentication.new(user_info: { 'sub' => 'sub', 'email' => target.email }, id_token: 'id_token', amr: ['mfa'], acr: nil) }
+    let(:procedure) { procedures.individual }
+    let!(:own_procedure) { create(:procedure, administrateur: target) }
+    let!(:own_token) { APIToken.generate(target).first }
+
+    it 'pins the tokens of the existing account, then grants it the procedures of the shared account, and closes it' do
+      expect(migration.copy_to_existing_account!(auth:, shared: true)).to be true
+
+      expect(own_token.reload.allowed_procedure_ids).to eq([own_procedure.id])
+      expect(target.reload.procedures).to include(procedure)
+      expect(administrateur.reload.pro_connect_required_at).not_to be_nil
+      expect(account.reload.email).to eq(migration.source_email)
+      expect(migration).to have_attributes(state: 'granted', target_user: target.user, shared: true)
+      expect(migration.procedure_ids).to include(procedure.id)
+    end
+
+    it 'drops the address change and the merge left pending on the shared account' do
+      account.update_columns(unconfirmed_email: 'bob@exemple.fr', requested_merge_into_id: users.usager.id)
+
+      migration.copy_to_existing_account!(auth:, shared: false)
+
+      expect(account.reload).to have_attributes(unconfirmed_email: nil, requested_merge_into_id: nil)
+    end
+
+    it 'gives up when the shared account was renamed in the meantime' do
+      account.update_column(:email, 'autre@exemple.fr')
+
+      expect(migration.copy_to_existing_account!(auth:, shared: true)).to be false
+      expect(target.reload.procedures).not_to include(procedure)
+    end
+
+    it 'gives up when another migration copied the shared account to an existing one in the meantime' do
+      ProConnectMigration.create!(user: account, source_email: account.email, state: :granted, target_user: users.usager)
+
+      expect(migration.copy_to_existing_account!(auth:, shared: true)).to be false
+      expect(target.reload.procedures).not_to include(procedure)
     end
   end
 
