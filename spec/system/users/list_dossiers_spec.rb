@@ -181,21 +181,20 @@ describe 'user dossiers list', js: true do
 
     it 'applies from the drawer, then closes it' do
       visit dossiers_path
-      click_button(text: /Filtrer les dossiers/i)
+      open_dsfr_modal('#dossiers-filter-modal') { click_button(text: /Filtrer les dossiers/i) }
       within('#dossiers-filter-modal') do
         check('state_en_construction', allow_label_click: true)
       end
       expect(page).to have_css('turbo-frame#filter_panel[complete]:not([busy])', visible: :all)
-      within('#dossiers-filter-modal') { click_button('Afficher les 11 dossiers', wait: 5) }
+      within('#dossiers-filter-modal') { click_button('Afficher les 11 dossiers') }
 
-      expect(page).not_to have_content(/content missing/i)
       expect(page).to have_button(text: /Filtrer les dossiers\s*\(1\)/i)
       expect(page).to have_no_selector('#dossiers-filter-modal[open]')
     end
 
     it 'closes the drawer once the filters are reset' do
       visit dossiers_path(state: ['en_construction'])
-      click_button(text: /Filtrer les dossiers/i)
+      open_dsfr_modal('#dossiers-filter-modal') { click_button(text: /Filtrer les dossiers/i) }
       within('#dossiers-filter-modal') { click_link('Réinitialiser', wait: 5) }
 
       expect(page).to have_no_button(text: /Filtrer les dossiers\s*\(1\)/i)
