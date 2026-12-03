@@ -1,0 +1,25 @@
+<% content_for(:title, t("metas.users.dossiers.demande.title", number: @dossier.id.to_s, procedure_label: @dossier.procedure.libelle)) %>
+
+<% content_for :footer do %>
+  <%= render partial: "users/procedure_footer", locals: { procedure: @dossier.procedure, dossier: @dossier } %>
+<% end %>
+
+<div class="dossier-container fr-mb-4w">
+  <%= render partial: 'users/dossiers/show/header', locals: { dossier: @dossier } %>
+
+  <div class="fr-container">
+    <div class="fr-grid-row fr-grid-row--center">
+      <div class="fr-col-md-9">
+        <%= render partial: 'shared/dossiers/demande', locals: { dossier: @dossier, demande_seen_at: nil, profile: 'usager' } %>
+
+        <% if !@dossier.read_only? %>
+          <div class="fr-px-2w fr-mt-2w">
+            <p>
+              <%= link_to t('views.users.dossiers.demande.edit_dossier'), modifier_dossier_path(@dossier), class: 'fr-btn fr-btn-sm', title: t('views.users.dossiers.demande.edit_dossier_title') %>
+            </p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
