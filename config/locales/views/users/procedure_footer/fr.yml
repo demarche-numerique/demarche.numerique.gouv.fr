@@ -9,7 +9,6 @@ fr:
       legals:
         header: "Cadre juridique"
         data_retention: "Rétention et archivage des données : %{duree_conservation_dossiers_dans_ds} mois"
-        data_retention_url: "https://doc.demarches-simplifiees.fr/pour-aller-plus-loin/archivage-longue-duree-des-demarches"
         data_retention_title: "%{data_retention_title}"
         terms: "Texte cadrant la demande d’information"
         dpo: "Contacter le Délégué à la Protection des Données"
