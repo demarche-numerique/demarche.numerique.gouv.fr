@@ -157,7 +157,11 @@ class ProConnectMigration < ApplicationRecord
   def migrated_by?(user) = user == target_user || granted_to?(user)
 
   def refusal_for(target)
-    :already_migrated if parent.migrated_by?(target)
+    if parent.migrated_by?(target)
+      :already_migrated
+    elsif target == parent.user
+      :shared_address
+    end
   end
 
   # A copy hands the api tokens of the shared account over to the first migrant, pinned on its procedures.
