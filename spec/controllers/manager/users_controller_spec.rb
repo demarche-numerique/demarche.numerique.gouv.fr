@@ -138,6 +138,14 @@ describe Manager::UsersController, type: :controller do
         it { expect(response.body).to include('contact@exemple.fr', 'ce compte en a reçu les droits') }
       end
 
+      context 'as the shared account copied to an existing account' do
+        let(:user) do
+          holder.tap { ProConnectMigration.create!(user: it, source_email: it.email, state: :granted, target_user: users.usager, shared: true) }
+        end
+
+        it { expect(response.body).to include('droits copiés vers', users.usager.email) }
+      end
+
       context 'as the account that took the old address' do
         let(:user) { create(:user, email: origin.source_email) }
 
