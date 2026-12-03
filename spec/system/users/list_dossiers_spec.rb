@@ -184,8 +184,9 @@ describe 'user dossiers list', js: true do
       click_button(text: /Filtrer les dossiers/i)
       within('#dossiers-filter-modal') do
         check('state_en_construction', allow_label_click: true)
-        click_button('Afficher les 11 dossiers', wait: 5)
       end
+      expect(page).to have_css('turbo-frame#filter_panel[complete]:not([busy])', visible: :all)
+      within('#dossiers-filter-modal') { click_button('Afficher les 11 dossiers', wait: 5) }
 
       expect(page).not_to have_content(/content missing/i)
       expect(page).to have_button(text: /Filtrer les dossiers\s*\(1\)/i)
@@ -204,6 +205,20 @@ describe 'user dossiers list', js: true do
     def expect_filter_drawer_closed_with_focus_on_its_button
       expect(page).to have_no_selector('#dossiers-filter-modal[open]')
       expect(page).to have_selector('button[aria-controls="dossiers-filter-modal"][data-fr-opened]:focus', visible: :all)
+    end
+  end
+
+  describe 'filter panel reset back to the simple list' do
+    before { create_list(:dossier, 3, :en_construction, user: user) }
+
+    it 'focuses the heading since the filter button is gone' do
+      visit dossiers_path(state: ['en_construction'])
+      click_button(text: /Filtrer les dossiers/i)
+      within('#dossiers-filter-modal') { click_link('Réinitialiser', wait: 5) }
+
+      expect(page).to have_no_button(text: /Filtrer les dossiers/i)
+      expect(page).to have_no_selector('#dossiers-filter-modal[open]')
+      expect(page).to have_selector('h1:focus')
     end
   end
 

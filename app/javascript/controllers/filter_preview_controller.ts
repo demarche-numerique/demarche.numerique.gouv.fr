@@ -23,39 +23,46 @@ export default class FilterPreviewController extends ApplicationController {
     }
   }
 
-  #focusListener?: AbortController;
+  #pendingClose?: AbortController;
 
-  // The form and the reset link render into the list frame, which replaces the
-  // button that opened the panel: give the focus back to its new copy.
-  close() {
+  // The panel closes once the list frame has rendered the results, so it stays
+  // open on a failed request. The render replaces the button that opened the
+  // panel: the focus goes to its new copy, or to the heading if it is gone.
+  closeOnLoad(event: Event) {
+    if (event instanceof MouseEvent && isModifiedClick(event)) return;
+
     const modal = this.element.closest<HTMLElement>('dialog');
     const listFrame = document.getElementById(
       (this.element as HTMLFormElement).dataset.turboFrame ?? ''
     );
     if (!modal || !listFrame) return;
 
-    this.#focusListener?.abort();
-    const listener = new AbortController();
-    this.#focusListener = listener;
-    const { signal } = listener;
+    this.#pendingClose?.abort();
+    const pendingClose = new AbortController();
+    this.#pendingClose = pendingClose;
+    const { signal } = pendingClose;
+    const cancel = () => pendingClose.abort();
+
     listFrame.addEventListener(
       'turbo:frame-load',
       () => {
-        listener.abort();
-        listFrame
-          .querySelector<HTMLElement>(`[aria-controls="${modal.id}"]`)
-          ?.focus();
+        cancel();
+        window.dsfr?.(modal).modal.conceal();
+        focusOpener(listFrame, modal.id);
       },
       { signal }
     );
-    listFrame.addEventListener(
-      'turbo:fetch-request-error',
-      () => listener.abort(),
-      {
-        signal
-      }
+    listFrame.addEventListener('turbo:fetch-request-error', cancel, { signal });
+    listFrame.addEventListener('turbo:frame-missing', cancel, { signal });
+    this.element.addEventListener(
+      'turbo:submit-end',
+      (event) => {
+        if (!(event as CustomEvent<{ success: boolean }>).detail.success) {
+          cancel();
+        }
+      },
+      { signal }
     );
-    window.dsfr?.(modal).modal.conceal();
   }
 
   private refreshFrame = () => {
@@ -78,4 +85,30 @@ export default class FilterPreviewController extends ApplicationController {
     url.searchParams.set('filter_panel', '1');
     frame.src = url.toString();
   };
+}
+
+function isModifiedClick(event: MouseEvent) {
+  return (
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  );
+}
+
+function focusOpener(listFrame: HTMLElement, modalId: string) {
+  const opener = listFrame.querySelector<HTMLElement>(
+    `[aria-controls="${modalId}"]`
+  );
+  if (opener) {
+    opener.focus();
+    return;
+  }
+
+  const heading = listFrame.querySelector<HTMLElement>('h1');
+  if (heading) {
+    heading.tabIndex = -1;
+    heading.focus();
+  }
 }
