@@ -12,7 +12,8 @@ interface HTMLTurboFrameElement extends HTMLElement {
 // button): the properties show up in it once loaded, the focus on the libellé.
 //
 // The page opens it too, on ?properties=<stable id>, and on one of its tabs
-// with &tab=<general|options|condition>.
+// with &tab=<general|options|condition>. A link of the drawer to such an
+// address has the drawer show these properties in place of its own.
 export class TypeDeChampDrawerController extends ApplicationController {
   static targets = ['frame', 'libelle', 'tab'];
 
@@ -34,7 +35,26 @@ export class TypeDeChampDrawerController extends ApplicationController {
   }
 
   load(event: ActionEvent) {
-    const { url } = event.params;
+    this.loadProperties(event.params.url);
+  }
+
+  // The focus still comes back to the card that opened the drawer.
+  show(event: ActionEvent) {
+    const { searchParams } = new URL(
+      (event.currentTarget as HTMLAnchorElement).href
+    );
+    const url = this.propertiesButton(searchParams.get('properties'))?.dataset
+      .typeDeChampDrawerUrlParam;
+
+    // not a type de champ of this page: the link is followed
+    if (url) {
+      event.preventDefault();
+      this.#tab = searchParams.get('tab');
+      this.loadProperties(url);
+    }
+  }
+
+  private loadProperties(url: string) {
     const frame = this.frameTarget;
 
     this.#opening = true;
@@ -62,9 +82,7 @@ export class TypeDeChampDrawerController extends ApplicationController {
     url.searchParams.delete('tab');
     history.replaceState(history.state, '', url);
 
-    const button = this.element.querySelector<HTMLButtonElement>(
-      `button[data-type-de-champ-drawer-stable-id-param="${CSS.escape(stableId)}"]`
-    );
+    const button = this.propertiesButton(stableId);
     if (button) {
       button.closest('.type-de-champ-item')?.scrollIntoView();
       // as its card would open it: the focus comes back to it as it closes
@@ -78,6 +96,15 @@ export class TypeDeChampDrawerController extends ApplicationController {
         }
       );
     }
+  }
+
+  // the button of the card of a type de champ that opens its properties
+  private propertiesButton(stableId: string | null) {
+    return stableId
+      ? this.element.querySelector<HTMLButtonElement>(
+          `button[data-type-de-champ-drawer-stable-id-param="${CSS.escape(stableId)}"]`
+        )
+      : null;
   }
 
   // As the drawer opens only: its properties are rendered again as they are
