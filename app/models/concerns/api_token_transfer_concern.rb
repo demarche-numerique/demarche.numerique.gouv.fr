@@ -53,14 +53,14 @@ module APITokenTransferConcern
   def accept_transfer!(by:)
     with_lock do
       outcome = transfer_outcome_for(by)
-
-      if outcome == :accepted
-        pin_procedures(procedure_ids_handed_over_to(by))
-        update!(administrateur: by, transfer_recipient: nil)
-      end
-
+      hand_over_to!(by) if outcome == :accepted
       outcome
     end
+  end
+
+  def hand_over_to!(recipient)
+    pin_procedures(procedure_ids_handed_over_to(recipient))
+    update!(administrateur: recipient, transfer_recipient: nil)
   end
 
   private
