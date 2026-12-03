@@ -84,6 +84,48 @@ describe TypesDeChampEditor::CardComponent, type: :component do
     end
   end
 
+  context 'when the url of a reference dataset reads the type de champ' do
+    let(:public_type_de_champs) do
+      [
+        { type: :drop_down_list, stable_id: 2, libelle: 'Votre ville', options: ['Paris', 'Lyon'] },
+        { type: :referentiel, stable_id: 3, referentiel: create(:api_referentiel, :exact_match, mentioned_stable_id: 2) },
+      ]
+    end
+    let(:type_de_champ) { procedure.draft_revision.type_de_champ(2) }
+
+    it 'says so, links to the reference dataset and keeps the type de champ' do
+      expect(card).to have_css('.fr-message--warning', text: 'Utilisé par un référentiel avancé : ce champ ne peut être ni supprimé ni changé de type.')
+      expect(card).to have_link('un référentiel avancé', href: Rails.application.routes.url_helpers.edit_admin_procedure_referentiel_path(procedure, 3))
+      expect(card).to have_no_button('Supprimer')
+    end
+
+    context 'and the eligibility rules too' do
+      before { allow_any_instance_of(TypeDeChamp).to receive(:used_by_ineligibilite_rules?).and_return(true) }
+
+      it 'gives the same reason as the menu of the types' do
+        expect(card).to have_link('un référentiel avancé')
+        expect(card).to have_no_css('.fr-message--warning', text: 'l’éligibilité des dossiers')
+      end
+    end
+  end
+
+  context 'when a reference dataset prefills the type de champ' do
+    let(:public_type_de_champs) do
+      [
+        {
+          type: :referentiel,
+          stable_id: 1,
+          referentiel: create(:api_referentiel, :exact_match, :with_exact_match_response),
+          referentiel_mapping: { '$.jsonpath' => { 'prefill' => '1', 'type' => 'drop_down_list', 'prefill_stable_id' => 2 } },
+        },
+        { type: :drop_down_list, stable_id: 2, libelle: 'Votre ville', options: ['Paris', 'Lyon'] },
+      ]
+    end
+    let(:type_de_champ) { procedure.draft_revision.type_de_champ(2) }
+
+    it { expect(card).to have_css('.fr-message--info', text: 'Champ prérempli (référentiel)') }
+  end
+
   describe 'what the options ask' do
     context 'with a decimal number within limits' do
       let(:public_type_de_champs) { [{ type: :decimal_number, positive_number: '1', range_number: '1', min_number: '1', max_number: '2' }] }

@@ -80,8 +80,8 @@ RSpec.describe TypesDeChampEditor::HeaderSectionComponent, type: :component do
 
     let(:level_select) { page.find("select[name$='[header_section_level]']") }
 
-    # Within the whole ChampComponent, to prove the header ignores what sits above its siblings
-    before { render_inline(TypesDeChampEditor::ChampComponent.new(type_de_champ:)) }
+    # Within the whole properties, to prove the header ignores what sits above its siblings
+    before { with_controller_class(Administrateurs::TypesDeChampController) { render_inline(TypesDeChampEditor::PropertiesComponent.new(type_de_champ:)) } }
 
     shared_examples 'offers level 1 only and shows the error the publication raises' do
       it do
