@@ -83,6 +83,41 @@ describe 'As an administrateur I can edit types de champ as cards', js: true do
     expect(page).to have_css('#type-de-champ-drawer [role=tab][aria-selected=true]', text: 'Général')
   end
 
+  context 'with a header section that depends on a type de champ' do
+    include Logic
+
+    let(:procedure) do
+      create(:procedure, public_type_de_champs: [
+        { type: :yes_no, libelle: 'Avez-vous des enfants ?', stable_id: 1 },
+        { type: :header_section, libelle: 'Enfants à charge', condition: ds_eq(champ_value(1), constant(true)) },
+        { type: :text, libelle: 'Prénom de l’aîné' },
+      ])
+    end
+
+    scenario 'what it holds says so, and leads to its condition' do
+      open_champ_properties('Prénom de l’aîné', tab: 'Logique conditionnelle')
+
+      within '#type-de-champ-drawer' do
+        expect(page).to have_css('.type-de-champ-properties__inherited-conditions li', text: 'Titre de section Enfants à charge : (Avez-vous des enfants ? == Oui)')
+        expect(page).to be_axe_clean.within('.type-de-champ-properties__inherited-conditions')
+
+        click_on 'Enfants à charge'
+
+        # the drawer stays open, on the condition of the header section
+        expect(page).to have_css('h2', text: 'Titre de section')
+        expect(page).to have_css('[role=tab][aria-selected=true]', text: 'Logique conditionnelle', visible: true)
+        expect(page).to have_css('.condition-table', visible: true)
+        expect(page).to have_no_css('.type-de-champ-properties__inherited-conditions')
+      end
+
+      expect(page).to have_current_path(champs_admin_procedure_path(procedure))
+
+      # the focus goes back to the card that opened the drawer
+      close_champ_properties
+      expect(page.evaluate_script('document.activeElement.textContent')).to include('Prénom de l’aîné')
+    end
+  end
+
   scenario 'a link opens the page on the properties of a type de champ, on the tab it names' do
     ville = draft.public_root_type_de_champs.fourth
     visit champs_admin_procedure_path(procedure, properties: ville.stable_id, tab: 'options')
