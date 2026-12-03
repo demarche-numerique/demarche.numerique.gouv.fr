@@ -206,16 +206,28 @@ describe ProConnectMigration do
     let(:procedure) { procedures.individual }
     let!(:own_procedure) { create(:procedure, administrateur: target) }
     let!(:own_token) { APIToken.generate(target).first }
+    let!(:shared_token) { APIToken.generate(administrateur, name: 'SI RH').first }
 
-    it 'pins the tokens of the existing account, then grants it the procedures of the shared account, and closes it' do
+    it 'pins the tokens of the existing account, then grants it the procedures and the tokens of the shared account, and closes it' do
       expect(migration.copy_to_existing_account!(auth:, shared: true)).to be true
 
       expect(own_token.reload.allowed_procedure_ids).to eq([own_procedure.id])
       expect(target.reload.procedures).to include(procedure)
+      expect(shared_token.reload.administrateur).to eq(target)
+      expect(shared_token.allowed_procedure_ids).to include(procedure.id)
       expect(administrateur.reload.pro_connect_required_at).not_to be_nil
       expect(account.reload.email).to eq(migration.source_email)
       expect(migration).to have_attributes(state: 'granted', target_user: target.user, shared: true)
       expect(migration.procedure_ids).to include(procedure.id)
+    end
+
+    it 'hands over a token whose only procedure is in the trash, pinned on it' do
+      trashed_procedure = create(:procedure, administrateur:, hidden_at: Time.current)
+      token = APIToken.generate(administrateur, allowed_procedure_ids: [trashed_procedure.id]).first
+
+      migration.copy_to_existing_account!(auth:, shared: true)
+
+      expect(token.reload).to have_attributes(administrateur: target, allowed_procedure_ids: [trashed_procedure.id])
     end
 
     it 'drops the address change and the merge left pending on the shared account' do

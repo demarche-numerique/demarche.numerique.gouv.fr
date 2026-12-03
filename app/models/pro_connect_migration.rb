@@ -121,6 +121,7 @@ class ProConnectMigration < ApplicationRecord
       procedure_ids = owned_procedure_ids(shared_account)
       groupe_instructeur_ids = assigned_groupe_instructeur_ids(shared_account)
       copy_rights_to(target, procedure_ids:, groupe_instructeur_ids:)
+      shared_account.administrateur.api_tokens.authenticable.unexpired.lock.each { it.hand_over_to!(target.administrateur) }
 
       shared_account.update!(unconfirmed_email: nil, requested_merge_into: nil)
       shared_account.administrateur.update!(pro_connect_required_at: Time.current)
@@ -159,7 +160,18 @@ class ProConnectMigration < ApplicationRecord
     :already_migrated if parent.migrated_by?(target)
   end
 
-  def account_has_api_tokens? = APIToken.authenticable.unexpired.joins(:administrateur).exists?(administrateurs: { user_id: })
+  # A copy hands the api tokens of the shared account over to the first migrant, pinned on its procedures.
+  def account_has_api_tokens?
+    origin = parent || self
+    api_tokens = APIToken.authenticable.unexpired.joins(:administrateur)
+
+    if origin.granted?
+      api_tokens.where(administrateurs: { user_id: origin.target_user_id })
+        .exists?(['api_tokens.allowed_procedure_ids && ARRAY[?]::bigint[]', origin.procedure_ids])
+    else
+      api_tokens.exists?(administrateurs: { user_id: })
+    end
+  end
 
   private
 
