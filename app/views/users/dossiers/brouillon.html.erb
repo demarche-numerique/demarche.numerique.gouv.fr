@@ -1,0 +1,16 @@
+<% content_for(:root_class, 'scroll-margins-for-sticky-footer') %>
+<% content_for(:title, t("metas.users.dossiers.brouillon.title", number: @dossier.id.to_s, procedure_label: @dossier.procedure.libelle)) %>
+
+<% content_for :footer do %>
+  <%= render partial: "users/procedure_footer", locals: { procedure: @dossier.procedure, dossier: @dossier } %>
+<% end %>
+
+<div class="dossier-container">
+  <div class="dossier-header sub-header">
+    <div class="fr-container">
+      <%= render partial: "shared/dossiers/header", locals: { dossier: @dossier } %>
+    </div>
+  </div>
+
+  <%= render partial: "shared/dossiers/edit", locals: { dossier: @dossier } %>
+</div>
