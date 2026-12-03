@@ -47,7 +47,7 @@ describe Manager::DossiersController, type: :controller do
 
     it "lists each expert invited on the dossier once" do
       [experts.default, experts.second].each do |expert|
-        expect(response.body.scan("data-url=#{manager_expert_path(expert)}").size).to eq(1)
+        expect(response.body).to have_css("tr[data-url='#{manager_expert_path(expert)}']", count: 1)
         expect(response.body).to include(expert.email)
       end
     end
