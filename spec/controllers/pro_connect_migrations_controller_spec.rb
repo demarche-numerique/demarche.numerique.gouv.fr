@@ -360,6 +360,30 @@ describe ProConnectMigrationsController, type: :controller do
       end
     end
 
+    context 'after a copy to an existing account' do
+      before do
+        ProConnectMigration.create!(
+          user: administrateurs.blank.user, source_email: administrateurs.blank.email, state: :granted, target_user: account,
+          shared: true, procedure_ids: [procedures.individual.id]
+        )
+      end
+
+      it 'says the procedures are now available from the account, and that the shared account is closed' do
+        get :completed
+
+        expect(response.body).to include('sont maintenant accessibles depuis votre compte', 'ne sert plus qu’à la migration', 'continuent d’arriver à l’adresse')
+        expect(response.body).not_to include('Vous êtes maintenant la seule personne')
+      end
+
+      it 'tells where the applications left on the shared account are' do
+        dossiers.en_construction.update!(user: administrateurs.blank.user)
+
+        get :completed
+
+        expect(response.body).to include('restent sur ce compte, qui est fermé')
+      end
+    end
+
     it 'tells a co-holder that the others must migrate too, without the warning of the holder' do
       origin = ProConnectMigration.create!(user: users.usager, source_email: 'contact@exemple.fr', state: :renamed, shared: true)
       ProConnectMigration.create!(user: users.usager, source_email: 'contact@exemple.fr', parent: origin, state: :granted, target_user: account)

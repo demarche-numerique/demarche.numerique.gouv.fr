@@ -110,9 +110,11 @@ describe 'Signin in:' do
         migrate(old_email, pro_connect_email: users.usager.email)
 
         choose 'Oui'
+        expect(page).to have_text('seront accessibles depuis votre compte existant')
+        expect(page).to have_text("continueront d’arriver à l’adresse #{old_email}")
         click_on 'Terminer ma migration vers ProConnect'
 
-        expect(page).to have_text('Migration terminée')
+        expect(page).to have_text('sont maintenant accessibles depuis votre compte')
         expect(users.usager.reload.administrateur.procedures).to match_array(admin.reload.procedures)
         expect(admin.user.reload.email).to eq(old_email)
       end

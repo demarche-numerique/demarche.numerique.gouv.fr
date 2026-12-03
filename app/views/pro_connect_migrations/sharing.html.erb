@@ -21,13 +21,24 @@
             <p class="fr-mb-0"><%= t('.consequences') %></p>
 
             <ul class="fr-my-0">
-              <li>
-                <%= t('.shared_only_holder_html', pro_connect_email: @migration.pro_connect_email) %>
-              </li>
-
-              <li>
-                <%= t('.shared_notifications_html', pro_connect_email: @migration.pro_connect_email, source_email: @migration.source_email) %>
-              </li>
+              <% if @existing_account %>
+                <li>
+                  <%= t('.copied_html', source_email: @migration.source_email, pro_connect_email: @migration.pro_connect_email) %>
+                </li>
+                <li>
+                  <%= t('.copied_entry_html', source_email: @migration.source_email) %>
+                </li>
+                <li>
+                  <%= t('.copied_notifications_html', source_email: @migration.source_email, pro_connect_email: @migration.pro_connect_email) %>
+                </li>
+              <% else %>
+                <li>
+                  <%= t('.shared_only_holder_html', pro_connect_email: @migration.pro_connect_email) %>
+                </li>
+                <li>
+                  <%= t('.shared_notifications_html', pro_connect_email: @migration.pro_connect_email, source_email: @migration.source_email) %>
+                </li>
+              <% end %>
 
               <% if @migration.account_has_api_tokens? %>
                 <li><%= t('.api_tokens') %></li>
@@ -45,6 +56,15 @@
             <p class="fr-mb-0"><%= t('.consequences') %></p>
 
             <ul class="fr-my-0">
+              <% if @existing_account %>
+                <li>
+                  <%= t('.copied_html', source_email: @migration.source_email, pro_connect_email: @migration.pro_connect_email) %>
+                </li>
+                <li>
+                  <%= t('.copied_notifications_html', source_email: @migration.source_email, pro_connect_email: @migration.pro_connect_email) %>
+                </li>
+              <% end %>
+
               <li>
                 <%= t('.not_shared_pro_connect_only_html', pro_connect_email: @migration.pro_connect_email) %>
               </li>
