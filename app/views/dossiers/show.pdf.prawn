@@ -456,7 +456,7 @@ def add_etats_dossier(pdf, dossier)
   end
 
   if dossier.termine_and_accuse_lecture? && dossier.accuse_lecture_agreement_at.present?
-    format_in_2_columns(pdf, "Accusé de lecture le", I18n.l(dossier.accuse_lecture_agreement_at, format: :short))
+    format_in_2_columns(pdf, "Accusé de lecture le", try_format_datetime(dossier.accuse_lecture_agreement_at, format: :short))
   end
 end
 
