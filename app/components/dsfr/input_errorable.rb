@@ -141,7 +141,14 @@ module Dsfr
           @opts.deep_merge!('aria-invalid': true) if !react
         end
 
-        @opts.deep_merge!('aria-describedby': aria_describedby.uniq.join(' ')) if aria_describedby.present?
+        if aria_describedby.present?
+          if react
+            @opts.deep_merge!('aria-describedby': aria_describedby.uniq.join(' '))
+          else
+            # Templates often pass aria: { describedby: }: a second 'aria-describedby' key would render the attribute twice.
+            @opts[:aria] = { **@opts[:aria].to_h, describedby: token_list(@opts.dig(:aria, :describedby), aria_describedby) }
+          end
+        end
 
         if @required
           @opts[react ? :is_required : :required] = true
