@@ -298,6 +298,81 @@ describe Champs::PieceJustificativeChamp do
     end
   end
 
+  describe 'account holder match' do
+    let_it_be(:procedure) { create(:procedure, :for_individual, public_type_de_champs: [{ type: :piece_justificative, nature: 'rib', rib_account_holder_match: '1' }]) }
+    let_it_be(:dossier, refind: true) { create(:dossier, :with_individual, procedure:) }
+    let(:champ) { dossier.champ_data.first }
+
+    # Symbol keys, as the OCR service and the instructeur form write them.
+    def read_rib(account_holder) = champ.update!(value_json: { rib: { account_holder: }, hint: 'rib' })
+    def match = champ.reload.value_json['account_holder_match']
+
+    it 'stores whether the holder is the applicant' do
+      read_rib("M XAVIER JULIEN\n12 RUE DE LA PAIX")
+      expect(champ.value_json).to eq('rib' => { 'account_holder' => "M XAVIER JULIEN\n12 RUE DE LA PAIX" }, 'hint' => 'rib', 'account_holder_match' => 'matches')
+
+      read_rib('MME MARIE DUPONT')
+      expect(match).to eq('differs')
+
+      read_rib(nil)
+      expect(match).to eq('unknown')
+    end
+
+    it 'reads a RIB carrying a key the OCR service added' do
+      champ.update!(value_json: { rib: { account_holder: 'M XAVIER JULIEN', confidence: 0.9 }, hint: 'rib' })
+
+      expect(match).to eq('matches')
+    end
+
+    it 'cannot tell without an individual' do
+      dossier.individual.destroy!
+      read_rib('M XAVIER JULIEN')
+
+      expect(match).to eq('unknown')
+    end
+
+    it 'follows a change of the applicant’s identity' do
+      read_rib('M XAVIER JULIEN')
+
+      # the applicant did not edit the RIB
+      expect { dossier.individual.update!(nom: 'Dupont') }.not_to change { champ.reload.updated_at }
+      expect(match).to eq('differs')
+    end
+
+    context 'on a procedure for entreprises' do
+      let_it_be(:procedure) { create(:procedure, public_type_de_champs: [{ type: :piece_justificative, nature: 'rib', rib_account_holder_match: '1' }]) }
+      let_it_be(:dossier, refind: true) { create(:dossier, :with_entreprise, procedure:) }
+
+      it 'follows the raison sociale' do
+        read_rib('SA GRTGAZ')
+        expect(match).to eq('matches')
+
+        dossier.etablissement.update!(entreprise_raison_sociale: 'ACME')
+        expect(match).to eq('differs')
+      end
+
+      it 'follows a replaced etablissement' do
+        read_rib('SA ACME')
+
+        dossier.etablissement.destroy!
+        expect(match).to eq('unknown')
+
+        create(:etablissement, dossier:, entreprise_raison_sociale: 'ACME')
+        expect(match).to eq('matches')
+      end
+    end
+
+    context 'when the admin did not ask for the check' do
+      let_it_be(:procedure) { create(:procedure, :for_individual, public_type_de_champs: [{ type: :piece_justificative, nature: 'rib', rib_account_holder_match: '0' }]) }
+      let_it_be(:dossier, refind: true) { create(:dossier, :with_individual, procedure:) }
+
+      it do
+        read_rib('M XAVIER JULIEN')
+        expect(champ.value_json).not_to have_key('account_holder_match')
+      end
+    end
+  end
+
   describe "#for_export" do
     subject { champ.type_de_champ.champ_value_for_export(champ) }
 

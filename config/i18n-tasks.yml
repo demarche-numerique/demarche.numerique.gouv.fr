@@ -143,6 +143,7 @@ ignore_unused:
   - 'activemodel.models.*'
   - 'activemodel.attributes.justificatif_domicile.*' # used dynamically in ocr_viewer_component
   - 'activemodel.attributes.avis_impot.*' # used dynamically in ocr_viewer_component
+  - 'activemodel.attributes.rib.account_holder_match_values.*' # used dynamically in ocr_viewer_component and the column
   - 'activemodel.errors.models.*'
   - 'activerecord.errors.*'
   - 'errors.messages.blank'

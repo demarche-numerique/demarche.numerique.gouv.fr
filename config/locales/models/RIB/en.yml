@@ -4,6 +4,11 @@ en:
     attributes:
       rib:
         account_holder: Account Holder
+        account_holder_match: Match with the applicant’s identity
+        account_holder_match_values:
+          matches: Matches
+          differs: Does not match
+          unknown: Cannot be checked
         iban: IBAN
         bic: BIC Code
         bank_name: Bank Name
