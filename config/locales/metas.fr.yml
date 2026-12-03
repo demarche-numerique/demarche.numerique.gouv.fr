@@ -22,5 +22,7 @@ fr:
           title: "Modifier · Dossier n° %{number} (%{procedure_label})"
         rendez_vous:
           title: "Rendez-vous · Dossier %{number} (%{procedure_label})"
+        transferer:
+          title: "Transfert"
       activate:
         title: Activer mon compte sur %{application_name}
