@@ -77,6 +77,47 @@ module SystemHelpers
     click_on 'Ajouter un champ'
   end
 
+  # The editor shows each type de champ as a card, and edits its properties in
+  # a drawer: a scenario opens it on a card before it fills anything.
+  CHAMP_DRAWER = '#type-de-champ-drawer'
+
+  # The card of a type de champ: by libellé, or by position (from 1) among
+  # the cards of the root.
+  def champ_card(libelle = nil, at: 1)
+    if libelle
+      # by its button: the text of a repetition holds the libellés of its cards
+      properties_button(libelle).find(:xpath, 'ancestor::div[contains(concat(" ", @class, " "), " type-de-champ-card ")][1]')
+    else
+      find(".types-de-champ-editor > ul > li:nth-child(#{at}) > .type-de-champ-card")
+    end
+  end
+
+  # Opens the drawer on the properties of a type de champ (see champ_card),
+  # on the tab named by `tab:` ("Options", "Logique conditionnelle"). It stays
+  # open: what follows fills it, and `close_champ_properties` leaves it.
+  def open_champ_properties(libelle = nil, at: 1, tab: nil)
+    close_champ_properties if page.has_css?(CHAMP_DRAWER, visible: true, wait: 0)
+
+    button = libelle ? properties_button(libelle) : champ_card(at:).find(:xpath, "./div[contains(@class, 'type-de-champ-card__footer')]//button[@aria-controls='type-de-champ-drawer']")
+    open_dsfr_modal(CHAMP_DRAWER) { button.click }
+    expect(page).to have_css("#{CHAMP_DRAWER} .type-de-champ-properties")
+    open_champ_properties_tab(tab) if tab
+  end
+
+  def open_champ_properties_tab(tab)
+    find("#{CHAMP_DRAWER} [role=tab]", exact_text: tab).click
+  end
+
+  def close_champ_properties
+    within(CHAMP_DRAWER) { click_on 'Fermer' }
+    expect(page).to have_no_css(CHAMP_DRAWER, visible: true)
+  end
+
+  # click_on matches the non-breaking spaces of the quotes
+  def properties_button(libelle)
+    find_button("Propriétés du champ «\u00a0#{libelle}\u00a0»")
+  end
+
   # Pick a type in the editor's "Type de champ" menu, a React Select with a
   # search field. `from:` is the trigger id (dom_id(tdc, :type_champ)) when
   # the page holds several fields and the first one is not the target.
@@ -105,7 +146,8 @@ module SystemHelpers
 
   def hide_autonotice_message
     expect(page).to have_text('Formulaire enregistré')
-    execute_script("document.querySelector('#autosave-notice').classList.add('hidden');")
+    # the one of the page, and the one of the drawer of the editor
+    execute_script("document.querySelectorAll('#autosave-notice, #type-de-champ-drawer-notice').forEach((notice) => notice.classList.add('hidden'));")
   end
 
   # DSFR wires its dialogs asynchronously: a `<dialog class="fr-modal">` only

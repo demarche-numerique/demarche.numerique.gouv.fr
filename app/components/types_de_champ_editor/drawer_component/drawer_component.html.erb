@@ -1,0 +1,13 @@
+<%= render Dsfr::SidePanelComponent.new(id: ID, size: :lg, class: 'type-de-champ-drawer', data: { controller: 'type-de-champ-editor' }) do %>
+  <div class="type-de-champ-drawer__notice" aria-live="polite">
+    <div class="hidden" id="<%= NOTICE_ID %>"></div>
+  </div>
+
+  <turbo-frame id="<%= FRAME_ID %>" data-type-de-champ-drawer-target="frame">
+    <h2 id="<%= title_id %>" class="fr-modal__title fr-icon-arrow-right-line">
+      <%= t('.title') %>
+    </h2>
+
+    <p class="fr-mb-0" aria-busy="true"><%= t('.loading') %></p>
+  </turbo-frame>
+<% end %>

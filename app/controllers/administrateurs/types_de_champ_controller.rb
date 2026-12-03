@@ -17,8 +17,18 @@ module Administrateurs
         @created = champ_component_from(type_de_champ, focused: true)
         @morphed = champ_components_from(siblings_starting_at(type_de_champ, 1))
       else
+        # nothing was edited: the stream still reads its side of the form
+        @private = type_de_champ_create_params[:private].to_s == 'true'
         flash.alert = type_de_champ.errors.full_messages
       end
+    end
+
+    # the properties of a type de champ, for the drawer of the editor
+    def edit
+      @type_de_champ = draft.type_de_champ(params[:stable_id])
+      raise ActiveRecord::RecordNotFound if @type_de_champ.nil?
+
+      redirect_to helpers.type_de_champ_editor_path(@procedure, @type_de_champ, anchor: helpers.dom_id(@type_de_champ, :editor_error)) if !turbo_frame_request?
     end
 
     def update
@@ -27,13 +37,14 @@ module Administrateurs
       type_de_champ = draft.find_and_ensure_exclusive_use(params[:stable_id])
       was_prefill_with_fc_information = type_de_champ.date? && type_de_champ.prefill_with_france_connect_information?
       update_params = type_de_champ_update_params(type_de_champ)
+      changing_of_type = changing_of_type?(type_de_champ, update_params)
 
-      if type_de_champ.type_change_locked? && changing_of_type?(type_de_champ, update_params)
-        refuse(type_de_champ, type_de_champ.type_change_locked_message)
+      if type_de_champ.type_change_locked? && changing_of_type
+        refuse_in_drawer(type_de_champ, type_de_champ.type_change_locked_message)
       else
         referentiel_url_stable_ids = []
 
-        if changing_of_type?(type_de_champ, update_params)
+        if changing_of_type
           referentiel_url_stable_ids = type_de_champ.stable_ids_used_in_referentiel_url
           type_de_champ = type_de_champ.becomes_type(update_params['type_champ'])
         end
@@ -46,15 +57,19 @@ module Administrateurs
           # as the draft lays it out by now, of another type or not
           type_de_champ = draft.type_de_champ(params[:stable_id])
           edited(type_de_champ)
+          @properties = properties_component_from(type_de_champ)
           @morphed = if was_prefill_with_fc_information != (type_de_champ.date? && type_de_champ.prefill_with_france_connect_information?)
             champ_components_from(draft.type_de_champs)
-          else
+          elsif changing_of_type
+            # what a reference dataset read, or prefilled after it, says so no more
             champ_components_from(type_de_champs_for(referentiel_url_stable_ids) + siblings_starting_at(type_de_champ))
+          else
+            # the cards after it say nothing of what it asks
+            [champ_component_from(type_de_champ)]
           end
         else
           # as the draft has it: the one that failed to save may be of another type
-          edited(draft.type_de_champ(params[:stable_id]))
-          flash.alert = type_de_champ.errors.full_messages
+          refuse_in_drawer(draft.type_de_champ(params[:stable_id]), type_de_champ.errors.full_messages)
         end
       end
     end
@@ -64,6 +79,7 @@ module Administrateurs
 
       if type_de_champ.piece_justificative_template.attach(params[:blob_signed_id])
         edited(type_de_champ)
+        @properties = properties_component_from(type_de_champ)
         @morphed = [champ_component_from(type_de_champ)]
 
         render :create
@@ -77,6 +93,7 @@ module Administrateurs
 
       if type_de_champ.notice_explicative.attach(params[:blob_signed_id])
         edited(type_de_champ)
+        @properties = properties_component_from(type_de_champ)
         @morphed = [champ_component_from(type_de_champ)]
 
         render :create
@@ -128,6 +145,8 @@ module Administrateurs
 
       if type_de_champ&.type_champ_locked?
         refuse(type_de_champ, type_de_champ.deletion_locked_message)
+        # no drawer is open on it
+        flash.alert = type_de_champ.deletion_locked_message
       elsif type_de_champ.present?
         index = type_de_champ.flat_siblings.index(type_de_champ)
         referentiel_url_stable_ids = type_de_champ.stable_ids_used_in_referentiel_url
@@ -146,6 +165,7 @@ module Administrateurs
       type_de_champ.update!(referentiel_id: nil)
 
       edited(type_de_champ)
+      @properties = properties_component_from(type_de_champ)
       @morphed = champ_components_from(siblings_starting_at(type_de_champ))
     end
 
@@ -179,9 +199,10 @@ module Administrateurs
       end
 
       edited(type_de_champ)
+      @properties = properties_component_from(type_de_champ)
       @morphed = champ_components_from(siblings_starting_at(type_de_champ))
     rescue InvalidCsv => e
-      flash[:alert] = csv_error_message(e)
+      refuse_in_drawer(draft.type_de_champ(params[:stable_id]) || raise(ActiveRecord::RecordNotFound), csv_error_message(e))
     end
 
     private
@@ -205,11 +226,21 @@ module Administrateurs
       end
     end
 
-    # the champ is left as it is, and shows why
+    # the type de champ is left as it is, and its card says why
     def refuse(type_de_champ, errors)
       edited(type_de_champ)
-      @morphed = [champ_component_from(type_de_champ, errors:)]
-      flash.alert = errors
+      @refused = { type_de_champ.stable_id => Array(errors).to_sentence }
+    end
+
+    # So does the drawer, open on the type de champ: a flash would show behind
+    # it, and take the focus out of it.
+    def refuse_in_drawer(type_de_champ, errors)
+      refuse(type_de_champ, errors)
+      @properties = properties_component_from(type_de_champ, errors: @refused[type_de_champ.stable_id])
+    end
+
+    def properties_component_from(type_de_champ, errors: '')
+      TypesDeChampEditor::PropertiesComponent.new(type_de_champ:, errors:)
     end
 
     def siblings_starting_at(type_de_champ, offset = 0)
@@ -220,15 +251,15 @@ module Administrateurs
       stable_ids.filter_map { draft.type_de_champ(it) }
     end
 
-    def champ_component_from(type_de_champ, focused: false, errors: '')
-      champ_components_from([type_de_champ], focused:, errors:).first
+    def champ_component_from(type_de_champ, focused: false)
+      champ_components_from([type_de_champ], focused:).first
     end
 
     # a repetition shows the files of what it holds
-    def champ_components_from(type_de_champs, focused: false, errors: '')
+    def champ_components_from(type_de_champs, focused: false)
       TypeDeChamp.preload_attachments(type_de_champs.flat_map { [it, *it.flat_children] })
 
-      type_de_champs.map { TypesDeChampEditor::NodeComponent.new(type_de_champ: it, focused:, errors:) }
+      type_de_champs.map { TypesDeChampEditor::NodeComponent.new(type_de_champ: it, focused:) }
     end
 
     def type_de_champ_create_params

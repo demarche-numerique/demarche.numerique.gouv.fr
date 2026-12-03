@@ -13,6 +13,7 @@ describe 'Limit a dossier link champ to some procedures', js: true do
 
   scenario 'the administrateur picks the procedures the champ accepts' do
     visit champs_admin_procedure_path(procedure)
+    open_champ_properties('Dossier lié', tab: 'Options')
 
     select_react_option("N°#{linked_procedure.id} - #{linked_procedure.libelle}", from: 'Sélectionnez la ou les démarches concernées')
 

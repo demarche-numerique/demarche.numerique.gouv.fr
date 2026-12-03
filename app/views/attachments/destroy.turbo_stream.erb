@@ -6,6 +6,9 @@
   <%= turbo_stream.replace dom_id(@attachment, :persisted_row) do %>
     <%= render Attachment::FileFieldComponent.new(context: Attachment::Context.new(**@attachment_options), drop_zone: :none) %>
   <% end %>
+  <% if @attachment.record.is_a?(TypeDeChamp) %>
+    <%= render partial: 'administrateurs/types_de_champ/card', formats: :turbo_stream, locals: { type_de_champ: @attachment.record } %>
+  <% end %>
 <% end %>
 
 <% deleted_filename = (@attachment&.blob&.filename || params[:attachment] || '') %>
