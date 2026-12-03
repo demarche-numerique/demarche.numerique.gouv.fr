@@ -37,6 +37,21 @@ describe 'As an administrateur I can edit types de champ', js: true do
     end
   end
 
+  context 'on a procedure where the condition of a header section hides its title only' do
+    let(:procedure) { create(:procedure, section_conditions_enabled: false, public_type_de_champs: [{ type: :header_section, level: 1 }, { type: :text }]) }
+
+    scenario 'the administrateur has it apply to the whole section, for good' do
+      expect(page).to have_css('.fr-notice--warning', text: 'ne masque que le titre')
+
+      open_dsfr_modal('#enable-section-conditions') { click_on 'En savoir plus' }
+      click_on 'Appliquer les conditions des titres à leur section'
+
+      expect(page).to have_content('s’applique désormais à toute sa section')
+      expect(page).to have_no_css('.fr-notice--warning', text: 'ne masque que le titre')
+      expect(procedure.reload).to be_section_conditions_enabled
+    end
+  end
+
   scenario "adding a new champ" do
     add_champ
     open_champ_properties
