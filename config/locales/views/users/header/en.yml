@@ -3,7 +3,8 @@ en:
     dossiers:
       header:
         banner:
-          title: Your file will expire
+          title: Your application will expire
+          title_expired: Your application has expired
           procedure_deleted_title: The procedure linked to your application has been deleted
           procedure_close_title: The procedure linked to your application is closed
           procedure_deleted_dossier_en_cours_content: You can still view your application, but it can no longer be modified.
@@ -13,8 +14,8 @@ en:
           new_procedure_content: "A new procedure is available, consult it here:"
           contact_service_html: For more information, please contact the service %{service_name}, available at %{service_phone_number} or by email at <a href="mailto:%{service_email}">%{service_email}</a>.
           states:
-            brouillon: Your file is still in draft and will soon expire. So it will be deleted soon without being reviewed. If you want to pursue your procedure you can submit it now. Otherwise you are able to delay its expiration by clicking on the underneath button.
-            termine: Your file had been processed and will soon expire. So it will be deleted soon. If you want to keep it, you can dowload a PDF file of it.
+            brouillon: Your application is a draft and will soon be deleted without having been submitted. If you want to keep it to continue the procedure, you can extend its retention period by clicking the button below.
+            termine: Your application has been processed, but it will soon be deleted. If you want to keep a record of it, you can download it as a PDF.
           button_delay_expiration:
             one: "Keep for %{count} more month"
             other: "Keep for %{count} more months"
