@@ -1,0 +1,23 @@
+<% content_for(:title, @subject) %>
+
+<p><%= t('.hello') %></p>
+
+<p>
+  <%= t('.account_targeted_html', email: @user.email, phishing_link: link_to(t('.phishing'), "https://www.service-public.fr/particuliers/vosdroits/F34800")) %>
+</p>
+
+<p><%= t('.password_reset_html') %></p>
+
+<h3><%= t('.next_steps') %></h3>
+
+<ol>
+  <li><%= t('.set_new_password', application_name: APPLICATION_NAME) %></li>
+
+  <li>
+    <%= t('.check_applications_html', contact_email: mail_to(CONTACT_EMAIL)) %>
+  </li>
+</ol>
+
+<p><%= t('.closing') %></p>
+
+<%= render partial: "layouts/mailers/signature" %>

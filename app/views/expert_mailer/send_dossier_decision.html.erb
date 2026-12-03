@@ -1,0 +1,13 @@
+<p><%= t(:hello, scope: [:views, :shared, :greetings]) %></p>
+
+<p><%= t('.decision_made_html', dossier_id: @dossier.id) %></p>
+
+<p><%= t('.decision_html', decision: @decision) %></p>
+
+<p><%= t('.more_information') %></p>
+
+<p>
+  <%= dsfr_button(t('.see_application'), expert_avis_url(@dossier.procedure, @avis), :primary) %>
+</p>
+
+<%= render partial: "layouts/mailers/signature" %>

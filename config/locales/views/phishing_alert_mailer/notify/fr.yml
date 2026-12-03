@@ -2,3 +2,11 @@ fr:
   phishing_alert_mailer:
     notify:
       subject: Détection d’une possible usurpation de votre compte
+      hello: Bonjour
+      account_targeted_html: Nous pensons que votre compte <b>%{email}</b> a été la cible d’une tentative %{phishing_link}.
+      phishing: d’hameçonnage (phishing)
+      password_reset_html: Par mesure de précaution, <b>nous avons réinitialisé votre mot de passe</b>.
+      next_steps: Que devez-vous faire maintenant ?
+      set_new_password: Pour accéder à votre compte, vous devez définir un nouveau mot de passe sur le site %{application_name}. Sur la page de connexion, cliquez sur le lien « Mot de passe oublié » et suivez les instructions.
+      check_applications_html: "Nous vous recommandons de vérifier vos dossiers et de nous signaler tout problème en nous contactant à l’adresse suivante : %{contact_email}."
+      closing: Nous restons à votre disposition pour toute question.

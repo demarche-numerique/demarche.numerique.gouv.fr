@@ -20,6 +20,16 @@ RSpec.describe ExpertMailer, type: :mailer do
       expect(body).to include(dossiers.accepte.id.to_s)
       expect(body).to include(I18n.t('users.dossiers.attestation_depot.states.accepte'))
     end
+
+    it "is written in the expert's locale, not the sender's" do
+      experts.default.user.update!(locale: 'en')
+
+      body = I18n.with_locale(:fr) { mail }.html_part.body.to_s
+
+      expect(body).to include('A decision has been made on application no.')
+      expect(body).to include('See the application')
+      expect(body).not_to include('Une décision a été rendue')
+    end
   end
 
   # The guard is in the mailer, so it holds whatever the caller did — including
