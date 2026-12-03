@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_03_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_buffercache"
   enable_extension "pg_catalog.plpgsql"
@@ -1079,7 +1079,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_100000) do
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
     t.index ["parent_id"], name: "index_pro_connect_migrations_on_parent_id"
-    t.index ["source_email"], name: "index_pro_connect_migrations_on_source_email", where: "((state)::text = 'renamed'::text)"
+    t.index ["source_email"], name: "index_pro_connect_migrations_joinable", where: "((parent_id IS NULL) AND ((state)::text = ANY ((ARRAY['renamed'::character varying, 'granted'::character varying])::text[])))"
     t.index ["target_user_id"], name: "index_pro_connect_migrations_on_target_user_id"
     t.index ["user_id"], name: "index_pro_connect_migrations_on_user_id"
   end
