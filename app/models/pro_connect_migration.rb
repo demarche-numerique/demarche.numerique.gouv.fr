@@ -107,9 +107,12 @@ class ProConnectMigration < ApplicationRecord
 
   def grant!(auth:)
     transaction do
+      lock!
       next false if auth.email != pro_connect_email
 
       target = User.find_or_create_for_pro_connect!(pro_connect_email)
+      next false if target == parent.target_user || parent.granted_to?(target)
+
       copy_rights_to(target, procedure_ids: parent.procedure_ids, groupe_instructeur_ids: parent.groupe_instructeur_ids)
       ProConnectInformation.record!(user: target, auth:)
       update!(state: :granted, target_user: target)
@@ -133,7 +136,16 @@ class ProConnectMigration < ApplicationRecord
     administrateur = user.administrateur
     administrateur.update!(pro_connect_required_at: Time.current) if !administrateur.pro_connect_required_at?
 
-    Procedure.with_discarded.where(id: procedure_ids).find_each do |procedure|
+    procedures = Procedure.with_discarded.where(id: procedure_ids)
+    own_procedure_ids = administrateur.procedures.with_discarded.ids
+    if (procedures.ids - own_procedure_ids).any?
+      administrateur.api_tokens.authenticable.unexpired.where(allowed_procedure_ids: nil).lock.each do |token|
+        token.pin_procedures(own_procedure_ids)
+        token.save!
+      end
+    end
+
+    procedures.find_each do |procedure|
       AdministrateursProcedure.create_or_find_by!(administrateur:, procedure:)
     end
     GroupeInstructeur.where(id: groupe_instructeur_ids).find_each { it.add(user.instructeur) }
