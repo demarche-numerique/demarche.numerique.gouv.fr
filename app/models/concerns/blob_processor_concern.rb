@@ -3,6 +3,8 @@
 module BlobProcessorConcern
   extend ActiveSupport::Concern
 
+  TRANSIENT_KEY_PREFIX = "tmp/"
+
   def processed?
     metadata["processed"] == true || virus_scanner.done?
   end
