@@ -13,7 +13,7 @@ class EditableChamp::ChampLabelComponent < ApplicationComponent
   end
 
   def describedby_present?
-    @champ.description.present? || expression_reguliere_indications.present? || referentiel_hint.present?
+    @champ.description.present? || expression_reguliere_indications.present? || referentiel_hint.present? || hints_for_champ.any?
   end
 
   def expression_reguliere_indications
