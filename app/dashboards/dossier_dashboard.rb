@@ -26,6 +26,7 @@ class DossierDashboard < Administrate::BaseDashboard
     processed_at: Field::DateTime,
     public_root_champs: ChampCollectionField,
     groupe_instructeur: Field::BelongsTo,
+    experts: Field::HasMany,
   }.freeze
 
   # COLLECTION_ATTRIBUTES
@@ -48,6 +49,7 @@ class DossierDashboard < Administrate::BaseDashboard
     :state,
     :procedure,
     :groupe_instructeur,
+    :experts,
     :public_root_champs,
     :created_at,
     :updated_at,

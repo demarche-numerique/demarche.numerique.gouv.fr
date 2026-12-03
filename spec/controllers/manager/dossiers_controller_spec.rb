@@ -37,6 +37,22 @@ describe Manager::DossiersController, type: :controller do
     it { expect(subject).to match(%r{Nom\s+\*\s+Texte court\s+🟢\s+rempli}) }
   end
 
+  describe "GET #show with experts" do
+    let(:dossier) { dossiers.en_instruction }
+
+    before do
+      create(:avis, dossier:, claimant: instructeurs.default, experts_procedure: experts_procedures.default)
+      get :show, params: { id: dossier.id }
+    end
+
+    it "lists each expert invited on the dossier once" do
+      [experts.default, experts.second].each do |expert|
+        expect(response.body.scan("data-url=#{manager_expert_path(expert)}").size).to eq(1)
+        expect(response.body).to include(expert.email)
+      end
+    end
+  end
+
   describe "POST #transfer" do
     let(:otp_attempt) { current_otp_for(super_admin) }
     let(:email) { "chouette.gars@laposte.net" }
