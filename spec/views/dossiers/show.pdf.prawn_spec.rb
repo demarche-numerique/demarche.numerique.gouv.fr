@@ -263,7 +263,10 @@ describe 'dossiers/show.pdf', :external_deps, type: :view do
     let(:dossier) { dossiers.accepte }
     let(:procedure) { dossier.procedure }
 
-    before { procedure.update!(accuse_lecture: true) }
+    before do
+      procedure.update!(accuse_lecture: true)
+      dossier.update!(processed_at: Time.zone.local(2026, 11, 28, 10, 5))
+    end
 
     it 'prints the day the usager acknowledged the decision', if: PDFTOTEXT_AVAILABLE do
       dossier.update!(accuse_lecture_agreement_at: Date.new(2026, 12, 1))
@@ -273,6 +276,12 @@ describe 'dossiers/show.pdf', :external_deps, type: :view do
 
     it 'prints no acknowledgement line before the usager acknowledges', if: PDFTOTEXT_AVAILABLE do
       expect(render_and_extract(dossier, procedure, 'accuse_lecture_pending')).not_to include('Accusé de lecture le')
+    end
+
+    it 'prints no acknowledgement of an earlier decision', if: PDFTOTEXT_AVAILABLE do
+      dossier.update!(accuse_lecture_agreement_at: Date.new(2026, 11, 27))
+
+      expect(render_and_extract(dossier, procedure, 'accuse_lecture_stale')).not_to include('Accusé de lecture le')
     end
   end
 
