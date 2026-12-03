@@ -1,0 +1,22 @@
+<% content_for(:title, t("metas.users.dossiers.show.title", number: @dossier.id.to_s, procedure_label: @dossier.procedure.libelle)) %>
+
+<% content_for :footer do %>
+  <%= render partial: "users/procedure_footer", locals: { procedure: @dossier.procedure, dossier: @dossier } %>
+<% end %>
+
+<div class="dossier-container fr-mb-8v">
+  <%= render partial: 'users/dossiers/show/header', locals: { dossier: @dossier } %>
+
+  <div class="fr-container">
+    <% if show_new_message_notification?(@dossier) %>
+      <%= render 'message_notice', dossier: @dossier %>
+    <% end %>
+
+    <%= render partial: 'users/dossiers/show/status_overview', locals: { dossier: @dossier } %>
+    <%= render partial: 'users/dossiers/show/attestation_depot', locals: { dossier: @dossier } %>
+
+    <% if !@dossier.termine? %>
+      <%= render partial: 'users/dossiers/show/latest_message', locals: { dossier: @dossier } %>
+    <% end %>
+  </div>
+</div>
