@@ -427,6 +427,22 @@ class Procedure < ApplicationRecord
 
   def france_connect_plus_missing?(user_session) = france_connect_plus_guarded? && !user_session&.via_france_connect_plus?
 
+  # The condition of a header section becomes the one of its whole section, as
+  # it is on the procedures created since (section_conditions_enabled), and for
+  # good. Refused when it would close a loop of conditions in one of the
+  # revisions: nothing of the loop would show on its dossiers.
+  def enable_section_conditions
+    validator = TypeDeChamps::ConditionCycleValidator.new(attributes: [:draft_type_de_champs])
+    cycle = revisions.lazy.filter_map { validator.cycle(it.type_de_champs, section_conditions: true) }.first
+
+    if cycle
+      errors.add(:base, :section_conditions_cycle, libelles: TypeDeChamps::ConditionCycleValidator.libelles(cycle))
+      false
+    else
+      update!(section_conditions_enabled: true)
+    end
+  end
+
   def enable_pro_connect_restriction!(level)
     update!(
       pro_connect_restriction: level,
