@@ -21,7 +21,7 @@
           <p><strong><%= t('.others_must_migrate') %></strong></p>
           <% if @migration.account_has_api_tokens? %>
             <p class="fr-mt-1w">
-              <%= t('.ask_first_migrant_html', email: @migration.user.email) %>
+              <%= t('.ask_first_migrant_html', email: @migration.parent.target_user.email) %>
               <%= link_to t('.api_tokens_doc'), API_TOKENS_DOC_URL, **external_link_attributes(t('.api_tokens_doc')) %>
             </p>
           <% end %>

@@ -36,17 +36,20 @@ class ProConnectMigration < ApplicationRecord
   scope :sent_to_support, -> { where(state: SUPPORT_STATES, updated_at: PENDING_FOR.ago..) }
   scope :waiting_for_code, -> { awaiting_code.where(updated_at: PENDING_FOR.ago..) }
   scope :completed, -> { where(state: [:renamed, :granted]) }
-  scope :joinable, -> { renamed.where(shared: true) }
+  scope :joinable, -> { completed.where(parent_id: nil, shared: true) }
   scope :shown_on_account, -> (user) { completed.where(target_user: user).or(renamed.where(source_email: user.email)) }
 
   def self.joinable_for(email) = joinable.where(source_email: email).last
 
-  # Only an account ProConnect binds, while the migration is open to it:
-  # sessions#create then signs it out at once.
-  def self.renamed_account_for(email)
-    account = joinable_for(email)&.user
-    account if account&.administrateur&.pro_connect_required? && Flipper.enabled?(:administrateur_pro_connect_migration, account)
+  # Only for a shared account ProConnect binds, while the migration is open to it.
+  def self.open_joinable_for(email)
+    migration = joinable_for(email)
+    account = migration&.user
+    migration if account&.administrateur&.pro_connect_required? && Flipper.enabled?(:administrateur_pro_connect_migration, account)
   end
+
+  # sessions#create signs it out at once and starts the co-holder migration.
+  def self.renamed_account_for(email) = open_joinable_for(email)&.user
 
   # ProConnect skips its email page when given a hint, and sends the agent straight to the
   # provider of the domain under that address: a shared mailbox is not theirs to use,
