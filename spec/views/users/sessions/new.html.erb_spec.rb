@@ -79,6 +79,18 @@ describe 'users/sessions/new', type: :view do
     end
   end
 
+  context 'when signing in to start a procedure open to ProConnect' do
+    before do
+      allow(ProConnectService).to receive(:enabled?).and_return(true)
+      assign(:procedure, procedures.entreprise)
+      render
+    end
+
+    it 'renders ProConnect login button' do
+      expect(rendered).to have_css('.pro-connect-login')
+    end
+  end
+
   context 'when ProConnect is disabled' do
     before do
       allow(ProConnectService).to receive(:enabled?).and_return(false)
