@@ -6,11 +6,11 @@ fr:
           procedure_deleted_title: "La démarche liée à votre dossier est supprimée"
           procedure_close_title: "La démarche liée à votre dossier est close"
           procedure_deleted_dossier_en_cours_content: "Vous pouvez toujours consulter votre dossier, mais il n’est plus possible de le modifier."
-          procedure_deleted_dossier_termine_content: "Votre dossier a été traité par l’administration, aucune action n’est possible"
-          procedure_close_content: "Vous pouvez toujours consulter votre dossier, mais il ne sera pas traité par l’administration"
+          procedure_deleted_dossier_termine_content: "Votre dossier a été traité par l’administration, aucune action n’est possible."
+          procedure_close_content: "Vous pouvez toujours consulter votre dossier, mais il ne sera pas traité par l’administration."
           new_procedure_link: voir la démarche
           new_procedure_content: "Une nouvelle démarche est disponible, consultez-la ici :"
-          contact_service_html: Pour plus d’informations, veuillez vous rapprocher du service %{service_name}, disponible au %{service_phone_number} ou par email à <a href="mailto:%{service_email}">%{service_email}</a>
+          contact_service_html: Pour plus d’informations, veuillez vous rapprocher du service %{service_name}, disponible au %{service_phone_number} ou par email à <a href="mailto:%{service_email}">%{service_email}</a>.
           title: Votre dossier va expirer
           title_expired: Votre dossier a expiré
           states:
