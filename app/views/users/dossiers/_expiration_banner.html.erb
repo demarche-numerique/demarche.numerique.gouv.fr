@@ -1,0 +1,25 @@
+<% if dossier.expirable? %>
+  <p class="expires_at fr-text--sm">
+    <%= t("shared.dossiers.header.expires_at.#{dossier.state}", date: safe_expiration_date(dossier), duree_conservation_totale: dossier.duree_totale_conservation_in_months) %>
+  </p>
+  <% if dossier.close_to_expiration? || dossier.has_expired? %>
+    <% title = dossier.has_expired? ? 'title_expired' : 'title' %>
+    <%= render Dsfr::CalloutComponent.new(title: t("users.dossiers.header.banner.#{title}"), theme: :orange_terre_battue) do |c| %>
+      <% c.with_body do %>
+        <% if dossier.brouillon? %>
+          <%= t('users.dossiers.header.banner.states.brouillon') %>
+        <% elsif dossier.termine? %>
+          <%= t('users.dossiers.header.banner.states.termine') %>
+        <% end %>
+      <% end %>
+
+      <% if dossier.usager_can_extend_conservation? %>
+        <% c.with_bottom do %>
+          <%= button_to users_dossier_repousser_expiration_path(dossier), class: 'fr-btn', id: 'test-user-repousser-expiration' do %>
+            <%= t('users.dossiers.header.banner.button_delay_expiration', count: dossier.procedure.duree_conservation_dossiers_dans_ds) %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
