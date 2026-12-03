@@ -191,7 +191,7 @@ RSpec.describe EditableChamp::ChampLabelContentComponent, type: :component do
         allow(champ).to receive(:visible?).and_return(true)
         allow(champ).to receive(:formatted?).and_return(false)
         allow(champ).to receive(:textarea?).and_return(true)
-        allow(champ).to receive(:character_limit_base).and_return(nil)
+        allow(champ).to receive(:character_limit).and_return(nil)
       end
 
       it "returns no hints" do
@@ -206,7 +206,7 @@ RSpec.describe EditableChamp::ChampLabelContentComponent, type: :component do
         allow(champ).to receive(:visible?).and_return(true)
         allow(champ).to receive(:formatted?).and_return(false)
         allow(champ).to receive(:textarea?).and_return(true)
-        allow(champ).to receive(:character_limit_base).and_return(400)
+        allow(champ).to receive(:character_limit).and_return(400)
       end
 
       it "returns hint" do
