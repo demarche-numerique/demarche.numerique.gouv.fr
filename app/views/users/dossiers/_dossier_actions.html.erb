@@ -14,7 +14,7 @@
     <% if has_edit_action %>
       <% if dossier.brouillon? %>
         <li>
-          <%= link_to (url_for_dossier(dossier)), class: 'fr-btn fr-btn--sm fr-mr-1w fr-icon-draft-line fr-btn--icon-left' do %>
+          <%= link_to url_for_dossier(dossier), class: 'fr-btn fr-btn--sm fr-mr-1w fr-icon-draft-line fr-btn--icon-left' do %>
             <%= t('views.users.dossiers.dossier_action.edit_draft') %>
 
             <span class="fr-sr-only">
@@ -39,7 +39,7 @@
     <% end %>
     <% if has_new_dossier_action %>
       <li>
-        <%= link_to (commencer_url(dossier.procedure.path)), class: 'fr-btn fr-btn--sm fr-btn--tertiary fr-mr-1w fr-icon-file-fill fr-btn--icon-left' do %>
+        <%= link_to commencer_url(dossier.procedure.path), class: 'fr-btn fr-btn--sm fr-btn--tertiary fr-mr-1w fr-icon-file-fill fr-btn--icon-left' do %>
           <%= t('views.users.dossiers.dossier_action.start_other_dossier') %>
           <span class="fr-sr-only"><%= dossier.procedure.libelle %></span>
         <% end %>

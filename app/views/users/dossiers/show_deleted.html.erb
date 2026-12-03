@@ -1,4 +1,4 @@
-<% content_for :title, t('users.dossiers.show_deleted.page_title', numero: @deleted_dossier.dossier_id) %>
+<% content_for :title, t('.page_title', numero: @deleted_dossier.dossier_id) %>
 
 <div class="container">
   <div class="fr-grid-row fr-grid-row--center">
@@ -7,27 +7,27 @@
         <div class="fr-card__body">
           <div class="fr-card__content">
             <h1 class="fr-h2">
-              <%= t('users.dossiers.show_deleted.title', numero: @deleted_dossier.dossier_id) %>
+              <%= t('.title', numero: @deleted_dossier.dossier_id) %>
             </h1>
 
             <p class="fr-mb-4w">
-              <%= t('users.dossiers.show_deleted.explanation') %>
+              <%= t('.explanation') %>
             </p>
 
             <div class="card fr-mb-4w">
               <ul>
                 <li>
-                  <%= t('users.dossiers.show_deleted.reason_user_request') %>
+                  <%= t('.reason_user_request') %>
                 </li>
 
                 <li>
-                  <%= t('users.dossiers.show_deleted.reason_automatic') %>
+                  <%= t('.reason_automatic') %>
                 </li>
               </ul>
             </div>
 
             <p>
-              <%= t('users.dossiers.show_deleted.history_link_html', history_link: deleted_dossiers_path) %>
+              <%= t('.history_link_html', history_link: deleted_dossiers_path) %>
             </p>
           </div>
         </div>
