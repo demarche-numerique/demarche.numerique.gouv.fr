@@ -128,11 +128,7 @@ module Dsfr
 
         aria_describedby = []
 
-        if describedby_present?
-          aria_describedby << describedby_id
-        elsif hintable?
-          aria_describedby << hint_id
-        end
+        aria_describedby << describedby_id if describedby_present?
 
         if errors_on_attribute?
           # A champ owns its error id; any other object relies on the component's own one.
@@ -185,10 +181,6 @@ module Dsfr
       end
 
       def autoresize?
-        false
-      end
-
-      def hintable?
         false
       end
     end
