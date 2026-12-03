@@ -83,6 +83,12 @@ describe EditableChamp::EditableChampComponent, type: :component do
         expect(page.find("input[type=email]")["aria-describedby"]).to start_with(champ.describedby_id)
       end
 
+      it "writes aria-describedby once" do
+        # Parsed HTML keeps only the first duplicate attribute: count in the raw markup.
+        input_tag = rendered_content[/<input[^>]*type="email"[^>]*>/]
+        expect(input_tag.scan("aria-describedby=").size).to eq(1)
+      end
+
       context "without description" do
         let(:description) { nil }
 
