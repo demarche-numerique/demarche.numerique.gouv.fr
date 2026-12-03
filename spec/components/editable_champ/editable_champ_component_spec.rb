@@ -60,6 +60,30 @@ describe EditableChamp::EditableChampComponent, type: :component do
     end
   end
 
+  describe "automatic hint" do
+    let(:description) { "Description de l'admin" }
+    let(:public_type_de_champs) { [{ type:, description: }] }
+
+    before do
+      ActionView::Base.empty.form_for(champ, url: '/') do |form|
+        render_inline(described_class.new(form:, champ:))
+      end
+    end
+
+    let(:describedby) { page.find_by_id(champ.describedby_id) }
+
+    context "with an advanced formatted champ with regex indications" do
+      let(:public_type_de_champs) do
+        [{ type: :formatted, formatted_mode: "advanced", expression_reguliere: "\\d+", expression_reguliere_indications: "Des chiffres", description: }]
+      end
+
+      it "renders description and indications under a single id" do
+        expect(page).to have_css("##{champ.describedby_id}", count: 1)
+        expect(describedby.text.squish).to eq("Description de l'admin Des chiffres")
+      end
+    end
+  end
+
   describe "#row_number_if_in_repetition" do
     subject { component.row_number_if_in_repetition }
 

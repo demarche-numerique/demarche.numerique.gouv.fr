@@ -12,6 +12,18 @@ class EditableChamp::ChampLabelComponent < ApplicationComponent
     @attribute = :value
   end
 
+  def describedby_present?
+    @champ.description.present? || expression_reguliere_indications.present? || referentiel_hint.present?
+  end
+
+  def expression_reguliere_indications
+    @champ.type_de_champ.expression_reguliere_indications if @champ.formatted? && @champ.type_de_champ.formatted_advanced?
+  end
+
+  def referentiel_hint
+    @champ.type_de_champ.referentiel&.hint if @champ.type_de_champ.referentiel?
+  end
+
   def hints_for_champ
     @hints_for_champ ||= begin
       hints = []
