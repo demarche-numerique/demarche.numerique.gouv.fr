@@ -189,6 +189,29 @@ describe 'user dossiers list', js: true do
       expect(page).not_to have_content(/content missing/i)
       expect(page).to have_css('.dossiers-headers', wait: 5)
     end
+
+    it 'closes the drawer and focuses the filter button once the filters are applied' do
+      visit dossiers_path
+      click_button(text: /Filtrer les dossiers/i)
+      within('#dossiers-filter-modal') do
+        check('state_en_construction', allow_label_click: true)
+        click_button('Afficher les 11 dossiers', wait: 5)
+      end
+
+      expect(page).to have_button(text: /Filtrer les dossiers\s*\(1\)/i)
+      expect(page).to have_no_selector('#dossiers-filter-modal[open]')
+      expect(page).to have_selector('button[aria-controls="dossiers-filter-modal"][data-fr-opened]:focus', visible: :all)
+    end
+
+    it 'closes the drawer and focuses the filter button once the filters are reset' do
+      visit dossiers_path(state: ['en_construction'])
+      click_button(text: /Filtrer les dossiers/i)
+      within('#dossiers-filter-modal') { click_link('Réinitialiser', wait: 5) }
+
+      expect(page).to have_no_button(text: /Filtrer les dossiers\s*\(1\)/i)
+      expect(page).to have_no_selector('#dossiers-filter-modal[open]')
+      expect(page).to have_selector('button[aria-controls="dossiers-filter-modal"][data-fr-opened]:focus', visible: :all)
+    end
   end
 
   describe 'active filter with no result' do

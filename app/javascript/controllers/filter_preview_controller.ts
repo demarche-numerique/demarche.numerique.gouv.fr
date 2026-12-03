@@ -2,6 +2,11 @@ import { ApplicationController } from './application_controller';
 
 type TurboFrameElement = HTMLElement & { src: string | null };
 
+declare const window: Window &
+  typeof globalThis & {
+    dsfr?: (el: HTMLElement) => { modal: { conceal: () => void } };
+  };
+
 const DATE_DEBOUNCE_DELAY = 500;
 
 export default class FilterPreviewController extends ApplicationController {
@@ -16,6 +21,26 @@ export default class FilterPreviewController extends ApplicationController {
     } else {
       this.refreshFrame();
     }
+  }
+
+  // The form and the reset link render into the list frame, which replaces the
+  // button that opened the panel: give the focus back to its new copy.
+  close() {
+    const modal = this.element.closest<HTMLElement>('dialog');
+    const listFrame = document.getElementById(
+      (this.element as HTMLFormElement).dataset.turboFrame ?? ''
+    );
+    if (!modal || !listFrame) return;
+
+    listFrame.addEventListener(
+      'turbo:frame-load',
+      () =>
+        listFrame
+          .querySelector<HTMLElement>(`[aria-controls="${modal.id}"]`)
+          ?.focus(),
+      { once: true }
+    );
+    window.dsfr?.(modal).modal.conceal();
   }
 
   private refreshFrame = () => {
