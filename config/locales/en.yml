@@ -1079,12 +1079,12 @@ en:
         user_request_info_html: "If this application was moved to trash at your request:<br>You can still <strong>restore</strong> it."
         automatic_info_html: "If this application was moved to trash automatically because its maximum retention period has been reached:<br>We recommend <strong>downloading</strong> it as soon as possible before it is permanently deleted."
       show_deleted:
-        page_title: "File n° %{numero} - Permanently deleted"
-        title: "File n° %{numero} has been deleted"
-        explanation: "You can no longer recover this file for one of the following reasons:"
+        page_title: "Application #%{numero} - Permanently deleted"
+        title: "Application #%{numero} has been deleted"
+        explanation: "You can no longer recover this application for one of the following reasons:"
         reason_user_request: "It was moved to trash at your request, then automatically deleted."
         reason_automatic: "It was deleted because its maximum retention period has been reached."
-        history_link_html: "You can find all deleted files from your account (except ‘DRAFT’) on the <a href=\"%{history_link}\" class=\"fr-link\">Deleted files history</a> page."
+        history_link_html: "You can find all deleted applications from your account (except ‘DRAFT’) on the <a href=\"%{history_link}\" class=\"fr-link\">Deleted applications history</a> page."
       deleted_dossiers:
         title: "Deleted applications history"
       attestation_depot:
