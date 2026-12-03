@@ -1,0 +1,37 @@
+<%= render Dsfr::NoticeComponent.new(state: 'warning', extra_class_names: 'fr-mb-2w') do |c| %>
+  <% c.with_desc do %>
+    <%= t('.body_html') %>
+  <% end %>
+
+  <% c.with_link do %>
+    <button
+      type="button"
+      class="fr-btn fr-btn--secondary fr-btn--sm fr-ml-2w"
+      data-fr-opened="false"
+      aria-controls="<%= MODAL_ID %>"
+      aria-haspopup="dialog"
+    >
+      <%= t('.learn_more') %>
+    </button>
+  <% end %>
+<% end %>
+
+<%# visible title carried by the alert: the modal keeps its own for screen readers %>
+<%= render Dsfr::ModalComponent.new(id: MODAL_ID, size: :lg, icon: nil, title_hidden: true) do |modal| %>
+  <% modal.with_title { t('.modal.title') } %>
+
+  <%= render Dsfr::AlertComponent.new(state: :info, title: t('.modal.title'), heading_level: 'h3') do |c| %>
+    <% c.with_body do %>
+      <p><%= t('.modal.what_changes_html') %></p>
+
+      <p><%= t('.modal.what_it_does_html') %></p>
+
+      <p><%= t('.modal.for_good_html') %></p>
+    <% end %>
+  <% end %>
+
+  <%= button_to t('.modal.enable'),
+        enable_section_conditions_admin_procedure_path(procedure),
+        method: :patch,
+        class: 'fr-btn fr-mt-2w' %>
+<% end %>

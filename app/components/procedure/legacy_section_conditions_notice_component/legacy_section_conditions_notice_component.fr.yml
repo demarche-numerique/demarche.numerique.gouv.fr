@@ -1,0 +1,9 @@
+fr:
+  body_html: Sur cette démarche, la <strong>condition d’un titre de section</strong> ne masque que le titre, pas les champs de sa section
+  learn_more: En savoir plus
+  modal:
+    title: Conditions des titres de section
+    what_changes_html: "Sur les démarches créées aujourd’hui, la condition d’un titre de section s’applique à <strong>toute sa section</strong> : quand elle n’est pas remplie, le titre et tous les champs de la section, sous-sections comprises, sont masqués, comme le sont les champs d’un bloc répétable. Il n’est plus nécessaire de recopier la condition sur chaque champ."
+    what_it_does_html: "Cette démarche a été créée avant cette évolution : la condition d’un titre de section n’y masque que le titre. Si vous activez le nouveau fonctionnement, les champs d’une section masquée seront masqués avec elle <strong>immédiatement</strong>, sans publication, y compris dans les <strong>dossiers déjà déposés</strong>. Vérifiez les conditions de vos titres de section avant de l’activer."
+    for_good_html: "Cette activation est <strong>définitive</strong> : il ne sera pas possible de revenir à l’ancien fonctionnement."
+    enable: Appliquer les conditions des titres à leur section

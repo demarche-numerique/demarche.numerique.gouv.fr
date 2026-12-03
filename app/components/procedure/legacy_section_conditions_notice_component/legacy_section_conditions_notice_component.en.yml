@@ -1,0 +1,9 @@
+en:
+  body_html: On this procedure, the <strong>condition of a section</strong> only hides its title, not the fields of the section
+  learn_more: Learn more
+  modal:
+    title: Section conditions
+    what_changes_html: "On procedures created today, the condition of a section applies to the <strong>whole section</strong>: when it is not met, the title and every field of the section, subsections included, are hidden, as the fields of a repeatable block are. Copying the condition onto each field is no longer needed."
+    what_it_does_html: "This procedure was created before this change: the condition of a section only hides its title. If you enable the new behaviour, the fields of a hidden section will be hidden with it <strong>immediately</strong>, without publishing, including in <strong>applications already submitted</strong>. Check the conditions of your sections before enabling it."
+    for_good_html: "Enabling it is <strong>final</strong>: there is no way back to the previous behaviour."
+    enable: Apply section conditions to the whole section
