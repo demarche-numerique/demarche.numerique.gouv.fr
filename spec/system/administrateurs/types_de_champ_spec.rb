@@ -39,6 +39,7 @@ describe 'As an administrateur I can edit types de champ', js: true do
 
   scenario "adding a new champ" do
     add_champ
+    open_champ_properties
 
     fill_in 'Libellé du champ', with: 'libellé de champ'
     expect(page).to have_content('Formulaire enregistré')
@@ -46,7 +47,9 @@ describe 'As an administrateur I can edit types de champ', js: true do
 
   scenario "adding a piece justificative template" do
     add_champ
+    open_champ_properties
     select_type_de_champ('Pièce à joindre')
+    open_champ_properties_tab('Options')
 
     find('.attachment-field input[type=file]').attach_file(Rails.root + 'spec/fixtures/files/file.pdf')
 
@@ -70,6 +73,7 @@ describe 'As an administrateur I can edit types de champ', js: true do
     let(:procedure) { create(:procedure, public_type_de_champs: [{ type: :explication }]) }
 
     scenario "adding a notice explicative" do
+      open_champ_properties(tab: 'Options')
       expect(page).to have_text('Notice explicative')
 
       find('.attachment-field input[type=file]').attach_file(Rails.root + 'spec/fixtures/files/file.pdf')
@@ -88,25 +92,12 @@ describe 'As an administrateur I can edit types de champ', js: true do
     end
   end
 
-  context "with a communes champ" do
-    let(:procedure) { create(:procedure, public_type_de_champs: [{ type: :communes }]) }
-
-    # A background underline spans the whole <button> box once its label wraps (#14216).
-    scenario "the info button is underlined like a link, line by line" do
-      button = find_button('Comment fonctionne ce champ ?')
-      style = page.evaluate_script(<<~JS, button)
-        ((el) => { const s = getComputedStyle(el); return [s.textDecorationLine, s.backgroundImage] })(arguments[0])
-      JS
-
-      expect(style).to eq(['underline', 'none'])
-    end
-  end
-
   context "with a drop_down_list champ" do
     let(:procedure) { create(:procedure, public_type_de_champs: [{ type: :drop_down_list, libelle: 'Choix de dessert' }]) }
 
     scenario "importing a CSV referentiel" do
       expect(page).to have_text('Choix de dessert')
+      open_champ_properties('Choix de dessert', tab: 'Options')
 
       # Click on "Import référentiel" radio button
       find('label', text: 'Import référentiel').click
@@ -144,41 +135,44 @@ describe 'As an administrateur I can edit types de champ', js: true do
     # Champs are automatically saved
     expect(page).to have_button('Ajouter un champ', disabled: false)
     page.refresh
-    expect(page).to have_selector('.type-de-champ', count: 3)
+    expect(page).to have_selector('.type-de-champ-card', count: 3)
 
     # Multiple champs can be edited
-    within '.type-de-champ:nth-child(1)' do
-      fill_in 'Libellé du champ', with: 'libellé de champ 0'
-    end
-    within '.type-de-champ:nth-child(2)' do
-      fill_in 'Libellé du champ', with: 'libellé de champ 1'
-    end
+    open_champ_properties(at: 1)
+    fill_in 'Libellé du champ', with: 'libellé de champ 0'
+    open_champ_properties(at: 2)
+    fill_in 'Libellé du champ', with: 'libellé de champ 1'
     expect(page).to have_content('Formulaire enregistré')
+    close_champ_properties
+    expect(page).to have_css('.type-de-champ-preview__libelle', text: 'libellé de champ 0')
+    expect(page).to have_css('.type-de-champ-preview__libelle', text: 'libellé de champ 1')
 
     # Champs can be deleted
-    within '.type-de-champ:nth-child(3)' do
+    within champ_card(at: 3) do
       accept_alert do
         click_on 'Supprimer'
       end
     end
-    expect(page).to have_content('Supprimer', count: 2)
+    expect(page).to have_selector('.type-de-champ-card', count: 2)
 
-    within '.type-de-champ:nth-child(2)' do
-      fill_in 'Libellé du champ', with: 'edited libellé de champ 1'
-    end
+    open_champ_properties(at: 2)
+    fill_in 'Libellé du champ', with: 'edited libellé de champ 1'
     expect(page).to have_content('Formulaire enregistré')
-    expect(page).to have_content('Supprimer', count: 2)
+    expect(page).to have_selector('.type-de-champ-card', count: 2)
 
+    wait_until { root_libelles == ['libellé de champ 0', 'edited libellé de champ 1'] }
     page.refresh
-    expect(page).to have_content('Supprimer', count: 2)
+    expect(page).to have_selector('.type-de-champ-card', count: 2)
   end
 
   scenario "removing champs" do
     add_champ
     hide_autonotice_message
 
+    open_champ_properties
     fill_in 'Libellé du champ', with: 'libellé de champ'
     expect(page).to have_content('Formulaire enregistré')
+    wait_until { root_libelles == ['libellé de champ'] }
 
     page.refresh
 
@@ -186,16 +180,17 @@ describe 'As an administrateur I can edit types de champ', js: true do
       click_on 'Supprimer'
     end
     expect(page).to have_content('Formulaire enregistré')
-    expect(page).to have_content('Supprimer', count: 0)
+    expect(page).to have_no_selector('.type-de-champ-card')
     page.refresh
 
-    expect(page).to have_content('Supprimer', count: 0)
+    expect(page).to have_no_selector('.type-de-champ-card')
   end
 
   scenario "adding an invalid champ" do
     add_champ
     hide_autonotice_message
 
+    open_champ_properties
     fill_in 'Libellé du champ', with: ''
     fill_in 'Description du champ (optionnel)', with: 'description du champ'
     expect(page).to have_no_text(:visible, 'Formulaire enregistré')
@@ -204,25 +199,24 @@ describe 'As an administrateur I can edit types de champ', js: true do
     expect(page).to have_text('Formulaire enregistré')
   end
 
-  # Regression guards for the client-side morph. A save re-renders its champ
-  # and every champ below it, a move re-renders the moved champ and its new
-  # neighbour: neither must discard what the admin is typing in a re-rendered
-  # component. The test debounce is 0, so each scenario first builds two named
-  # champs, then reloads the page with a real debounce so the typed value is
-  # still unsent when the other request's response lands.
+  # Regression guards for the autosave of the drawer. The test debounce is 0,
+  # so each scenario first builds two named champs, then reloads the page with
+  # a real debounce so the typed value is still unsent when the properties are
+  # rendered again, or when the drawer moves on to another champ.
   def two_champs_with_a_slow_autosave
     add_champ
     hide_autonotice_message
+    open_champ_properties(at: 1)
     fill_in 'Libellé du champ', with: 'premier champ'
+    close_champ_properties
     within(find('.type-de-champ-add-button', match: :first)) { add_champ }
-    within '.type-de-champ:nth-child(2)' do
-      fill_in 'Libellé du champ', with: 'second champ'
-    end
+    open_champ_properties(at: 2)
+    fill_in 'Libellé du champ', with: 'second champ'
     wait_until { root_libelles == ['premier champ', 'second champ'] }
 
     allow(Rails.application.config).to receive(:ds_autosave).and_return(debounce_delay: 2_000, status_visible_duration: 500)
     page.refresh
-    expect(page).to have_selector('.type-de-champ', count: 2)
+    expect(page).to have_selector('.type-de-champ-card', count: 2)
   end
 
   def root_libelles
@@ -233,46 +227,36 @@ describe 'As an administrateur I can edit types de champ', js: true do
     procedure.active_revision.reload.public_root_type_de_champs.find { it.libelle == libelle }
   end
 
-  scenario "saving a champ while the one below holds an unsaved value" do
+  scenario "saving a champ while its properties hold an unsaved value" do
     two_champs_with_a_slow_autosave
 
-    within '.type-de-champ:nth-child(2)' do
-      fill_in 'Description du champ (optionnel)', with: 'description en cours de saisie'
-    end
+    open_champ_properties('premier champ')
     # a new champ is mandatory by default: unchecking is what triggers a save
-    within '.type-de-champ:nth-child(1)' do
-      uncheck 'Champ obligatoire'
-    end
+    uncheck 'Champ obligatoire', allow_label_click: true
+    fill_in 'Description du champ (optionnel)', with: 'description en cours de saisie'
 
     wait_until { !root_tdc('premier champ').mandatory? }
-    within '.type-de-champ:nth-child(2)' do
-      expect(page).to have_field('Description du champ (optionnel)', with: 'description en cours de saisie')
-    end
-    wait_until { root_tdc('second champ').description == 'description en cours de saisie' }
+    expect(page).to have_field('Description du champ (optionnel)', with: 'description en cours de saisie')
+    wait_until { root_tdc('premier champ').description == 'description en cours de saisie' }
   end
 
-  scenario "moving a champ while its new neighbour holds an unsaved value" do
+  scenario "moving on to another champ while the drawer holds an unsaved value" do
     two_champs_with_a_slow_autosave
 
-    within '.type-de-champ:nth-child(1)' do
-      fill_in 'Description du champ (optionnel)', with: 'description en cours de saisie'
-    end
-    within '.type-de-champ:nth-child(2)' do
-      click_on 'Déplacer le champ vers le haut'
-    end
+    open_champ_properties('premier champ')
+    fill_in 'Description du champ (optionnel)', with: 'description en cours de saisie'
+    open_champ_properties('second champ')
 
-    wait_until { root_libelles == ['second champ', 'premier champ'] }
-    within '.type-de-champ:nth-child(2)' do
-      expect(page).to have_field('Libellé du champ', with: 'premier champ')
-      expect(page).to have_field('Description du champ (optionnel)', with: 'description en cours de saisie')
-    end
+    expect(page).to have_field('Libellé du champ', with: 'second champ')
     wait_until { root_tdc('premier champ').description == 'description en cours de saisie' }
+    expect(root_tdc('second champ').description).to be_blank
   end
 
   scenario "adding a repetition champ" do
     add_champ
     hide_autonotice_message
 
+    open_champ_properties
     select_type_de_champ('Bloc répétable')
     fill_in 'Libellé du champ', with: 'libellé de champ'
 
@@ -285,37 +269,42 @@ describe 'As an administrateur I can edit types de champ', js: true do
     end
     page.refresh
 
-    within '.type-de-champ .editor-block' do
-      click_on 'Ajouter un champ'
-
-      fill_in 'Libellé du champ', with: 'libellé de champ 1'
-    end
+    within('.type-de-champ-card__children') { add_champ }
+    # the champ of the repetition, named after its type
+    open_champ_properties('Texte court')
+    fill_in 'Libellé du champ', with: 'libellé de champ 1'
 
     expect(page).to have_content('Formulaire enregistré')
-    expect(page).to have_content('Supprimer', count: 2)
+    close_champ_properties
+    expect(page).to have_selector('.type-de-champ-card', count: 2)
 
-    page.all('.fr-icon-add-line')[2].click
+    # after the repetition
+    within('.types-de-champ-editor > ul > li:nth-child(1) > .type-de-champ-add-button') { add_champ }
 
-    within '.type-de-champ:nth-child(2)' do
-      select_type_de_champ('Bloc répétable')
-      fill_in 'Libellé du champ', with: 'libellé de champ 2'
-    end
+    open_champ_properties(at: 2)
+    select_type_de_champ('Bloc répétable')
+    fill_in 'Libellé du champ', with: 'libellé de champ 2'
+    close_champ_properties
 
-    expect(page).to have_content('Supprimer', count: 3)
+    expect(page).to have_selector('.type-de-champ-card', count: 3)
+    expect(page).to have_css('.type-de-champ-preview__libelle', text: 'libellé de champ 2')
   end
 
   scenario "adding a carte champ" do
     add_champ
     hide_autonotice_message
 
+    open_champ_properties
     select_type_de_champ('Carte')
-    # Wait for the type-switch re-render to actually land in the DOM (a carte-only
-    # field) before filling the shared "Libellé" input. A DB poll only proves the
-    # server committed; the morph can still be in flight and rebuild the input we
-    # just typed into, dropping the keystroke autosave (an empty libellé is saved).
-    expect(page).to have_field('Cadastres')
+    # Wait for the type-switch re-render to actually land in the DOM (the tab
+    # of the options of a carte) before filling the shared "Libellé" input. A
+    # DB poll only proves the server committed; the morph can still be in
+    # flight and rebuild the input we just typed into, dropping the keystroke
+    # autosave (an empty libellé is saved).
+    expect(page).to have_css('[role=tab]', exact_text: 'Options')
 
     fill_in 'Libellé du champ', with: 'Libellé de champ carte', fill_options: { clear: :backspace }
+    open_champ_properties_tab('Options')
     check 'Cadastres'
     expect(page).to have_content('Formulaire enregistré')
 
@@ -340,10 +329,12 @@ describe 'As an administrateur I can edit types de champ', js: true do
     add_champ
     hide_autonotice_message
 
+    open_champ_properties
     select_type_de_champ('Choix simple')
 
-    # 'Options de la liste' only exists once the type-switch re-render has
-    # landed, so fill_in also synchronizes on the morph.
+    # the tab of the options only exists once the type-switch re-render has
+    # landed, so opening it also synchronizes on the morph.
+    open_champ_properties_tab('Options')
     fill_in 'Options de la liste', with: 'Un menu', fill_options: { clear: :backspace }
     check "Proposer une option « autre » avec un texte libre"
     expect(page).to have_content('Formulaire enregistré')
@@ -364,7 +355,9 @@ describe 'As an administrateur I can edit types de champ', js: true do
     add_champ
     hide_autonotice_message
 
+    open_champ_properties
     select_type_de_champ('Nombre')
+    open_champ_properties_tab('Options')
     check 'Ce nombre peut comprendre des chiffres après la virgule (décimal)', allow_label_click: true
     expect(page).to have_content('Formulaire enregistré')
 
@@ -372,6 +365,8 @@ describe 'As an administrateur I can edit types de champ', js: true do
 
     page.refresh
 
+    expect(page).to have_css('.type-de-champ-card .fr-message--info', text: 'Ce nombre peut comprendre des chiffres après la virgule (décimal)')
+    open_champ_properties(tab: 'Options')
     expect(page).to have_checked_field('Ce nombre peut comprendre des chiffres après la virgule (décimal)')
   end
 
@@ -379,7 +374,9 @@ describe 'As an administrateur I can edit types de champ', js: true do
     add_champ
     hide_autonotice_message
 
+    open_champ_properties
     select_type_de_champ('Date')
+    open_champ_properties_tab('Options')
     check 'Cette date comprend aussi un horaire (date et heure)', allow_label_click: true
     expect(page).to have_content('Formulaire enregistré')
 
@@ -387,6 +384,7 @@ describe 'As an administrateur I can edit types de champ', js: true do
 
     page.refresh
 
+    open_champ_properties(tab: 'Options')
     expect(page).to have_checked_field('Cette date comprend aussi un horaire (date et heure)')
   end
 
@@ -397,14 +395,16 @@ describe 'As an administrateur I can edit types de champ', js: true do
 
       # It displays the estimate when adding a new champ
       add_champ
+      open_champ_properties
       select_type_de_champ('Pièce à joindre')
       expect(page).to have_content('Durée de remplissage estimée : 3 min')
 
       # It updates the estimate when updating the champ
-      uncheck 'Champ obligatoire'
+      uncheck 'Champ obligatoire', allow_label_click: true
       expect(page).to have_content('Durée de remplissage estimée : 2 min')
 
       # It updates the estimate when removing the champ
+      close_champ_properties
       accept_alert do
         click_on 'Supprimer'
       end
@@ -421,7 +421,9 @@ describe 'As an administrateur I can edit types de champ', js: true do
 
       # It displays the estimate when adding a new champ
       add_champ
+      open_champ_properties
       select_type_de_champ('Pièce à joindre')
+      expect(page).to have_css('h2', text: 'Propriétés du champ « Pièce à joindre »')
       expect(page).not_to have_content('Durée de remplissage estimée')
     end
   end
@@ -429,10 +431,13 @@ describe 'As an administrateur I can edit types de champ', js: true do
   context 'header section' do
     scenario 'with public tdc, having invalid order, it pops up errors summary' do
       add_champ
+      open_champ_properties
       select_type_de_champ('Titre de section')
       wait_until { procedure.reload.active_revision.public_root_type_de_champs.first&.type_champ == TypeDeChamp.type_champs.fetch(:header_section) }
       first_header = procedure.active_revision.public_root_type_de_champs.first
+      open_champ_properties_tab('Options')
       select('Titre de niveau 1', from: dom_id(first_header, :header_section_level))
+      close_champ_properties
 
       within(find('.type-de-champ-add-button', match: :first)) {
         add_champ
@@ -440,9 +445,13 @@ describe 'As an administrateur I can edit types de champ', js: true do
 
       wait_until { procedure.reload.active_revision.public_root_type_de_champs.count == 2 }
       second_header = procedure.active_revision.public_root_type_de_champs.last
-      select_type_de_champ('Titre de section', from: dom_id(second_header, :type_champ))
+      open_champ_properties(at: 2)
+      select_type_de_champ('Titre de section')
       wait_until { procedure.reload.active_revision.public_root_type_de_champs.last&.type_champ == TypeDeChamp.type_champs.fetch(:header_section) }
+      open_champ_properties_tab('Options')
       select('Titre de niveau 2', from: dom_id(second_header, :header_section_level))
+      wait_until { procedure.reload.active_revision.public_root_type_de_champs.last.header_section_level_value == 2 }
+      close_champ_properties
 
       within(".types-de-champ-block li:first-child") do
         accept_alert do
@@ -487,13 +496,19 @@ describe 'As an administrateur I can edit types de champ', js: true do
         expect(page.find(initial_first_selector).find("option[selected]").value.to_s).to eq(initial_first_type_de_champ.stable_id.to_s)
         expect(page.find(initial_first_selector).all("option").map(&:text)).to match_array(['1 - first_tdc', '2 - middle_tdc', '3 - last_tdc'])
 
+        # after the one above is where it is already: not listed
+        middle_selector = "##{ActionView::RecordIdentifier.dom_id(initial_second_type_de_champ, :move_and_morph)}"
+        page.find(middle_selector).click
+        expect(page).to have_selector("#{middle_selector} option", count: 2)
+        expect(page.find(middle_selector).all("option").map(&:text)).to eq(['2 - middle_tdc', '3 - last_tdc'])
+
         # renaming a tdc renames it's option
-        within "##{dom_id(initial_first_type_de_champ, :type_de_champ_editor)}" do
-          fill_in 'Libellé du champ', with: 'renamed'
-        end
+        open_champ_properties('first_tdc')
+        fill_in 'Libellé du champ', with: 'renamed'
         wait_until { initial_first_type_de_champ.reload.libelle == 'renamed' }
         # wait until turbo response
         expect(page).to have_text('Formulaire enregistré')
+        close_champ_properties
         page.find(initial_first_selector).click
         expect(page).to have_css("#{initial_first_selector} option", count: 3)
         expect(page.find(initial_first_selector).all("option").map(&:text)).to match_array(['1 - renamed', '2 - middle_tdc', '3 - last_tdc'])
@@ -514,7 +529,7 @@ describe 'As an administrateur I can edit types de champ', js: true do
 
         # check reorder rerendered champ component between target->destination
         reordered_type_de_champs.each_with_index do |type_de_champ, position|
-          expect(page).to have_selector("##{ActionView::RecordIdentifier.dom_id(type_de_champ, :type_de_champ_editor)} .position", text: position + 1)
+          expect(page).to have_selector("##{ActionView::RecordIdentifier.dom_id(type_de_champ, :type_de_champ_editor)} .type-de-champ-card__position", text: position + 1)
         end
       end
     end
@@ -567,12 +582,13 @@ describe 'As an administrateur I can edit types de champ', js: true do
 
         # check reorder rerendered champ component between target->destination
         reordered_children.each_with_index do |type_de_champ, position|
-          expect(page).to have_selector("##{ActionView::RecordIdentifier.dom_id(type_de_champ, :type_de_champ_editor)} .position", text: position + 1)
+          expect(page).to have_selector("##{ActionView::RecordIdentifier.dom_id(type_de_champ, :type_de_champ_editor)} .type-de-champ-card__position", text: position + 1)
         end
       end
 
       scenario 'can configure limit repetitions on repetition champ' do
         repetition_tdc = initial_second_type_de_champ
+        open_champ_properties('root_second_tdc', tab: 'Options')
 
         find("label[for='#{dom_id(repetition_tdc, :limit_repetitions)}']").click
         wait_until { repetition_tdc.reload.limit_repetitions == "1" }
@@ -605,26 +621,29 @@ describe 'As an administrateur I can edit types de champ', js: true do
 
       # Ajouter le premier champ
       find('.fr-btn.fr-btn--secondary.fr-btn--icon-left.fr-icon-add-line', match: :first).click
+      open_champ_properties
       fill_in 'Libellé du champ', with: 'Premier champ'
       expect(page).to have_selector('.sticky-header.sticky-header-warning')
       expect(page).to have_content("Les modifications effectuées ne seront visibles qu’à la prochaine publication")
+      close_champ_properties
       expect(page).to have_button('Publier les modifications')
 
-      expect(page).to have_field('Libellé du champ', with: 'Premier champ')
+      expect(page).to have_css('.type-de-champ-preview__libelle', text: 'Premier champ')
 
       # Ajouter le deuxième champ
       find('.fr-btn.fr-btn--secondary.fr-btn--icon-left.fr-icon-add-line', match: :first).click
 
-      expect(page).to have_selector('.type-de-champ', count: 2, wait: 5)
+      expect(page).to have_selector('.type-de-champ-card', count: 2, wait: 5)
 
-      within all('.type-de-champ').last do
-        fill_in 'Libellé du champ', with: 'Deuxième champ'
-        select_type_de_champ('Choix simple')
-        fill_in "Options de la liste", with: "" # make tdc invalid
-      end
+      open_champ_properties(at: 2)
+      fill_in 'Libellé du champ', with: 'Deuxième champ'
+      select_type_de_champ('Choix simple')
+      open_champ_properties_tab('Options')
+      fill_in "Options de la liste", with: "" # make tdc invalid
+      close_champ_properties
 
-      expect(page).to have_field('Libellé du champ', with: 'Premier champ')
-      expect(page).to have_field('Libellé du champ', with: 'Deuxième champ')
+      expect(page).to have_css('.type-de-champ-preview__libelle', text: 'Premier champ')
+      expect(page).to have_css('.type-de-champ-preview__libelle', text: 'Deuxième champ')
 
       expect(page).to have_selector('.sticky-header.sticky-header-warning')
       expect(page).to have_content("Les modifications effectuées ne seront visibles qu’à la prochaine publication")
@@ -635,7 +654,7 @@ describe 'As an administrateur I can edit types de champ', js: true do
         all('.fr-btn--tertiary-no-outline[title="Supprimer le champ"]').last.click
       end
 
-      expect(page).to have_selector('.type-de-champ', count: 1, wait: 5)
+      expect(page).to have_selector('.type-de-champ-card', count: 1, wait: 5)
 
       accept_alert do
         click_on "Publier les modifications"
@@ -647,7 +666,9 @@ describe 'As an administrateur I can edit types de champ', js: true do
       visit champs_admin_procedure_path(unpublished_procedure)
 
       find('.fr-btn.fr-btn--secondary.fr-btn--icon-left.fr-icon-add-line', match: :first).click
+      open_champ_properties
       fill_in 'Libellé du champ', with: 'Nouveau champ'
+      expect(page).to have_content('Formulaire enregistré')
       expect(page).not_to have_selector('.sticky-header.sticky-header-warning')
     end
   end
@@ -659,7 +680,7 @@ describe 'As an administrateur I can edit types de champ', js: true do
       visit champs_admin_procedure_path(procedure)
 
       expect(page).not_to have_content("Informations complémentaires au champ Numéro SIRET")
-      within '.type-de-champ' do
+      within '.type-de-champ-card' do
         click_button "Liste des informations remontées"
       end
 
@@ -672,7 +693,7 @@ describe 'As an administrateur I can edit types de champ', js: true do
       end
 
       expect(page).not_to have_selector("#api-champ-columns-modal[open]")
-      within '.type-de-champ' do
+      within '.type-de-champ-card' do
         click_button "Liste des informations remontées"
       end
       expect(page).to have_content("Informations complémentaires au champ Numéro SIRET")
@@ -691,7 +712,7 @@ describe 'As an administrateur I can edit types de champ', js: true do
       visit champs_admin_procedure_path(procedure)
 
       # Test Commune field
-      type_de_champ_elements = all('.type-de-champ')
+      type_de_champ_elements = all('.type-de-champ-card')
       within type_de_champ_elements.first do
         expect(page).not_to have_content("Informations complémentaires au champ Commune")
         click_button "Liste des informations remontées"

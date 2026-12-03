@@ -1,0 +1,8 @@
+<%# The card of a type de champ, shown again as the draft has it: what is edited out of the editor (its files) shows on it. %>
+<% procedure = type_de_champ.revisions.first.procedure %>
+<% type_de_champ = procedure.draft_revision.type_de_champ(type_de_champ.stable_id) %>
+
+<% if type_de_champ %>
+  <% errors_summary = Procedure::ErrorsSummary.new(procedure:, validation_context: type_de_champ.public? ? :public_type_de_champs_editor : :private_type_de_champs_editor) %>
+  <%= turbo_stream.replace dom_id(type_de_champ, :editor_error), render(TypesDeChampEditor::CardComponent.new(type_de_champ:, editor_errors: errors_summary.type_de_champ_messages)) %>
+<% end %>

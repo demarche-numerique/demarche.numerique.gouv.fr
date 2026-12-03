@@ -150,7 +150,7 @@ scope module: 'administrateurs', path: 'admin', as: 'admin', defaults: { nav_bar
 
     resources :experts, controller: 'experts_procedures', only: [:index, :create, :update, :destroy]
 
-    resources :types_de_champ, only: [:create, :update, :destroy], param: :stable_id do
+    resources :types_de_champ, only: [:create, :edit, :update, :destroy], param: :stable_id do
       member do
         patch :move_and_morph
         patch :move_up

@@ -68,6 +68,15 @@ module ProcedureHelper
     end
   end
 
+  # the editor of the side of the form a type de champ sits on
+  def type_de_champ_editor_path(procedure, type_de_champ, **params)
+    if type_de_champ.public?
+      champs_admin_procedure_path(procedure, **params)
+    else
+      annotations_admin_procedure_path(procedure, **params)
+    end
+  end
+
   def admin_procedures_back_path(procedure)
     statut = if procedure.discarded?
       'supprimees'

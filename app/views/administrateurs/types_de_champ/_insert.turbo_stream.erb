@@ -6,12 +6,18 @@
   <%= turbo_stream.replace c.block_id, render(c) %>
 <% end %>
 
-<%= turbo_stream.replace 'errors-summary', render(Procedure::ErrorsSummary.new(procedure: @procedure, validation_context: @private ? :private_type_de_champs_editor : :public_type_de_champs_editor)) %>
+<% errors_summary = Procedure::ErrorsSummary.new(procedure: @procedure, validation_context: @private ? :private_type_de_champs_editor : :public_type_de_champs_editor) %>
+<%= turbo_stream.replace 'errors-summary', render(errors_summary) %>
 
 <%= turbo_stream.replace 'summary', render(TypesDeChampEditor::HeaderSectionsSummaryComponent.new(procedure: @procedure, is_private: @private)) %>
 
 <% unless flash.alert %>
-  <%= render AutosaveNoticeTurboStreamComponent.new %>
+  <%= render AutosaveNoticeTurboStreamComponent.new(success: !@refused) %>
+
+  <%# the drawer covers the page: it says so itself %>
+  <% if @properties %>
+    <%= render AutosaveNoticeTurboStreamComponent.new(success: !@refused, target: TypesDeChampEditor::DrawerComponent::NOTICE_ID) %>
+  <% end %>
 <% end %>
 
 <% if @destroyed.present? %>
@@ -37,6 +43,12 @@
 <% @morphed&.each do |champ_component| %>
   <%= turbo_stream.replace dom_id(champ_component.type_de_champ, :type_de_champ_editor), render(champ_component) %>
 <% end %>
+
+<% if @properties %>
+  <%= turbo_stream.replace dom_id(@properties.type_de_champ, :properties), render(@properties) %>
+<% end %>
+
+<%= render partial: 'administrateurs/types_de_champ/card_errors', formats: :turbo_stream, locals: { errors_summary:, refused: @refused || {} } %>
 
 <% if @siblings %>
   <%= turbo_stream.replace dom_id(@procedure.draft_revision, :estimated_fill_duration), render(TypesDeChampEditor::EstimatedFillDurationComponent.new(revision: @procedure.draft_revision, is_annotation: @private)) %>
