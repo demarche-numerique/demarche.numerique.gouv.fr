@@ -105,8 +105,9 @@ describe 'Signin in:' do
         expect(User.find_by!(email: 'dominique.martin@exemple.fr').administrateur.procedures).to match_array(admin.reload.procedures)
       end
 
-      scenario 'a nominative address that already has an account receives the procedures of the shared account' do
+      scenario 'a nominative address that already has an account receives the procedures and the api tokens of the shared account' do
         old_email = admin.email
+        token = APIToken.generate(admin).first
         migrate(old_email, pro_connect_email: users.usager.email)
 
         choose 'Oui'
@@ -116,6 +117,7 @@ describe 'Signin in:' do
 
         expect(page).to have_text('sont maintenant accessibles depuis votre compte')
         expect(users.usager.reload.administrateur.procedures).to match_array(admin.reload.procedures)
+        expect(token.reload.administrateur).to eq(users.usager.administrateur)
         expect(admin.user.reload.email).to eq(old_email)
       end
 

@@ -382,6 +382,22 @@ describe ProConnectMigrationsController, type: :controller do
 
         expect(response.body).to include('restent sur ce compte, qui est fermé')
       end
+
+      it 'tells how to hand over a token received from the shared account' do
+        APIToken.generate(account.administrateur, allowed_procedure_ids: [procedures.individual.id])
+
+        get :completed
+
+        expect(response.body).to include('Une fois qu’un collègue administrateur aura migré')
+      end
+
+      it 'does not take a token of the account on its other procedures for one received from the shared account' do
+        APIToken.generate(account.administrateur, allowed_procedure_ids: [procedures.brouillon.id])
+
+        get :completed
+
+        expect(response.body).not_to include('Une fois qu’un collègue administrateur aura migré')
+      end
     end
 
     it 'tells a co-holder that the others must migrate too, without the warning of the holder' do
