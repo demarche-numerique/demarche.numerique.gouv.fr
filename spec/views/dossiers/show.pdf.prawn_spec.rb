@@ -259,6 +259,23 @@ describe 'dossiers/show.pdf', :external_deps, type: :view do
     end
   end
 
+  describe 'accusé de lecture in the history' do
+    let(:dossier) { dossiers.accepte }
+    let(:procedure) { dossier.procedure }
+
+    before { procedure.update!(accuse_lecture: true) }
+
+    it 'prints the day the usager acknowledged the decision', if: PDFTOTEXT_AVAILABLE do
+      dossier.update!(accuse_lecture_agreement_at: Date.new(2026, 12, 1))
+
+      expect(render_and_extract(dossier, procedure, 'accuse_lecture_given')).to match(%r{Accusé de lecture le\s+:\s+01/12/2026$})
+    end
+
+    it 'prints no acknowledgement line before the usager acknowledges', if: PDFTOTEXT_AVAILABLE do
+      expect(render_and_extract(dossier, procedure, 'accuse_lecture_pending')).not_to include('Accusé de lecture le')
+    end
+  end
+
   describe 'carte champ' do
     let(:procedure) { create(:procedure, public_type_de_champs: [{ type: :carte, libelle: 'Emprise' }]) }
     let(:dossier) { create(:dossier, :en_construction, procedure:) }
