@@ -9,7 +9,7 @@ describe 'users/dossiers/show_deleted', type: :view do
   end
 
   it 'shows deletion message' do
-    expect(rendered).to have_text('Le dossier n° 123 a été supprimé')
+    expect(rendered).to have_text("Le dossier n°\u00A0123 a été supprimé")
     expect(rendered).to have_text('Vous ne pouvez plus récupérer ce dossier')
   end
 
