@@ -100,6 +100,8 @@ class ProConnectMigration < ApplicationRecord
 
   def pro_connect_email_taken? = User.exists?(email: pro_connect_email)
 
+  def mailbox_shared? = (parent || self).shared?
+
   def rename!(auth:, shared:)
     transaction do
       # Without the default eager_load: PostgreSQL refuses FOR UPDATE on an outer join.

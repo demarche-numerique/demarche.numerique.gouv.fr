@@ -90,3 +90,9 @@ en:
       questions: If you have any questions, please contact support.
     pro_connect_migration_code:
       subject: Security code to complete the switch to ProConnect
+    pro_connect_migration_completed:
+      subject: Switch to ProConnect from the account %{source_email}
+      just_migrated_html: <strong>%{email}</strong> just switched to ProConnect from the %{application_name} account <strong>%{source_email}</strong>, on %{date} at %{time} (Paris time).
+      migrated: "People who already switched to ProConnect from this account:"
+      join: "You use this account too? Switch in turn: sign in with the address %{source_email} and your usual password, then click ‘Switch to ProConnect’."
+      sign_in: Sign in

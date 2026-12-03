@@ -90,3 +90,9 @@ fr:
       questions: Si vous avez des questions, veuillez contacter le support.
     pro_connect_migration_code:
       subject: Code de sécurité pour finaliser la migration vers ProConnect
+    pro_connect_migration_completed:
+      subject: Migration vers ProConnect du compte %{source_email}
+      just_migrated_html: <strong>%{email}</strong> vient de migrer vers ProConnect depuis le compte %{application_name} <strong>%{source_email}</strong>, le %{date} à %{time} (heure de Paris).
+      migrated: "Personnes déjà passées à ProConnect depuis ce compte :"
+      join: "Vous utilisez aussi ce compte ? Migrez à votre tour : connectez-vous avec l’adresse %{source_email} et votre mot de passe habituel, puis cliquez sur « Migrer vers ProConnect »."
+      sign_in: Se connecter
