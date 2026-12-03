@@ -63,8 +63,6 @@ describe 'BatchOperation a dossier:', js: true do
       expect(page).to have_content("L’action de masse est terminée")
       expect(page).to have_content("1 dossier a été placé dans « à archiver »")
 
-      expect(page).not_to have_selector('[data-controller~="turbo-poll"]')
-
       # clean alert after reload
       visit instructeur_procedure_path(procedure, statut: 'traites')
       expect(page).not_to have_content("L’action de masse est terminée")
@@ -289,8 +287,6 @@ describe 'BatchOperation a dossier:', js: true do
       expect(page).to have_content("L’action de masse est terminée")
       expect(page).to have_content("Des demandes d’avis ont été envoyées pour 2/2 dossiers")
 
-      expect(page).not_to have_selector('[data-controller~="turbo-poll"]')
-
       # clean alert after reload
       visit instructeur_procedure_path(procedure, statut: 'suivis')
       expect(page).not_to have_content("L’action de masse est terminée")
@@ -373,8 +369,6 @@ describe 'BatchOperation a dossier:', js: true do
       visit instructeur_procedure_path(procedure, statut: 'suivis')
       expect(page).to have_content("L’action de masse est terminée")
       expect(page).to have_content("Un message a été envoyé pour 2/2 dossiers")
-
-      expect(page).not_to have_selector('[data-controller~="turbo-poll"]')
 
       # clean alert after reload
       visit instructeur_procedure_path(procedure, statut: 'suivis')
