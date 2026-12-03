@@ -1205,6 +1205,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_100100) do
     t.boolean "robots_indexable", default: true, null: false
     t.boolean "routing_alert", default: false, null: false
     t.boolean "routing_enabled"
+    t.boolean "section_conditions_enabled", default: true, null: false
     t.boolean "self_management_restricted_to_email_domain", default: true, null: false
     t.bigint "service_id"
     t.jsonb "sva_svr", default: {}, null: false

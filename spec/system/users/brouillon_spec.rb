@@ -568,6 +568,48 @@ describe 'The user', js: true do
       end
     end
 
+    context 'with a header section' do
+      let(:stable_id) { 999 }
+      let(:procedure) do
+        create(:procedure, :published, :for_individual,
+          public_type_de_champs: [
+            { type: :checkbox, libelle: 'avec_enfants', mandatory: false, stable_id: },
+            { type: :header_section, libelle: 'Enfants', level: 1, condition: ds_eq(champ_value(stable_id), constant(true)) },
+            { type: :text, libelle: 'prenom_enfant', mandatory: true },
+            { type: :header_section, libelle: 'Divers', level: 1 },
+            { type: :text, libelle: 'remarque', mandatory: false },
+          ])
+      end
+
+      scenario 'the section shows and hides with its title, and asks nothing while hidden' do
+        log_in_fast(user, procedure)
+
+        expect(page).to have_css('label', text: 'remarque', visible: true)
+        expect(page).to have_no_css('label', text: 'prenom_enfant', visible: true)
+
+        find('label', text: 'avec_enfants').click # check
+        wait_for_autosave
+        expect(page).to have_css('label', text: 'prenom_enfant', visible: true)
+
+        find('label', text: 'avec_enfants').click # uncheck
+        wait_for_autosave
+        expect(page).to have_no_css('label', text: 'prenom_enfant', visible: true)
+
+        click_on 'Déposer le dossier'
+        expect(page).to have_current_path(merci_dossier_path(user_dossier))
+      end
+
+      context 'on a procedure where the condition of a header section hides its title only' do
+        before { procedure.update!(section_conditions_enabled: false) }
+
+        scenario 'the champs of the section stay' do
+          log_in_fast(user, procedure)
+
+          expect(page).to have_css('label', text: 'prenom_enfant', visible: true)
+        end
+      end
+    end
+
     context 'with a condition inside repetition' do
       let(:a_stable_id) { 999 }
       let(:b_stable_id) { 9999 }
