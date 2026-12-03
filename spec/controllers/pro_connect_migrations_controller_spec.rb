@@ -294,6 +294,25 @@ describe ProConnectMigrationsController, type: :controller do
     end
   end
 
+  context 'for a co-holder back from ProConnect with the address of the shared account' do
+    let(:origin) { ProConnectMigration.create!(user: account, source_email: account.email, state: :granted, target_user: users.usager, shared: true) }
+    let(:migration) { ProConnectMigration.create!(user: account, source_email: account.email, parent: origin) }
+
+    it 'tells the co-holder to sign in to ProConnect with their own address, not the shared one' do
+      allow(SecureRandom).to receive(:random_number).with(1_000_000).and_return(123_456)
+      migration.update!(state: :awaiting_code, pro_connect_email: account.email)
+      migration.send_code!(Browser.new(''))
+      session[ProConnectMigrationConcern::SESSION_KEY] = migration.id
+      cookies.encrypted[ProConnectMigrationConcern::ID_TOKEN_COOKIE_NAME] = 'id_token'
+      cookies.encrypted[ProConnectMigrationConcern::IDENTITY_COOKIE_NAME] = { value: { user_info: { 'sub' => 'sub2', 'email' => account.email }, amr: ['mfa'], acr: nil } }
+
+      post :verify_code, params: { code: '123456' }
+
+      expect(response).to redirect_to(new_user_session_path)
+      expect(flash[:alert]).to eq("L’adresse #{account.email} est celle du compte partagé. Reconnectez-vous avec ce compte, puis choisissez dans ProConnect votre adresse professionnelle nominative.")
+    end
+  end
+
   describe '#completed' do
     render_views
 

@@ -88,6 +88,7 @@ class ProConnectMigrationsController < ApplicationController
 
     case reason
     when :already_migrated then t('pro_connect_migrations.already_migrated', email: @migration.pro_connect_email)
+    when :shared_address then t('pro_connect_migrations.shared_address', email: @migration.pro_connect_email)
     else t('pro_connect_migrations.conflict')
     end
   end
