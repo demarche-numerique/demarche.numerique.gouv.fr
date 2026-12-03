@@ -59,6 +59,7 @@ module ProcedureCloneConcern
     'estimated_processing_duration_visible',
     'estimated_dossiers_count',
     'legacy_export_order',
+    'section_conditions_enabled',
     'dossiers_count_computed_at',
     'allow_expert_messaging',
     'defaut_groupe_instructeur_id',

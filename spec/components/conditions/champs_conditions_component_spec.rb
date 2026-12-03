@@ -37,6 +37,25 @@ describe Conditions::ChampsConditionsComponent, type: :component do
       end
     end
 
+    context 'on a header section' do
+      let(:tdc) { create(:type_de_champ_header_section, condition:) }
+      let(:upper_tdcs) { [build(:type_de_champ_integer_number)] }
+
+      it { expect(page).to have_css('.fr-hint-text', text: 'S’applique à toute la section') }
+
+      context 'on a procedure where its condition hides its title only' do
+        let(:procedure) { create(:procedure, section_conditions_enabled: false) }
+
+        it { expect(page).to have_css('.fr-hint-text', text: 'Ne masque que le titre de section') }
+      end
+    end
+
+    context 'when there are upper tdc but no condition to display' do
+      let(:upper_tdcs) { [build(:type_de_champ_integer_number)] }
+
+      it { expect(page).to have_no_css('.fr-hint-text') }
+    end
+
     context 'when the upper tdc is a pre_rempli' do
       let(:upper_tdcs) { [create(:type_de_champ_pre_rempli, drop_down_options: ['a', 'b'])] }
 
