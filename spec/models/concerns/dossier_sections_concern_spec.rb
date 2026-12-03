@@ -163,9 +163,18 @@ describe DossierSectionsConcern do
         ]
       }
 
-      it "numbers it after the visible sections before, as the form does" do
+      it "has no number: it is hidden with its section" do
         expect(dossier.champ(headers[1].public_id(nil))).not_to be_visible
-        expect(dossier.index_for_section_header(headers[2])).to eq("1.1")
+        expect(dossier.index_for_section_header(headers[2])).to be_nil
+      end
+
+      context "on a procedure where the condition of a header section hides its title only" do
+        let(:procedure) { create(:procedure, :for_individual, section_conditions_enabled: false, public_type_de_champs: type_de_champs) }
+
+        it "numbers it after the visible sections before, as the form does" do
+          expect(dossier.champ(headers[1].public_id(nil))).not_to be_visible
+          expect(dossier.index_for_section_header(headers[2])).to eq("1.1")
+        end
       end
     end
   end
