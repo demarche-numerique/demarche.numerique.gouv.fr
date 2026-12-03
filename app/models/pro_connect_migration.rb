@@ -110,16 +110,7 @@ class ProConnectMigration < ApplicationRecord
       next false if auth.email != pro_connect_email
 
       target = User.find_or_create_for_pro_connect!(pro_connect_email)
-      target.create_instructeur! if target.instructeur.nil?
-      target.become_administrateur! if target.administrateur.nil?
-      administrateur = target.administrateur
-      administrateur.update!(pro_connect_required_at: Time.current) if !administrateur.pro_connect_required_at?
-
-      Procedure.with_discarded.where(id: parent.procedure_ids).find_each do |procedure|
-        AdministrateursProcedure.create_or_find_by!(administrateur:, procedure:)
-      end
-      GroupeInstructeur.where(id: parent.groupe_instructeur_ids).find_each { it.add(target.instructeur) }
-
+      copy_rights_to(target, procedure_ids: parent.procedure_ids, groupe_instructeur_ids: parent.groupe_instructeur_ids)
       ProConnectInformation.record!(user: target, auth:)
       update!(state: :granted, target_user: target)
       true
@@ -135,6 +126,18 @@ class ProConnectMigration < ApplicationRecord
   def granted_to?(user) = children.granted.exists?(target_user: user)
 
   private
+
+  def copy_rights_to(user, procedure_ids:, groupe_instructeur_ids:)
+    user.create_instructeur! if user.instructeur.nil?
+    user.become_administrateur! if user.administrateur.nil?
+    administrateur = user.administrateur
+    administrateur.update!(pro_connect_required_at: Time.current) if !administrateur.pro_connect_required_at?
+
+    Procedure.with_discarded.where(id: procedure_ids).find_each do |procedure|
+      AdministrateursProcedure.create_or_find_by!(administrateur:, procedure:)
+    end
+    GroupeInstructeur.where(id: groupe_instructeur_ids).find_each { it.add(user.instructeur) }
+  end
 
   def functional_mailbox?
     local_part = source_email.split('@').first
