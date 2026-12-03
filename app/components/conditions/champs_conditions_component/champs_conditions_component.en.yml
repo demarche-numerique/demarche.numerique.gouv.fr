@@ -8,3 +8,5 @@ en:
   add_condition: Add a condition
   remove_a_row: Remove the row
   private_annotations_group: Private annotations
+  whole_section: "Applies to the whole section: its title and the fields it holds, subsections included."
+  title_only: "Only hides the title of the section, not the fields of the section."

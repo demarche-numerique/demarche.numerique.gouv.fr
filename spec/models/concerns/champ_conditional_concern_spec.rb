@@ -78,6 +78,61 @@ describe ChampConditionalConcern do
       end
     end
 
+    context 'inside a header section' do
+      let(:procedure) do
+        create(:procedure, public_type_de_champs: [
+          { type: :header_section, level: 1, stable_id: 10, condition: },
+          { type: :text, stable_id: 11 },
+          { type: :header_section, level: 2, stable_id: 12 },
+          { type: :text, stable_id: 13 },
+          { type: :repetition, stable_id: 14, children: [{ type: :text, stable_id: 15 }] },
+          { type: :header_section, level: 1, stable_id: 20 },
+          { type: :text, stable_id: 21 },
+        ])
+      end
+      let(:dossier) { create(:dossier, :with_populated_champs, procedure:) }
+      let(:champs) { dossier.public_flat_champs }
+      let(:condition) { ds_eq(constant(true), constant(false)) }
+
+      def stable_ids(champs) = champs.map(&:stable_id).uniq
+
+      it 'is hidden with its section, whatever the depth' do
+        expect(stable_ids(champs.filter(&:visible?))).to eq([20, 21])
+        expect(stable_ids(champs.filter(&:conditional_display?))).to eq([10, 11, 12, 13, 14, 15])
+      end
+
+      context 'when the section is visible' do
+        let(:condition) { ds_eq(constant(true), constant(true)) }
+
+        it { expect(stable_ids(champs.filter(&:visible?))).to eq([10, 11, 12, 13, 14, 15, 20, 21]) }
+      end
+
+      context 'on a procedure where the condition of a header section hides its title only' do
+        before { procedure.update!(section_conditions_enabled: false) }
+
+        it 'stays visible' do
+          expect(stable_ids(champs.filter(&:visible?))).to eq([11, 12, 13, 14, 15, 20, 21])
+          expect(stable_ids(champs.filter(&:conditional_display?))).to eq([10])
+        end
+      end
+    end
+
+    context 'when the condition of a header section reads a champ of its own section' do
+      let(:procedure) do
+        create(:procedure, public_type_de_champs: [
+          { type: :header_section, level: 1, stable_id: 10, condition: ds_eq(champ_value(11), constant(true)) },
+          { type: :yes_no, stable_id: 11 },
+        ])
+      end
+      let(:dossier) { create(:dossier, procedure:) }
+
+      before { dossier.champ_data.find { it.stable_id == 11 }&.update_columns(value: 'true') }
+
+      it 'ends, with nothing of the loop showing' do
+        expect(dossier.reload.public_flat_champs.filter(&:visible?)).to be_empty
+      end
+    end
+
     context 'when the condition reads a checkbox nobody touched' do
       let(:unchecked) { ds_eq(Logic::ChampColumnValue.new(99, 'type_de_champ/99'), constant(false)) }
       let(:procedure) do

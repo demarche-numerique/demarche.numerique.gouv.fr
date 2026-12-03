@@ -244,7 +244,7 @@ end
 
 def add_single_champ(pdf, champ)
   tdc = champ.type_de_champ
-  return if champ.conditional? && !champ.visible?
+  return if !champ.visible?
   return if @acls[:for_usager] && champ.hidden_from_usager?
 
   case champ.type
@@ -340,7 +340,7 @@ def add_champs(pdf, champs)
 
   champs.each do |champ|
     if champ.type == 'Champs::HeaderSectionChamp'
-      next if champ.conditional? && !champ.visible?
+      next if !champ.visible?
       current_indent = champ.level * section_indent_step
       add_single_champ(pdf, champ)
     elsif champ.repetition?

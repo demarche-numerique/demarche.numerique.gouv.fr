@@ -6,6 +6,9 @@
           Logique conditionnelle
           = logic_conditionnel_button
 
+      - if @tdc.header_section?
+        %p.fr-hint-text.fr-mb-0= @procedure.section_conditions_enabled? ? t('.whole_section') : t('.title_only')
+
       = render Conditions::ConditionsErrorsComponent.new(condition: @condition, source_tdcs: @source_tdcs)
 
       - if @condition.present?

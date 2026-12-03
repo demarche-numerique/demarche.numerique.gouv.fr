@@ -20,7 +20,7 @@ class Manager::DossierChampRowComponent < ApplicationComponent
   end
 
   def status
-    if !row.visible? && row.conditional?
+    if !row.visible?
       t('.status.hidden')
     elsif row.blank? && !row.piece_justificative_file.attached?
       t('.status.empty')

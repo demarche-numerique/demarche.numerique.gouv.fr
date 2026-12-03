@@ -489,6 +489,13 @@ describe ProcedureCloneConcern, type: :model do
       expect(subject.estimated_dossiers_count).to eq(0)
     end
 
+    describe 'a clone of a procedure where the condition of a header section hides its title only' do
+      before { procedure.update!(section_conditions_enabled: false) }
+
+      # its conditions were written for that
+      it { expect(subject).not_to be_section_conditions_enabled }
+    end
+
     describe 'a clone of a procedure keeping the legacy export order' do
       before { procedure.update!(legacy_export_order: true) }
 
