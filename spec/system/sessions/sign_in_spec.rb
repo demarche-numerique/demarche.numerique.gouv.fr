@@ -119,6 +119,13 @@ describe 'Signin in:' do
         expect(users.usager.reload.administrateur.procedures).to match_array(admin.reload.procedures)
         expect(token.reload.administrateur).to eq(users.usager.administrateur)
         expect(admin.user.reload.email).to eq(old_email)
+
+        Capybara.reset_sessions!
+        migrate(old_email, pro_connect_email: 'dominique.martin@exemple.fr')
+
+        expect(page).to have_text('Migration terminée')
+        expect(page).to have_text("Les jetons d’API de ce compte sont au nom de #{users.usager.email}")
+        expect(User.find_by!(email: 'dominique.martin@exemple.fr').administrateur.procedures).to match_array(admin.procedures)
       end
 
       def migrate(old_email, pro_connect_email:)

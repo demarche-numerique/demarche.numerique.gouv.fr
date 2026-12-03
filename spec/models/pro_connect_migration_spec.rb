@@ -5,6 +5,16 @@ describe ProConnectMigration do
   let(:migration) { ProConnectMigration.create!(user: account, source_email: account.email) }
   let(:user_info) { { 'sub' => 'sub', 'email' => email, 'given_name' => 'Camille', 'usual_name' => 'Dupont' } }
 
+  describe '.joinable_for' do
+    it 'finds a shared account copied to an existing account, not one that was not shared' do
+      copied = ProConnectMigration.create!(user: account, source_email: account.email, state: :granted, target_user: users.usager, shared: true)
+      ProConnectMigration.create!(user: account, source_email: 'autre@exemple.fr', state: :granted, target_user: users.usager, shared: false)
+
+      expect(ProConnectMigration.joinable_for(account.email)).to eq(copied)
+      expect(ProConnectMigration.joinable_for('autre@exemple.fr')).to be_nil
+    end
+  end
+
   describe '#login_hint' do
     it 'suggests an address that looks nominative' do
       expect(ProConnectMigration.new(source_email: 'cedric.martin@exemple.gouv.fr').login_hint).to eq('cedric.martin@exemple.gouv.fr')
