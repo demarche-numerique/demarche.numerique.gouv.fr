@@ -1101,6 +1101,8 @@ fr:
         reason_user_request: "Il a été mis à la corbeille à votre demande, puis automatiquement supprimé."
         reason_automatic: "Il a été supprimé car son délai maximal de conservation a été atteint."
         history_link_html: "Vous pouvez retrouver l’ensemble des dossiers supprimés de votre compte (hors « BROUILLON ») sur la page <a href=\"%{history_link}\" class=\"fr-link\">Historique des dossiers supprimés</a>."
+      deleted_dossiers:
+        title: "Historique des dossiers supprimés"
   instructeurs:
     dossiers:
       deleted_by_instructeur: "Le dossier a bien été supprimé de votre interface"

@@ -1085,6 +1085,8 @@ en:
         reason_user_request: "It was moved to trash at your request, then automatically deleted."
         reason_automatic: "It was deleted because its maximum retention period has been reached."
         history_link_html: "You can find all deleted files from your account (except ‘DRAFT’) on the <a href=\"%{history_link}\" class=\"fr-link\">Deleted files history</a> page."
+      deleted_dossiers:
+        title: "Deleted applications history"
       attestation_depot:
         receipt: "Deposit receipt"
         description: "This document attests that on the %{date}, %{user_name} submitted a file on the procedure ‘%{procedure}’."
