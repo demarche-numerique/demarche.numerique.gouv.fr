@@ -683,11 +683,22 @@ describe Users::CommencerController, type: :controller do
     context 'when procedure is moral and flag is enabled' do
       let(:procedure) { procedures.entreprise }
 
-      it 'shows both FranceConnect and ProConnect' do
+      it 'leaves ProConnect to the sign in page' do
         subject
         assert_response :success
         expect(response.body).to include('FranceConnect')
-        expect(response.body).to include('ProConnect')
+        expect(response.body).not_to include('ProConnect')
+      end
+
+      context 'when this browser signed in with ProConnect recently' do
+        before { controller.set_pro_connect_session_info_cookie(42) }
+
+        it 'shows both FranceConnect and ProConnect' do
+          subject
+          assert_response :success
+          expect(response.body).to include('FranceConnect')
+          expect(response.body).to include('ProConnect')
+        end
       end
     end
 

@@ -7,7 +7,7 @@ module ProConnectSessionConcern
   ADMINISTRATEUR_DEVICE_COOKIE_NAME = :administrateur_device
 
   included do
-    helper_method :pro_connect_only_login?
+    helper_method :pro_connect_only_login?, :pro_connect_recently_used?
   end
 
   def set_pro_connect_session_info_cookie(user_id, mfa: false)
@@ -57,6 +57,10 @@ module ProConnectSessionConcern
 
   def pro_connect_only_login?
     params[:force_pro_connect].present? || (administrateur_device? && params[:with_particulier].blank?)
+  end
+
+  def pro_connect_recently_used?
+    cookies.encrypted[SESSION_INFO_COOKIE_NAME].present?
   end
 
   def redirect_to_pro_connect_required

@@ -100,6 +100,21 @@ describe 'Signin in:' do
     end
   end
 
+  scenario 'a link to a dossier offers ProConnect when its procedure is open to it' do
+    allow(ProConnectService).to receive(:enabled?).and_return(true)
+
+    visit dossier_path(dossiers.avec_siret)
+    expect(page).to have_current_path(new_user_session_path)
+    expect(page).to have_link('S’identifier avec ProConnect')
+
+    try_sign_in_with user.email, 'wrong-password'
+    expect(page).to have_content('Adresse électronique ou mot de passe incorrect.')
+    expect(page).to have_link('S’identifier avec ProConnect')
+
+    visit dossier_path(dossiers.en_construction)
+    expect(page).not_to have_link('S’identifier avec ProConnect')
+  end
+
   scenario 'an existing user can lock its account' do
     visit root_path
     click_on 'Se connecter', match: :first
