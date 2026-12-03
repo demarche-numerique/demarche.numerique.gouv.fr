@@ -10,13 +10,9 @@ class TypesDeChampEditor::OptionsComponent < ApplicationComponent
     :linked_drop_down_list, :carte, :pre_rempli,
   ].map(&:to_s).freeze
 
-  # only: the card lays the options out in two places, the ones that take the
-  # width of the card (:row) under the others (:column)
-  def initialize(type_de_champ:, form:, errors: '', only: nil)
+  def initialize(type_de_champ:, form:)
     @type_de_champ = type_de_champ
     @form = form
-    @errors = errors
-    @only = only
   end
 
   # The drawer drops the tab of the options when there are none. It cannot tell
@@ -31,10 +27,6 @@ class TypesDeChampEditor::OptionsComponent < ApplicationComponent
 
   delegate :revision, to: :type_de_champ
   delegate :procedure, to: :revision
-
-  def part?(part)
-    @only.nil? || @only == part
-  end
 
   def notice_explicative_options
     {
