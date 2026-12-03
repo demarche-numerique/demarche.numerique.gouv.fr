@@ -1955,6 +1955,40 @@ describe Administrateurs::ProceduresController, type: :controller do
     end
   end
 
+  describe '#enable_section_conditions' do
+    let(:admin) { create(:administrateur) }
+    let(:procedure) { create(:procedure, administrateurs: [admin]) }
+
+    before do
+      procedure.update!(section_conditions_enabled: false)
+      sign_in(admin.user)
+      request.env['HTTP_REFERER'] = annotations_admin_procedure_url(procedure)
+    end
+
+    subject { patch :enable_section_conditions, params: { id: procedure.id } }
+
+    it 'enables them for good, and comes back to the editor' do
+      expect(subject).to redirect_to(annotations_admin_procedure_url(procedure))
+      expect(procedure.reload).to be_section_conditions_enabled
+      expect(flash.notice).to eq('La condition d’un titre de section s’applique désormais à toute sa section.')
+    end
+
+    context 'when the procedure refuses' do
+      before do
+        allow_any_instance_of(Procedure).to receive(:enable_section_conditions) do |procedure|
+          procedure.errors.add(:base, :section_conditions_cycle, libelles: 'S → A → S')
+          false
+        end
+      end
+
+      it 'says why' do
+        expect(subject).to redirect_to(annotations_admin_procedure_url(procedure))
+        expect(procedure.reload).not_to be_section_conditions_enabled
+        expect(flash.alert.first).to include('S → A → S')
+      end
+    end
+  end
+
   describe '#update_pro_connect_restricted' do
     let(:admin) { create(:administrateur) }
     let(:procedure) { create(:procedure, administrateurs: [admin]) }

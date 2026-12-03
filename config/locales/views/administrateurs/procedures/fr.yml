@@ -186,6 +186,8 @@ fr:
         submit: Créer la démarche
         cancel: Annuler
         cancel_confirm: Êtes-vous sûr de vouloir annuler la création de cette démarche ?
+      enable_section_conditions:
+        enabled: La condition d’un titre de section s’applique désormais à toute sa section.
       champs:
         callout_personne_physique_html: 'Les informations suivantes concernant le demandeur sont déjà renseignées dans la première étape <i>Identité</i> du formulaire :'
         callout_personne_physique_gender_html: <li><b>Civilité</b> (Madame / Monsieur)</li>

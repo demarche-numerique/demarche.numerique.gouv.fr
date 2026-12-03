@@ -86,6 +86,8 @@ en:
       models:
         procedure:
           attributes:
+            base:
+              section_conditions_cycle: "The condition of a section title cannot apply to its whole section: the display conditions of these fields would form a loop (%{libelles})."
             france_connect_plus_required:
               present: "is not compatible with a procedure restricted to ProConnect users"
             api_particulier_token:
