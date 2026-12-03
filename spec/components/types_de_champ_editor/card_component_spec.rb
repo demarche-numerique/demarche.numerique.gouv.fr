@@ -146,6 +146,20 @@ describe TypesDeChampEditor::CardComponent, type: :component do
         expect(card).to have_css('.fr-message--info', text: 'L’usager doit ajouter entre 1 et 3 éléments')
         expect(card).to have_css('.type-de-champ-card__children .type-de-champ-card', text: 'Prénom')
       end
+
+      it 'folds them, counted' do
+        content_id = "children_type_de_champ_#{type_de_champ.stable_id}"
+
+        expect(card).to have_css("##{content_id}[data-expand-target='content'] .type-de-champ-card", text: 'Prénom')
+        expect(card).to have_css("button[aria-expanded='true'][aria-controls='#{content_id}']", text: /Contenu du bloc\s+«\u00a0Enfants\u00a0»/)
+        expect(card).to have_css('.type-de-champ-card__count', text: '1 champ')
+      end
+    end
+
+    context 'with an empty repetition' do
+      let(:public_type_de_champs) { [{ type: :repetition, libelle: 'Enfants', children: [] }] }
+
+      it { expect(card).to have_css('.type-de-champ-card__count', text: 'Aucun champ') }
     end
 
     context 'with a carte offering layers' do
