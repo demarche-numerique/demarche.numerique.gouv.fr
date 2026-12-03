@@ -39,7 +39,7 @@ class EditableChamp::EditableChampBaseComponent < ApplicationComponent
 
   def fieldset_aria_opts
     if dsfr_champ_container == :fieldset
-      labelledby = [input_label_id(@champ)]
+      labelledby = [champ_fieldset_legend_id(@champ)]
       labelledby << describedby_id if describedby_present?
 
       {

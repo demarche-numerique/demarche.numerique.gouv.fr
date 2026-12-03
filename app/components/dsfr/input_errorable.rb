@@ -54,7 +54,7 @@ module Dsfr
 
       def fieldset_error_opts
         if dsfr_champ_container == :fieldset && errors_on_attribute?
-          labelledby = [input_label_id(@champ)]
+          labelledby = [champ_fieldset_legend_id(@champ)]
           labelledby << describedby_id if describedby_present?
           labelledby << @champ.error_id(@attribute)
 

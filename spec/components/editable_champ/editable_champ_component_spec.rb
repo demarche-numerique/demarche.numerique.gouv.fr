@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 describe EditableChamp::EditableChampComponent, type: :component do
+  include ChampAriaLabelledbyHelper
+
   let(:procedure) { create(:procedure, public_type_de_champs:, private_type_de_champs:) }
   let(:public_type_de_champs) { [] }
   let(:private_type_de_champs) { [] }
@@ -92,10 +94,13 @@ describe EditableChamp::EditableChampComponent, type: :component do
       let(:type) { :multiple_drop_down_list }
       let(:description) { nil }
 
-      it "renders the hint outside the legend and labels the fieldset with it" do
-        expect(page).not_to have_css("legend .fr-hint-text")
+      it "renders the hint after the legend and names the fieldset with the legend then the hint" do
+        expect(page.find("legend").text).not_to include("Vous pouvez sélectionner")
         expect(describedby.text).to include("Vous pouvez sélectionner un ou plusieurs choix.")
-        expect(page.find("fieldset")["aria-labelledby"]).to include(champ.describedby_id)
+
+        labelledby = page.find("fieldset")["aria-labelledby"].split
+        expect(labelledby).to eq([champ_fieldset_legend_id(champ), champ.describedby_id])
+        expect(labelledby).to all(satisfy { page.has_css?("##{it}") })
       end
     end
 
