@@ -2,6 +2,17 @@ fr:
   users:
     dossiers:
       etablissement:
+        infos_entreprise:
+          siret: "SIRET :"
+          libelle_naf: "Libellé NAF :"
+          code_naf: "Code NAF :"
+          adresse: "Adresse :"
+          more_information_fetched: "Nous allons également récupérer la forme juridique, la date de création, les effectifs, le numéro de TVA intracommunautaire, le capital social de votre organisation. Pour les associations, nous récupérerons également l’objet, la date de création, de déclaration et de publication."
+          exercices: "Les exercices comptables des trois dernières années pourront être joints à votre dossier."
+          attestation_sociale: "Une attestation sociale sera jointe à votre dossier."
+          attestation_fiscale: "Une attestation fiscale sera jointe à votre dossier."
+          bilans_bdf: "Les 3 derniers bilans connus de votre entreprise par la Banque de France ont été joints à votre dossier."
+          annuaire_link: "Autres informations sur l’organisme sur « annuaire-entreprises.data.gouv.fr »"
         title: "Informations sur l’établissement"
         unverified_title: "Nous n’avons pas pu vérifier votre SIRET"
         insee_down: "L’annuaire INSEE est indisponible, nous ne pouvons pas vérifier votre SIRET."

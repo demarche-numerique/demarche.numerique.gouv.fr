@@ -9,16 +9,20 @@ en:
         identite:
           title: "New file (%{procedure_label}) - Step 1: Identity"
         show:
-          title: "Follow-up on your file · File %{number} (%{procedure_label})"
+          title: "Follow-up on your application · Application %{number} (%{procedure_label})"
         demande:
-          title: "Your file · File %{number} (%{procedure_label})"
+          title: "Your application · Application %{number} (%{procedure_label})"
         messagerie:
-          title: "Administration messaging · File %{number} (%{procedure_label})"
+          title: "Administration messaging · Application %{number} (%{procedure_label})"
         brouillon:
-          title: "File %{number} in draft (%{procedure_label}) - Step 2: Form"
+          title: "Application %{number} in draft (%{procedure_label}) - Step 2: Form"
         merci:
-          title: "File submitted (%{procedure_label})"
+          title: "Application submitted (%{procedure_label})"
+        modifier:
+          title: "Edit · Application %{number} (%{procedure_label})"
         rendez_vous:
           title: "Rendez-vous · File %{number} (%{procedure_label})"
+        transferer:
+          title: "Transfer"
       activate:
         title: Activate my account on %{application_name}
