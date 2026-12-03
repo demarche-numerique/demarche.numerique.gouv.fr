@@ -1,4 +1,4 @@
-<%= form_with url: dossiers_path, method: :get, data: { turbo_frame: "dossiers_list", turbo_action: "advance", controller: "filter-preview", filter_preview_frame_value: "filter_panel" } do %>
+<%= form_with url: dossiers_path, method: :get, data: { turbo_frame: "_top", controller: "filter-preview", filter_preview_frame_value: "filter_panel" } do %>
   <% if filter_params[:search].present? %>
     <%= hidden_field_tag :search, filter_params[:search] %>
   <% end %>
@@ -95,7 +95,7 @@
     <%= link_to t('.reset'),
         dossiers_path(search: filter_params[:search]),
         class: 'fr-btn fr-btn--secondary',
-        data: { turbo_frame: 'dossiers_list', turbo_action: 'advance' } %>
+        data: { turbo_frame: '_top' } %>
 
     <%= submit_tag t('.apply', count: filter.total_count), class: 'fr-btn', disabled: apply_disabled? %>
   </div>
