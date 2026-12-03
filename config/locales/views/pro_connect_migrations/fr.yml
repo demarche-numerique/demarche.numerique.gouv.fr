@@ -10,6 +10,7 @@ fr:
       nominative_html: ProConnect exige une identité <strong>nominative</strong> rattachée à une adresse électronique professionnelle et à un numéro SIRET actif (les adresses personnelles, anonymes ou purement génériques sans rattachement nominatif ne sont généralement pas acceptées).
       who_can_sign_up: Qui peut se créer un compte ProConnect ?
       nominative_address_html: Sur ProConnect, saisissez votre adresse électronique professionnelle <strong>nominative</strong>, souvent de la forme prenom.nom@…, et non l’adresse %{source_email}.
+      co_holder_scope: "Seules les personnes qui administrent les démarches de ce compte doivent le migrer. Les équipes techniques (développeurs, prestataires) n’ont pas besoin de compte : elles utilisent des jetons d’API que vous leur fournissez."
       migrate: Migrer vers ProConnect
     support:
       title: Migrer vers ProConnect
@@ -30,7 +31,7 @@ fr:
       dossiers_html: Les dossiers déposés en tant qu’usager sur ce compte seront maintenant uniquement accessibles sur ce compte <strong>%{email}</strong>.
       closed_html: L’accès à ce compte avec l’adresse %{source_email} sera <strong>désactivé</strong>.
       only_holder_html: Vous êtes maintenant la seule personne à avoir accès à ce compte via ProConnect avec l’adresse <strong>%{email}</strong>.
-      others_must_migrate: Les autres personnes qui avaient accès à ce compte en tant qu’administrateur devront également migrer vers ProConnect.
+      others_must_migrate: Les autres personnes qui administrent les démarches de ce compte devront également migrer vers ProConnect.
       pinned_html:
         one: Votre jeton d’API « toutes démarches » <strong>%{names}</strong> n’accède plus qu’à vos démarches d’avant la migration et à leurs futurs clones. Ajoutez-y depuis votre profil celles du compte %{source_email} qui lui manquent.
         other: Vos jetons d’API « toutes démarches » <strong>%{names}</strong> n’accèdent plus qu’à vos démarches d’avant la migration et à leurs futurs clones. Ajoutez-y depuis votre profil celles du compte %{source_email} qui leur manquent.
@@ -56,13 +57,13 @@ fr:
       title: Migrer vers ProConnect
       subtitle: Compte partagé ?
       question: Est-ce que les identifiants du compte %{application_name} "%{source_email}" étaient partagés avec d’autres personnes ?
-      hint: Répondez « Oui » si vous étiez plusieurs administrateurs à vous connecter sur ce même compte.
+      hint: Répondez « Oui » si d’autres personnes se connectaient à ce compte pour administrer ses démarches. Les équipes techniques, qui n’utilisent que l’API, ne comptent pas.
       "yes": Oui
       "no": Non
       consequences: "À l’issue de la migration vers ProConnect :"
       shared_only_holder_html: Vous serez la seule personne à avoir accès à ce compte via ProConnect avec l’adresse <strong>%{pro_connect_email}</strong>
       shared_notifications_html: Les notifications par email seront dorénavant envoyées à <strong>%{pro_connect_email}</strong> (et non plus à l’adresse %{source_email})
-      shared_others_html: Les autres personnes qui avaient accès à ce compte en tant qu’administrateur <strong>devront également effectuer leur migration vers ProConnect</strong>
+      shared_others_html: Les autres personnes qui administrent les démarches de ce compte <strong>devront également effectuer leur migration vers ProConnect</strong>
       not_shared_pro_connect_only_html: Vous devrez vous connecter à votre espace administrateur uniquement via ProConnect avec votre adresse <strong>%{pro_connect_email}</strong>
       not_shared_closed_html: L’accès à ce compte avec l’adresse <strong>%{source_email}</strong> sera désactivé
       api_tokens: "Les jetons d’API de ce compte seront à votre nom, avec le même secret : rien à modifier dans vos intégrations de l’API"

@@ -10,6 +10,7 @@ en:
       nominative_html: ProConnect requires a <strong>nominative</strong> identity tied to a professional email address and an active SIRET number (personal, anonymous or purely generic addresses with no named person are generally not accepted).
       who_can_sign_up: Who can create a ProConnect account?
       nominative_address_html: On ProConnect, enter your own <strong>nominative</strong> professional email address, often in the form firstname.lastname@…, not the address %{source_email}.
+      co_holder_scope: 'Only the people who administer the procedures of this account need to migrate it. Technical teams (developers, contractors) need no account: they use API tokens you provide them with.'
       migrate: Switch to ProConnect
     support:
       title: Switch to ProConnect
@@ -30,7 +31,7 @@ en:
       dossiers_html: The applications submitted as an applicant from this account will now only be available from this account <strong>%{email}</strong>.
       closed_html: Access to this account with %{source_email} will be <strong>disabled</strong>.
       only_holder_html: You are now the only person with access to this account with ProConnect, with the address <strong>%{email}</strong>.
-      others_must_migrate: The other people who had access to this account as an administrator will also have to switch to ProConnect.
+      others_must_migrate: The other people who administer the procedures of this account will also have to switch to ProConnect.
       pinned_html:
         one: Your ‘all procedures’ API token <strong>%{names}</strong> now accesses only your procedures from before the migration, and their future clones. Add to it, from your profile, those of the account %{source_email} it needs.
         other: Your ‘all procedures’ API tokens <strong>%{names}</strong> now access only your procedures from before the migration, and their future clones. Add to them, from your profile, those of the account %{source_email} they need.
@@ -56,13 +57,13 @@ en:
       title: Switch to ProConnect
       subtitle: Shared account?
       question: Were the credentials of the %{application_name} account "%{source_email}" shared with other people?
-      hint: Answer "Yes" if several administrators signed in with this same account.
+      hint: Answer ‘Yes’ if other people signed in to this account to administer its procedures. Technical teams, which only use the API, do not count.
       "yes": "Yes"
       "no": "No"
       consequences: "Once the switch to ProConnect is complete:"
       shared_only_holder_html: You will be the only person with access to this account with ProConnect, with the address <strong>%{pro_connect_email}</strong>
       shared_notifications_html: Email notifications will be sent to <strong>%{pro_connect_email}</strong> (and no longer to %{source_email})
-      shared_others_html: The other people who had access to this account as an administrator <strong>will also have to switch to ProConnect</strong>
+      shared_others_html: The other people who administer the procedures of this account <strong>will also have to switch to ProConnect</strong>
       not_shared_pro_connect_only_html: You will have to sign in to your administrator space with ProConnect only, with your address <strong>%{pro_connect_email}</strong>
       not_shared_closed_html: Access to this account with <strong>%{source_email}</strong> will be disabled
       api_tokens: "The API tokens of this account will be in your name, with the same secret: nothing to change in your API integrations"
