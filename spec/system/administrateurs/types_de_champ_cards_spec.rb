@@ -154,6 +154,42 @@ describe 'As an administrateur I can edit types de champ as cards', js: true do
     expect(libelles.third).to eq('Texte court')
   end
 
+  scenario 'a repetition folds what it holds, and counts it' do
+    prenom = draft.public_root_type_de_champs.last.children.first
+    within("##{dom_id(prenom, :type_de_champ_editor)}") { add_champ }
+    expect(page).to have_css('.type-de-champ-card', count: 7)
+
+    # a menu without a choice: the summary of the errors links to its card
+    open_champ_properties('Prénom')
+    select_type_de_champ('Choix simple')
+    open_champ_properties_tab('Options')
+    fill_in 'Options de la liste', with: ''
+    expect(page).to have_css('#errors-summary a.error-anchor', text: 'Prénom')
+    close_champ_properties
+
+    fold = find_button("Contenu du bloc «\u00a0Enfants\u00a0»")
+    expect(page).to have_no_css('.type-de-champ-card__count', visible: true)
+
+    fold.click
+    expect(fold['aria-expanded']).to eq('false')
+    expect(page).to have_css('.type-de-champ-card__count', text: '2 champs', visible: true)
+    expect(page).to have_no_css('.type-de-champ-card__children .type-de-champ-card', visible: true)
+    expect(page).to be_axe_clean.within('.type-de-champ-card__children')
+
+    # its card is rendered again, as folded as it was
+    open_champ_properties('Enfants')
+    within('#type-de-champ-drawer') { fill_in 'Libellé du champ', with: 'Enfants à charge' }
+    expect(page).to have_css('.type-de-champ-preview__libelle', text: 'Enfants à charge')
+    close_champ_properties
+    expect(page).to have_css('.type-de-champ-card__count', text: '2 champs', visible: true)
+
+    # a link to what it holds unfolds it
+    find('#errors-summary a.error-anchor').click
+    expect(page).to have_css('.type-de-champ-card__children .type-de-champ-card', count: 2, visible: true)
+    expect(page).to have_no_css('.type-de-champ-card__count', visible: true)
+    expect(find_button("Contenu du bloc «\u00a0Enfants à charge\u00a0»")['aria-expanded']).to eq('true')
+  end
+
   context 'with a file attached to a type de champ' do
     let(:procedure) { create(:procedure, public_type_de_champs: [{ type: :explication, libelle: 'Avant de commencer' }]) }
 

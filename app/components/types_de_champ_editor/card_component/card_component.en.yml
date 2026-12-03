@@ -3,6 +3,8 @@ en:
   position: "Position"
   properties: "Properties"
   properties_of: "of the field ‘%{libelle}’"
+  fold: "Block content"
+  fold_of: "‘%{libelle}’"
   move_up_title: "Move the field up"
   move_down_title: "Move the field down"
   confirm_prefilled_removal: "You have configured a prefilling of this field from the referential data of the field ‘%{libelle}’. Are you sure you want to delete it?"

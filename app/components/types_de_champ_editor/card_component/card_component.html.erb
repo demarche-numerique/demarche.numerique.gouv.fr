@@ -47,14 +47,47 @@
   </div>
 
   <% if type_de_champ.repetition? %>
-    <div class="type-de-champ-card__children">
-      <%= render TypesDeChampEditor::BlockComponent.new(block: type_de_champ, type_de_champs: type_de_champ.flat_children, editor_errors: @editor_errors) %>
+    <div
+      class="type-de-champ-card__children"
+      data-controller="expand"
+      data-action="click@document->expand#reveal"
+    >
+      <div class="type-de-champ-card__fold">
+        <button
+          type="button"
+          class="fr-btn fr-btn--tertiary-no-outline fr-btn--sm"
+          aria-expanded="true"
+          aria-controls="<%= dom_id(type_de_champ, :children) %>"
+          data-action="expand#toggle"
+        >
+          <span
+            class="fr-icon-arrow-up-s-line fr-icon--sm"
+            aria-hidden="true"
+            data-expand-target="icon"
+          ></span>
+
+          <%= t('.fold') %>
+
+          <span class="fr-sr-only">
+            <%= t('.fold_of', libelle: type_de_champ.libelle.presence || type_label) %>
+          </span>
+        </button>
+
+        <%= render TypesDeChampEditor::ChildrenCountComponent.new(repetition: type_de_champ) %>
+      </div>
 
       <div
-        class="type-de-champ-add-button <%= class_names(hidden: type_de_champ.children.any?) %>"
-        id="<%= dom_id(type_de_champ, :type_de_champ_add_button) %>"
+        id="<%= dom_id(type_de_champ, :children) %>"
+        data-expand-target="content"
       >
-        <%= render TypesDeChampEditor::AddChampButtonComponent.new(revision:, parent: type_de_champ, is_annotation: type_de_champ.private?) %>
+        <%= render TypesDeChampEditor::BlockComponent.new(block: type_de_champ, type_de_champs: type_de_champ.flat_children, editor_errors: @editor_errors) %>
+
+        <div
+          class="type-de-champ-add-button <%= class_names(hidden: type_de_champ.children.any?) %>"
+          id="<%= dom_id(type_de_champ, :type_de_champ_add_button) %>"
+        >
+          <%= render TypesDeChampEditor::AddChampButtonComponent.new(revision:, parent: type_de_champ, is_annotation: type_de_champ.private?) %>
+        </div>
       </div>
     </div>
   <% end %>
