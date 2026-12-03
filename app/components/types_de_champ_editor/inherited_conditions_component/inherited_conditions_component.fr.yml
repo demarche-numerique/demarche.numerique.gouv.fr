@@ -1,0 +1,5 @@
+---
+fr:
+  title: Conditions héritées
+  hint: "S’affiche seulement si les conditions de ce qui le contient sont remplies."
+  parent_html: "%{type} %{link} : %{condition}"

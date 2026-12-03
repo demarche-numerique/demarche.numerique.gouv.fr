@@ -339,6 +339,13 @@
     display: contents;
   }
 
+  // above the condition of the type de champ itself
+  &__inherited-conditions {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border-default-grey);
+  }
+
   // the legacy form styles draw a line of their own
   hr.fr-hr {
     height: auto;

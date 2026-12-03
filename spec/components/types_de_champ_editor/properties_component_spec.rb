@@ -64,6 +64,25 @@ describe TypesDeChampEditor::PropertiesComponent, type: :component do
     end
   end
 
+  context 'with a type de champ in a header section that depends on another' do
+    include Logic
+
+    let(:public_type_de_champs) do
+      [
+        { type: :yes_no, libelle: 'Majeur ?', stable_id: 1 },
+        { type: :header_section, libelle: 'Majorité', condition: ds_eq(champ_value(1), constant(true)) },
+        { type: :text, libelle: 'Votre nom' },
+      ]
+    end
+
+    it 'says so before its own condition' do
+      panel = properties.css('[role=tabpanel]').last
+
+      expect(panel.element_children.map { it['id'] || it['class'] }).to eq(['type-de-champ-properties__inherited-conditions', "condition_type_de_champ_#{type_de_champ.stable_id}"])
+      expect(panel).to have_link('Majorité')
+    end
+  end
+
   context 'with a header section' do
     let(:public_type_de_champs) { [{ type: :header_section, libelle: 'Identité' }] }
 
