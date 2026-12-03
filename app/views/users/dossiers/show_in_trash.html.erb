@@ -1,0 +1,45 @@
+<% content_for :title, t('users.dossiers.show_in_trash.page_title', numero: @hidden_dossier.id) %>
+
+<div class="container">
+  <div class="fr-grid-row fr-grid-row--center">
+    <div class="fr-col-12">
+      <div class="fr-card fr-card--no-border">
+        <div class="fr-card__body">
+          <div class="fr-card__content">
+            <h1 class="fr-h2">
+              <%= t('users.dossiers.show_in_trash.title', numero: @hidden_dossier.id) %>
+            </h1>
+
+            <% is_manual_brouillon = @hidden_dossier.brouillon? && @hidden_dossier.hidden_by_reason == 'user_request' %>
+
+            <p class="fr-mb-4w">
+              <%= t('users.dossiers.show_in_trash.explanation_html', trash_link: trash_path) %>
+            </p>
+
+            <div class="card fr-mb-4w">
+              <ul>
+                <% if is_manual_brouillon %>
+                  <li>
+                    <%= t('users.dossiers.show_in_trash.user_request_info_without_if_html') %>
+                  </li>
+                <% else %>
+                  <ul>
+                    <li>
+                      <%= t('users.dossiers.show_in_trash.user_request_info_html') %>
+                    </li>
+
+                    <li>
+                      <%= t('users.dossiers.show_in_trash.automatic_info_html') %>
+                    </li>
+                  </ul>
+                <% end %>
+              </ul>
+            </div>
+
+            <%= link_to t('users.dossiers.show_in_trash.consult_trash'), trash_path, class: 'fr-btn' %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
