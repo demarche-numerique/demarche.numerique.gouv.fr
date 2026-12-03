@@ -9,6 +9,8 @@ class Users::SessionsController < Devise::SessionsController
 
   layout 'login', only: [:new, :create]
 
+  helper_method :stored_application_open_to_pro_connect?
+
   before_action :restore_procedure_context, only: [:new, :create]
   skip_before_action :redirect_if_untrusted, only: [:reset_link_sent]
   # POST /resource/sign_in
@@ -156,6 +158,11 @@ class Users::SessionsController < Devise::SessionsController
   end
 
   private
+
+  def stored_application_open_to_pro_connect?
+    application_id = get_stored_location_for(:user)&.slice(%r{\A/dossiers/(\d+)}, 1)
+    application_id.present? && Dossier.joins(:procedure).exists?(id: application_id, procedures: { pro_connect_for_moral_procedure: true })
+  end
 
   def finish_pending_trusted_device_renewal
     token_id = session.delete(:trusted_device_token_id)

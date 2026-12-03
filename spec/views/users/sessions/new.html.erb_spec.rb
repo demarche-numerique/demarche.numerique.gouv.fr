@@ -5,6 +5,7 @@ describe 'users/sessions/new', type: :view do
     allow(view).to receive(:devise_mapping).and_return(Devise.mappings[:user])
     allow(view).to receive(:resource).and_return(User.new)
     allow(view).to receive(:pro_connect_only_login?).and_return(false)
+    allow(view).to receive(:stored_application_open_to_pro_connect?).and_return(false)
   end
 
   before do

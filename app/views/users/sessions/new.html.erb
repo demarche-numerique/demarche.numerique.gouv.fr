@@ -28,7 +28,7 @@
 
       <%= render partial: 'shared/france_connect_login', locals: { url: france_connect_path, plus_url: france_connect_plus_path } %>
 
-      <% if invite_context || params[:with_proconnect] || @procedure&.pro_connect_for_moral_procedure? %>
+      <% if invite_context || params[:with_proconnect] || @procedure&.pro_connect_for_moral_procedure? || stored_application_open_to_pro_connect? %>
         <%= render ProConnectLoginComponent.new %>
       <% end %>
 
