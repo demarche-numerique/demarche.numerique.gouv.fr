@@ -1087,8 +1087,8 @@ fr:
           get_attestation_depot: "Obtenir une attestation de dépôt de dossier"
           filename: "attestation-depot_dossier-%{dossier_id}.pdf"
       show_in_trash:
-        page_title: "Dossier n° %{numero} - En corbeille"
-        title: "Le dossier n° %{numero} a été mis à la corbeille"
+        page_title: "Dossier n° %{numero} - En corbeille"
+        title: "Le dossier n° %{numero} a été mis à la corbeille"
         explanation_html: "Vous pouvez retrouver ce dossier depuis l’onglet <a href=\"%{trash_link}\" class=\"fr-link\">corbeille</a> de votre compte.<br>Il n’est pas consultable actuellement."
         consult_trash: "Consulter la corbeille"
         user_request_info_without_if_html: "Ce dossier a été mis à la corbeille à votre demande :<br>Vous pouvez encore le <strong>restaurer</strong>."
