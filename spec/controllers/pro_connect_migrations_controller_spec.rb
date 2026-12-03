@@ -210,6 +210,14 @@ describe ProConnectMigrationsController, type: :controller do
       end
 
       describe '#update_sharing' do
+        it 'tells the shared mailbox after a "yes"' do
+          expect { post :update_sharing, params: { shared: 'true' } }.to have_enqueued_mail(UserMailer, :pro_connect_migration_completed)
+        end
+
+        it 'says nothing to the mailbox after a "no"' do
+          expect { post :update_sharing, params: { shared: 'false' } }.not_to have_enqueued_mail(UserMailer, :pro_connect_migration_completed)
+        end
+
         it 'renames the account, records the answer and signs it in with its ProConnect session' do
           post :update_sharing, params: { shared: 'true' }
 
@@ -281,6 +289,10 @@ describe ProConnectMigrationsController, type: :controller do
       expect(cookies[ProConnectSessionConcern::ADMINISTRATEUR_DEVICE_COOKIE_NAME]).to be_present
       expect(session[ProConnectMigrationConcern::SESSION_KEY]).to be_nil
       expect(response).to redirect_to(pro_connect_migration_completed_path)
+    end
+
+    it 'tells the shared mailbox' do
+      expect { post :verify_code, params: { code: '123456' } }.to have_enqueued_mail(UserMailer, :pro_connect_migration_completed)
     end
 
     it 'tells a co-holder who already migrated to sign in with ProConnect directly' do

@@ -78,6 +78,8 @@ class ProConnectMigrationsController < ApplicationController
     forget_pro_connect_migration
     return redirect_to new_user_session_path, alert: refusal_message if !yield(auth)
 
+    UserMailer.pro_connect_migration_completed(@migration).deliver_later if @migration.mailbox_shared?
+
     sign_in_with_pro_connect(@migration.target_user, id_token: auth.id_token, mfa: true)
     remember_administrateur_device
     redirect_to pro_connect_migration_completed_path
