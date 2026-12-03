@@ -79,6 +79,28 @@ RSpec.describe ErrorsController, type: :controller do
     end
   end
 
+  describe 'localized templates' do
+    {
+      internal_server_error: { fr: 'Erreur inattendue', en: 'Unexpected error' },
+      not_found: { fr: 'Page non trouvée', en: 'Page not found' },
+      unprocessable_entity: { fr: 'Nous ne pouvons pas poursuivre cette action.', en: 'The requested action has been rejected' },
+    }.each do |action, headings|
+      headings.each do |locale, heading|
+        it "renders #{action} in #{locale}" do
+          get action, params: { locale: }
+
+          expect(response.body).to include("<h1>#{heading}</h1>")
+        end
+      end
+    end
+
+    it 'renders show in en' do
+      get :show, params: { status: 426, locale: :en }
+
+      expect(response.body).to include('<h1>Upgrade Required</h1>', 'Error 426', 'What does that mean?')
+    end
+  end
+
   describe 'GET #unprocessable_entity' do
     context 'when user is not signed in' do
       it 'renders the generic template' do

@@ -1,0 +1,38 @@
+<main id="content" role="main">
+  <div class="fr-container">
+    <div
+      class="
+        fr-my-7w fr-mt-md-12w fr-mb-md-10w fr-grid-row fr-grid-row--gutters
+        fr-grid-row--middle fr-grid-row--center
+      "
+    >
+      <div class="fr-py-0 fr-col-12 fr-col-md-6">
+        <h1>Nous ne pouvons pas poursuivre cette action.</h1>
+
+        <p class="fr-text--sm fr-mb-3w">Erreur 422</p>
+
+        <p class="fr-text--lead fr-mb-3w">
+          Vous vous êtes reconnecté dans un autre onglet.
+        </p>
+
+        <p class="fr-text--sm fr-mb-5w">
+          Afin de poursuivre votre démarche, veuillez retourner à la page
+          précédente puis réessayer.
+        </p>
+
+        <ul class="fr-btns-group fr-btns-group--inline-md">
+          <li>
+            <%= link_to("Retourner à la page précédente", "javascript:window.location = document.referrer", class: "fr-btn") %>
+          </li>
+        </ul>
+
+        <p class="fr-hint-text fr-mb-0">
+          Si le problème persiste, n’hésitez pas à
+          <%= link_to("nous contacter", contact_path) %> pour obtenir de l’aide.
+        </p>
+      </div>
+
+      <%= render partial: "artwork" %>
+    </div>
+  </div>
+</main>

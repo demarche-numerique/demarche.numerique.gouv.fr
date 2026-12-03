@@ -1,0 +1,35 @@
+<main id="content" role="main">
+  <div class="fr-container">
+    <div
+      class="
+        fr-my-7w fr-mt-md-12w fr-mb-md-10w fr-grid-row fr-grid-row--gutters
+        fr-grid-row--middle fr-grid-row--center
+      "
+    >
+      <div class="fr-py-0 fr-col-12 fr-col-md-6">
+        <h1>Unexpected error</h1>
+
+        <p class="fr-text--sm fr-mb-3w">Error 500</p>
+
+        <p class="fr-text--lead fr-mb-3w">
+          Sorry, an error has occurred. Our teams have been notified to resolve
+          the issue as quickly as possible.
+        </p>
+
+        <p class="fr-text--sm fr-mb-5w">
+          Try refreshing the page or try again a little later.
+          <br>
+          If you need immediate assistance, please contact us.
+        </p>
+
+        <ul class="fr-btns-group fr-btns-group--inline-md">
+          <li>
+            <%= link_to("Contact us", contact_path, class: "fr-btn fr-btn--secondary") %>
+          </li>
+        </ul>
+      </div>
+
+      <%= render partial: "artwork" %>
+    </div>
+  </div>
+</main>
