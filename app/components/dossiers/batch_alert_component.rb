@@ -7,12 +7,11 @@ class Dossiers::BatchAlertComponent < ApplicationComponent
     @batch = batch
     @procedure = procedure
 
-    @finished_unseen = @batch.finished_unseen?
-    @batch.seen! if @finished_unseen
+    @batch.seen! if @batch.finished_unseen?
   end
 
   def should_refresh?
-    !@batch.finished_at? || @finished_unseen
+    !@batch.finished_at?
   end
 
   def procedure_path

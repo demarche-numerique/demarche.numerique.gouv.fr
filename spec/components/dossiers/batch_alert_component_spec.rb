@@ -36,6 +36,7 @@ RSpec.describe Dossiers::BatchAlertComponent, type: :component do
         is_expected.to have_text("Une action de masse est en cours")
         is_expected.to have_text("1/2 dossiers sont en cours de déplacement dans « à archiver »")
         is_expected.to have_text("Cette opération a été lancée par #{instructeur.email}, il y a moins d’une minute")
+        is_expected.to have_selector("#alert_batch_operation_#{batch_operation.id}[data-controller='turbo-poll']")
       end
     end
 
@@ -51,6 +52,7 @@ RSpec.describe Dossiers::BatchAlertComponent, type: :component do
         is_expected.to have_selector('.fr-alert--success')
         is_expected.to have_text("L’action de masse est terminée")
         is_expected.to have_text("2 dossiers ont été placés dans « à archiver »")
+        is_expected.not_to have_selector("[data-controller='turbo-poll']")
         expect(batch_operation.seen_at).to eq(nil)
       end
     end

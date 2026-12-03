@@ -63,10 +63,8 @@ describe 'BatchOperation a dossier:', js: true do
       expect(page).to have_content("L’action de masse est terminée")
       expect(page).to have_content("1 dossier a été placé dans « à archiver »")
 
-      # ensure the next poll removes the seen alert, and turbo-poll with it
-      with_turbo_poll do
-        expect(page).not_to have_selector('[data-controller~="turbo-poll"]', wait: 10)
-      end
+      # the finished alert stops polling
+      expect(page).not_to have_selector('[data-controller~="turbo-poll"]')
 
       # clean alert after reload
       visit instructeur_procedure_path(procedure, statut: 'traites')
@@ -92,6 +90,33 @@ describe 'BatchOperation a dossier:', js: true do
 
       expect(BatchOperation.count).to eq(2)
       expect(BatchOperation.last.dossiers).to match_array([dossier_2, dossier_3])
+    end
+
+    scenario 'the dossiers list header stays displayed after the finished alert' do
+      dossier = create(:dossier, :accepte, procedure:)
+      create(:dossier, :accepte, procedure:)
+      log_in(instructeur.email, password)
+
+      visit instructeur_procedure_path(procedure, statut: 'traites')
+      check(dom_id(BatchOperation.new, "checkbox_#{dossier.id}"))
+      expect(page).to have_button("Déplacer les dossiers dans « à archiver »")
+      open_dsfr_modal('#modal-archive-batch') { click_on "Déplacer les dossiers dans « à archiver »" }
+      within('#modal-archive-batch') { click_on 'Confirmer' }
+      expect(page).to have_content("Une action de masse est en cours")
+
+      perform_enqueued_jobs(only: [BatchOperationEnqueueAllJob])
+      perform_enqueued_jobs(only: [BatchOperationProcessOneJob])
+
+      with_turbo_poll do
+        expect(page).to have_content("L’action de masse est terminée", wait: 10)
+        expect(page).not_to have_selector('[data-controller~="turbo-poll"]')
+        expect(page).to have_button("Personnaliser le tableau")
+
+        expect(page).not_to have_content("L’action de masse est terminée", wait: 10)
+      end
+
+      expect(page).to have_selector(".fr-h6", text: "1 dossier")
+      expect(page).to have_button("Personnaliser le tableau")
     end
 
     scenario 'create a BatchOperation with more dossiers than pagination' do
@@ -265,10 +290,8 @@ describe 'BatchOperation a dossier:', js: true do
       expect(page).to have_content("L’action de masse est terminée")
       expect(page).to have_content("Des demandes d’avis ont été envoyées pour 2/2 dossiers")
 
-      # ensure the next poll removes the seen alert, and turbo-poll with it
-      with_turbo_poll do
-        expect(page).not_to have_selector('[data-controller~="turbo-poll"]', wait: 10)
-      end
+      # the finished alert stops polling
+      expect(page).not_to have_selector('[data-controller~="turbo-poll"]')
 
       # clean alert after reload
       visit instructeur_procedure_path(procedure, statut: 'suivis')
@@ -353,10 +376,8 @@ describe 'BatchOperation a dossier:', js: true do
       expect(page).to have_content("L’action de masse est terminée")
       expect(page).to have_content("Un message a été envoyé pour 2/2 dossiers")
 
-      # ensure the next poll removes the seen alert, and turbo-poll with it
-      with_turbo_poll do
-        expect(page).not_to have_selector('[data-controller~="turbo-poll"]', wait: 10)
-      end
+      # the finished alert stops polling
+      expect(page).not_to have_selector('[data-controller~="turbo-poll"]')
 
       # clean alert after reload
       visit instructeur_procedure_path(procedure, statut: 'suivis')
