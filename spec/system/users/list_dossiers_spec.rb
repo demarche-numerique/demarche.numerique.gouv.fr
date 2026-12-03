@@ -179,18 +179,7 @@ describe 'user dossiers list', js: true do
       expect(page).to have_button('Afficher les 11 dossiers', wait: 5)
     end
 
-    it 'applies from the drawer without breaking the dossier list (no Content missing)' do
-      visit dossiers_path
-      click_button(text: /Filtrer les dossiers/i)
-      expect(page).to have_button('Afficher les 11 dossiers', wait: 5)
-
-      within('#dossiers-filter-modal') { click_button('Afficher les 11 dossiers') }
-
-      expect(page).not_to have_content(/content missing/i)
-      expect(page).to have_css('.dossiers-headers', wait: 5)
-    end
-
-    it 'closes the drawer and focuses the filter button once the filters are applied' do
+    it 'applies from the drawer, then closes it and focuses the filter button' do
       visit dossiers_path
       click_button(text: /Filtrer les dossiers/i)
       within('#dossiers-filter-modal') do
@@ -198,9 +187,9 @@ describe 'user dossiers list', js: true do
         click_button('Afficher les 11 dossiers', wait: 5)
       end
 
+      expect(page).not_to have_content(/content missing/i)
       expect(page).to have_button(text: /Filtrer les dossiers\s*\(1\)/i)
-      expect(page).to have_no_selector('#dossiers-filter-modal[open]')
-      expect(page).to have_selector('button[aria-controls="dossiers-filter-modal"][data-fr-opened]:focus', visible: :all)
+      expect_filter_drawer_closed_with_focus_on_its_button
     end
 
     it 'closes the drawer and focuses the filter button once the filters are reset' do
@@ -209,6 +198,10 @@ describe 'user dossiers list', js: true do
       within('#dossiers-filter-modal') { click_link('Réinitialiser', wait: 5) }
 
       expect(page).to have_no_button(text: /Filtrer les dossiers\s*\(1\)/i)
+      expect_filter_drawer_closed_with_focus_on_its_button
+    end
+
+    def expect_filter_drawer_closed_with_focus_on_its_button
       expect(page).to have_no_selector('#dossiers-filter-modal[open]')
       expect(page).to have_selector('button[aria-controls="dossiers-filter-modal"][data-fr-opened]:focus', visible: :all)
     end

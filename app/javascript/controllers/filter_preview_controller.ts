@@ -23,6 +23,8 @@ export default class FilterPreviewController extends ApplicationController {
     }
   }
 
+  #focusListener?: AbortController;
+
   // The form and the reset link render into the list frame, which replaces the
   // button that opened the panel: give the focus back to its new copy.
   close() {
@@ -32,13 +34,26 @@ export default class FilterPreviewController extends ApplicationController {
     );
     if (!modal || !listFrame) return;
 
+    this.#focusListener?.abort();
+    const listener = new AbortController();
+    this.#focusListener = listener;
+    const { signal } = listener;
     listFrame.addEventListener(
       'turbo:frame-load',
-      () =>
+      () => {
+        listener.abort();
         listFrame
           .querySelector<HTMLElement>(`[aria-controls="${modal.id}"]`)
-          ?.focus(),
-      { once: true }
+          ?.focus();
+      },
+      { signal }
+    );
+    listFrame.addEventListener(
+      'turbo:fetch-request-error',
+      () => listener.abort(),
+      {
+        signal
+      }
     );
     window.dsfr?.(modal).modal.conceal();
   }
