@@ -1519,10 +1519,10 @@ describe Administrateurs::TypesDeChampController, type: :controller do
         expect(response.body).to have_field('Libellé du champ', with: 'l2')
       end
 
-      it 'sends back to the editor when asked for out of the drawer' do
+      it 'sends back to the editor, the drawer open on it, when asked for out of the drawer' do
         get(:edit, params:)
 
-        expect(response).to redirect_to(champs_admin_procedure_path(procedure, anchor: "editor_error_type_de_champ_#{second_type_de_champ.stable_id}"))
+        expect(response).to redirect_to(champs_admin_procedure_path(procedure, properties: second_type_de_champ.stable_id))
       end
 
       it 'does not find a type de champ the draft does not hold' do
