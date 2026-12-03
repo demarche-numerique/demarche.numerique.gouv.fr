@@ -1,0 +1,9 @@
+fr:
+  no_libelle: "Sans libellé"
+  mandatory: "obligatoire"
+  other: "Autre"
+  choices:
+    one: "Une option dans un menu déroulant"
+    other: "%{count} options dans un menu déroulant"
+  file: "Parcourir…"
+  automatic: "Rempli automatiquement avec les données de l’usager connecté via FranceConnect"

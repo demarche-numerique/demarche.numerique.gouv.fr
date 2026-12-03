@@ -12,12 +12,24 @@ class TypesDeChampEditor::EditorComponent < ApplicationComponent
     @is_annotation
   end
 
+  def root_options
+    {
+      id: dom_id(@revision, :types_de_champ_editor),
+      class: 'fr-pb-12w',
+      data: { turbo: 'true', controller: 'type-de-champ-drawer' },
+    }
+  end
+
   def type_de_champs
     if annotations?
       @revision.private_root_type_de_champs
     else
       @revision.public_root_type_de_champs
     end
+  end
+
+  def errors_summary
+    @errors_summary ||= Procedure::ErrorsSummary.new(procedure: @revision.procedure, validation_context:)
   end
 
   def validation_context

@@ -1,0 +1,8 @@
+<%# Every card shows again what stands against it: an edit can settle or raise an error on another one. %>
+<%# errors_summary: the one of the page (Procedure::ErrorsSummary). refused: why an edit was refused, by stable id. %>
+<% errors = errors_summary.type_de_champ_messages %>
+<% refused.each { |stable_id, message| errors[stable_id] = [message, *errors[stable_id]] } %>
+<%= turbo_stream.update_all '.type-de-champ-card__errors', '' %>
+<% errors.each do |stable_id, messages| %>
+  <%= turbo_stream.update TypesDeChampEditor::CardComponent.errors_dom_id(stable_id), render(TypesDeChampEditor::CardErrorsComponent.new(messages:)) %>
+<% end %>

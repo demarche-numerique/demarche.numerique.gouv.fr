@@ -120,3 +120,305 @@
   height: 80vh;
   overflow: auto;
 }
+
+// The editor as cards (TypesDeChampEditor::CardComponent): a preview of each
+// type de champ, its properties in a drawer
+.type-de-champ-item {
+  width: 100%;
+  scroll-margin: 1em;
+
+  // By where the card sits in its block, not by a class it is rendered with:
+  // the cards around one that is added or removed are not rendered again. The
+  // block ends with the template of the positions, hence the last but one.
+  &:first-child > .type-de-champ-card > .type-de-champ-card__footer .move-up,
+  &:nth-last-child(2)
+    > .type-de-champ-card
+    > .type-de-champ-card__footer
+    .move-down {
+    display: none;
+  }
+
+  // alone: no move at all
+  &:first-child:nth-last-child(2)
+    > .type-de-champ-card
+    > .type-de-champ-card__footer
+    .type-de-champ-card__moves {
+    display: none;
+  }
+
+  // alone, or the second of two: after any other is where it is already
+  &:nth-child(-n + 2):nth-last-child(2)
+    > .type-de-champ-card
+    > .type-de-champ-card__footer
+    .type-de-champ-card__move-after {
+    display: none;
+  }
+
+  &.type-header-section > .type-de-champ-card {
+    border-left: 4px solid var(--background-action-high-blue-france);
+  }
+}
+
+.type-de-champ-card {
+  width: 100%;
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+  border: 2px solid var(--border-default-grey);
+  border-radius: 0.625rem;
+  background-color: var(--background-default-grey);
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.75rem 1.25rem;
+    background-color: var(--background-alt-grey);
+  }
+
+  &__type {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+    color: var(--text-mention-grey);
+    font-size: 0.875rem;
+  }
+
+  &__badges {
+    margin: 0;
+    padding: 0;
+
+    li {
+      padding: 0;
+    }
+
+    .fr-badge {
+      margin: 0 0 0 0.5rem;
+      padding: 0 0.75rem 0 0.5rem;
+      border-radius: 1rem;
+      font-weight: 500;
+      text-transform: none;
+    }
+
+    .fr-badge--green-tilleul-verveine {
+      background-color: var(--green-tilleul-verveine-925-125);
+      color: var(--text-title-grey);
+    }
+  }
+
+  &__body {
+    padding: 1rem 1.25rem 1.5rem;
+
+    .fr-message {
+      margin: 0.5rem 0 0;
+      font-size: 0.875rem;
+    }
+  }
+
+  &__children {
+    padding: 0 1.25rem 1rem;
+
+    > .types-de-champ-block {
+      padding-left: 0;
+    }
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 1.25rem;
+    background-color: var(--background-contrast-blue-france);
+
+    form {
+      display: flex;
+      margin: 0;
+    }
+
+    // the label of the button ends where the content of the card does
+    > .fr-btn:last-child {
+      margin-right: -1rem;
+      margin-left: auto;
+
+      &::before {
+        --icon-size: 1.5rem;
+      }
+    }
+  }
+
+  &__position {
+    min-width: 1.5rem;
+    color: var(--text-title-grey);
+    font-size: 1.125rem;
+  }
+
+  &__moves {
+    display: flex;
+  }
+}
+
+.type-de-champ-preview {
+  &__title {
+    margin: 0;
+  }
+
+  &__libelle {
+    margin: 0;
+    font-size: 1.125rem;
+  }
+
+  &__placeholder {
+    color: var(--text-mention-grey);
+    font-style: italic;
+  }
+
+  &__description {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0.25rem 0 0;
+    color: var(--text-mention-grey);
+    font-size: 0.875rem;
+    white-space: pre-line;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+
+  &__input,
+  &__file,
+  &__map {
+    margin-top: 0.75rem;
+    border: 1px solid var(--border-plain-grey);
+  }
+
+  &__input {
+    height: 2.5rem;
+
+    &--select {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 0.75rem;
+    }
+  }
+
+  &--short-input &__input {
+    width: 33%;
+    min-width: 12rem;
+  }
+
+  &--textarea &__input {
+    height: 6rem;
+  }
+
+  &__box {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: 0.75rem;
+    border: 1px solid var(--border-plain-grey);
+    border-radius: 0.25rem;
+  }
+
+  &__choices {
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.25rem 0;
+
+      &::before {
+        content: '';
+        flex: none;
+        width: 1.25rem;
+        height: 1.25rem;
+        border: 1px solid var(--border-plain-grey);
+        border-radius: 0.25rem;
+      }
+    }
+
+    &--radio li::before {
+      border-radius: 50%;
+    }
+  }
+
+  &__file {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-style: dashed;
+    color: var(--text-mention-grey);
+  }
+
+  &__map {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 8rem;
+    background-color: var(--background-alt-grey);
+    color: var(--text-mention-grey);
+  }
+
+  &__automatic {
+    margin: 0.5rem 0 0;
+    color: var(--text-mention-grey);
+    font-size: 0.875rem;
+  }
+
+  &--explication &__libelle {
+    font-size: 1rem;
+    font-weight: bold;
+  }
+
+  &--explication &__description {
+    color: inherit;
+    font-size: 1rem;
+  }
+}
+
+.type-de-champ-drawer {
+  // by the close button
+  &__notice {
+    position: absolute;
+    top: 1.25rem;
+    left: 2rem;
+  }
+}
+
+.type-de-champ-properties {
+  // one form over the panels it holds: they stay the tabs' own
+  &__form {
+    display: contents;
+  }
+
+  // the legacy form styles draw a line of their own
+  hr.fr-hr {
+    height: auto;
+    margin: 1.5rem 0 0;
+    border-bottom: 0;
+  }
+
+  .fr-tabs__panel {
+    label:not(.fr-label),
+    legend:not(.fr-segmented__legend),
+    .fake-label {
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    .cell {
+      margin-bottom: 1rem;
+    }
+
+    .width-33,
+    .width-66 {
+      width: 100%;
+    }
+  }
+}
