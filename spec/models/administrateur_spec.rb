@@ -175,11 +175,47 @@ describe Administrateur, type: :model do
       let!(:old_procedure) { create(:procedure, administrateurs: [old_admin]) }
       let!(:new_procedure) { create(:procedure, administrateurs: [new_admin]) }
 
-      it 'restricts the token to the old admin procedures' do
+      it 'pins the token on the old admin procedures, following their clones' do
         token = old_admin.api_tokens.first
         subject
 
-        expect(token.reload.procedure_ids).to eq([old_procedure.id])
+        token.reload
+        expect(token.procedure_ids).to eq([old_procedure.id])
+        expect(token.follows_clones).to be true
+      end
+
+      context 'and a procedure in the bin' do
+        let!(:binned_procedure) { create(:procedure, :discarded, administrateurs: [old_admin]) }
+
+        it 'keeps the binned procedure in the list' do
+          token = old_admin.api_tokens.first
+          subject
+
+          expect(token.reload.allowed_procedure_ids).to contain_exactly(old_procedure.id, binned_procedure.id)
+        end
+      end
+    end
+
+    context 'when the old admin has an api token on a list of its procedures' do
+      let(:old_admin) { create(:administrateur, :with_api_token) }
+      let!(:old_procedure) { create(:procedure, administrateurs: [old_admin]) }
+
+      it 'keeps the procedures of the token' do
+        token = old_admin.api_tokens.first
+        token.update!(allowed_procedure_ids: [old_procedure.id])
+        subject
+
+        expect(token.reload.allowed_procedure_ids).to eq([old_procedure.id])
+      end
+    end
+
+    context 'when one of its tokens is proposed to a co-administrateur' do
+      let(:co_admin) { administrateurs.default }
+      let!(:api_token) { APIToken.generate(old_admin).first.tap { it.update_column(:transfer_recipient_id, co_admin.id) } }
+
+      it 'withdraws the proposal' do
+        subject
+        expect(api_token.reload.transfer_recipient).to be_nil
       end
     end
 

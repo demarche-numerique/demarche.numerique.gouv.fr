@@ -91,6 +91,11 @@ export class TurboController extends ApplicationController {
     // prevent scroll on turbo form submits
     this.onGlobal('turbo:render', () => this.preventScrollIfNeeded());
 
+    // <title> sits outside the actions root: streams retitle the page with turbo_stream.dispatch
+    this.onGlobal('document:title', (event: CustomEvent<{ title: string }>) => {
+      document.title = event.detail.title;
+    });
+
     // see: https://turbo.hotwired.dev/handbook/streams#custom-actions
     this.onGlobal('turbo:before-stream-render', (event: StreamRenderEvent) => {
       event.detail.render = (streamElement: StreamElement) =>

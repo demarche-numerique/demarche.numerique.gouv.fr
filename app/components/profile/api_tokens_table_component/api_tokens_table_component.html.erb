@@ -1,0 +1,44 @@
+<div class="fr-table fr-table--sm fr-mb-0 api-tokens-table">
+  <div class="fr-table__wrapper">
+    <div class="fr-table__container">
+      <div class="fr-table__content">
+        <table aria-labelledby="<%= @labelledby %>">
+          <colgroup>
+            <col class="api-tokens-table__token">
+            <col class="api-tokens-table__scope">
+            <col class="api-tokens-table__validity">
+
+            <% if @actions %>
+              <col class="api-tokens-table__actions">
+            <% end %>
+          </colgroup>
+
+          <thead>
+            <tr>
+              <th scope="col"><%= t('.token') %></th>
+              <th scope="col"><%= t('.scope') %></th>
+              <th scope="col"><%= t('.validity') %></th>
+
+              <% if @actions %>
+                <th scope="col">
+                  <span class="fr-sr-only"><%= t('.actions') %></span>
+                </th>
+              <% end %>
+            </tr>
+          </thead>
+
+          <tbody>
+            <% @rows.each do |row| %>
+              <%= render row %>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# After the rows: a row builds its details with its own translations, which it can only reach once rendered. %>
+<% @rows.filter_map(&:details).each do |details| %>
+  <%= render details %>
+<% end %>

@@ -4,6 +4,8 @@ fr:
     api_tokens:
       new_token: Création d’un nouveau jeton
       duplicate_title: Duplication du jeton
+      copy_title: Copie d’un jeton à votre nom
+      copy_name: "%{name} (copie)"
       nom:
         title: Nouveau jeton d’API
         name: Nom du jeton
@@ -13,12 +15,15 @@ fr:
         dashboard: Tableau de bord
       autorisations:
         title: Privilèges du jeton « %{name} »
+        copied_from:
+          one: Copie du jeton « %{name} » de %{email}. La démarche à laquelle il accède et que vous administrez est présélectionnée.
+          other: Copie du jeton « %{name} » de %{email}. Les %{count} démarches auxquelles il accède et que vous administrez sont présélectionnées.
         token_access: Ce jeton accède à
         custom_procedures: certaines de mes démarches
         all_procedures: toutes mes démarches
         all_procedures_hint: présentes et futures
         select_procedures: Sélectionner les démarches autorisées
-        no_procedure: Sélectionnez au moins une démarche
+        follows_clones: Inclure aussi les futurs clones de ces démarches
         token_permission: Ce jeton permet
         read_only: de lire uniquement
         read_only_hint: récupérer des dossiers, des pièces-jointes
@@ -44,19 +49,38 @@ fr:
         add_authorized_procedures: 'Ajouter des démarches autorisées'
         add_button: Ajouter
         delete_button: Supprimer
+        procedures_count:
+          zero: Aucune démarche autorisée
+          one: "%{count} démarche autorisée"
+          other: "%{count} démarches autorisées"
+        remove_followed_procedure_confirm: Retirer « %{libelle} » de ce jeton ? Ses futurs clones n’y entreront plus non plus.
+        transfer_title: Transmission
+        transfer_proposed: Transmission proposée à %{email}. Le jeton reste à vous tant qu’elle n’est pas acceptée.
+        cancel_transfer: Annuler la transmission
+        transfer_hint: Un co-administrateur de toutes les démarches de ce jeton peut le reprendre, avec le même secret.
+        transfer: Transmettre ce jeton
+      update:
+        networks_required: Vous ne pouvez pas supprimer les restrictions d’accès à l’API d’un jeton permanent.
+        renamed: Le jeton a été renommé.
+        networks_updated: Les réseaux autorisés ont été modifiés.
+        procedure_added: La démarche « %{libelle} » a été ajoutée au jeton.
+        no_procedure_to_add: Choisissez une démarche à ajouter.
+        full_access_restored: Le jeton a de nouveau accès à toutes vos démarches.
+      remove_procedure:
+        procedure_removed: La démarche « %{libelle} » a été retirée du jeton.
       securite:
         title: Sécurité du jeton « %{name} »
         dashboard: Tableau de bord
         security_warning: Votre jeton va probablement vous permettre de manipuler des données confidentielles, voir personnelles.
         responsibility: Il est de votre responsabilité de le conserver en sécurité et d’en limiter l’utilisation aux seules personnes habilitées.
         features_intro: Pour vous aider, nous vous proposons des fonctionnalités de filtrage réseau et de durée de vie du jeton.
+        open_source_warning: "Le jeton d’origine accepte toutes les adresses IP : choisissez celles que le nouveau jeton acceptera."
         network_filtering_label: 'Filtrage réseau :'
         auto_assign: Détection automatique au 1er appel API
         auto_assign_hint: L’adresse IP de votre premier appel sera automatiquement autorisée
         custom_networks: Saisie manuelle des réseaux autorisés
         enter_ips: Entrez les adresses IP autorisées
         network_hint: 'adresses réseaux séparées par des espaces. Ex: 176.31.79.200 192.168.33.0/24 2001:41d0:304:400::52f/128'
-        invalid_network: Vous devez entrer des adresses IPv4 ou IPv6 valides
         lifetime_label: 'Durée de vie du jeton :'
         lifetime:
           one_week: 1 semaine
@@ -64,7 +88,6 @@ fr:
           six_months: 6 mois
           one_year: 1 an
         custom_lifetime_label: 'durée personnalisée, au maximum %{count} jours'
-        invalid_lifetime: Vous devez choisir une durée de vie comprise entre demain et la durée maximale autorisée
         enter_expiry: Entrez la date de fin de validité du jeton
         validate: Valider
         back: Retour

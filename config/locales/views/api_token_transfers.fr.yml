@@ -1,0 +1,51 @@
+---
+fr:
+  administrateurs:
+    api_token_transfers:
+      no_longer_pending: Cette proposition n’est plus en cours.
+      not_transferable: Ce jeton ne peut pas être transmis.
+      new:
+        title: Transmettre le jeton « %{name} »
+        dashboard: Tableau de bord
+        once_accepted: "Une fois la transmission acceptée :"
+        new_owner_html: "La personne choisie <strong>devient propriétaire du jeton</strong> : vous ne pourrez plus le modifier ni le supprimer."
+        same_secret_html: "<strong>Le secret ne change pas</strong> : rien à modifier dans vos intégrations de l’API."
+        full_access_html:
+          one: Le jeton accédera <strong>seulement à la démarche actuelle</strong> et à ses futurs clones, et non plus à toutes vos démarches.
+          other: Le jeton accédera <strong>seulement aux %{count} démarches actuelles</strong> et à leurs futurs clones, et non plus à toutes vos démarches.
+        recipient: À qui le transmettre ?
+        last_sign_in: dernière connexion le %{date}
+        never_signed_in: aucune connexion
+        submit: Proposer la transmission
+        cancel: Annuler
+        nobody: Aucun autre administrateur n’administre toutes les démarches de ce jeton.
+        ineligible_administrators:
+          one: "%{count} administrateur ne peut pas le recevoir"
+          other: "%{count} administrateurs ne peuvent pas le recevoir"
+        ineligible_administrators_hint: Il leur manque des démarches de ce jeton. Ajoutez-les comme administrateurs de ces démarches pour pouvoir le leur transmettre.
+        missing_html:
+          one: "<strong>%{email}</strong> : il manque %{count} démarche"
+          other: "<strong>%{email}</strong> : il manque %{count} démarches"
+        procedure_number: "n° %{id}"
+      create:
+        proposed: Proposition envoyée à %{email}.
+        choose_a_recipient: Choisissez un administrateur qui administre toutes les démarches du jeton.
+      destroy:
+        cancelled: La proposition de transmission est annulée.
+      show:
+        title: Reprendre le jeton « %{name} »
+        dashboard: Tableau de bord
+        proposal: "%{email} vous propose de reprendre ce jeton."
+        expiring_soon: Ce jeton expire bientôt. Les rappels déjà envoyés à son propriétaire ne seront pas renvoyés.
+        full_access: Ce jeton accède aujourd’hui à toutes les démarches de %{email}. Une fois repris, il n’accédera plus qu’à ces démarches et à leurs futurs clones.
+        consequences_html: Ce que fera ce jeton sera fait <strong>en votre nom</strong>, y compris par toute personne qui connaît son secret. En cas de doute sur qui le connaît, vous pourrez le dupliquer une fois accepté, utiliser la copie dans vos intégrations de l’API, puis supprimer l’original.
+        missing:
+          one: "Vous n’administrez pas cette démarche du jeton. Demandez à en devenir administrateur, puis revenez :"
+          other: "Vous n’administrez pas ces %{count} démarches du jeton. Demandez à en devenir administrateur, puis revenez :"
+        accept: Accepter
+        decline: Refuser
+      accept:
+        accepted: Le jeton « %{name} » est maintenant à votre nom.
+        ineligible: Il vous manque des démarches de ce jeton.
+      decline:
+        declined: Vous avez refusé de reprendre le jeton.

@@ -24,7 +24,7 @@ describe APIToken, type: :model do
 
       it 'is rejected as too soon' do
         expect(api_token).to be_invalid
-        expect(api_token.errors).to be_of_kind(:expires_at, :greater_than)
+        expect(api_token.errors).to be_of_kind(:expires_at, :greater_than_or_equal_to)
       end
     end
 
@@ -33,7 +33,7 @@ describe APIToken, type: :model do
 
       it 'is rejected as too soon' do
         expect(api_token).to be_invalid
-        expect(api_token.errors).to be_of_kind(:expires_at, :greater_than)
+        expect(api_token.errors).to be_of_kind(:expires_at, :greater_than_or_equal_to)
       end
     end
 
@@ -210,7 +210,6 @@ describe APIToken, type: :model do
         it do
           expect(api_token.full_access?).to be_falsey
           expect(api_token.procedure_ids).to match_array([procedure.id])
-          expect(api_token.targetable_procedures).to eq([other_procedure])
           expect(api_token.context).to eq(administrateur_id: administrateur.id, procedure_ids: [procedure.id], write_access: true, api_token_id: api_token.id)
         end
       end
@@ -226,7 +225,6 @@ describe APIToken, type: :model do
         it do
           expect(api_token.full_access?).to be_falsey
           expect(api_token.procedure_ids).to eq([])
-          expect(api_token.targetable_procedures).to eq([procedure])
           expect(api_token.context).to eq(administrateur_id: administrateur.id, procedure_ids: [], write_access: true, api_token_id: api_token.id)
         end
       end
@@ -243,7 +241,6 @@ describe APIToken, type: :model do
         it do
           expect(api_token.full_access?).to be_falsey
           expect(api_token.procedure_ids).to eq([])
-          expect(api_token.targetable_procedures).to eq([])
           expect(api_token.context).to eq(administrateur_id: administrateur.id, procedure_ids: [], write_access: true, api_token_id: api_token.id)
         end
       end
@@ -262,8 +259,37 @@ describe APIToken, type: :model do
         it do
           expect(api_token.full_access?).to be_falsey
           expect(api_token.procedure_ids).to eq([])
-          expect(api_token.targetable_procedures).to eq([other_procedure])
           expect(api_token.context).to eq(administrateur_id: administrateur.id, procedure_ids: [], write_access: true, api_token_id: api_token.id)
+        end
+      end
+
+      context 'with a listed procedure put in the bin then restored' do
+        before do
+          api_token.update!(allowed_procedure_ids: [procedure.id])
+          procedure.discard!
+          api_token.store_new_ip('203.0.113.7')
+          procedure.undiscard!
+        end
+
+        it { expect(api_token.reload.procedure_ids).to eq([procedure.id]) }
+      end
+
+      context 'when its owner is removed from a listed procedure' do
+        let(:co_admin) { administrateurs.default }
+        let(:procedure) { procedures.individual }
+        let(:other_procedure) { procedures.brouillon }
+        let(:co_admin_token) { APIToken.generate(co_admin).first }
+
+        before do
+          [procedure, other_procedure].each { it.administrateurs << administrateur }
+          api_token.update!(allowed_procedure_ids: [procedure.id, other_procedure.id])
+          co_admin_token.update!(allowed_procedure_ids: [procedure.id])
+          procedure.administrateurs.delete(administrateur)
+        end
+
+        it 'drops the procedure from its own tokens only' do
+          expect(api_token.reload.allowed_procedure_ids).to eq([other_procedure.id])
+          expect(co_admin_token.reload.allowed_procedure_ids).to eq([procedure.id])
         end
       end
     end
@@ -292,6 +318,203 @@ describe APIToken, type: :model do
       before { api_token.update_column(:version, 4) }
 
       it { is_expected.to include(api_token) }
+    end
+  end
+
+  describe '.reading' do
+    let(:procedure) { procedures.individual }
+    let(:other_procedure) { procedures.brouillon }
+    let(:support) { create(:administrateur) }
+
+    let!(:full_access) { APIToken.generate(administrateur).first }
+    let!(:listed) { APIToken.generate(administrateur, allowed_procedure_ids: [procedure.id]).first }
+    let!(:elsewhere) { APIToken.generate(administrateur, allowed_procedure_ids: [other_procedure.id]).first }
+    let!(:expired) { APIToken.generate(administrateur).first.tap { it.update_column(:expires_at, 1.day.ago.to_date) } }
+    let!(:support_token) { APIToken.generate(support).first }
+
+    before do
+      [procedure, other_procedure].each { it.administrateurs << administrateur }
+      AdministrateursProcedure.create!(procedure:, administrateur: support, manager: true)
+    end
+
+    it 'lists the live tokens of its administrateurs that read it, support left out' do
+      expect(APIToken.reading(procedure)).to contain_exactly(full_access, listed)
+    end
+  end
+
+  describe '.visible_to' do
+    let(:reader) { administrateurs.blank }
+    let(:owner) { administrateurs.default }
+    let(:shared) { procedures.individual }
+    let(:owners_only) { procedures.brouillon }
+    let(:support) { create(:administrateur) }
+    let(:reader_is_support) { false }
+
+    let!(:full_access) { APIToken.generate(owner).first }
+    let!(:listed) { APIToken.generate(owner, allowed_procedure_ids: [shared.id]).first }
+    let!(:elsewhere) { APIToken.generate(owner, allowed_procedure_ids: [owners_only.id]).first }
+    let!(:expired) { APIToken.generate(owner).first.tap { it.update_column(:expires_at, 1.day.ago.to_date) } }
+    let!(:legacy) { APIToken.generate(owner).first.tap { it.update_column(:version, 2) } }
+    let!(:own) { APIToken.generate(reader).first }
+    let!(:support_token) { APIToken.generate(support).first }
+
+    before do
+      AdministrateursProcedure.create!(procedure: shared, administrateur: reader, manager: reader_is_support)
+      AdministrateursProcedure.create!(procedure: shared, administrateur: support, manager: true)
+    end
+
+    it 'lists the live tokens of co-administrateurs reading a shared procedure, support left out' do
+      expect(APIToken.visible_to(reader)).to contain_exactly(full_access, listed)
+    end
+
+    context 'when the reader is attached as support' do
+      let(:reader_is_support) { true }
+
+      it { expect(APIToken.visible_to(reader)).to be_empty }
+    end
+
+    context 'when the shared procedure is in the bin' do
+      before { shared.discard! }
+
+      it { expect(APIToken.visible_to(reader)).to be_empty }
+    end
+
+    context 'when the owner left the shared procedure without its list forgetting it' do
+      before { AdministrateursProcedure.where(procedure: shared, administrateur: owner).delete_all }
+
+      it { expect(APIToken.visible_to(reader)).to be_empty }
+    end
+  end
+
+  describe '#expiration_co_recipients' do
+    let(:owner) { administrateurs.default }
+    let(:procedure) { procedures.individual }
+    let(:stranger) { create(:administrateur) }
+    let(:supported_procedure) { create(:procedure, administrateurs: [stranger]) }
+    let(:api_token) { APIToken.generate(owner, allowed_procedure_ids: [procedure.id, supported_procedure.id]).first }
+    let(:co_admins) { create_list(:administrateur, 6) }
+    let(:token_holder) { co_admins.first }
+    let(:support) { create(:administrateur) }
+
+    before do
+      co_admins.each_with_index do |co_admin, i|
+        procedure.administrateurs << co_admin
+        co_admin.user.update_column(:last_sign_in_at, i.days.ago)
+      end
+      token_holder.user.update_column(:last_sign_in_at, 1.year.ago)
+      APIToken.generate(token_holder, allowed_procedure_ids: [procedure.id])
+
+      APIToken.generate(co_admins.last).first.update_column(:expires_at, 1.day.ago.to_date)
+      APIToken.generate(co_admins.last).first.update_column(:version, 2)
+      APIToken.generate(co_admins.last, allowed_procedure_ids: [procedures.brouillon.id])
+
+      AdministrateursProcedure.create!(procedure:, administrateur: support, manager: true)
+      support.user.update_column(:last_sign_in_at, Time.current)
+
+      AdministrateursProcedure.create!(procedure: supported_procedure, administrateur: owner, manager: true)
+      stranger.user.update_column(:last_sign_in_at, Time.current)
+    end
+
+    it 'picks five co-administrateurs outside support, holders of a valid token on these procedures first, then the most recently signed in' do
+      expect(api_token.expiration_co_recipients).to eq([token_holder, *co_admins[1..4]])
+    end
+  end
+
+  describe 'transfer' do
+    let(:owner) { administrateurs.default }
+    let(:recipient) { administrateurs.blank }
+    let(:shared) { procedures.individual }
+    let(:shared_procedures) { [shared] }
+    let(:api_token) { APIToken.generate(owner, allowed_procedure_ids: [shared.id]).first }
+
+    before { shared_procedures.each { it.administrateurs << recipient } }
+
+    describe '#propose_transfer!' do
+      it 'refuses a token reaching a procedure its owner only supports' do
+        supported = create(:procedure, administrateurs: [recipient])
+        AdministrateursProcedure.create!(procedure: supported, administrateur: owner, manager: true)
+        api_token.update!(allowed_procedure_ids: [shared.id, supported.id])
+
+        expect(api_token.propose_transfer!(recipient, by: owner)).to be false
+      end
+
+      it 'refuses a former owner whose token changed hands meanwhile' do
+        third = create(:administrateur)
+        shared.administrateurs << third
+        APIToken.where(id: api_token.id).update_all(administrateur_id: recipient.id)
+
+        expect(api_token.propose_transfer!(third, by: owner)).to be false
+      end
+    end
+
+    describe '#accept_transfer!' do
+      before { api_token.propose_transfer!(recipient, by: owner) }
+
+      def accept = api_token.accept_transfer!(by: recipient)
+
+      context 'with a list keeping a procedure its owner left, and leaving out one both administer' do
+        let(:left) { create(:procedure, administrateurs: [recipient]) }
+
+        before do
+          create(:procedure, administrateurs: [owner, recipient])
+          api_token.update_column(:allowed_procedure_ids, [shared.id, left.id])
+        end
+
+        it 'hands the token over, pinned on what it accessed' do
+          expect(accept).to eq(:accepted)
+          expect(api_token.reload).to have_attributes(administrateur: recipient, transfer_recipient: nil, allowed_procedure_ids: [shared.id], follows_clones: false)
+        end
+      end
+
+      context 'with procedures in the bin' do
+        let(:binned) { create(:procedure, administrateurs: [owner, recipient]) }
+        let(:supported_by_owner) { create(:procedure, administrateurs: [recipient]) }
+        let(:supported_by_recipient) { create(:procedure, administrateurs: [owner]) }
+
+        before do
+          AdministrateursProcedure.create!(procedure: supported_by_owner, administrateur: owner, manager: true)
+          AdministrateursProcedure.create!(procedure: supported_by_recipient, administrateur: recipient, manager: true)
+          api_token.update!(allowed_procedure_ids: [shared.id, binned.id, supported_by_owner.id, supported_by_recipient.id])
+          [binned, supported_by_owner, supported_by_recipient].each(&:discard!)
+        end
+
+        it 'keeps those both administer outside support, for when they are restored' do
+          expect(accept).to eq(:accepted)
+          expect(api_token.reload.allowed_procedure_ids).to contain_exactly(shared.id, binned.id)
+        end
+      end
+
+      context 'with a full access token' do
+        let(:api_token) { APIToken.generate(owner).first }
+        let(:shared_procedures) { owner.procedures.to_a }
+
+        before { create(:procedure, administrateurs: [recipient]) }
+
+        it 'pins it on the procedures of its former owner, following their clones' do
+          expect(accept).to eq(:accepted)
+          expect(api_token.reload).to have_attributes(allowed_procedure_ids: match_array(shared_procedures.map(&:id)), follows_clones: true)
+        end
+      end
+
+      it 'refuses once the recipient left one of its procedures' do
+        AdministrateursProcedure.where(procedure: shared, administrateur: recipient).delete_all
+        expect(accept).to eq(:ineligible)
+      end
+
+      it 'does not undo a cancellation sent meanwhile' do
+        stale = APIToken.find(api_token.id)
+        api_token.cancel_transfer!(by: owner)
+
+        expect(stale.accept_transfer!(by: recipient)).to eq(:withdrawn)
+      end
+
+      it 'is not undone by a cancellation sent meanwhile' do
+        stale = APIToken.find(api_token.id)
+        accept
+
+        expect(stale.cancel_transfer!(by: owner)).to be false
+        expect(api_token.reload.administrateur).to eq(recipient)
+      end
     end
   end
 
@@ -362,6 +585,22 @@ describe APIToken, type: :model do
     end
   end
 
+  describe '.parse_networks' do
+    it 'rejects an IPv6 zone and a stacked mask' do
+      networks = APIToken.parse_networks('fe80::1%eth0 10.0.0.1/255.255.255.0/1 10.0.0.0/255.0.0.0')
+
+      expect(networks.map { it && "#{it}/#{it.prefix}" }).to eq([nil, nil, '10.0.0.0/8'])
+    end
+  end
+
+  describe '#authorized_networks_for_ui' do
+    it 'writes IPv6 networks in their compressed form' do
+      api_token = APIToken.new(authorized_networks: [IPAddr.new('192.168.1.0/24'), IPAddr.new('2a01:e0a:1f2:4b30::/64')])
+
+      expect(api_token.authorized_networks_for_ui).to eq('192.168.1.0/24, 2a01:e0a:1f2:4b30::/64')
+    end
+  end
+
   describe '#store_new_ip' do
     let(:api_token) { APIToken.generate(administrateur).first }
     let(:ip) { '192.168.0.1' }
@@ -379,6 +618,51 @@ describe APIToken, type: :model do
       before { api_token.update!(stored_ips: [ip]) }
 
       it { is_expected.to eq([IPAddr.new(ip)]) }
+    end
+  end
+
+  describe 'authorized_networks validation' do
+    let(:api_token) { APIToken.generate(administrateur).first }
+
+    before { api_token.authorized_networks = [IPAddr.new(network)] }
+
+    ['192.168.1.0/24', '192.168.1.23', '2001:db8:1234::/48', '2001:db8::1', '::ffff:10.0.0.0/120'].each do |accepted|
+      context "with #{accepted}" do
+        let(:network) { accepted }
+
+        it { expect(api_token).to be_valid }
+      end
+    end
+
+    ['192.168.0.0/23', '2001:db8::/47', '::ffff:10.0.0.0/112'].each do |rejected|
+      context "with #{rejected}" do
+        let(:network) { rejected }
+
+        it 'is rejected as too wide' do
+          expect(api_token).to be_invalid
+          expect(api_token.errors).to be_of_kind(:authorized_networks, :too_wide)
+        end
+      end
+    end
+
+    context 'with an existing token on a wider range' do
+      let(:network) { '10.0.0.0/16' }
+
+      before { api_token.save!(validate: false) }
+
+      it 'still records new IPs and other changes' do
+        api_token.store_new_ip('10.0.1.1')
+        api_token.update!(name: 'renamed')
+
+        expect(api_token.reload.stored_ips).to eq([IPAddr.new('10.0.1.1')])
+        expect(api_token.name).to eq('renamed')
+      end
+
+      it 'can be narrowed by changing only the prefix' do
+        api_token.update!(authorized_networks: [IPAddr.new('10.0.0.0/24')])
+
+        expect(api_token.reload.authorized_networks_for_ui).to eq('10.0.0.0/24')
+      end
     end
   end
 

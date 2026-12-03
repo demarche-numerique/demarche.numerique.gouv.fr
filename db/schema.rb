@@ -123,16 +123,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_100000) do
     t.string "encrypted_token", null: false
     t.date "expiration_notices_sent_at", default: [], array: true
     t.date "expires_at"
+    t.boolean "follows_clones", default: false, null: false
     t.datetime "last_v1_authenticated_at"
     t.datetime "last_v2_authenticated_at"
     t.string "name", null: false
     t.boolean "requires_ip_filtering", default: true, null: false
     t.inet "stored_ips", default: [], array: true
     t.string "token_digest"
+    t.bigint "transfer_recipient_id"
     t.datetime "updated_at", null: false
     t.integer "version", default: 3, null: false
     t.boolean "write_access", default: true, null: false
     t.index ["administrateur_id"], name: "index_api_tokens_on_administrateur_id"
+    t.index ["transfer_recipient_id"], name: "index_api_tokens_on_transfer_recipient_id"
   end
 
   create_table "archives", force: :cascade do |t|

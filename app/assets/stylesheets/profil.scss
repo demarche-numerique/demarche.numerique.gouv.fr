@@ -13,7 +13,76 @@
     margin: 16px auto;
   }
 
+  .fr-alert p {
+    margin: var(--text-spacing);
+  }
+
   .email-address {
     font-weight: bold;
+  }
+}
+// Fixed widths: "Mes jetons" and the expired tokens line up, and a badge never widens its column.
+// Below 48rem the table scrolls instead of squeezing its columns.
+.api-tokens-table .fr-table__content {
+  table {
+    table-layout: fixed;
+    min-width: 48rem;
+  }
+
+  .api-tokens-table__token {
+    width: 22%;
+  }
+
+  .api-tokens-table__scope {
+    width: 38%;
+  }
+
+  .api-tokens-table__validity {
+    width: 21%;
+  }
+
+  .api-tokens-table__actions {
+    width: 19%;
+  }
+
+  th,
+  td {
+    overflow-wrap: anywhere;
+  }
+
+  // The DSFR lets every word of a multiline cell wrap.
+  .fr-badge,
+  .api-token-expiration {
+    white-space: nowrap;
+  }
+
+  .api-token-procedure {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .api-token-actions .fr-btn {
+    width: auto;
+    margin: 0;
+  }
+}
+
+.api-token-missing-procedures {
+  list-style: none;
+  padding-left: 1rem;
+
+  li {
+    display: flex;
+    gap: 0.5rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .api-token-missing-procedures__number {
+    flex: none;
+    min-width: 5.5em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
 }

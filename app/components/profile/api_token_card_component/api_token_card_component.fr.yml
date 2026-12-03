@@ -5,3 +5,9 @@ fr:
   doc_link: l’API GraphQL
   doc_link_title: Voir la documentation de l’API de %{application_name}
   create_token: Créer un nouveau jeton
+  my_tokens_title: Mes jetons
+  expired_tokens_title: Jetons expirés (%{count})
+  shared_tokens_title: Jetons d’autres administrateurs sur vos démarches
+  shared_tokens_intro: "Ils accèdent à des démarches que vous administrez. Seul leur propriétaire peut les modifier, mais « Dupliquer » en crée une copie dans votre compte."
+  transfer_proposed: "%{email} vous propose de reprendre son jeton « %{name} »."
+  see_transfer: Voir la proposition

@@ -1,14 +1,11 @@
 <%- content_for :title, t('.title', name: @api_token.name) -%>
 
-<%= render partial: 'shared/breadcrumbs_section',
-  locals: { steps: [['Tableau de bord', tableau_de_bord_helper_path],
-    [t('users.profil.show.profile'), profil_path(context: :administrateur)],
-    [t('.title', name: @api_token.name)]] } %>
+<%= render partial: 'edit_breadcrumbs', locals: { api_token: @api_token } %>
 
 <div class="fr-container fr-mt-2w">
-  <turbo-frame id="tokenUpdate">
-    <%= render partial: 'edit_form', locals: { api_token: @api_token, libelle_id_procedures: @libelle_id_procedures, invalid_network_message: @invalid_network_message } %>
-  </turbo-frame>
+  <div id="tokenUpdate" data-turbo="true">
+    <%= render partial: 'edit_form', locals: { api_token: @api_token, libelle_id_procedures: @libelle_id_procedures, invalid_network_message: @invalid_network_message, restricting: false } %>
+  </div>
 
   <ul class="fr-btns-group fr-btns-group--inline">
     <li>

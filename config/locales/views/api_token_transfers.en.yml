@@ -1,0 +1,51 @@
+---
+en:
+  administrateurs:
+    api_token_transfers:
+      no_longer_pending: This proposal is no longer pending.
+      not_transferable: This token cannot be handed over.
+      new:
+        title: Hand over the token ‘%{name}’
+        dashboard: Dashboard
+        once_accepted: "Once the hand-over is accepted:"
+        new_owner_html: "The chosen person <strong>becomes the owner of the token</strong>: you will no longer be able to change or delete it."
+        same_secret_html: "<strong>The secret does not change</strong>: nothing to update in your API integrations."
+        full_access_html:
+          one: The token will <strong>only access the current procedure</strong> and its future clones, no longer all your procedures.
+          other: The token will <strong>only access the %{count} current procedures</strong> and their future clones, no longer all your procedures.
+        recipient: Who should receive it?
+        last_sign_in: last signed in on %{date}
+        never_signed_in: never signed in
+        submit: Propose the hand-over
+        cancel: Cancel
+        nobody: No other administrator administers all the procedures of this token.
+        ineligible_administrators:
+          one: "%{count} administrator cannot receive it"
+          other: "%{count} administrators cannot receive it"
+        ineligible_administrators_hint: They do not administer every procedure of this token. Add them as administrators of these procedures to be able to hand it over to them.
+        missing_html:
+          one: "<strong>%{email}</strong>: %{count} procedure missing"
+          other: "<strong>%{email}</strong>: %{count} procedures missing"
+        procedure_number: "no. %{id}"
+      create:
+        proposed: Proposal sent to %{email}.
+        choose_a_recipient: Choose an administrator who administers all the procedures of the token.
+      destroy:
+        cancelled: The hand-over proposal is cancelled.
+      show:
+        title: Take over the token ‘%{name}’
+        dashboard: Dashboard
+        proposal: "%{email} would like you to take over this token."
+        expiring_soon: This token expires soon. The reminders already sent to its owner will not be sent again.
+        full_access: This token accesses all the procedures of %{email} today. Once taken over, it will only access these procedures and their future clones.
+        consequences_html: What this token does will be done <strong>in your name</strong>, including by anyone who knows its secret. If in doubt about who knows it, you can duplicate it once accepted, use the copy in your API integrations, then delete the original.
+        missing:
+          one: "You do not administer this procedure of the token. Ask to become one of its administrators, then come back:"
+          other: "You do not administer these %{count} procedures of the token. Ask to become one of their administrators, then come back:"
+        accept: Accept
+        decline: Decline
+      accept:
+        accepted: The token ‘%{name}’ is now in your name.
+        ineligible: You do not administer every procedure of this token.
+      decline:
+        declined: You declined to take over the token.
