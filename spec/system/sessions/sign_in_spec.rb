@@ -53,7 +53,7 @@ describe 'Signin in:' do
       expect(page).not_to have_field(:user_password)
       within('.fr-header__tools') do
         expect(page).not_to have_link('Se connecter')
-        expect(page).not_to have_link('Professionnel')
+        expect(page).not_to have_link('Agent public')
       end
     end
 
@@ -68,7 +68,7 @@ describe 'Signin in:' do
       expect(page).not_to have_field(:user_password)
       within('.fr-header__tools') do
         expect(page).not_to have_link('Se connecter')
-        expect(page).not_to have_link('Professionnel')
+        expect(page).not_to have_link('Agent public')
       end
 
       visit new_user_session_path
