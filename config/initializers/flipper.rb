@@ -38,6 +38,7 @@ features = [
   :champ_matching,
   :dossier_vide_weasyprint,
   :webhooks_api,
+  :attestation_depot_typst,
   :s3_storage,
 ]
 
