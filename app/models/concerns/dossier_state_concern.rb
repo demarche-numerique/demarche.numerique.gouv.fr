@@ -77,6 +77,7 @@ module DossierStateConcern
       DossierMailer.notify_new_dossier_depose_to_instructeur(self, instructeur.email).deliver_later
     end
     DossierNotification.create_notification(self, :dossier_depose) if !procedure.declarative? && !procedure.sva_svr_enabled?
+    FinalizeChampSuggestionsJob.perform_later(self) if procedure.feature_enabled?(:champ_matching)
 
     clean_champs_after_submit!
     render_carte_champs_later!
