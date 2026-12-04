@@ -44,6 +44,14 @@
   <%= turbo_stream.replace dom_id(champ_component.type_de_champ, :type_de_champ_editor), render(champ_component) %>
 <% end %>
 
+<%# an edit can change the number of any header section of the form %>
+<% if @siblings && !@repetition %>
+  <% @siblings.filter(&:header_section?).each do |header_section| %>
+    <% c = TypesDeChampEditor::PreviewComponent.new(type_de_champ: header_section) %>
+    <%= turbo_stream.replace c.id, render(c) %>
+  <% end %>
+<% end %>
+
 <% if @properties %>
   <%= turbo_stream.replace dom_id(@properties.type_de_champ, :properties), render(@properties) %>
 <% end %>
