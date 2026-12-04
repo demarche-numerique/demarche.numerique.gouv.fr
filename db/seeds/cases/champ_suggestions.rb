@@ -61,22 +61,53 @@ ActiveRecord::Base.transaction do
     dossier
   end
 
-  source_dossier = new_dossier.call(:suggestions_source, source)
-  source_dossier.revision.public_root_type_de_champs.each do |type_de_champ|
-    champ = source_dossier.champ_for_update(type_de_champ, updated_by: users.usager.email)
-    champ.update!(value: champs.fetch(type_de_champ.type_champ).last)
+  deposit = lambda do |label, values, deposited_at|
+    dossier = new_dossier.call(label, source)
+    dossier.revision.public_root_type_de_champs.each do |type_de_champ|
+      champ = dossier.champ_for_update(type_de_champ, updated_by: users.usager.email)
+      champ.update!(value: values.fetch(type_de_champ.type_champ))
+    end
+    dossier.state = Dossier.states.fetch(:en_construction)
+    processed_at = DossierWithReferenceDate.assign(dossier, reference_date: deposited_at)
+    dossier.traitements.passer_en_construction(processed_at:)
+    dossier.submitted_revision_id = dossier.revision_id
+    dossier.save!
   end
-  source_dossier.state = Dossier.states.fetch(:en_construction)
-  processed_at = DossierWithReferenceDate.assign(source_dossier, reference_date: 1.day.ago)
-  source_dossier.traitements.passer_en_construction(processed_at:)
-  source_dossier.submitted_revision_id = source_dossier.revision_id
-  source_dossier.save!
 
-  new_dossier.call(:suggestions_brouillon, target)
+  deposit.call(:suggestions_source, champs.transform_values(&:last), 1.day.ago)
+
+  brouillon = new_dossier.call(:suggestions_brouillon, target)
 
   # Stored in canonical order: the source was created first, so it sits on the left.
   overlap = ProcedureUserOverlap.create!(left_procedure: source, right_procedure: target, common_users_count: 30, champs_computed_at: Time.current)
   source.published_revision.public_root_type_de_champs.zip(target.published_revision.public_root_type_de_champs).each do |left, right|
     overlap.type_de_champ_matches.create!(left_stable_id: left.stable_id, right_stable_id: right.stable_id, common_users_count: 30, matching_users_count: 30)
+  end
+
+  # Development only: the flag is on, older dossiers bring up to three values per
+  # champ (and a duplicate, "marlene"), and the brouillon already has its suggestions.
+  if Rails.env.development?
+    deposit.call(:suggestions_source_older, {
+      "text" => "Marie",
+      "textarea" => "Réseaux sociaux, webinaires, campagne d’affichage dans les établissements partenaires, lettre d’information mensuelle aux adhérents, communiqués à la presse locale et régionale, réunions publiques d’information dans chaque commune concernée par le projet.",
+      "date" => "1990-07-24",
+      "datetime" => "2025-11-03T15:52:00+01:00",
+      "email" => "marie.dupont@exemple.fr",
+      "phone" => "+33 1 23 45 67 89",
+    }, 1.month.ago)
+    deposit.call(:suggestions_source_oldest, {
+      "text" => "marlene",
+      "textarea" => "Notes de service",
+      "date" => "1985-03-12",
+      "datetime" => "2025-10-10T15:52:00+02:00",
+      "email" => "contact@association-exemple.fr",
+      "phone" => "0033612345678",
+    }, 2.months.ago)
+
+    # A fresh database booted before its features were declared (config/initializers/flipper.rb).
+    Flipper::Adapters::ActiveRecord::Feature.find_or_create_by!(key: "champ_matching")
+    Flipper.adapter.cache.clear
+    [source, target].each { Flipper.enable(:champ_matching, ProcedureFlipperActor.new(it.id)) }
+    brouillon.build_champ_suggestions!
   end
 end
