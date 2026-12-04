@@ -147,6 +147,8 @@ Un Chromium s'ouvre, connecté avec le persona. Le panneau en bas à droite donn
 
 Dis à l'humain qu'une fenêtre s'est ouverte et ce qu'on attend de lui, puis attends la notification de fin. Lis `tmp/recette/resultats-guide/resultats.json` et les captures, et résume : verdicts, commentaires des ❌, ce que tu en déduis pour la PR.
 
+Quand la PR touche à ce qu'entend un lecteur d'écran (région `aria-live`, annonce d'erreur ou de statut), le DOM ne dit pas ce qui est prononcé : `/recette-pr-a11y` fait jouer ce mode guide avec VoiceOver et filme l'écran avec sa voix (macOS).
+
 ## 7. Vidéo (sur demande)
 
 ```bash
