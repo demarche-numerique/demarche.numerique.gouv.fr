@@ -1,53 +1,67 @@
+<% children = capture do %>
+  <% if holder? %>
+    <%= tag.div(**children_options) do %>
+      <div class="type-de-champ-card__fold">
+        <button
+          type="button"
+          class="fr-btn fr-btn--tertiary-no-outline fr-btn--sm"
+          aria-expanded="true"
+          aria-controls="<%= dom_id(type_de_champ, :children) %>"
+          data-action="expand#toggle"
+        >
+          <span
+            class="fr-icon-arrow-up-s-line fr-icon--sm"
+            aria-hidden="true"
+            data-expand-target="icon"
+          ></span>
+
+          <%= t(".fold.#{type_de_champ.type_champ}") %>
+
+          <%= render TypesDeChampEditor::FoldLabelComponent.new(type_de_champ:) %>
+        </button>
+
+        <%= render TypesDeChampEditor::ChildrenCountComponent.new(holder: type_de_champ) %>
+      </div>
+
+      <div
+        id="<%= dom_id(type_de_champ, :children) %>"
+        data-expand-target="content"
+      >
+        <%= render TypesDeChampEditor::BlockComponent.new(block: type_de_champ, type_de_champs: type_de_champ.children, editor_errors: @editor_errors) %>
+
+        <div
+          class="type-de-champ-add-button <%= class_names(hidden: type_de_champ.children.any?) %>"
+          id="<%= dom_id(type_de_champ, :type_de_champ_add_button) %>"
+        >
+          <%= render TypesDeChampEditor::AddChampButtonComponent.new(revision:, parent: type_de_champ, is_annotation: type_de_champ.private?) %>
+        </div>
+
+        <% if type_de_champ.repetition? %>
+          <%= render TypesDeChampEditor::SelectChampTemplatePositionComponent.new(block: type_de_champ) %>
+        <% end %>
+      </div>
+
+      <% if type_de_champ.header_section? %>
+        <p class="type-de-champ-item__end">
+          <span aria-hidden="true"><%= type_de_champ.block_level %></span>
+
+          <span class="fr-sr-only">
+            <%= t('.section_end', level: type_de_champ.block_level) %>
+          </span>
+        </p>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
+
 <%= tag.li(**html_options) do %>
   <div class="type-de-champ-card">
     <%= render TypesDeChampEditor::CardComponent.new(type_de_champ:, editor_errors: @editor_errors) %>
-
-    <% if holder? %>
-      <%= tag.div(**children_options) do %>
-        <div class="type-de-champ-card__fold">
-          <button
-            type="button"
-            class="fr-btn fr-btn--tertiary-no-outline fr-btn--sm"
-            aria-expanded="true"
-            aria-controls="<%= dom_id(type_de_champ, :children) %>"
-            data-action="expand#toggle"
-          >
-            <span
-              class="fr-icon-arrow-up-s-line fr-icon--sm"
-              aria-hidden="true"
-              data-expand-target="icon"
-            ></span>
-
-            <%= t(".fold.#{type_de_champ.type_champ}") %>
-
-            <%= render TypesDeChampEditor::FoldLabelComponent.new(type_de_champ:) %>
-          </button>
-
-          <%= render TypesDeChampEditor::ChildrenCountComponent.new(holder: type_de_champ) %>
-        </div>
-
-        <div
-          id="<%= dom_id(type_de_champ, :children) %>"
-          data-expand-target="content"
-        >
-          <%= render TypesDeChampEditor::BlockComponent.new(block: type_de_champ, type_de_champs: type_de_champ.children, editor_errors: @editor_errors) %>
-
-          <div
-            class="type-de-champ-add-button <%= class_names(hidden: type_de_champ.children.any?) %>"
-            id="<%= dom_id(type_de_champ, :type_de_champ_add_button) %>"
-          >
-            <%= render TypesDeChampEditor::AddChampButtonComponent.new(revision:, parent: type_de_champ, is_annotation: type_de_champ.private?) %>
-          </div>
-
-          <% if type_de_champ.repetition? %>
-            <%= render TypesDeChampEditor::SelectChampTemplatePositionComponent.new(block: type_de_champ) %>
-          <% end %>
-        </div>
-      <% end %>
-    <% end %>
-
+    <%= children if type_de_champ.repetition? %>
     <%= render TypesDeChampEditor::CardFooterComponent.new(type_de_champ:, focused: @focused) %>
   </div>
+
+  <%= children if type_de_champ.header_section? %>
 
   <div class="type-de-champ-add-button <%= class_names(root: !type_de_champ.in_repetition?, flex: true) %>">
     <%= render TypesDeChampEditor::AddChampButtonComponent.new(revision:, is_annotation: type_de_champ.private?, after_stable_id: type_de_champ.stable_id) %>

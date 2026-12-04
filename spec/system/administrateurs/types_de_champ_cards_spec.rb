@@ -322,14 +322,14 @@ describe 'As an administrateur I can edit types de champ as cards', js: true do
       select.all('option').map(&:text)
     end
 
-    scenario 'a header section holds its types de champ in its card, numbered along the form' do
+    scenario 'a header section lists its types de champ after its card, numbered along the form' do
       identite, naissance, divers = ['Identité', 'Naissance', 'Divers'].map { type_de_champ(it) }
 
-      expect(page).to have_css("##{dom_id(identite, :children)} > ul > li", count: 2)
-      expect(page).to have_css("##{dom_id(naissance, :children)} > ul > li", count: 1)
+      expect(page).to have_css(".type-de-champ-card + .type-de-champ-item__children > ##{dom_id(identite, :children)} > ul > li", count: 2)
+      expect(page).to have_css(".type-de-champ-card + .type-de-champ-item__children > ##{dom_id(naissance, :children)} > ul > li", count: 1)
       expect(page).to have_css('.type-de-champ-card__type', text: 'Titre de section (niveau 2)')
       expect(all('.type-de-champ-card__footer').map { it.find('.type-de-champ-card__position').text(normalize_ws: true)[/\d+/] })
-        .to eq(['1', '3', '5', '4', '2', '6', '7'])
+        .to eq(['1', '2', '3', '4', '5', '6', '7'])
 
       # an empty one takes its first type de champ from its own button
       within("##{dom_id(divers, :type_de_champ_add_button)}") { add_champ }
