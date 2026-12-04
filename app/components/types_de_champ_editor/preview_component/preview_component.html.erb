@@ -1,8 +1,9 @@
-<div class="type-de-champ-preview type-de-champ-preview--<%= shape.to_s.dasherize %>">
+<div
+  class="type-de-champ-preview type-de-champ-preview--<%= shape.to_s.dasherize %>"
+  id="<%= id %>"
+>
   <% if shape == :title %>
-    <p class="type-de-champ-preview__title <%= title_class %>">
-      <%= type_de_champ.libelle.presence || t('.no_libelle') %>
-    </p>
+    <p class="type-de-champ-preview__title <%= title_class %>"><%= title %></p>
   <% else %>
     <p class="type-de-champ-preview__libelle">
       <% if type_de_champ.libelle.present? %>

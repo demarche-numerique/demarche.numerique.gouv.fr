@@ -48,6 +48,42 @@ describe TypesDeChampEditor::PreviewComponent, type: :component do
     end
   end
 
+  context 'among header sections' do
+    let(:procedure) { create(:procedure, public_type_de_champs:) }
+    let(:last_libelle) { 'Projet' }
+    let(:public_type_de_champs) do
+      [
+        { type: :header_section, level: 1, libelle: 'Identité' },
+        { type: :header_section, level: 2, libelle: 'État civil' },
+        { type: :repetition, libelle: 'Enfants', children: [{ type: :header_section, level: 1, libelle: 'Enfant' }] },
+        { type: :header_section, level: 1, libelle: last_libelle },
+      ]
+    end
+
+    def title_of(libelle)
+      type_de_champ = procedure.draft_revision.type_de_champs.find { it.libelle == libelle }
+
+      render_inline(described_class.new(type_de_champ:)).css('.type-de-champ-preview__title').text
+    end
+
+    it 'numbers each one as the form does, but in a repetition' do
+      expect(title_of('Identité')).to eq('1. Identité')
+      expect(title_of('État civil')).to eq('1.1. État civil')
+      expect(title_of('Projet')).to eq('2. Projet')
+      expect(title_of('Enfant')).to eq('Enfant')
+    end
+
+    context 'when one of them starts with a number of its own' do
+      let(:last_libelle) { '2 - Projet' }
+
+      it 'numbers none' do
+        expect(title_of('Identité')).to eq('Identité')
+        expect(title_of('État civil')).to eq('État civil')
+        expect(title_of('2 - Projet')).to eq('2 - Projet')
+      end
+    end
+  end
+
   context 'with a short shape' do
     let(:type_de_champ_attributes) { { type: :date } }
 

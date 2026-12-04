@@ -34,6 +34,9 @@ class TypesDeChampEditor::PreviewComponent < ApplicationComponent
     @type_de_champ = type_de_champ
   end
 
+  # streams render it again: an edit can change the number of another header section
+  def id = dom_id(type_de_champ, :preview)
+
   private
 
   attr_reader :type_de_champ
@@ -46,6 +49,10 @@ class TypesDeChampEditor::PreviewComponent < ApplicationComponent
 
   def mandatory?
     type_de_champ.fillable? && type_de_champ.mandatory?
+  end
+
+  def title
+    type_de_champ.libelle.present? ? type_de_champ.numbered_libelle : t('.no_libelle')
   end
 
   # a level reads at a glance: a quarter of a rem apart, down to just above a libellé
