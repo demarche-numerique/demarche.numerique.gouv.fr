@@ -467,6 +467,44 @@ describe 'As an administrateur I can edit types de champ', js: true do
     end
   end
 
+  context 'with header sections' do
+    let(:procedure) do
+      create(:procedure, public_type_de_champs: [
+        { type: :header_section, level: 1, libelle: 'Identité' },
+        { type: :text, libelle: 'Nom' },
+        { type: :header_section, level: 1, libelle: 'Projet' },
+        { type: :header_section, level: 2, libelle: 'Budget' },
+      ])
+    end
+
+    scenario 'each one shows the number the form gives it, whatever the edit' do
+      expect(page).to have_css('.type-de-champ-preview__title', exact_text: '1. Identité')
+      expect(page).to have_css('.type-de-champ-preview__title', exact_text: '2. Projet')
+      expect(page).to have_css('.type-de-champ-preview__title', exact_text: '2.1. Budget')
+
+      # so do the places a type de champ moves to
+      move_select = "##{dom_id(procedure.draft_revision.public_root_type_de_champs.second, :move_and_morph)}"
+      find(move_select).click
+      expect(find(move_select).all('option').map(&:text)).to eq(['2 - Nom', '----- 2. Projet -----', '----- 2.1. Budget -----'])
+
+      # a number of its own on one of them: the form numbers none
+      open_champ_properties('Budget')
+      fill_in 'Libellé du champ', with: '3. Budget'
+      expect(page).to have_css('.type-de-champ-preview__title', exact_text: '3. Budget', visible: :all)
+      expect(page).to have_css('.type-de-champ-preview__title', exact_text: 'Identité', visible: :all)
+      expect(page).to have_css('.type-de-champ-preview__title', exact_text: 'Projet', visible: :all)
+
+      fill_in 'Libellé du champ', with: 'Budget'
+      expect(page).to have_css('.type-de-champ-preview__title', exact_text: '2.1. Budget', visible: :all)
+      expect(page).to have_css('.type-de-champ-preview__title', exact_text: '1. Identité', visible: :all)
+      close_champ_properties
+
+      within(champ_card('Identité')) { accept_alert { click_on 'Supprimer' } }
+      expect(page).to have_css('.type-de-champ-preview__title', exact_text: '1. Projet')
+      expect(page).to have_css('.type-de-champ-preview__title', exact_text: '1.1. Budget')
+    end
+  end
+
   context 'move and morph' do
     let(:procedure) { create(:procedure, public_type_de_champs: tdcs) }
     let!(:initial_first_type_de_champ) { procedure.draft_revision.public_root_type_de_champs[0] }
