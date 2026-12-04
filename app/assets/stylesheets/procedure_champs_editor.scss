@@ -16,9 +16,30 @@
   }
 }
 
-#summary nav ul {
-  height: 80vh;
-  overflow: auto;
+// The outline of the form (TypesDeChampEditor::HeaderSectionsSummaryComponent):
+// each level a little further in and a little smaller, as the titles of the
+// cards are.
+#summary nav {
+  > ul {
+    height: 80vh;
+    overflow: auto;
+  }
+
+  ul ul {
+    padding: 0 0 0 0.75rem;
+
+    .fr-sidemenu__link {
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
+      font-size: 0.875rem;
+    }
+
+    ul .fr-sidemenu__link {
+      padding-top: 0.25rem;
+      padding-bottom: 0.25rem;
+      font-size: 0.75rem;
+    }
+  }
 }
 
 // A card for each type de champ (TypesDeChampEditor::CardComponent), previewing
