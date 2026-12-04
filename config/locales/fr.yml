@@ -1082,6 +1082,9 @@ fr:
         no_establishment: "Aucun établissement n’est associé à ce dossier"
       update_identite:
         identity_saved: "Identité enregistrée"
+      accept_suggestion:
+        filled: "Le champ a bien été rempli avec %{value}"
+        unavailable: "Cette valeur n’est plus proposée, le champ n’a pas été rempli"
       attestation:
         not_available: "L’attestation n’est pas disponible, veuillez réessayer plus tard."
       justificatif_motivation:

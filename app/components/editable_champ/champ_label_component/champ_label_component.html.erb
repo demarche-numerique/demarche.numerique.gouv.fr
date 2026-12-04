@@ -12,30 +12,47 @@
   </legend>
 <% end %>
 
+<% description = capture do %>
+  <% if @champ.description.present? %>
+    <%= render SimpleFormatComponent.new(@champ.description, allow_a: true) %>
+  <% end %>
+
+  <% if expression_reguliere_indications.present? %>
+    <p><%= expression_reguliere_indications %></p>
+  <% end %>
+
+  <% if referentiel_hint.present? %>
+    <p><%= t('.referentiel', hint: referentiel_hint) %></p>
+  <% end %>
+<% end %>
+
+<% hints = capture do %>
+  <% hints_for_champ.each do |hint| %>
+    <p
+      <%= tag.attributes(id: hint[:id], data: (hint[:controller] ? { controller: hint[:controller], turbo_force: :browser } : {})) %>
+    >
+      <%= hint[:text] %>
+    </p>
+  <% end %>
+<% end %>
+
 <%# the automatic hints come last, just above the input %>
-<% if describedby_present? %>
+<% if suggestions? %>
+  <% if description_present? %>
+    <div class="fr-hint-text fr-mb-1w" id="<%= @champ.describedby_id %>"><%= description %></div>
+  <% end %>
+
+  <%= render EditableChamp::SuggestionsComponent.new(champ: @champ) %>
+
+  <% if hints_for_champ.any? %>
+    <div class="fr-hint-text champ-suggestions-hints fr-mt-n1w fr-mb-1w" id="<%= @champ.hints_id %>"><%= hints %></div>
+  <% end %>
+<% elsif describedby_present? %>
   <div
     class="<%= class_names('fr-hint-text', 'fr-mb-1w': @champ.html_label?) %>"
     id="<%= @champ.describedby_id %>"
   >
-    <% if @champ.description.present? %>
-      <%= render SimpleFormatComponent.new(@champ.description, allow_a: true) %>
-    <% end %>
-
-    <% if expression_reguliere_indications.present? %>
-      <p><%= expression_reguliere_indications %></p>
-    <% end %>
-
-    <% if referentiel_hint.present? %>
-      <p><%= t('.referentiel', hint: referentiel_hint) %></p>
-    <% end %>
-
-    <% hints_for_champ.each do |hint| %>
-      <p
-        <%= tag.attributes(id: hint[:id], data: (hint[:controller] ? { controller: hint[:controller], turbo_force: :browser } : {})) %>
-      >
-        <%= hint[:text] %>
-      </p>
-    <% end %>
+    <%= description %>
+    <%= hints %>
   </div>
 <% end %>
