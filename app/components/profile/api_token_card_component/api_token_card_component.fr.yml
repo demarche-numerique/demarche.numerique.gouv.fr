@@ -5,3 +5,5 @@ fr:
   doc_link: l’API GraphQL
   doc_link_title: Voir la documentation de l’API de %{application_name}
   create_token: Créer un nouveau jeton
+  my_tokens_title: Mes jetons
+  expired_tokens_title: Jetons expirés (%{count})

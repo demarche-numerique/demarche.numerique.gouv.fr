@@ -26,6 +26,10 @@ class APIToken < ApplicationRecord
             allow_nil: true,
             on: :create
 
+  # Every API call saves the token (stored_ips): only check the networks when
+  # they change, so that tokens on a wider range keep working.
+  validate :authorized_networks_not_too_wide, if: :authorized_networks_changed?
+
   # Version 1 and 2 tokens stopped authenticating when v1 was sunset; nothing
   # promotes them back. Naming the rule here keeps it from living only inside
   # authenticate, where the expiration notices could not reach it.
@@ -95,9 +99,16 @@ class APIToken < ApplicationRecord
     end
   end
 
-  def authorized_networks_for_ui
-    authorized_networks.map { "#{_1.to_string}/#{_1.prefix}" }.join(', ')
+  # IPAddr#== ignores the prefix: without this, changing only the prefix of a
+  # network is neither detected nor saved.
+  def authorized_networks=(networks)
+    authorized_networks_will_change!
+    super
   end
+
+  def authorized_cidrs = authorized_networks.map { "#{it}/#{it.prefix}" }
+
+  def authorized_networks_for_ui = authorized_cidrs.join(', ')
 
   def forbidden_network?(ip)
     return false if authorized_networks.blank?
@@ -162,6 +173,19 @@ class APIToken < ApplicationRecord
       api_token.matches?(bearer.plain_token) ? api_token : nil
     end
 
+    def too_wide_network?(network)
+      minimum_prefix =
+        if network.ipv4?
+          24
+        elsif network.ipv4_mapped?
+          96 + 24
+        else
+          48
+        end
+
+      network.prefix < minimum_prefix
+    end
+
     def parse_networks(networks)
       networks.to_s.split.map do
         # IPAddr accepts a zone (fe80::1%eth0), which the inet type rejects, and
@@ -186,6 +210,14 @@ class APIToken < ApplicationRecord
       true
     else
       false
+    end
+  end
+
+  private
+
+  def authorized_networks_not_too_wide
+    if authorized_networks.any? { self.class.too_wide_network?(it) }
+      errors.add(:authorized_networks, :too_wide)
     end
   end
 

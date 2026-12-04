@@ -5,3 +5,5 @@ en:
   doc_link: GraphQL API
   doc_link_title: See %{application_name} API documentation
   create_token: create a new token
+  my_tokens_title: My tokens
+  expired_tokens_title: Expired tokens (%{count})

@@ -20,6 +20,7 @@ class APITokenForm
   validates :name, presence: true
   validates :allowed_procedure_ids, presence: true, if: :custom_target?
   validate :networks_are_ip_addresses, if: :custom_networks?
+  validate :networks_not_too_wide, if: :custom_networks?
   validates :expires_at, presence: true
   validates :expires_at, comparison: { greater_than_or_equal_to: -> (_) { APIToken.min_expires_at }, less_than_or_equal_to: -> (_) { APIToken.max_expires_at } }, allow_nil: true
 
@@ -76,6 +77,10 @@ class APITokenForm
 
   def networks_are_ip_addresses
     errors.add(:networks, :invalid) if parsed_networks.include?(nil)
+  end
+
+  def networks_not_too_wide
+    errors.add(:networks, :too_wide) if parsed_networks.compact.any? { APIToken.too_wide_network?(it) }
   end
 
   def parsed_networks = APIToken.parse_networks(networks)
