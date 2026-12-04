@@ -4,18 +4,20 @@ module Types
   module ChampDescriptorType
     include Types::BaseInterface
 
+    description "Description d’un champ du formulaire d’une démarche, dans une révision donnée."
+
     class TypeDeChampType < Types::BaseEnum
+      description "Type d’un champ. Utilisez plutôt `__typename` sur le `ChampDescriptor`."
+
       TypeDeChamp.type_champs.each do |symbol_name, string_name|
-        value(string_name,
-          I18n.t(symbol_name, scope: [:activerecord, :attributes, :type_de_champ, :type_champs], app_name: APPLICATION_NAME),
-          value: symbol_name)
+        value(string_name, Types::TypeDeChampLabel[symbol_name], value: symbol_name)
       end
     end
 
-    global_id_field :id
+    global_id_field :id, description: "Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le `champDescriptorId` des champs des dossiers."
     field :label, String, "Libellé du champ.", null: false, method: :libelle
     field :description, String, "Description du champ.", null: true
-    field :required, Boolean, "Est-ce que le champ est obligatoire ?", null: false, method: :mandatory?
+    field :required, Boolean, "Le champ est-il obligatoire ?", null: false, method: :mandatory?
 
     field :champ_descriptors, [Types::ChampDescriptorType], "Description des champs d’un bloc répétable.", null: true, deprecation_reason: 'Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.'
     field :type, TypeDeChampType, "Type de la valeur du champ.", null: false, method: :type_champ, deprecation_reason: 'Utilisez le champ `__typename` à la place.'

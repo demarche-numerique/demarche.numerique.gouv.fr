@@ -4,9 +4,11 @@ module Types
   module ColumnType
     include Types::BaseInterface
 
-    global_id_field :id
+    description "Donnée tirée d’un champ et exposée comme une colonne, par exemple le code postal d’un champ « #{Types::TypeDeChampLabel[:address]} »."
+
+    global_id_field :id, description: "Identifiant de la colonne."
     field :label, String, "Libellé de la colonne.", null: false
-    field :string_value, String, "La valeur de la colonne sous forme texte.", null: true, extras: [:parent]
+    field :string_value, String, "Valeur de la colonne sous forme de texte.", null: true, extras: [:parent]
 
     def string_value(parent:)
       value = object.value(parent)

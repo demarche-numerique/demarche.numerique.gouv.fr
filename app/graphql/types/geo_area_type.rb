@@ -4,7 +4,11 @@ module Types
   module GeoAreaType
     include Types::BaseInterface
 
+    description "Zone géographique d’un champ « Carte »."
+
     class GeoAreaSource < Types::BaseEnum
+      description "Origine d’une zone géographique."
+
       GeoArea.sources.each do |symbol_name, string_name|
         value(string_name,
           I18n.t(symbol_name, scope: [:activerecord, :attributes, :geo_area, :source]),
@@ -12,10 +16,10 @@ module Types
       end
     end
 
-    global_id_field :id
-    field :source, GeoAreaSource, null: false
-    field :geometry, Types::GeoJSON, null: false
-    field :description, String, null: true
+    global_id_field :id, description: "Identifiant de la zone."
+    field :source, GeoAreaSource, "Origine de la zone.", null: false
+    field :geometry, Types::GeoJSON, "Géométrie de la zone (GeoJSON).", null: false
+    field :description, String, "Description de la zone, saisie par l’usager le cas échéant.", null: true
 
     definition_methods do
       def resolve_type(object, context)

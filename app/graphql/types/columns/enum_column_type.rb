@@ -2,9 +2,11 @@
 
 module Types::Columns
   class EnumColumnType < Types::BaseObject
+    description "Colonne dont la valeur est une option parmi une liste."
+
     implements Types::ColumnType
 
-    field :value, String, null: true, extras: [:parent]
+    field :value, String, "Valeur de la colonne.", null: true, extras: [:parent]
 
     def value(parent:)
       object.value(parent)
