@@ -728,7 +728,7 @@ RSpec.describe Types::DossierType, type: :graphql do
 
     context 'when the usager corrects a champ inside a repetition' do
       let(:row_id) do
-        type_de_champ = dossier.find_type_de_champ_by_stable_id(993)
+        type_de_champ = dossier.revision.type_de_champ(993)
         dossier.champ(type_de_champ.public_id(nil)).row_ids.first
       end
 

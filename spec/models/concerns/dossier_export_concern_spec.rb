@@ -213,7 +213,7 @@ describe DossierExportConcern do
       ])
     end
     let(:dossier) { create(:dossier, procedure:) }
-    let(:bloc) { dossier.find_type_de_champ_by_stable_id(10) }
+    let(:bloc) { dossier.revision.type_de_champ(10) }
     let(:children) { procedure.repetition_children_for_procedure_export(procedure.aggregated_type_de_champs.type_de_champ(10)) }
     let(:export_template) do
       exported_columns = [
