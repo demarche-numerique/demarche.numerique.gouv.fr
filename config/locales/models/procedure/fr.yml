@@ -92,6 +92,8 @@ fr:
       models:
         procedure:
           attributes:
+            base:
+              section_conditions_cycle: "La condition d’un titre de section ne peut pas s’appliquer à toute sa section : les conditions d’affichage de ces champs formeraient une boucle (%{libelles})."
             france_connect_plus_required:
               present: "n’est pas compatible avec une démarche réservée aux utilisateurs ProConnect"
             api_particulier_token:

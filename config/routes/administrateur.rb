@@ -41,6 +41,7 @@ scope module: 'administrateurs', path: 'admin', as: 'admin', defaults: { nav_bar
       patch 'update_accuse_lecture'
       get 'rdv'
       patch 'rdv', to: 'procedures#update_rdv'
+      patch 'enable_section_conditions'
       get 'pro_connect_restricted'
       patch 'pro_connect_restricted', to: 'procedures#update_pro_connect_restricted'
       put :allow_expert_review
