@@ -25,6 +25,12 @@ class TypeDeChampMatch < ApplicationRecord
              inverse_of: :type_de_champ_matches
 
   scope :within, -> (procedure_ids) { where(left_procedure_id: procedure_ids, right_procedure_id: procedure_ids) }
+  # Both orientations: the composite index starts with left_procedure_id, so each
+  # side pins it (or lists it) next to the other.
+  scope :pairing, -> (procedure_id, partner_ids) {
+    where(left_procedure_id: procedure_id, right_procedure_id: partner_ids)
+      .or(where(left_procedure_id: partner_ids, right_procedure_id: procedure_id))
+  }
   scope :by_score, -> { order(Arel.sql("#{SCORE_SQL} DESC")) }
 
   # Lower bound of the Wilson interval: the most pessimistic ratio the
@@ -44,4 +50,13 @@ class TypeDeChampMatch < ApplicationRecord
   def self.min_score(namespace) = MIN_SCORES.fetch(namespace, MIN_SCORE)
 
   def confirmed?(namespace) = score >= self.class.min_score(namespace)
+
+  # => [own stable_id, other stable_id, other procedure_id], read from the side of procedure_id
+  def oriented_from(procedure_id)
+    if left_procedure_id == procedure_id
+      [left_stable_id, right_stable_id, right_procedure_id]
+    else
+      [right_stable_id, left_stable_id, left_procedure_id]
+    end
+  end
 end
