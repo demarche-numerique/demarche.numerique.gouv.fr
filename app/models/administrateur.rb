@@ -92,8 +92,9 @@ class Administrateur < ApplicationRecord
       # their clones.
       # Tokens move before the old admin leaves its procedures: leaving one
       # drops it from the list tokens the old admin still owns.
-      old_admin.api_tokens.authenticable.find_each do |token|
+      old_admin.api_tokens.authenticable.lock.find_each do |token|
         token.pin_procedures(old_procedure_ids) if token.full_access?
+        token.transfer_recipient = nil
         self.api_tokens << token
       end
 
