@@ -9,6 +9,29 @@ export class SelectChampPositionTemplateController extends ApplicationController
   declare readonly templateIdValue: string;
   declare readonly selectTargets: HTMLSelectElement[];
 
+  #observer?: MutationObserver;
+  #refresh?: number;
+
+  // The places change with every edit of the block, rendered again or not:
+  // a select with nowhere to go hides.
+  connect() {
+    this.#observer = new MutationObserver(() => this.scheduleRefresh());
+    this.#observer.observe(this.element, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['data-kind', 'data-height', 'data-current']
+    });
+    this.scheduleRefresh();
+  }
+
+  disconnect() {
+    this.#observer?.disconnect();
+    if (this.#refresh) {
+      cancelAnimationFrame(this.#refresh);
+    }
+  }
+
   selectTargetConnected(selectElement: HTMLSelectElement) {
     selectElement.addEventListener('focus', this);
     selectElement.addEventListener('change', this);
@@ -32,48 +55,66 @@ export class SelectChampPositionTemplateController extends ApplicationController
 
   private onFocus(event: Event): void {
     const focusedSelect = event.target as HTMLSelectElement;
-    const focusedSelectStableId = this.getStableIdForSelect(focusedSelect);
+    const options = this.places(focusedSelect);
+
+    if (options) {
+      focusedSelect.innerHTML = options
+        .map((option) => {
+          const place = option.cloneNode(true) as HTMLOptionElement;
+          if (place.value == focusedSelect.dataset.selected) {
+            // where it sits: the line of the select at rest
+            place.setAttribute('selected', 'selected');
+            place.setAttribute('disabled', 'disabled');
+          }
+          return place.outerHTML;
+        })
+        .join('');
+    }
+  }
+
+  // The places of the block the type de champ may take, and its own line: not
+  // within itself, after one of its kind only (a header section after a header
+  // section), and where the header sections it brings along still fit.
+  private places(select: HTMLSelectElement): HTMLOptionElement[] | undefined {
+    const { selected, stableId, kind, height, current } = select.dataset;
     const template = this.element.querySelector<HTMLElement>(
       `#${this.templateIdValue}`
     );
 
     if (template) {
-      const fragment = template.cloneNode(true) as HTMLSelectElement;
+      return Array.from(template.querySelectorAll('option')).filter(
+        (option) => {
+          const { within = '', kind: placeKind, room } = option.dataset;
 
-      const options = Array.from(fragment.querySelectorAll('option'));
-      const current = options.findIndex(
-        (option) => option.value == focusedSelectStableId
-      );
-      // after the one above is where it is already
-      if (current > 0) {
-        options.splice(current - 1, 1);
-      }
-      options.map((option) => {
-        // can't move current element after current element
-        if (option.value == focusedSelectStableId) {
-          option.setAttribute('selected', 'selected');
-          option.setAttribute('disabled', 'disabled');
+          return (
+            option.value == selected ||
+            (option.value != current &&
+              !(stableId && within.split(' ').includes(stableId)) &&
+              (placeKind == 'first' || placeKind == kind) &&
+              Number(room) >= Number(height))
+          );
         }
-      });
-
-      focusedSelect.innerHTML = options
-        .map((option) => option.outerHTML)
-        .join('');
+      );
     }
+  }
+
+  private scheduleRefresh(): void {
+    this.#refresh ??= requestAnimationFrame(() => {
+      this.#refresh = undefined;
+      for (const select of this.selectTargets) {
+        const places = this.places(select);
+        if (places && select.form) {
+          select.form.hidden = places.length < 2;
+        }
+      }
+    });
   }
 
   private onChange(event: Event): void {
     const changedSelectTarget = event.target as HTMLSelectElement;
-    const stableIdDidChange =
-      changedSelectTarget.value !=
-      this.getStableIdForSelect(changedSelectTarget);
-    if (stableIdDidChange) {
+    if (changedSelectTarget.value != changedSelectTarget.dataset.selected) {
       changedSelectTarget.form?.requestSubmit();
     }
     event.stopImmediatePropagation();
-  }
-
-  private getStableIdForSelect(select: HTMLSelectElement): string | null {
-    return select.getAttribute('data-selected');
   }
 }

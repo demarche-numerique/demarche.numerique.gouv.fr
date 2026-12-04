@@ -1,0 +1,4 @@
+---
+en:
+  first: "First"
+  first_of: "First of ‘%{libelle}’"
