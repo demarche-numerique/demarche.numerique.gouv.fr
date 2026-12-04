@@ -1,0 +1,22 @@
+// DSFR has no line clamping: keep a long suggested value to two lines.
+.champ-suggestion-button {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  text-align: left;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  // A multiline value (textarea) is shown on one flow.
+  white-space: normal;
+  // Values read as links on the mockups; fr-link only underlines on hover.
+  text-decoration: underline;
+}
+
+// The automatic hints under the zone no longer follow the label: same reset as `.fr-label + .fr-hint-text > *`.
+.champ-suggestions-hints > p {
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+  margin: 0;
+}

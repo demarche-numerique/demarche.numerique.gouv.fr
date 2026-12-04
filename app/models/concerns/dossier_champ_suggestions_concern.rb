@@ -15,6 +15,8 @@ module DossierChampSuggestionsConcern
     @champ_suggestions_by_stable_id = nil
   end
 
+  def champ_suggestions_enabled? = brouillon? && !for_tiers? && procedure.feature_enabled?(:champ_matching)
+
   def champ_suggestions_for(type_de_champ)
     suggestions = champ_suggestions_by_stable_id.fetch(type_de_champ.stable_id, [])
     suggestions.filter { it.applicable_to?(type_de_champ) && champ_matching_enabled_for?(it.source_procedure_id) }
