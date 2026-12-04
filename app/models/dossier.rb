@@ -6,6 +6,7 @@ class Dossier < ApplicationRecord
   self.ignored_columns += [:search_terms_tsvector, :all_search_terms_tsvector]
 
   include DossierCloneConcern
+  include DossierChampSuggestionsConcern
   include DossierCorrectableConcern
   include DossierDemandeurSiretConcern
   include DossierFranceConnectPrefillConcern
@@ -181,6 +182,7 @@ class Dossier < ApplicationRecord
   has_many :dossier_labels, dependent: :destroy
   has_many :labels, -> { order(:position, :id) }, through: :dossier_labels
   has_many :dossier_notifications, dependent: :destroy
+  has_many :champ_suggestions, dependent: nil # deleted by the foreign key cascade
 
   has_many :rdvs, dependent: :destroy
 
