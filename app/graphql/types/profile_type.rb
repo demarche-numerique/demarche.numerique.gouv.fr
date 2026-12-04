@@ -2,9 +2,9 @@
 
 module Types
   class ProfileType < Types::BaseObject
-    description "Profil d’un usager connecté (déposant un dossier, instruisant un dossier...)"
+    description "Profil d’un utilisateur : usager, instructeur, expert ou administrateur."
 
-    global_id_field :id
-    field :email, String, "Adresse électronique de l’usager", null: false
+    global_id_field :id, description: "Identifiant du profil."
+    field :email, String, "Adresse électronique.", null: false
   end
 end

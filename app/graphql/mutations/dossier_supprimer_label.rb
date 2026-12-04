@@ -2,14 +2,14 @@
 
 module Mutations
   class DossierSupprimerLabel < Mutations::BaseMutation
-    description "Supprimer un label d’un dossier"
+    description "Retirer un label d’un dossier."
 
-    argument :dossier_id, ID, required: true, loads: Types::DossierType
-    argument :label_id, ID, required: true, loads: Types::LabelType
+    argument :dossier_id, ID, "Identifiant du dossier.", required: true, loads: Types::DossierType
+    argument :label_id, ID, "Identifiant du label.", required: true, loads: Types::LabelType
 
-    field :dossier, Types::DossierType, null: true
-    field :label, Types::LabelType, null: true
-    field :errors, [Types::ValidationErrorType], null: true
+    field :dossier, Types::DossierType, "Dossier modifié. Nul en cas d’erreur.", null: true
+    field :label, Types::LabelType, "Label retiré.", null: true
+    field :errors, [Types::ValidationErrorType], "Erreurs qui ont empêché la mutation. Nul si elle a réussi.", null: true
 
     def resolve(dossier:, label:)
       dossier_label = dossier.remove_label(label)

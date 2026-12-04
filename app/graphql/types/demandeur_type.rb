@@ -4,7 +4,9 @@ module Types
   module DemandeurType
     include Types::BaseInterface
 
-    global_id_field :id
+    description "Personne pour laquelle un dossier est déposé : personne physique ou personne morale, selon la démarche."
+
+    global_id_field :id, description: "Identifiant du demandeur."
 
     definition_methods do
       def resolve_type(object, context)
