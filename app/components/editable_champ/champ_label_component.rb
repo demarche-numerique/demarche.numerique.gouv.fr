@@ -10,4 +10,10 @@ class EditableChamp::ChampLabelComponent < ApplicationComponent
     @form, @champ, @seen_at, @row_number = form, champ, seen_at, row_number
     @attribute = :value
   end
+
+  def suggestions?
+    return @suggestions if defined?(@suggestions)
+
+    @suggestions = EditableChamp::SuggestionsComponent.displayed?(@champ) { current_user }
+  end
 end

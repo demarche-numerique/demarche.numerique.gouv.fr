@@ -1,0 +1,20 @@
+<div
+  class="fr-background-alt--blue-france fr-p-2w fr-mb-2w"
+  role="group"
+  aria-labelledby="<%= title_id %>"
+>
+  <p class="fr-text--bold fr-text--sm fr-mb-1w" id="<%= title_id %>">
+    <%= t('.title') %>
+    <span class="fr-sr-only"><%= t('.title_sr_only') %></span>
+  </p>
+
+  <ul class="fr-raw-list">
+    <% suggestions.each do |suggestion| %>
+      <li class="fr-mb-1w">
+        <%= render NestedForms::OwnedButtonComponent.new(formaction: accept_path(suggestion), http_method: :patch, opt: { type: 'submit', title: suggestion.label, class: 'fr-link fr-text--sm champ-suggestion-button' }) do %>
+          <%= suggestion.label %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</div>
