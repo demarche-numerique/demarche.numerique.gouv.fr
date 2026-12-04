@@ -8,6 +8,10 @@
   <% end %>
 <% end %>
 
+<% if @attachment.record.is_a?(TypeDeChamp) %>
+  <%= render partial: 'administrateurs/types_de_champ/card', formats: :turbo_stream, locals: { type_de_champ: @attachment.record } %>
+<% end %>
+
 <% deleted_filename = (@attachment&.blob&.filename || params[:attachment] || '') %>
 <% focusable_input_id = @champ ? @champ.focusable_input_id : dom_id(@attachment.record, @attachment.name) %>
 

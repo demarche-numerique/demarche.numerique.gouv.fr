@@ -1,0 +1,94 @@
+<div
+  class="type-de-champ-preview type-de-champ-preview--<%= shape.to_s.dasherize %>"
+  id="<%= id %>"
+>
+  <% if shape == :title %>
+    <p class="type-de-champ-preview__title <%= title_class %>"><%= title %></p>
+  <% else %>
+    <p class="type-de-champ-preview__libelle">
+      <% if type_de_champ.libelle.present? %>
+        <%= type_de_champ.libelle %>
+      <% elsif !type_de_champ.libelle_optionnal? %>
+        <span class="type-de-champ-preview__placeholder">
+          <%= t('.no_libelle') %>
+        </span>
+      <% end %>
+
+      <% if mandatory? %>
+        <span aria-hidden="true">*</span>
+        <span class="fr-sr-only"><%= t('.mandatory') %></span>
+      <% end %>
+    </p>
+    <% if type_de_champ.description.present? %>
+      <%= tag.p(type_de_champ.description, class: 'type-de-champ-preview__description') %>
+    <% end %>
+    <% case shape %>
+    <% when :input, :short_input, :textarea %>
+      <div class="type-de-champ-preview__input" aria-hidden="true"></div>
+    <% when :select %>
+      <div
+        class="
+          type-de-champ-preview__input type-de-champ-preview__input--select
+          fr-icon-arrow-down-s-line
+        "
+        aria-hidden="true"
+      ></div>
+    <% when :checkbox %>
+      <div class="type-de-champ-preview__box" aria-hidden="true"></div>
+    <% when :choices %>
+      <% if choices_as_select? %>
+        <div
+          class="
+            type-de-champ-preview__input
+            type-de-champ-preview__input--select fr-icon-arrow-down-s-line
+          "
+          aria-hidden="true"
+        ></div>
+        <p class="fr-sr-only"><%= t('.choices', count: choices_count) %></p>
+      <% else %>
+        <ul class="type-de-champ-preview__choices type-de-champ-preview__choices--<%= choice_kind %>">
+          <% choices.each do |choice| %>
+            <li><%= choice %></li>
+          <% end %>
+        </ul>
+      <% end %>
+    <% when :linked_selects %>
+      <div
+        class="
+          type-de-champ-preview__input type-de-champ-preview__input--select
+          fr-icon-arrow-down-s-line
+        "
+        aria-hidden="true"
+      ></div>
+      <p class="type-de-champ-preview__libelle fr-mt-2w">
+        <%= type_de_champ.drop_down_secondary_libelle %>
+      </p>
+      <% if type_de_champ.drop_down_secondary_description.present? %>
+        <%= tag.p(type_de_champ.drop_down_secondary_description, class: 'type-de-champ-preview__description') %>
+      <% end %>
+      <div
+        class="
+          type-de-champ-preview__input type-de-champ-preview__input--select
+          fr-icon-arrow-down-s-line
+        "
+        aria-hidden="true"
+      ></div>
+    <% when :file %>
+      <div
+        class="type-de-champ-preview__file fr-icon-attachment-line"
+        aria-hidden="true"
+      >
+        <%= t('.file') %>
+      </div>
+    <% when :map %>
+      <div
+        class="type-de-champ-preview__map fr-icon-road-map-line"
+        aria-hidden="true"
+      ></div>
+    <% when :automatic %>
+      <p class="type-de-champ-preview__automatic fr-icon-lock-line">
+        <%= t('.automatic') %>
+      </p>
+    <% end %>
+  <% end %>
+</div>

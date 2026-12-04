@@ -1,4 +1,3 @@
-import type { ActionEvent } from '@hotwired/stimulus';
 import { getConfig, httpRequest } from '@utils';
 import { matchInputElement } from 'coldwired/utils';
 
@@ -12,16 +11,6 @@ const {
 const AUTOSAVE_DEBOUNCE_DELAY = debounce_delay;
 
 export class TypeDeChampEditorController extends ApplicationController {
-  static values = {
-    typeDeChampStableId: String,
-    moveUpUrl: String,
-    moveDownUrl: String
-  };
-
-  declare readonly moveUpUrlValue: string;
-  declare readonly moveDownUrlValue: string;
-  declare readonly isVisible: boolean;
-
   #latestPromise = Promise.resolve();
   #dirtyForms: Set<HTMLFormElement> = new Set();
   #queuedForms: Map<HTMLFormElement, AbortController> = new Map();
@@ -44,14 +33,6 @@ export class TypeDeChampEditorController extends ApplicationController {
       controller.abort();
     }
     this.#inFlightForms.clear();
-  }
-
-  onMoveButtonClick(event: ActionEvent) {
-    const { direction } = event.params;
-    const action =
-      direction == 'up' ? this.moveUpUrlValue : this.moveDownUrlValue;
-    const form = createForm(action, 'patch');
-    this.requestSubmitForm(form);
   }
 
   private onChange(event: Event) {
@@ -143,14 +124,6 @@ export class TypeDeChampEditorController extends ApplicationController {
         });
     });
   }
-}
-
-function createForm(action: string, method: string) {
-  const form = document.createElement('form');
-  form.action = action;
-  form.method = 'post';
-  createHiddenInput(form, '_method', method);
-  return form;
 }
 
 function createHiddenInput(

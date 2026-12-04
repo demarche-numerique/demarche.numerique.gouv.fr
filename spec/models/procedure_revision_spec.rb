@@ -164,6 +164,19 @@ describe ProcedureRevision do
       expect(levels).to eq({ 'a' => 0, 'h1' => 1, 'b' => 1, 'r' => 1, 'rh1' => 2, 'r1' => 2, 'h2' => 2, 'c' => 2, 'd' => 0 })
     end
 
+    it 'tells whether the form numbers its header sections' do
+      expect(laid_out('h2')).to be_section_numbered
+      expect(laid_out('h2').numbered_libelle).to eq('1.1. h2')
+      expect(laid_out('rh1')).not_to be_section_numbered
+      expect(laid_out('rh1').numbered_libelle).to eq('rh1')
+
+      laid_out('h1').libelle = '1. h1'
+      expect(laid_out('h2')).not_to be_section_numbered
+      expect(laid_out('h2').numbered_libelle).to eq('h2')
+      # the annotations are numbered on their own
+      expect(laid_out('d')).to be_section_numbered
+    end
+
     it 'finds one by its stable id' do
       expect(draft.type_de_champ(laid_out('r1').stable_id)).to equal(laid_out('r1'))
       expect(draft.type_de_champ(laid_out('r1').stable_id.to_s)).to equal(laid_out('r1'))

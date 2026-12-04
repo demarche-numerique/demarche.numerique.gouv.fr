@@ -1,0 +1,10 @@
+en:
+  title: "Properties of the field ‘%{type}’"
+  tabs_label: "Field properties"
+  general: "General"
+  options: "Options"
+  condition: "Conditional logic"
+  mandatory_label: "Required field"
+  libelle_label: "Field label"
+  libelle_label_optionnal: "Field label (optional)"
+  description_label: "Field description (optional)"

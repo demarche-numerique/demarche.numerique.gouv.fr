@@ -26,12 +26,19 @@ class Procedure::ErrorsSummary < ApplicationComponent
   end
 
   def invalid?
-    @procedure.validate(@validation_context)
-    @procedure.errors.present?
+    validated_errors.present?
   end
 
   def errors
-    @procedure.errors.flat_map { to_error_descriptors(_1) }
+    validated_errors.flat_map { to_error_descriptors(_1) }
+  end
+
+  # what stands against the types de champ, by stable id: their cards show it
+  def type_de_champ_messages
+    validated_errors
+      .filter { it.options[:type_de_champ] }
+      .group_by { it.options[:type_de_champ].stable_id }
+      .transform_values { |errors| errors.map(&:message) }
   end
 
   def error_correction_page(error)
@@ -54,12 +61,15 @@ class Procedure::ErrorsSummary < ApplicationComponent
   end
 
   def tdc_correction_page(tdc)
-    anchor = dom_id(tdc, :editor_error)
+    helpers.type_de_champ_editor_path(@procedure, tdc, anchor: dom_id(tdc, :editor_error))
+  end
 
-    if tdc.private?
-      annotations_admin_procedure_path(@procedure, anchor:)
-    else
-      champs_admin_procedure_path(@procedure, anchor:)
+  # Validated once, whatever is asked of it first, and kept: what validates the
+  # procedure again later in the page takes its errors away.
+  def validated_errors
+    @validated_errors ||= begin
+      @procedure.validate(@validation_context)
+      @procedure.errors.objects.dup
     end
   end
 

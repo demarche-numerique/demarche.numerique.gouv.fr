@@ -1,11 +1,11 @@
-<%= helpers.turbo_stream.replace 'autosave-notice' do %>
+<%= helpers.turbo_stream.replace target do %>
   <div
-    id="autosave-notice"
+    id="<%= target %>"
     class="fr-badge fr-badge--sm <%= class_names("fr-badge--success" => success?, "fr-badge--error" => !success?) %>"
   >
     <%= label %>
   </div>
 <% end %>
 
-<%= helpers.turbo_stream.show 'autosave-notice' %>
-<%= helpers.turbo_stream.hide 'autosave-notice', delay: 15000 %>
+<%= helpers.turbo_stream.show target %>
+<%= helpers.turbo_stream.hide target, delay: 15000 %>

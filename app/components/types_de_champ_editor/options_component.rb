@@ -3,13 +3,22 @@
 # What a type de champ can be set to do beyond its libelle and description:
 # the fields its type defines, within the form of the type de champ.
 class TypesDeChampEditor::OptionsComponent < ApplicationComponent
-  # only: the card lays the options out in two places, the ones that take the
-  # width of the card (:row) under the others (:column)
-  def initialize(type_de_champ:, form:, errors: '', only: nil)
+  TYPES_WITH_OPTIONS = [
+    :header_section, :explication, :repetition, :dossier_link, :textarea,
+    :integer_number, :decimal_number, :formatted, :date, :datetime,
+    :piece_justificative, :drop_down_list, :multiple_drop_down_list,
+    :linked_drop_down_list, :carte, :pre_rempli,
+  ].map(&:to_s).freeze
+
+  def initialize(type_de_champ:, form:)
     @type_de_champ = type_de_champ
     @form = form
-    @errors = errors
-    @only = only
+  end
+
+  # The drawer drops the tab of the options when there are none. It cannot tell
+  # from an empty rendering: in development it comes with template annotations.
+  def render?
+    type_de_champ.type_champ.in?(TYPES_WITH_OPTIONS) || type_de_champ.france_connect?
   end
 
   private
@@ -18,10 +27,6 @@ class TypesDeChampEditor::OptionsComponent < ApplicationComponent
 
   delegate :revision, to: :type_de_champ
   delegate :procedure, to: :revision
-
-  def part?(part)
-    @only.nil? || @only == part
-  end
 
   def notice_explicative_options
     {
