@@ -1055,6 +1055,8 @@ en:
         no_establishment: "There is no establishment tied to this file"
       update_identite:
         identity_saved: "Identity data is registred"
+      accept_suggestion:
+        filled: "The field has been filled in with %{value}"
       attestation:
         not_available: "The certificate is not available, please try again later."
       justificatif_motivation:

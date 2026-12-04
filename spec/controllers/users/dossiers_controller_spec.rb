@@ -1341,6 +1341,198 @@ describe Users::DossiersController, type: :controller do
     end
   end
 
+  describe '#accept_suggestion' do
+    include Logic
+    render_views
+
+    before_all { seed "cases/champ_suggestions" }
+
+    let(:source_dossier) { dossiers.suggestions_source }
+    let(:dossier) { dossiers.suggestions_brouillon }
+    let(:type_de_champ) { dossier.revision.public_root_type_de_champs.find { it.type_champ == 'text' } }
+    let(:champ) { dossier.public_root_champs.find { it.stable_id == type_de_champ.stable_id } }
+    let(:flagged_procedures) { [procedures.suggestions_source, procedures.suggestions_target] }
+    let(:signed_in_user) { user }
+
+    def suggest(value, target: dossier, **attributes)
+      create(:champ_suggestion, dossier: target, source_dossier:, stable_id: type_de_champ.stable_id, value:, **attributes)
+    end
+
+    let!(:suggestion) { suggest('Marlène') }
+
+    before do
+      enable_champ_matching(*flagged_procedures)
+      sign_in(signed_in_user)
+    end
+
+    after { flagged_procedures.each { Flipper.disable(:champ_matching, ProcedureFlipperActor.new(it.id)) } }
+
+    subject { patch :accept_suggestion, params: { id: dossier.id, public_id: champ.public_id, suggestion_id: suggestion.id }, format: :turbo_stream }
+
+    it 'fills the champ, marks the suggestion accepted and announces it' do
+      subject
+
+      expect(response).to have_http_status(:success)
+      expect(response.media_type).to eq('text/vnd.turbo-stream.html')
+      expect(champ.reload.value).to eq('Marlène')
+      expect(suggestion.reload).to be_accepted
+      expect(response.body).to include("#{champ.focusable_input_id}-aria-live", I18n.t('users.dossiers.accept_suggestion.filled', value: 'Marlène'))
+      # the value the usager may have typed must not survive the morph
+      expect(response.body).to match(/data-turbo-force=['"]server['"]/)
+      expect(response.body).to include('action="focus"', "target=\"#{champ.focusable_input_id}\"")
+    end
+
+    it 'keeps the suggestion zone displayed and lets another value replace the first' do
+      other = suggest('Marlène bis', position: 2)
+
+      subject
+      patch :accept_suggestion, params: { id: dossier.id, public_id: champ.public_id, suggestion_id: other.id }, format: :turbo_stream
+
+      expect(champ.reload.value).to eq('Marlène bis')
+      expect(suggestion.reload).to be_suggested
+      expect(other.reload).to be_accepted
+      expect(dossier.reload.champ_suggestions_for(type_de_champ)).to contain_exactly(suggestion, other)
+    end
+
+    # No suggestible type (text, date, email, phone) can drive a condition: a checkbox stands in
+    # for the champ the condition reads, to check the response carries the conditional champs.
+    context 'when the dossier has a conditional champ' do
+      let(:procedure) do
+        create(:procedure, :published, public_type_de_champs: [
+          { type: :text, libelle: 'Prénom', stable_id: 701 },
+          { type: :checkbox, libelle: 'Case', stable_id: 703 },
+          { type: :text, libelle: 'Conditionné', stable_id: 702, condition: ds_eq(champ_value(703), constant(true)) },
+        ])
+      end
+      let(:dossier) { create(:dossier, :brouillon, user:, procedure:, autorisation_donnees: true) }
+      let(:type_de_champ) { dossier.revision.public_root_type_de_champs.find { it.stable_id == 701 } }
+      let(:flagged_procedures) { [procedure, procedures.suggestions_source] }
+
+      before { dossier.public_root_champs.find { it.stable_id == 703 }.update!(value: 'true') }
+
+      it 'streams the conditional champ to show' do
+        subject
+
+        conditional = dossier.reload.public_root_champs.find { it.stable_id == 702 }
+        expect(response.body).to include('action="show"', conditional.input_group_id)
+      end
+    end
+
+    context 'when an invited user asks' do
+      let(:signed_in_user) { create(:user) }
+
+      before { create(:invite, dossier:, user: signed_in_user) }
+
+      it 'is refused and does not fill the champ' do
+        subject
+
+        expect(response).to redirect_to(root_path)
+        expect(champ.reload.value).to be_blank
+        expect(suggestion.reload).to be_suggested
+      end
+    end
+
+    context 'when the dossier is not a brouillon' do
+      before { dossier.update_columns(state: Dossier.states.fetch(:en_construction)) }
+
+      it { expect(subject).to have_http_status(:not_found) }
+    end
+
+    context 'when the dossier became for someone else' do
+      before { dossier.update_columns(for_tiers: true) }
+
+      it 'does not fill the champ' do
+        expect(subject).to have_http_status(:not_found)
+        expect(champ.reload.value).to be_blank
+      end
+    end
+
+    context 'when the procedure requires ProConnect' do
+      before { dossier.procedure.update!(pro_connect_restriction: :all) }
+
+      it 'does not fill the champ' do
+        expect(subject).to redirect_to(pro_connect_required_path)
+        expect(champ.reload.value).to be_blank
+      end
+    end
+
+    context 'when the flag is off on the dossier procedure' do
+      let(:flagged_procedures) { [procedures.suggestions_source] }
+
+      it { expect(subject).to have_http_status(:not_found) }
+    end
+
+    # What makes a suggestion offered is specified on Dossier#champ_suggestions_for.
+    context 'when the suggestion is not offered on this dossier' do
+      let(:other_dossier) { create(:dossier, :brouillon, user:, procedure: procedures.suggestions_target) }
+
+      let!(:suggestion) { suggest('Autre', target: other_dossier) }
+
+      it 'does not fill the champ' do
+        expect(subject).to have_http_status(:not_found)
+        expect(champ.reload.value).to be_blank
+      end
+    end
+  end
+
+  describe '#new with champ suggestions' do
+    let(:procedure) { procedures.individual }
+
+    before do
+      sign_in(user)
+      allow(Ami::CreateNotificationService).to receive(:call)
+    end
+
+    after { Flipper.disable(:champ_matching, ProcedureFlipperActor.new(procedure.id)) }
+
+    it 'does not enqueue the build without the flag' do
+      expect { get :new, params: { procedure_id: procedure.id } }.not_to have_enqueued_job(BuildChampSuggestionsJob)
+    end
+
+    it 'enqueues the build with the flag' do
+      Flipper.enable(:champ_matching, ProcedureFlipperActor.new(procedure.id))
+
+      expect { get :new, params: { procedure_id: procedure.id } }.to have_enqueued_job(BuildChampSuggestionsJob).with(an_instance_of(Dossier))
+    end
+  end
+
+  describe '#update_identite purging champ suggestions' do
+    before_all { seed "cases/champ_suggestions" }
+
+    let(:dossier) { dossiers.suggestions_brouillon }
+    let(:individual_params) { { gender: 'Mme', nom: 'Dupont', prenom: 'Marlène', birthdate: '1985-03-12' } }
+
+    let!(:suggestion) { create(:champ_suggestion, dossier:, source_dossier: dossiers.suggestions_source) }
+
+    before { sign_in(user) }
+
+    it 'keeps the suggestions of a dossier filled by its owner' do
+      patch :update_identite, params: { id: dossier.id, dossier: { for_tiers: 'false', individual_attributes: individual_params } }
+
+      expect(dossier.champ_suggestions).to contain_exactly(suggestion)
+    end
+
+    it 'builds again the suggestions of a dossier back to its owner' do
+      enable_champ_matching(dossier.procedure)
+      dossier.purge_champ_suggestions!
+
+      expect { patch :update_identite, params: { id: dossier.id, dossier: { for_tiers: 'false', individual_attributes: individual_params } } }
+        .to have_enqueued_job(BuildChampSuggestionsJob).with(dossier)
+    end
+
+    it 'purges them when the dossier becomes for_tiers' do
+      patch :update_identite, params: {
+        id: dossier.id, dossier: {
+          for_tiers: 'true', mandataire_first_name: 'Paul', mandataire_last_name: 'Durand',
+        individual_attributes: individual_params.merge(email_notification: 'false', notification_method: 'no_notification'),
+        },
+      }
+
+      expect(dossier.reload).to be_for_tiers
+      expect(dossier.champ_suggestions).to be_empty
+    end
+  end
+
   describe '#revert_prefill' do
     before { sign_in(user) }
 

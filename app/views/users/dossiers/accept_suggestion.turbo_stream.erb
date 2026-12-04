@@ -1,0 +1,8 @@
+<%= render partial: 'shared/dossiers/update_all' %>
+
+<% if @accepted_champ %>
+  <%# Persistent live region of the champ (see EditableChamp::SectionComponent); the replace of the champ never recreates it. %>
+  <%= turbo_stream.update "#{@accepted_champ.focusable_input_id}-aria-live" do %><%= t('.filled', value: @accepted_value) %><% end %>
+  <%# The replace of the champ destroyed the clicked button: hand the focus back to the filled input. %>
+  <%= turbo_stream.focus @accepted_champ.focusable_input_id %>
+<% end %>

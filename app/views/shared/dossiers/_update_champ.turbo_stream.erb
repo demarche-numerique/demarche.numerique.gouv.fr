@@ -1,7 +1,7 @@
 <%= fields_for champ.input_name, champ do |form| %>
   <% if full %>
     <%= turbo_stream.replace champ.input_group_id do %>
-      <%= render EditableChamp::EditableChampComponent.new champ:, form: %>
+      <%= render EditableChamp::EditableChampComponent.new champ:, form:, force_server_value: local_assigns.fetch(:force_server_value, false) %>
     <% end %>
   <% else %>
     <%= turbo_stream.update input_label_id(champ) do %>

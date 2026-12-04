@@ -57,6 +57,16 @@ export class AutosaveController extends ApplicationController {
     clearTimeout(this.#spinnerTimeoutId);
   }
 
+  // For a button of the champ that saves a value itself (a suggestion): the
+  // pending autosave would post, after it, the value the input still holds.
+  cancelPending() {
+    this.cancelDebounce(this.enqueueAutosaveWithValidationRequest);
+    // autosave:input was dispatched: release the submit button waiting for its end
+    if (this.#pendingPromiseCount == 0) {
+      this.globalDispatch('autosave:end');
+    }
+  }
+
   private onChange(event: Event) {
     matchInputElement(event.target, {
       file: (target) => {

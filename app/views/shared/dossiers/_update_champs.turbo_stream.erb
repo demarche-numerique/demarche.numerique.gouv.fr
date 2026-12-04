@@ -6,7 +6,7 @@
 <% end %>
 <% polling = local_assigns.fetch(:polling, false) %>
 <% to_update.each do |champ| %>
-  <%= render partial: 'shared/dossiers/update_champ', locals: { full: champ.refresh_after_update?, champ:, polling: } %>
+  <%= render partial: 'shared/dossiers/update_champ', locals: { full: champ.refresh_after_update?, champ:, polling:, force_server_value: champ == local_assigns[:server_valued_champ] } %>
 <% end %>
 <%= render partial: 'champs/repetition/clear_error', locals: { champs: to_update } %>
 
