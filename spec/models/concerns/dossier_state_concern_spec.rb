@@ -210,6 +210,18 @@ RSpec.describe DossierStateConcern do
       dossier.reload
     end
 
+    it 'finalizes the champ suggestions only where the champ matching is enabled' do
+      expect { passer_en_construction }.not_to have_enqueued_job(FinalizeChampSuggestionsJob)
+    end
+
+    context 'when the champ matching is enabled on the procedure' do
+      before { Flipper.enable(:champ_matching, ProcedureFlipperActor.new(dossier.procedure.id)) }
+
+      it 'finalizes the champ suggestions' do
+        expect { passer_en_construction }.to have_enqueued_job(FinalizeChampSuggestionsJob).with(dossier)
+      end
+    end
+
     it 'deposits the dossier' do
       passer_en_construction
 

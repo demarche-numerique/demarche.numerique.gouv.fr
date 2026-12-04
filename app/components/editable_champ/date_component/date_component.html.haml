@@ -1,6 +1,6 @@
 = @form.date_field :value,
   input_opts(id: @champ.focusable_input_id,
-  aria: { **labelledby_id_attr, describedby: "#{@champ.describedby_id} #{@champ.error_id(:value)}" },
+  aria: { **labelledby_id_attr, describedby: "#{describedby_ids} #{@champ.error_id(:value)}" },
   value: @champ.value,
   min: min_date,
   max: max_date,

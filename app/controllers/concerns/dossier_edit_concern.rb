@@ -6,9 +6,29 @@ module DossierEditConcern
   private
 
   def update_champ_and_compute_errors(scope:)
-    champ, champ_changed, refresh_external_data_requested = find_and_prepare_champ(scope:)
+    public_id, attributes = champs_attributes_params(scope).to_h.first
+    champ = dossier.send(:"#{scope}_champ_for_update", public_id, updated_by: current_user.email)
+
+    if champ.referentiel? && champ.autocomplete?
+      param_key = :"champs_#{scope}_attributes"
+      attributes = attributes.merge(params.require(:dossier).require(param_key).require(public_id).permit(:data).to_h)
+    end
+
+    apply_champ_attributes(champ, attributes, scope:)
+  end
+
+  # Assigns the attributes to the champ and runs the update pipeline: save, timestamps,
+  # external data, routing, validation. Shared by the form and the suggestions.
+  # Returns whether the champ was saved.
+  def apply_champ_attributes(champ, attributes, scope:)
     @updated_champ = champ
-    return if champ.type_de_champ.pre_rempli?
+    attributes = attributes.dup
+    refresh_external_data_requested = attributes.delete("refresh_external_data") == "1"
+
+    champ.assign_attributes(attributes)
+    champ_changed = champ.changed_for_autosave?
+    return false if champ.type_de_champ.pre_rempli?
+
     saved = save_champ(champ, champ_changed, scope)
 
     if saved && (champ_changed || refresh_external_data_requested)
@@ -18,22 +38,7 @@ module DossierEditConcern
     end
 
     validate_champ(champ, saved, scope)
-  end
-
-  def find_and_prepare_champ(scope:)
-    param_key = :"champs_#{scope}_attributes"
-    public_id, champ_attributes = champs_attributes_params(scope).to_h.first
-    champ = dossier.send(:"#{scope}_champ_for_update", public_id, updated_by: current_user.email)
-
-    if champ.referentiel? && champ.autocomplete?
-      champ_attributes = champ_attributes.merge(params.require(:dossier).require(param_key).require(public_id).permit(:data).to_h)
-    end
-    refresh_external_data_requested = champ_attributes.delete("refresh_external_data") == "1"
-
-    champ.assign_attributes(champ_attributes)
-    champ_changed = champ.changed_for_autosave?
-
-    [champ, champ_changed, refresh_external_data_requested]
+    saved
   end
 
   def save_champ(champ, champ_changed, scope)

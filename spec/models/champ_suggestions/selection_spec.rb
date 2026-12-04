@@ -1,0 +1,267 @@
+# frozen_string_literal: true
+
+describe ChampSuggestions::Selection do
+  include Logic
+
+  before_all { seed "cases/champ_suggestions" }
+
+  let(:source) { procedures.suggestions_source }
+  let(:target) { procedures.suggestions_target }
+  let(:dossier) { dossiers.suggestions_brouillon }
+  let(:usager) { users.usager }
+
+  def tdc(procedure, type_champ) = procedure.published_revision.public_root_type_de_champs.find { it.type_champ == type_champ }
+
+  def rows_for(type_champ, from: dossier) = described_class.new(from).rows.filter { it[:type_champ] == type_champ }
+
+  def deposit(procedure, values, depose_at: Time.zone.now, user: usager)
+    deposited = create(:dossier, procedure:, user:)
+    values.each do |type_champ, value|
+      deposited.champ_for_update(tdc(procedure, type_champ), updated_by: user.email).update!(value:)
+    end
+    deposited.update_columns(state: Dossier.states.fetch(:en_construction), depose_at:)
+    deposited
+  end
+
+  def champ_of(dossier, procedure, type_champ) = ChampData.find_by!(dossier_id: dossier.id, stable_id: tdc(procedure, type_champ).stable_id, stream: Dossier::MAIN_STREAM)
+
+  def query_count(&) = count_queries(matching: /\bchamps\b/, &)
+
+  before do
+    enable_champ_matching(source, target)
+  end
+
+  describe 'nominal case' do
+    it 'suggests the value of each champ, on the champ of the brouillon' do
+      rows = described_class.new(dossier).rows
+
+      expect(rows.map { it[:type_champ] }).to match_array(['text', 'textarea', 'date', 'datetime', 'email', 'phone'])
+      expect(rows.map { it[:position] }.uniq).to eq([1])
+
+      email = rows.find { it[:type_champ] == 'email' }
+      expect(email).to include(
+        dossier_id: dossier.id,
+        source_dossier_id: dossiers.suggestions_source.id,
+        procedure_id: target.id,
+        source_procedure_id: source.id,
+        stable_id: tdc(target, 'email').stable_id,
+        source_champ_id: champ_of(dossiers.suggestions_source, source, 'email').id,
+        type: 'ChampSuggestions::EmailSuggestion',
+        validation_errors: nil,
+        source_payload: { 'attributes' => { 'value' => 'marlene@exemple.fr' } }
+      )
+      expect(email[:score]).to be > 0.5
+    end
+
+    it 'is insertable as is, and neither saves a champ nor touches the dossier' do
+      rows = nil
+      expect { rows = described_class.new(dossier).rows }.not_to change { dossier.reload.updated_at }
+      expect { ChampSuggestion.insert_all(rows) }.to change { ChampSuggestion.where(dossier_id: dossier.id).count }.by(rows.size)
+      expect(ChampData.where(dossier_id: dossier.id).pluck(:value).compact).to be_empty
+    end
+
+    it 'reads champs once' do
+      expect(query_count { described_class.new(dossier).rows }).to eq(1)
+    end
+  end
+
+  describe 'without a match' do
+    it 'returns nothing and never reads champs' do
+      TypeDeChampMatch.where(left_procedure_id: source.id).delete_all
+
+      rows = nil
+      expect(query_count { rows = described_class.new(dossier).rows }).to eq(0)
+      expect(rows).to eq([])
+    end
+
+    it 'ignores a match below the confirmation score' do
+      TypeDeChampMatch.where(left_procedure_id: source.id).update_all(matching_users_count: 3)
+
+      expect(described_class.new(dossier).rows).to eq([])
+    end
+
+    it 'ignores a partner that no longer has the flag' do
+      Flipper.disable(:champ_matching, ProcedureFlipperActor.new(source.id))
+
+      expect(described_class.new(dossier).rows).to eq([])
+    end
+
+    it 'ignores the matches whose champ is not in the revision of the dossier' do
+      TypeDeChampMatch.where(left_procedure_id: source.id).update_all(right_stable_id: 0)
+
+      expect(described_class.new(dossier).rows).to eq([])
+    end
+  end
+
+  describe 'orientation' do
+    it 'reads the matches the other way round when the brouillon is on the left' do
+      brouillon = create(:dossier, procedure: source, user: usager)
+      deposit(target, { 'email' => 'cible@exemple.fr' }, depose_at: 1.hour.ago)
+
+      row = rows_for('email', from: brouillon).sole
+
+      expect(row).to include(
+        procedure_id: source.id,
+        source_procedure_id: target.id,
+        stable_id: tdc(source, 'email').stable_id,
+        source_payload: { 'attributes' => { 'value' => 'cible@exemple.fr' } }
+      )
+    end
+  end
+
+  describe 'source dossiers' do
+    it 'keeps the 5 most recent per procedure' do
+      5.times { |i| deposit(source, { 'email' => 'recent@exemple.fr' }, depose_at: (i + 1).minutes.ago) }
+
+      rows = rows_for('email')
+
+      expect(rows.size).to eq(1)
+      expect(rows.sole[:source_payload]).to eq({ 'attributes' => { 'value' => 'recent@exemple.fr' } })
+    end
+
+    it 'ignores dossiers of tiers, undeposited and hidden ones' do
+      dossiers.suggestions_source.update_column(:for_tiers, true)
+      deposit(source, { 'email' => 'a@exemple.fr' }).update_column(:depose_at, nil)
+      deposit(source, { 'email' => 'b@exemple.fr' }).update_column(:hidden_by_user_at, Time.zone.now)
+
+      expect(described_class.new(dossier).rows).to eq([])
+    end
+
+    it 'ignores the dossiers of another user' do
+      deposit(source, { 'email' => 'autre@exemple.fr' }, user: create(:user))
+
+      expect(rows_for('email').map { it[:source_payload]['attributes']['value'] }).to eq(['marlene@exemple.fr'])
+    end
+
+    it 'ignores the private champs and the ones in a repetition' do
+      ChampData.where(dossier_id: dossiers.suggestions_source.id).update_all(private: true)
+      expect(described_class.new(dossier).rows).to eq([])
+
+      ChampData.where(dossier_id: dossiers.suggestions_source.id).update_all(private: false, row_id: 'abc')
+      expect(described_class.new(dossier).rows).to eq([])
+    end
+  end
+
+  describe 'ranking' do
+    let(:third) { create(:procedure, :published, public_type_de_champs: [{ type: :text, stable_id: 7001 }]) }
+    let(:text_x) { tdc(target, 'text') }
+
+    before do
+      Flipper.enable(:champ_matching, ProcedureFlipperActor.new(third.id))
+      overlap = ProcedureUserOverlap.create!(left_procedure: target, right_procedure: third, common_users_count: 30, champs_computed_at: Time.current)
+      overlap.type_de_champ_matches.create!(left_stable_id: text_x.stable_id, right_stable_id: 7001, common_users_count: 30, matching_users_count: third_matching)
+      other = create(:dossier, procedure: third, user: usager)
+      other.champ_for_update(third.active_revision.public_root_type_de_champs.first, updated_by: usager.email).update!(value: third_value)
+      other.update_columns(state: Dossier.states.fetch(:en_construction), depose_at: 1.hour.ago)
+    end
+
+    let(:third_value) { 'Autre prénom' }
+
+    def text_values = rows_for('text').map { [it[:position], it[:source_payload]['attributes']['value']] }
+
+    context 'with an equal score' do
+      let(:third_matching) { 30 }
+
+      it 'puts the most recent first' do
+        expect(text_values).to eq([[1, 'Autre prénom'], [2, 'Marlène']])
+      end
+
+      context 'when both carry the same value' do
+        let(:third_value) { 'marlène ' }
+
+        it 'keeps one of them' do
+          expect(text_values.size).to eq(1)
+        end
+      end
+    end
+
+    context 'with a lower score' do
+      let(:third_matching) { 25 }
+
+      it 'puts the best score first, however recent the other one is' do
+        expect(text_values).to eq([[1, 'Marlène'], [2, 'Autre prénom']])
+      end
+    end
+  end
+
+  describe 'one value per source dossier' do
+    before do
+      overlap = ProcedureUserOverlap.find_by!(left_procedure_id: source.id, right_procedure_id: target.id)
+      overlap.type_de_champ_matches.find_by!(right_stable_id: tdc(target, 'textarea').stable_id).update!(matching_users_count: 25)
+      overlap.type_de_champ_matches.create!(left_stable_id: tdc(source, 'text').stable_id, right_stable_id: tdc(target, 'textarea').stable_id, common_users_count: 30, matching_users_count: 30)
+    end
+
+    it 'takes the champ of the best couple' do
+      expect(rows_for('textarea').map { it[:source_payload]['attributes']['value'] }).to eq(['Marlène'])
+    end
+
+    it 'falls back on the next couple when the best one is empty' do
+      champ_of(dossiers.suggestions_source, source, 'text').update!(value: nil)
+
+      expect(rows_for('textarea').map { it[:source_payload]['attributes']['value'] }).to eq(["Affichage, notes de service,\nréunions d’information"])
+    end
+  end
+
+  describe 'at most 3 valid suggestions per champ' do
+    it 'stops after the third, most recent first' do
+      4.times { |i| deposit(source, { 'email' => "valeur#{i}@exemple.fr" }, depose_at: (i + 1).minutes.ago) }
+
+      rows = rows_for('email')
+
+      expect(rows.map { it[:position] }).to eq([1, 2, 3])
+      expect(rows.map { it[:source_payload]['attributes']['value'] }).to eq(['valeur0@exemple.fr', 'valeur1@exemple.fr', 'valeur2@exemple.fr'])
+    end
+  end
+
+  describe 'validation at build' do
+    before { deposit(source, { 'email' => 'pas un email' }, depose_at: 1.minute.ago) }
+
+    it 'keeps an invalid value without payload, with its error kinds' do
+      rows = rows_for('email')
+      invalid, valid = rows.partition { it[:validation_errors] }.map(&:sole)
+
+      expect(invalid).to include(position: nil, source_payload: nil, type: 'ChampSuggestions::EmailSuggestion')
+      expect(invalid[:validation_errors]).to all(be_a(String)).and(be_present)
+      expect(valid).to include(position: 1, validation_errors: nil)
+    end
+
+    it 'validates a conditionally hidden champ all the same' do
+      email = tdc(target, 'email')
+      email.update!(condition: ds_eq(champ_value(tdc(target, 'text').stable_id), constant('jamais')))
+      brouillon = Dossier.find(dossier.id)
+
+      expect(email.build_champ(dossier: brouillon).visible?).to be(false)
+      invalid = rows_for('email', from: brouillon).find { it[:validation_errors] }
+
+      expect(invalid[:validation_errors]).to be_present
+    end
+  end
+end
+
+describe Procedure, '#champ_suggestion_partner_ids' do
+  before_all { seed "cases/champ_suggestions" }
+
+  let(:source) { procedures.suggestions_source }
+  let(:target) { procedures.suggestions_target }
+
+  before do
+    enable_champ_matching(source, target)
+  end
+
+  it 'finds the partner from either side of the pair' do
+    expect(target.champ_suggestion_partner_ids).to eq([source.id])
+    expect(source.champ_suggestion_partner_ids).to eq([target.id])
+  end
+
+  it 'ignores a pair whose champs were never computed' do
+    ProcedureUserOverlap.update_all(champs_computed_at: nil)
+
+    expect(target.champ_suggestion_partner_ids).to eq([])
+  end
+
+  it 'ignores a partner without the flag' do
+    Flipper.disable(:champ_matching, ProcedureFlipperActor.new(source.id))
+
+    expect(target.champ_suggestion_partner_ids).to eq([])
+  end
+end
