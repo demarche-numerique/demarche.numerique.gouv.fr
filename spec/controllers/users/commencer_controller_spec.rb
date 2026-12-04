@@ -466,6 +466,17 @@ describe Users::CommencerController, type: :controller do
         it_behaves_like 'a prefill token storage'
       end
     end
+
+    context 'for a procedure restricted to ProConnect' do
+      let(:procedure) { procedures.individual }
+
+      before { procedure.update!(pro_connect_restriction: :all) }
+
+      it 'offers ProConnect only' do
+        get :pro_connect, params: { path: procedure.path }
+        expect(response).to redirect_to(pro_connect_path(force_pro_connect: true))
+      end
+    end
   end
 
   describe '#france_connect_plus' do
