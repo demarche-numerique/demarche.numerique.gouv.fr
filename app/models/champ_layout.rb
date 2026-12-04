@@ -1,16 +1,17 @@
 # frozen_string_literal: true
 
 # The champs of a dossier on its stream, laid out as the types de champ of its
-# revision are (Dossier#champ_layout), from the champ data on that stream. A
-# champ data instance is shared by every stream the dossier switches to, so a
-# champ holds no place of its own: it finds it here by public id. The rows are
-# built here, and hold their children.
+# revision are (Dossier#champ_layout), from the champ data stored. A champ data
+# instance is shared by every stream the dossier switches to, so a champ holds
+# no place of its own: it finds it here by public id. The rows are built here,
+# and hold their children. The champ data stored is kept as it is (exports).
 class ChampLayout < Data.define(
   :public_champs, :private_champs,
   :public_flat_champs, :private_flat_champs,
   :public_root_champs, :private_root_champs,
   :champs_by_public_id, :champs_by_row_id,
-  :ancestors_by_public_id, :children_by_public_id, :rows_by_stable_id, :row_by_public_id
+  :ancestors_by_public_id, :children_by_public_id, :rows_by_stable_id, :row_by_public_id,
+  :stored_champ_data_by_public_id
 )
   class NotLaidOutError < StandardError
     def initialize(champ)
@@ -18,7 +19,7 @@ class ChampLayout < Data.define(
     end
   end
 
-  def self.lay_out(dossier, champ_data) = Builder.new(dossier, champ_data).build
+  def self.lay_out(dossier, stored_champ_data) = Builder.new(dossier, stored_champ_data).build
 
   # All champs in document order, the content of header sections and rows
   # inlined after them.
@@ -26,6 +27,10 @@ class ChampLayout < Data.define(
 
   # nil for a champ that is not laid out: not of the revision, or of a row the dossier has not
   def champ(public_id) = champs_by_public_id[public_id.to_s]
+
+  # The champ data stored under a public id, of the revision or outside it,
+  # whatever its type: what the columns of every revision read.
+  def stored_champ_data(public_id) = stored_champ_data_by_public_id[public_id.to_s]
 
   # what a champ on `row_id` can reference: its own row, and what sits outside
   # repetitions; a champ outside any repetition sees only the latter
@@ -46,6 +51,8 @@ class ChampLayout < Data.define(
   def fetch(by_public_id, champ) = by_public_id.fetch(champ.public_id) { raise NotLaidOutError, champ }
 
   class Builder
+    # Only the public ids of the revision are laid out: champ data outside it
+    # is kept, never projected.
     def initialize(dossier, champ_data)
       @dossier = dossier
       @champ_data_by_public_id = champ_data.index_by(&:public_id)
@@ -78,7 +85,8 @@ class ChampLayout < Data.define(
         ancestors_by_public_id: @ancestors.freeze,
         children_by_public_id: @children.freeze,
         rows_by_stable_id: @rows.freeze,
-        row_by_public_id: @row_of.freeze
+        row_by_public_id: @row_of.freeze,
+        stored_champ_data_by_public_id: @champ_data_by_public_id.freeze
       )
     end
 
