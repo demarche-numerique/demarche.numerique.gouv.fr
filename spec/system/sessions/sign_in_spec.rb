@@ -51,9 +51,10 @@ describe 'Signin in:' do
       expect(page).to have_content('Vous devez utiliser ProConnect pour vous connecter à votre espace administrateur.')
       expect(page).to have_link('S’identifier avec ProConnect')
       expect(page).not_to have_field(:user_password)
+      expect(page).not_to have_content('Vous représentez une entreprise ou une association ?')
       within('.fr-header__tools') do
         expect(page).not_to have_link('Se connecter')
-        expect(page).not_to have_link('Professionnel')
+        expect(page).not_to have_link('Agent public')
       end
     end
 
@@ -66,9 +67,10 @@ describe 'Signin in:' do
 
       visit pro_connect_path
       expect(page).not_to have_field(:user_password)
+      expect(page).not_to have_content('Vous représentez une entreprise ou une association ?')
       within('.fr-header__tools') do
         expect(page).not_to have_link('Se connecter')
-        expect(page).not_to have_link('Professionnel')
+        expect(page).not_to have_link('Agent public')
       end
 
       visit new_user_session_path
@@ -98,6 +100,17 @@ describe 'Signin in:' do
         expect(page).to have_css('.fr-notice__title', text: 'Évolution du mode de connexion ADMINISTRATEUR')
       end
     end
+  end
+
+  scenario 'a company reaching ProConnect from the header is pointed to the sign-up page' do
+    visit root_path
+    within('.fr-header__tools') { click_on 'Agent public' }
+    expect(page).to have_current_path(pro_connect_path)
+    expect(page).to have_content('La création d’un compte ProConnect peut actuellement prendre plusieurs jours.')
+
+    click_on 'créez un compte'
+    expect(page).to have_current_path(new_user_registration_path)
+    expect(page).to have_field(:user_password)
   end
 
   scenario 'an existing user can lock its account' do

@@ -50,7 +50,7 @@
                     - signin_path = controller.try(:pro_connect_only_login?) ? pro_connect_path : new_user_session_path(with_proconnect: true)
                     %li= link_to t('views.shared.account.signin'), signin_path, class: "fr-btn fr-btn--tertiary fr-icon-account-circle-fill fr-btn--icon-left"
                   - if request.path != pro_connect_path
-                    %li= link_to t('views.shared.account.professional'),
+                    %li= link_to t('views.shared.account.public_servant'),
                       content_for(:pro_connect_path) || pro_connect_path,
                       class: "fr-btn fr-btn--tertiary fr-icon-government-fill fr-btn--icon-left"
 

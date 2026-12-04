@@ -15,6 +15,16 @@
 
               <p><%= t('.explanation_html') %></p>
 
+              <% if !pro_connect_only_login? -%>
+                <%= render Dsfr::AlertComponent.new(state: :info, size: :sm, extra_class_names: 'fr-mb-3w') do |c| -%>
+                  <% c.with_body do -%>
+                    <p>
+                      <%= t('.private_sector_html', sign_up_link: link_to(t('.private_sector_sign_up'), new_user_registration_path)) %>
+                    </p>
+                  <% end -%>
+                <% end -%>
+              <% end -%>
+
               <%= render ProConnectLoginComponent.new(title: nil) %>
 
               <% if !pro_connect_only_login? -%>
