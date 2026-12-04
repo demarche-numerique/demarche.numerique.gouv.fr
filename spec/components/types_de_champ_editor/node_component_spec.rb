@@ -22,9 +22,14 @@ describe TypesDeChampEditor::NodeComponent, type: :component do
       [{ type: :header_section, libelle: 'Identité', children: [{ libelle: 'Nom' }, { type: :header_section, libelle: 'Naissance', children: [{ libelle: 'Date' }] }] }]
     end
 
-    it 'holds the cards of what the header section holds, in its card' do
-      expect(node).to have_css("li.type-header-section > .type-de-champ-card > .type-de-champ-card__children ul#types_de_champ_editor_block_type_de_champ_#{type_de_champ.stable_id} > li", count: 2)
-      expect(node).to have_css("#type_de_champ_editor_type_de_champ_#{id('Naissance')} .type-de-champ-card__children #type_de_champ_editor_type_de_champ_#{id('Date')}")
+    it 'lists the cards of what the header section holds after its card, at any level' do
+      expect(node).to have_css("li.type-header-section > .type-de-champ-card + .type-de-champ-item__children ul#types_de_champ_editor_block_type_de_champ_#{type_de_champ.stable_id} > li", count: 2)
+      expect(node).to have_css("li#type_de_champ_editor_type_de_champ_#{type_de_champ.stable_id} > .type-de-champ-card > .type-de-champ-card__face + .type-de-champ-card__footer")
+      expect(node).to have_css("#type_de_champ_editor_type_de_champ_#{id('Naissance')} > .type-de-champ-card + .type-de-champ-item__children #type_de_champ_editor_type_de_champ_#{id('Date')}")
+      expect(node).to have_no_css('.type-de-champ-card__children')
+      # where each ends, with its level
+      expect(node).to have_css("##{"children_type_de_champ_#{id('Naissance')}"} + .type-de-champ-item__end", text: /\A\s*2\s+Fin de la section de niveau 2\s*\z/)
+      expect(node).to have_css("##{"children_type_de_champ_#{type_de_champ.stable_id}"} + .type-de-champ-item__end", text: 'Fin de la section de niveau 1')
       # a header section is no block of its own: the places are the ones of the form
       expect(node).to have_no_css('[data-select-champ-position-template-target=template]', visible: :all)
     end
@@ -63,6 +68,16 @@ describe TypesDeChampEditor::NodeComponent, type: :component do
       expect(node).to have_css("button[aria-expanded='true'][aria-controls='#{content_id}']", text: /Contenu du bloc\s+« Enfants »/)
       expect(node).to have_css('.type-de-champ-card__count', text: '1 champ')
       expect(node).to have_css(".type-de-champ-card__children[data-controller~='select-champ-position-template'] [data-select-champ-position-template-target=template] option", count: 2, visible: :all)
+    end
+
+    context 'holding header sections' do
+      let(:public_type_de_champs) do
+        [{ type: :repetition, libelle: 'Enfants', children: [{ type: :header_section, libelle: 'État civil', children: [{ libelle: 'Prénom' }] }] }]
+      end
+
+      it 'holds them in its card, what they hold after theirs' do
+        expect(node).to have_css(".type-de-champ-card > .type-de-champ-card__children #type_de_champ_editor_type_de_champ_#{id('État civil')} > .type-de-champ-card + .type-de-champ-item__children #type_de_champ_editor_type_de_champ_#{id('Prénom')}")
+      end
     end
   end
 end

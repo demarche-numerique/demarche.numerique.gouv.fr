@@ -58,6 +58,44 @@
   &.type-header-section > .type-de-champ-card {
     border-left: 4px solid var(--background-action-high-blue-france);
   }
+
+  // What a header section holds, after its card: cards like its own, down to
+  // where the section ends.
+  &__children {
+    width: 100%;
+    margin-bottom: 1.5rem;
+
+    .types-de-champ-block {
+      padding-left: 0;
+    }
+
+    // as far from the line as the button after a card is
+    > div > .type-de-champ-add-button {
+      margin-bottom: 1.25rem;
+    }
+
+    // no padding of a card to reach into
+    > .type-de-champ-card__fold {
+      margin-left: 0;
+    }
+  }
+
+  // Where a header section ends: a line across, its level in the middle.
+  &__end {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.25rem 0 0;
+    color: var(--text-mention-grey);
+    font-size: 0.875rem;
+
+    &::before,
+    &::after {
+      content: '';
+      flex: 1;
+      border-top: 1px solid var(--border-default-grey);
+    }
+  }
 }
 
 .type-de-champ-card {
