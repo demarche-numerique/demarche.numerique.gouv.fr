@@ -24,7 +24,8 @@ class ChampMatchingResult
   attr_accessor :id,
                 :procedure_id, :stable_id, :libelle,
                 :partner_procedure_id, :partner_stable_id, :partner_libelle,
-                :common_users_count, :matching_users_count, :score, :confirmed, :namespace, :min_score
+                :common_users_count, :matching_users_count, :score, :confirmed, :namespace, :min_score,
+                :sections, :partner_sections
 
   def persisted? = true
 
@@ -33,7 +34,7 @@ class ChampMatchingResult
   def to_param = "#{id}-#{procedure_id}"
 
   # Replays, for this couple only and on today's data, the selection the
-  # matching makes: the same usagers, the same capped dossiers, the same
+  # matching makes: the same usagers, the same dossiers, the same
   # namespace rule. The spec holds it to the counts the matching stored.
   def observations
     common_user_ids.each_slice(ChampMatchingConcern::USERS_PER_SLICE).flat_map do |user_ids|
@@ -54,7 +55,10 @@ class ChampMatchingResult
       id, procedure_id = param.to_s.split('-').map(&:to_i)
       match = TypeDeChampMatch.find(id)
 
-      oriented(match, procedure_id == match.right_procedure_id ? :right : :left, champs_of([match]))
+      oriented(match, procedure_id == match.right_procedure_id ? :right : :left, champs_of([match])).tap do |result|
+        result.sections = sections_of(result.procedure_id, result.stable_id)
+        result.partner_sections = sections_of(result.partner_procedure_id, result.partner_stable_id)
+      end
     end
 
     # One section per procedure, so a match appears under each of its two
@@ -115,6 +119,18 @@ class ChampMatchingResult
       )
     end
 
+    # The header sections holding the champ, outermost first, in the last
+    # revision laying out the version of it whose libellé is shown.
+    def sections_of(procedure_id, stable_id)
+      type_de_champ = TypeDeChamp.where(procedure_id:, stable_id:).order(:id).last
+      return [] if type_de_champ.nil?
+
+      revision = ProcedureRevision.where(procedure_id:).laying_out(type_de_champ).order(:id).last
+      return [] if revision.nil?
+
+      revision.type_de_champ(stable_id).ancestors.filter(&:header_section?).map(&:libelle)
+    end
+
     # Ordered by version, so the last libellé and type a champ was given win.
     def champs_of(matches)
       TypeDeChamp
@@ -136,6 +152,8 @@ class ChampMatchingResult
     dossiers
       .group(:user_id)
       .having("COUNT(DISTINCT #{ChampMatchingConcern::PROCEDURE_ID}) = 2")
+      .having(["COUNT(*) FILTER (WHERE #{ChampMatchingConcern::PROCEDURE_ID} = ?) <= ?", procedure_id, ChampMatchingConcern::MAX_DOSSIERS_PER_USER_AND_PROCEDURE])
+      .having(["COUNT(*) FILTER (WHERE #{ChampMatchingConcern::PROCEDURE_ID} = ?) <= ?", partner_procedure_id, ChampMatchingConcern::MAX_DOSSIERS_PER_USER_AND_PROCEDURE])
       .order(Arel.sql('MAX(dossiers.depose_at) DESC, dossiers.user_id DESC'))
       .limit(ChampMatchingConcern::MAX_USERS)
       .pluck(:user_id)
@@ -147,11 +165,6 @@ class ChampMatchingResult
       .order_by_depose_at
       .pluck(:user_id, :id, ChampMatchingConcern::PROCEDURE_ID)
       .group_by(&:first)
-      .transform_values do |user_rows|
-        user_rows
-          .group_by { |_user_id, _dossier_id, row_procedure_id| row_procedure_id }
-          .flat_map { |_procedure_id, rows| rows.first(ChampMatchingConcern::MAX_DOSSIERS_PER_USER_AND_PROCEDURE) }
-      end
   end
 
   def values_by_dossier(dossier_ids)

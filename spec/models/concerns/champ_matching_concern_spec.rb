@@ -209,26 +209,39 @@ describe ChampMatchingConcern do
     end
   end
 
-  # Le plafond par usager et par démarche suit la même règle : on garde les
-  # dossiers les plus récents, donc la valeur qu'il a saisie en dernier.
-  describe 'the cap on dossiers per usager and procedure' do
+  # Un usager qui dépose plus de dossiers que le seuil sur l'une des deux
+  # démarches (un tiers qui dépose pour d'autres, souvent) est écarté entier,
+  # avant le plafond d'usagers : il n'y prend pas la place d'un autre.
+  describe 'the threshold on dossiers per usager and procedure' do
     before do
+      prolific = create(:user)
+      depose(left, prolific, '9 avenue des Ternes', depose_at: 1.day.ago)
+      depose(left, prolific, '12 rue du Pont', depose_at: 2.days.ago)
+      depose(right, prolific, '12 rue du Pont', depose_at: 1.day.ago)
+
       user = create(:user)
-      depose(left, user, '9 avenue des Ternes', depose_at: 1.day.ago)
-      depose(left, user, '12 rue du Pont', depose_at: 2.years.ago)
-      depose(right, user, '12 rue du Pont')
+      depose(left, user, '3 cours Lafayette', depose_at: 1.year.ago)
+      depose(right, user, '3 cours Lafayette', depose_at: 1.year.ago)
     end
 
-    it 'unions every dossier when the cap covers them all' do
+    it 'compares every dossier of a usager within the threshold' do
       stub_const('ChampMatchingConcern::MAX_DOSSIERS_PER_USER_AND_PROCEDURE', 2)
+
+      expect(refresh.first).to have_attributes(matching_users_count: 2, common_users_count: 2)
+    end
+
+    it 'leaves out a usager above the threshold, without taking a place under the cap on usagers' do
+      stub_const('ChampMatchingConcern::MAX_DOSSIERS_PER_USER_AND_PROCEDURE', 1)
+      stub_const('ChampMatchingConcern::MAX_USERS', 1)
 
       expect(refresh.first).to have_attributes(matching_users_count: 1, common_users_count: 1)
     end
 
-    it 'keeps only the latest dossier of each procedure when capped' do
+    it 'leaves the usager above the threshold out of the pair too' do
       stub_const('ChampMatchingConcern::MAX_DOSSIERS_PER_USER_AND_PROCEDURE', 1)
+      refresh
 
-      expect(refresh).to be_empty
+      expect(ProcedureUserOverlap.sole.common_users_count).to eq(1)
     end
   end
 end
