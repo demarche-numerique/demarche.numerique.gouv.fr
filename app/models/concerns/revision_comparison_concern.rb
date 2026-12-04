@@ -17,10 +17,8 @@ module RevisionComparisonConcern
 
     kept = from_sids.intersection(to_sids)
 
-    moved = kept
-      .map { [from_h[_1], to_h[_1]] }
-      .filter { |from, to| from.position != to.position || from.parent&.stable_id != to.parent&.stable_id }
-      .map { |from, to| ProcedureRevisionChange::MoveChamp.new(from, from.position, to.position) }
+    moved = moved_stable_ids(kept, from_h, to_h)
+      .map { ProcedureRevisionChange::MoveChamp.new(from_h[it], from_h[it].position, to_h[it].position) }
 
     # the files TypeDeChamp#revision_diff_attributes reads
     TypeDeChamp.preload_attachments(kept.flat_map { [from_h[_1], to_h[_1]] })
@@ -54,6 +52,45 @@ module RevisionComparisonConcern
   end
 
   private
+
+  # The ones laid out in another parent, and among the ones staying in theirs,
+  # the fewest whose order changed: the others keep their order. A sibling
+  # added or removed moves nothing, and a moved one only moves itself.
+  def moved_stable_ids(kept, from_h, to_h)
+    reparented, stayed = kept.partition { from_h[it].parent&.stable_id != to_h[it].parent&.stable_id }
+
+    reordered = stayed
+      .group_by { [from_h[it].private?, from_h[it].parent&.stable_id] }
+      .values
+      .flat_map do |siblings|
+        siblings = siblings.sort_by { to_h[it].position }
+        in_order = longest_increasing_subsequence(siblings.map { from_h[it].position })
+        siblings - siblings.values_at(*in_order)
+      end
+
+    reparented + reordered
+  end
+
+  # The indexes of one of the longest increasing runs of values, contiguous or not.
+  def longest_increasing_subsequence(values)
+    # the index of the value ending the best run of each length
+    ends = []
+    previous = {}
+
+    values.each_with_index do |value, index|
+      length = ends.bsearch_index { values[it] >= value } || ends.size
+      previous[index] = ends[length - 1] if length > 0
+      ends[length] = index
+    end
+
+    indexes = []
+    index = ends.last
+    while index
+      indexes.unshift(index)
+      index = previous[index]
+    end
+    indexes
+  end
 
   # Diffs two versions of a type de champ over the attributes it declares in
   # TypeDeChamp#revision_diff_attributes. The keys of the new version drive
