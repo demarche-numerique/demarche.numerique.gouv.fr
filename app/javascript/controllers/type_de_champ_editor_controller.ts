@@ -55,6 +55,7 @@ export class TypeDeChampEditorController extends ApplicationController {
   }
 
   private onChange(event: Event) {
+    if (!this.isOwnEvent(event)) return;
     matchInputElement(event.target, {
       file: (target) => {
         if (target.files?.length && target.name != 'referentiel_file') {
@@ -74,6 +75,7 @@ export class TypeDeChampEditorController extends ApplicationController {
   }
 
   private onInput(event: Event) {
+    if (!this.isOwnEvent(event)) return;
     matchInputElement(event.target, {
       inputable: (target) => {
         if (target.form) {
@@ -82,6 +84,16 @@ export class TypeDeChampEditorController extends ApplicationController {
         }
       }
     });
+  }
+
+  // A repeatable block's card holds the cards of its fields, and events bubble
+  // up: leave an event from a nested card to that card's own controller.
+  private isOwnEvent(event: Event) {
+    const target = event.target as Element | null;
+    return (
+      target?.closest('[data-controller~="type-de-champ-editor"]') ==
+      this.element
+    );
   }
 
   private save(form?: HTMLFormElement | null): void {
