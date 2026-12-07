@@ -15,6 +15,7 @@ long_date_with_time = -> (time, _) { "#{day[time]} %B %Y à %H:%M" }
             "%d/%m/%Y %H:%M"
           end
         },
+        default: long_date_with_time,
         long: long_date_with_time,
         long_with_time: long_date_with_time,
         long_with_time_and_day: -> (time, _) { "%A #{day[time]} %B %Y à %H:%M" },

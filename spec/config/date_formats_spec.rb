@@ -9,6 +9,7 @@ describe 'date formats' do
     expect(I18n.l(first.to_date)).to eq('1er octobre 2025')
     expect(I18n.l(first, format: :long_with_time)).to eq('1er octobre 2025 à 19:03')
     expect(I18n.l(first, format: :long)).to eq('1er octobre 2025 à 19:03')
+    expect(I18n.l(first)).to eq('1er octobre 2025 à 19:03')
     expect(I18n.l(first, format: :long_with_time_and_day)).to eq('mercredi 1er octobre 2025 à 19:03')
 
     expect(I18n.l(second.to_date, format: :long)).to eq('2 octobre 2025')
