@@ -2,9 +2,9 @@
 
 describe Administrateurs::LabelsController, type: :controller do
   let(:admin) { administrateurs.default }
-  let(:procedure) { create(:procedure, administrateur: admin) }
-  let(:admin_2) { create(:administrateur) }
-  let(:procedure_2) { create(:procedure, administrateur: admin_2) }
+  let(:procedure) { procedures.individual }
+  # Administers no procedure, so not `procedure` either
+  let(:other_admin) { administrateurs.blank }
 
   describe '#index' do
     render_views
@@ -92,22 +92,22 @@ describe Administrateurs::LabelsController, type: :controller do
         }
       end
 
-      it { expect { subject }.to change { Label.count } .by(1) }
+      it { expect { subject }.to change { procedure.labels.count }.by(1) }
 
       it 'creates a new label' do
         subject
         expect(flash.alert).to be_nil
         expect(flash.notice).to eq('Le label a bien été créé')
-        expect(Label.last.name).to eq('Nouveau label')
-        expect(Label.last.color).to eq('green_bourgeon')
-        expect(procedure.labels.last).to eq(Label.last)
+        label = procedure.labels.last
+        expect(label.name).to eq('Nouveau label')
+        expect(label.color).to eq('green_bourgeon')
       end
     end
 
     context 'when submitting an invalid label' do
       let(:params) { { label: { name: 'Nouveau label' }, procedure_id: procedure.id } }
 
-      it { expect { subject }.not_to change { Label.count } }
+      it { expect { subject }.not_to change { procedure.labels.count } }
 
       it 'does not create a new label' do
         subject
@@ -118,17 +118,19 @@ describe Administrateurs::LabelsController, type: :controller do
     end
 
     context 'when submitting a label for a not own procedure' do
+      before { sign_in(other_admin.user) }
+
       let(:params) do
         {
           label: {
             name: 'Nouveau label',
             color: 'green-bourgeon',
           },
-        procedure_id: procedure_2.id,
+        procedure_id: procedure.id,
         }
       end
 
-      it { expect { subject }.not_to change { Label.count } }
+      it { expect { subject }.not_to change { procedure.labels.count } }
 
       it 'does not create a new label' do
         subject
@@ -174,7 +176,7 @@ describe Administrateurs::LabelsController, type: :controller do
     end
 
     context 'when updating a label for a not own procedure' do
-      let(:params) { { id: label.id, label: label_params, procedure_id: procedure_2.id } }
+      before { sign_in(other_admin.user) }
 
       it 'does not update' do
         subject
@@ -221,9 +223,10 @@ describe Administrateurs::LabelsController, type: :controller do
     end
 
     context 'when ordered_label_ids reference labels of another procedure' do
-      let!(:other_label_first)  { create(:label, procedure: procedure_2, position: 0) }
-      let!(:other_label_second) { create(:label, procedure: procedure_2, position: 1) }
-      let!(:other_label_third)  { create(:label, procedure: procedure_2, position: 2) }
+      let(:other_procedure) { procedures.brouillon }
+      let!(:other_label_first)  { create(:label, procedure: other_procedure, position: 0) }
+      let!(:other_label_second) { create(:label, procedure: other_procedure, position: 1) }
+      let!(:other_label_third)  { create(:label, procedure: other_procedure, position: 2) }
 
       let(:params) do
         {
@@ -233,7 +236,7 @@ describe Administrateurs::LabelsController, type: :controller do
       end
 
       it 'does not change positions of labels belonging to another procedure' do
-        expect { subject }.not_to change { Label.where(procedure: procedure_2).order(:id).pluck(:position) }
+        expect { subject }.not_to change { other_procedure.labels.reorder(:id).pluck(:position) }
       end
     end
   end
@@ -259,7 +262,9 @@ describe Administrateurs::LabelsController, type: :controller do
     end
 
     context 'when deleting a label for a not own procedure' do
-      let(:params) { { id: label.id, procedure_id: procedure_2.id } }
+      before { sign_in(other_admin.user) }
+
+      let(:params) { { id: label.id, procedure_id: procedure.id } }
 
       it 'does not delete' do
         subject
