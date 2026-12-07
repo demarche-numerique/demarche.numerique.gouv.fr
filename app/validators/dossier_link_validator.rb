@@ -1,14 +1,18 @@
 # frozen_string_literal: true
 
 class DossierLinkValidator < ActiveModel::Validator
+  LinkedDossier = Data.define(:user_id, :procedure_id, :state) do
+    def brouillon? = state == Dossier.states.fetch(:brouillon)
+  end
+
   # Pure function of (value, type_de_champ, user) so prefill screening can
-  # share the existence and allowed-procedures queries with the AR validation.
+  # share the lookup with the AR validation.
   # Returns an array of [error_key, details] pairs.
   def self.violations(value, type_de_champ, user:)
-    existence = existence_violations(value)
-    return existence if existence.any?
+    linked_dossier = find_linked_dossier(value)
+    error = linked_dossier ? linking_error(linked_dossier, type_de_champ, user) : :not_found
 
-    allowed_procedures_violations(value, type_de_champ, user)
+    error ? [[error, {}]] : []
   end
 
   def validate(champ)
@@ -20,31 +24,34 @@ class DossierLinkValidator < ActiveModel::Validator
   class << self
     private
 
-    def existence_violations(value)
-      linked_dossier = Dossier.find_by(id: value)
-      if linked_dossier.nil? && !DeletedDossier.exists?(dossier_id: value)
-        [[:not_found, {}]]
-      elsif linked_dossier&.brouillon?
-        [[:brouillon_not_allowed, {}]]
-      else
-        []
+    def find_linked_dossier(value)
+      row = Dossier.joins(:revision).where(id: value).pick(:user_id, 'procedure_revisions.procedure_id', :state)
+      row ||= DeletedDossier.where(dossier_id: value).pick(:user_id, :procedure_id, :state)
+      LinkedDossier.new(*row) if row
+    end
+
+    # On a field limited to some procedures, ownership is checked first so the error on another
+    # user's dossier tells neither its state nor its procedure. A private annotation is filled by
+    # an instructeur, who must not learn which other dossiers the applicant owns: one error covers
+    # both checks there.
+    def linking_error(linked_dossier, type_de_champ, user)
+      allowed_ids = allowed_procedure_ids(type_de_champ)
+      owner_matches = allowed_ids.empty? || linked_dossier.user_id == user&.id
+      procedure_matches = allowed_ids.empty? || allowed_ids.include?(linked_dossier.procedure_id)
+
+      if type_de_champ.private? && !(owner_matches && procedure_matches)
+        :not_applicant_dossier_in_allowed_procedures
+      elsif !owner_matches
+        :not_owned
+      elsif !procedure_matches
+        :not_in_allowed_procedures
+      elsif linked_dossier.brouillon?
+        :brouillon_not_allowed
       end
     end
 
-    def allowed_procedures_violations(value, type_de_champ, user)
-      return [] if !type_de_champ.procedures_limit?
-
-      allowed_ids = type_de_champ.dossier_link_procedure_ids
-      return [] if allowed_ids.empty?
-
-      dossier_matches = Dossier.joins(:revision).exists?(id: value, user:, procedure_revisions: { procedure_id: allowed_ids })
-      deleted_dossier_matches = DeletedDossier.exists?(dossier_id: value, user_id: user&.id, procedure_id: allowed_ids)
-
-      if dossier_matches || deleted_dossier_matches
-        []
-      else
-        [[:not_in_allowed_procedures, {}]]
-      end
+    def allowed_procedure_ids(type_de_champ)
+      type_de_champ.procedures_limit? ? type_de_champ.dossier_link_procedure_ids : []
     end
   end
 end

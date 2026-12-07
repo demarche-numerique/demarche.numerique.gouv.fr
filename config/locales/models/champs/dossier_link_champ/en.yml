@@ -14,4 +14,6 @@ en:
               invalid: "The application number must contain only digits"
               not_found: "Application not found"
               brouillon_not_allowed: "This application has not been submitted yet"
-              not_in_allowed_procedures: "This application is not in an allowed procedure"
+              not_owned: "This application was not submitted from your account"
+              not_in_allowed_procedures: "This application is not part of the procedures allowed by the administration"
+              not_applicant_dossier_in_allowed_procedures: "This application was not submitted by the applicant on one of the procedures allowed by the administration"
