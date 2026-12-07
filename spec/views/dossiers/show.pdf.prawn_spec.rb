@@ -276,6 +276,18 @@ describe 'dossiers/show.pdf', :external_deps, type: :view do
     end
   end
 
+  describe 'locale' do
+    let(:dossier) { dossiers.accepte }
+    let(:procedure) { dossier.procedure }
+
+    it 'prints the labels in the current locale', if: PDFTOTEXT_AVAILABLE do
+      text = I18n.with_locale(:en) { render_and_extract(dossier, procedure, 'english') }
+
+      expect(text).to include('Application no.', 'History', 'Decision on', 'Applicant details', 'Form')
+      expect(text).not_to include('Dossier n°', 'Historique', 'Décision le', 'Identité du demandeur', 'Formulaire')
+    end
+  end
+
   describe 'carte champ' do
     let(:procedure) { create(:procedure, public_type_de_champs: [{ type: :carte, libelle: 'Emprise' }]) }
     let(:dossier) { create(:dossier, :en_construction, procedure:) }
