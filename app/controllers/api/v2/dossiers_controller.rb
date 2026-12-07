@@ -9,7 +9,8 @@ class API::V2::DossiersController < API::V2::BaseController
     @dossier = dossier.with_champs
 
     @acls = PiecesJustificativesService.new(user_profile: Administrateur.new, export_template: nil).acl_for_dossier_export(dossier.procedure)
-    render(template: 'dossiers/show', formats: [:pdf])
+    # Integrators archive or parse this PDF: it stays in French whatever the Accept-Language.
+    I18n.with_locale(I18n.default_locale) { render(template: 'dossiers/show', formats: [:pdf]) }
   end
 
   def geojson
