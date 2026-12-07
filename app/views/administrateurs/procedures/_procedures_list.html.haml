@@ -45,7 +45,7 @@
                 %span.fr-badge= procedure.instructeurs_count
 
       .text-right
-        %p.fr-mb-0.width-max-content N° #{number_with_html_delimiter(procedure.id)}
+        %p.fr-mb-0.width-max-content= t('.number_html', number: number_with_html_delimiter(procedure.id))
 
         - if procedure.close? || procedure.depubliee?
           %span.fr-badge.fr-badge--sm.fr-badge--warning
@@ -67,11 +67,11 @@
         - unless procedure.discarded?
           %li
             = link_to admin_procedure_path(procedure), class: 'fr-btn fr-icon-draft-line fr-btn--tertiary' do
-              Modifier
+              = t('.edit')
 
         = render Dropdown::MenuComponent.new(wrapper: :li, button_options: { class: ['fr-btn--tertiary'] }, menu_options: { id: dom_id(procedure, :actions_menu)}) do |menu|
           - menu.with_button_inner_html do
-            Actions
+            = t('.actions')
 
           - if !procedure.close? && !procedure.discarded?
             - menu.with_item do
@@ -89,7 +89,7 @@
 
           - if !procedure.discarded? && !procedure.publiee? && procedure.can_be_deleted_by_administrateur?
             - menu.with_item do
-              = button_to admin_procedure_path(procedure), role: 'menuitem', method: :delete, class: 'dropdown-items-link', form: { role: 'none', data: { turbo: true } }, data: { turbo_confirm: "Voulez-vous vraiment supprimer la démarche ? \nToute suppression est définitive et s’appliquera aux éventuels autres administrateurs de cette démarche !" } do
+              = button_to admin_procedure_path(procedure), role: 'menuitem', method: :delete, class: 'dropdown-items-link', form: { role: 'none', data: { turbo: true } }, data: { turbo_confirm: t('.delete_confirm') } do
                 = dsfr_icon('fr-icon-delete-line')
                 .dropdown-description
                   %h4= t('administrateurs.dropdown_actions.delete')
