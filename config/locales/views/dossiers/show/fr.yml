@@ -30,11 +30,6 @@ fr:
         sva_svr_days_after_correction: "%{days} jours après la correction"
         processed_at: Décision le
         accuse_lecture_agreement_at: Accusé de lecture le
-      individual:
-        gender: Civilité
-        nom: Nom
-        prenom: Prénom
-        birthdate: Date de naissance
       etablissement:
         siret: SIRET
         siret_siege_social: SIRET du siège social

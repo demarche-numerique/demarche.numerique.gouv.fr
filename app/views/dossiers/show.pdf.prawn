@@ -100,14 +100,31 @@ def add_section_title(pdf, title, level = 1)
   end
 end
 
+def add_pdf_draft_warning(pdf, dossier)
+  return unless dossier.revision.draft?
+
+  pdf.pad_top(20) do
+    pdf.fill_color "AA3300"
+    pdf.font 'marianne', style: :bold, size: 12 do
+      pdf.text t('.draft_warning.title')
+    end
+
+    pdf.font 'marianne', size: 10 do
+      pdf.text t('.draft_warning.submitted_on_test_procedure')
+      pdf.text t('.draft_warning.may_be_deleted')
+    end
+    pdf.fill_color "000000"
+  end
+end
+
 def add_identite_individual(pdf, individual)
   pdf.pad_bottom(default_margin) do
-    format_in_2_columns(pdf, t('.individual.gender'), individual.gender)
-    format_in_2_columns(pdf, t('.individual.nom'), individual.nom)
-    format_in_2_columns(pdf, t('.individual.prenom'), individual.prenom)
+    format_in_2_columns(pdf, Individual.human_attribute_name(:gender), individual.gender)
+    format_in_2_columns(pdf, Individual.human_attribute_name(:nom), individual.nom)
+    format_in_2_columns(pdf, Individual.human_attribute_name(:prenom), individual.prenom)
 
     if individual.birthdate.present?
-      format_in_2_columns(pdf, t('.individual.birthdate'), try_format_date(individual.birthdate))
+      format_in_2_columns(pdf, Individual.human_attribute_name(:birthdate), try_format_date(individual.birthdate))
     end
   end
 end

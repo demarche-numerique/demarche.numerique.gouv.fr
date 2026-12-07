@@ -30,11 +30,6 @@ en:
         sva_svr_days_after_correction: "%{days} days after the changes"
         processed_at: Decision on
         accuse_lecture_agreement_at: Read acknowledged on
-      individual:
-        gender: Title
-        nom: Last name
-        prenom: First name
-        birthdate: Date of birth
       etablissement:
         siret: SIRET
         siret_siege_social: SIRET of the registered office

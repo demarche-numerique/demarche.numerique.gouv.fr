@@ -175,21 +175,4 @@ module ApplicationHelper
   end
 
   def asterisk = render(EditableChamp::AsteriskMandatoryComponent.new)
-
-  def add_pdf_draft_warning(pdf, dossier)
-    return unless dossier.revision.draft?
-
-    pdf.pad_top(20) do
-      pdf.fill_color "AA3300"
-      pdf.font 'marianne', style: :bold, size: 12 do
-        pdf.text t('dossiers.show.draft_warning.title')
-      end
-
-      pdf.font 'marianne', size: 10 do
-        pdf.text t('dossiers.show.draft_warning.submitted_on_test_procedure')
-        pdf.text t('dossiers.show.draft_warning.may_be_deleted')
-      end
-      pdf.fill_color "000000"
-    end
-  end
 end
