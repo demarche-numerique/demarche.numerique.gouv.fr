@@ -15,9 +15,10 @@ module ProcedureStatsConcern
     end
   end
 
-  def stats_usual_traitement_time_by_month_in_days
-    stats_cache_fetch("#{cache_key_with_version}/stats_usual_traitement_time_by_month_in_days/#{I18n.locale}") do
-      usual_traitement_time_by_month_in_days
+  # The public stats API keeps its lowercase month labels (api_month_year).
+  def stats_usual_traitement_time_by_month_in_days(format: :month_year)
+    stats_cache_fetch("#{cache_key_with_version}/stats_usual_traitement_time_by_month_in_days/#{I18n.locale}/#{format}") do
+      usual_traitement_time_by_month_in_days(format:)
     end
   end
 
@@ -71,7 +72,7 @@ module ProcedureStatsConcern
       .map { |depose_at, processed_at| { depose_at: depose_at, processed_at: processed_at } }
   end
 
-  def usual_traitement_time_by_month_in_days
+  def usual_traitement_time_by_month_in_days(format: :month_year)
     traitement_times(first_processed_at..last_considered_processed_at)
       .group_by { |t| t[:processed_at].beginning_of_month }
       .transform_values { |month| month.map { |h| h[:processed_at] - h[:depose_at] } }
@@ -79,7 +80,7 @@ module ProcedureStatsConcern
         seconds = winsorized_mean(traitement_times_for_month).ceil
         seconds == 0 ? nil : convert_seconds_in_days(seconds)
       end
-      .transform_keys { |month| pretty_month(month) }
+      .transform_keys { |month| I18n.l(month.to_date, format:) }
   end
 
   # The winsorized mean is a useful estimator because by retaining the outliers without taking them too literally, it is less sensitive to observations at the extremes than the straightforward mean, and will still generate a reasonable estimate of central tendency or mean for almost all statistical models. In this regard it is referred to as a robust estimator.
@@ -144,10 +145,6 @@ module ProcedureStatsConcern
     return 0.0 if total.zero?
 
     (100 * value / total.to_f).round(1)
-  end
-
-  def pretty_month(month)
-    I18n.l(month.to_date, format: :month_year)
   end
 
   def pretty_week(week)
