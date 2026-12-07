@@ -22,6 +22,7 @@ class ErrorsController < ApplicationController
     if retry_url
       redirect_to retry_url
     else
+      @back_url = SameOriginUri.parse(request.referer, request)&.to_s || root_path
       render_error 422
     end
   end
