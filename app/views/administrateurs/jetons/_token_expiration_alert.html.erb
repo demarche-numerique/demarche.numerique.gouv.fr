@@ -3,6 +3,7 @@
     <% c.with_body do %>
       <p>
         <%= t('.invalid', api_name:) %>
+
         <% if local_assigns[:expected_format].present? %>
           <%= t('.replace_with_format', expected_format: local_assigns[:expected_format]) %>
         <% else %>

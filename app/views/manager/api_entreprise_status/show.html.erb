@@ -167,7 +167,10 @@
     <tbody>
       <tr>
         <td><%= t('.usable') %></td>
-        <td><%= token.usable? ? t('.usable_yes') : t('.usable_no', reason: token.unusable_reason) %></td>
+
+        <td>
+          <%= token.usable? ? t('.usable_yes') : t('.usable_no', reason: token.unusable_reason) %>
+        </td>
       </tr>
 
       <tr>
