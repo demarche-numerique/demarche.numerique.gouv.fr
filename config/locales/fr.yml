@@ -953,14 +953,11 @@ fr:
     formats:
       api: "%d %B %Y à %H:%M"
       api_datetime: "%d %B %Y %H:%M"
-      long_with_time_and_timezone: "%d %B %Y à %H:%M (%Z)"
       short: "%d/%m/%Y %H:%M"
       short_with_time: "%d/%m/%Y %H:%M"
       deadline: "%-d %B %Y à %H h %M (heure de Paris)"
       deadline_time: "à %H h %M (heure de Paris)"
   datetime:
-    formats:
-      long: "%d %B %Y à %H:%M"
     distance_in_words:
       short:
         less_than_x_minutes:

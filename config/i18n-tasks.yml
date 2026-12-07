@@ -173,7 +173,6 @@ ignore_unused:
   - 'views.pagination.*'
   - 'time.formats.*'
   - 'date.formats.*'
-  - 'datetime.formats.*'
   - 'instructeurs.dossiers.filterable_state.*'
   - 'views.prefill_descriptions.edit.possible_values.*'
   - 'helpers.page_entries_info.*'
