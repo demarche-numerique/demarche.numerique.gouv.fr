@@ -17,6 +17,10 @@ en:
       messagerie: Messaging
       not_provided: Not provided
       quote: ‘%{text}’
+      draft_warning:
+        title: TEST PROCEDURE
+        submitted_on_test_procedure: This application was submitted to a procedure the administration is testing.
+        may_be_deleted: It may be deleted at any time without notice, even after being approved.
       history_events:
         depose_at: Submitted on
         correction_requested_at: Changes requested on

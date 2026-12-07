@@ -182,12 +182,12 @@ module ApplicationHelper
     pdf.pad_top(20) do
       pdf.fill_color "AA3300"
       pdf.font 'marianne', style: :bold, size: 12 do
-        pdf.text "DÉMARCHE EN TEST"
+        pdf.text t('dossiers.show.draft_warning.title')
       end
 
       pdf.font 'marianne', size: 10 do
-        pdf.text "Ce dossier est déposé sur une démarche en test par l’administration."
-        pdf.text "Il peut être supprimé à tout moment et sans préavis, même après avoir été accepté."
+        pdf.text t('dossiers.show.draft_warning.submitted_on_test_procedure')
+        pdf.text t('dossiers.show.draft_warning.may_be_deleted')
       end
       pdf.fill_color "000000"
     end
