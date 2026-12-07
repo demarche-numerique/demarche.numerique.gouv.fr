@@ -99,7 +99,7 @@ ignore_missing:
   # Abstract base component: t('.add_condition') etc. resolve at runtime against
   # each subclass's sidecar (champs_conditions, ineligibilite_rules, routing_rules).
   - 'conditions.conditions_component.*'
-  # French long date formats are lambdas in config/locales/time_format.fr.rb ("1er").
+  # French long date formats are lambdas in config/locales/time_format.fr.rb.
   - 'date.formats.long'
   - 'time.formats.{long_with_time,long_with_time_and_day}'
 

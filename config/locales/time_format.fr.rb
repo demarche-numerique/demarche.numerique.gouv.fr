@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-# French writes the day without a leading zero, and "1er" for the first of the month.
-long_date = -> (date, _) { date.day == 1 ? "1er %B %Y" : "%-d %B %Y" }
-long_date_with_time = -> (time, _) { time.day == 1 ? "1er %B %Y à %H:%M" : "%-d %B %Y à %H:%M" }
+day = -> (date) { date.day == 1 ? "1er" : "%-d" }
+long_date = -> (date, _) { "#{day[date]} %B %Y" }
+long_date_with_time = -> (time, _) { "#{day[time]} %B %Y à %H:%M" }
 
 {
   :fr => {
@@ -17,7 +17,7 @@ long_date_with_time = -> (time, _) { time.day == 1 ? "1er %B %Y à %H:%M" : "%-d
         },
         long: long_date_with_time,
         long_with_time: long_date_with_time,
-        long_with_time_and_day: -> (time, _) { time.day == 1 ? "%A 1er %B %Y à %H:%M" : "%A %-d %B %Y à %H:%M" },
+        long_with_time_and_day: -> (time, _) { "%A #{day[time]} %B %Y à %H:%M" },
       },
     },
 

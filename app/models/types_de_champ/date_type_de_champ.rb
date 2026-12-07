@@ -12,7 +12,6 @@ class TypesDeChamp::DateTypeDeChamp < TypesDeChamp::TemporalTypeDeChamp
 
   def typed_champ_value(champ) = localized_date(champ, :long)
 
-  # The API keeps its own frozen format: integrators parse it.
   def typed_champ_value_for_api(champ, version: 2)
     version == 2 ? localized_date(champ, :api) : super
   end
