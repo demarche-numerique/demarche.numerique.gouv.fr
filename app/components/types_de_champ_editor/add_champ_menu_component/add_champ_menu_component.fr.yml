@@ -1,0 +1,5 @@
+---
+fr:
+  search_label: "Rechercher un type de champ"
+  search_placeholder: "Rechercher"
+  empty: "Aucun type de champ ne correspond"

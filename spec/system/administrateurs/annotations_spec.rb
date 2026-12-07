@@ -11,15 +11,11 @@ describe 'As an administrateur I can edit annotation', js: true do
   end
 
   scenario 'a header section holds the annotations added in it, and the summary links to it' do
-    click_on 'Ajouter une annotation'
-
-    open_champ_properties
-    select_type_de_champ('Titre de section')
+    add_champ('Titre de section', to: "Ajouter\u00a0une\u00a0annotation")
     wait_until { procedure.reload.active_revision.private_type_de_champs.first&.header_section? }
-    close_champ_properties
 
     section = procedure.active_revision.private_type_de_champs.first
-    within("##{dom_id(section, :type_de_champ_add_button)}") { click_on 'Ajouter une annotation' }
+    within("##{dom_id(section, :type_de_champ_add_button)}") { add_champ(to: "Ajouter\u00a0une\u00a0annotation") }
 
     expect(page).to have_css("##{dom_id(section, :children)} .type-de-champ-card", count: 1)
     expect(page).to have_css("##{dom_id(section, :type_de_champ_add_button)}", visible: :hidden)

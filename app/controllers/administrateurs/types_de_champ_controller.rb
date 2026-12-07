@@ -274,10 +274,13 @@ module Administrateurs
       TypesDeChampEditor::PropertiesComponent.new(type_de_champ:, errors:)
     end
 
+    # the menu lists the numbers and the dates as one type each: the first of them
     def type_de_champ_create_params
-      params
+      permitted = params
         .required(:type_de_champ)
         .permit(:type_champ, :parent_stable_id, :private, :libelle, :after_stable_id)
+      permitted[:type_champ] = resolved_type_champ(permitted[:type_champ], TypeDeChamp.new) if permitted.key?(:type_champ)
+      permitted
     end
 
     def type_de_champ_update_params(type_de_champ)

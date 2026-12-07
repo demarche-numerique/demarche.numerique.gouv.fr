@@ -1,1 +1,14 @@
-<%= button_to(button_title, admin_procedure_types_de_champ_path(procedure), button_options) %>
+<%= form_with(url: admin_procedure_types_de_champ_path(procedure), data: { turbo: true }) do %>
+  <% fields.each do |name, value| %>
+    <%= hidden_field_tag "type_de_champ[#{name}]", value, id: nil %>
+  <% end %>
+
+  <%= tag.button(**button_options) do %>
+    <%= annotations? ? t('.add_annotation') : t('.add_champ') %>
+
+    <span
+      class="fr-icon-arrow-down-s-line fr-icon--sm fr-ml-1v"
+      aria-hidden="true"
+    ></span>
+  <% end %>
+<% end %>

@@ -633,7 +633,7 @@ describe 'As an administrateur I can edit types de champ', js: true do
       expect(page).not_to have_selector('.sticky-header.sticky-header-warning')
 
       # Ajouter le premier champ
-      find('.fr-btn.fr-btn--secondary.fr-btn--icon-left.fr-icon-add-line', match: :first).click
+      add_champ
       open_champ_properties
       fill_in 'Libellé du champ', with: 'Premier champ'
       expect(page).to have_selector('.sticky-header.sticky-header-warning')
@@ -644,7 +644,7 @@ describe 'As an administrateur I can edit types de champ', js: true do
       expect(page).to have_css('.type-de-champ-preview__libelle', text: 'Premier champ')
 
       # Ajouter le deuxième champ
-      find('.fr-btn.fr-btn--secondary.fr-btn--icon-left.fr-icon-add-line', match: :first).click
+      within('.types-de-champ-editor > ul > li:first-child') { add_champ }
 
       expect(page).to have_selector('.type-de-champ-card', count: 2, wait: 5)
 
@@ -678,7 +678,7 @@ describe 'As an administrateur I can edit types de champ', js: true do
       unpublished_procedure = create(:procedure)
       visit champs_admin_procedure_path(unpublished_procedure)
 
-      find('.fr-btn.fr-btn--secondary.fr-btn--icon-left.fr-icon-add-line', match: :first).click
+      add_champ
       open_champ_properties
       fill_in 'Libellé du champ', with: 'Nouveau champ'
       expect(page).to have_content('Formulaire enregistré')

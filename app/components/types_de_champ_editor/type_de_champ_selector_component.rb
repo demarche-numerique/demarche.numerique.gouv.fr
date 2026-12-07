@@ -9,6 +9,31 @@ class TypesDeChampEditor::TypeDeChampSelectorComponent < ApplicationComponent
     @form = form
   end
 
+  # The types a menu of the editor lists: the ones the procedure has, on a side
+  # of the form, a repetition holding only some.
+  def self.available_types(procedure:, private:, repetition:)
+    TypeDeChamp.type_champ_classes
+      .filter { it.feature_flag.nil? || procedure.feature_enabled?(it.feature_flag) }
+      .filter { !repetition || it.allowed_in_repetition? }
+      .filter { private ? !it.public_only? : !it.private_only? }
+  end
+
+  # by category, in the order of the menu
+  def self.sections(types)
+    types
+      .sort_by(&:menu_position)
+      .group_by(&:category)
+      .map do |category, klasses|
+        {
+          id: category,
+          label: I18n.t(category, scope: 'activerecord.attributes.type_de_champ.categorie'),
+          items: klasses.map do |klass|
+            { value: klass.menu_value, label: I18n.t(klass.menu_value, scope: 'activerecord.attributes.type_de_champ.type_champs', app_name: APPLICATION_NAME), icon: klass.icon }
+          end.uniq,
+        }
+      end
+  end
+
   private
 
   attr_reader :type_de_champ, :form
@@ -31,22 +56,7 @@ class TypesDeChampEditor::TypeDeChampSelectorComponent < ApplicationComponent
     }
   end
 
-  def sections
-    cat_scope = "activerecord.attributes.type_de_champ.categorie"
-    tdc_scope = "activerecord.attributes.type_de_champ.type_champs"
-    available_types
-      .sort_by(&:menu_position)
-      .group_by(&:category)
-      .map do |category, klasses|
-        {
-          id: category,
-          label: t(category, scope: cat_scope),
-          items: klasses.map do |klass|
-            { value: klass.menu_value, label: t(klass.menu_value, scope: tdc_scope, app_name: APPLICATION_NAME), icon: klass.icon }
-          end.uniq,
-        }
-      end
-  end
+  def sections = self.class.sections(available_types)
 
   def disabled_keys
     available_types
@@ -56,10 +66,7 @@ class TypesDeChampEditor::TypeDeChampSelectorComponent < ApplicationComponent
   end
 
   def available_types
-    @available_types ||= TypeDeChamp.type_champ_classes
-      .filter(&method(:filter_featured_type_champ))
-      .filter(&method(:filter_block_type_champ))
-      .filter(&method(:filter_public_or_private_only_type_champ))
+    @available_types ||= self.class.available_types(procedure:, private: type_de_champ.private?, repetition: type_de_champ.in_repetition?)
   end
 
   # what the revision lets it become: the menu greys out the rest
@@ -69,17 +76,5 @@ class TypesDeChampEditor::TypeDeChampSelectorComponent < ApplicationComponent
 
   def disabled?
     type_de_champ.type_champ_locked? || accepted_type_champs.size == 1
-  end
-
-  def filter_block_type_champ(klass)
-    !type_de_champ.in_repetition? || klass.allowed_in_repetition?
-  end
-
-  def filter_public_or_private_only_type_champ(klass)
-    type_de_champ.private? ? !klass.public_only? : !klass.private_only?
-  end
-
-  def filter_featured_type_champ(klass)
-    klass.feature_flag.nil? || procedure.feature_enabled?(klass.feature_flag)
   end
 end

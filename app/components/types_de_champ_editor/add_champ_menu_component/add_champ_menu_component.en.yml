@@ -1,0 +1,5 @@
+---
+en:
+  search_label: "Search for a field type"
+  search_placeholder: "Search"
+  empty: "No field type matches"
