@@ -68,3 +68,48 @@ fr:
         cannot_be_deleted: "L’administrateur ne peut pas être supprimé"
         still_procedures: "L’administrateur ne peut pas être supprimé car il a encore des démarches"
         still_services: "L’administrateur ne peut pas être supprimé car il a encore des services"
+    api_entreprise_status:
+      show:
+        title: API Entreprise
+        status_link: État officiel sur status.entreprise.api.gouv.fr
+        states:
+          up: fonctionnel
+          down: en panne
+          unknown: inconnu
+        summary_down:
+          one: "%{count} fournisseur en panne"
+          other: "%{count} fournisseurs en panne"
+        summary_unknown:
+          one: État inconnu pour %{count} fournisseur (health-check arrêté ?)
+          other: État inconnu pour %{count} fournisseurs (health-check arrêté ?)
+        summary_up: Tout fonctionne
+        providers: Fournisseurs
+        degraded_html: "<strong>Données en mode dégradé</strong><br>(rattrapées automatiquement dès que le fournisseur répond à nouveau)"
+        no_degraded: Aucune donnée en mode dégradé.
+        pending_title: Données complémentaires en attente
+        pending_html:
+          one: "<strong>%{number}</strong> donnée complémentaire (Kbis, TVA, bilans…) attend depuis le %{date}. Le rattrapage est automatique dès que le fournisseur répond à nouveau."
+          other: "<strong>%{number}</strong> données complémentaires (Kbis, TVA, bilans…) attendent, la plus ancienne depuis le %{date}. Le rattrapage est automatique dès que le fournisseur répond à nouveau."
+        no_pending: Aucune donnée complémentaire en attente.
+        technical: Détail technique
+        health_check_html: Health-check (<code>/ping</code>)
+        key: Clé
+        raw_status: Statut brut
+        checked: Vérifié
+        checked_ago: il y a %{time}
+        key_expired: clé expirée (cron arrêté ?)
+        parking_html: Parking (<code>parked_api_entreprise_fetches</code>)
+        empty: Vide.
+        job: Job
+        rows: Lignes
+        http_codes: Codes HTTP
+        daily_retries: Relances quotidiennes
+        oldest_row: Plus ancienne ligne
+        quotas: Quotas (appels restants par minute)
+        pool: Pool
+        remaining: Restants
+        global_token: Jeton global
+        usable: Utilisable
+        usable_yes: oui
+        usable_no: non (%{reason})
+        expires_on: Expire le
