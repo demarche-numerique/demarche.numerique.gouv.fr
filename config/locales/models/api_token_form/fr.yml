@@ -9,6 +9,7 @@ fr:
             allowed_procedure_ids:
               blank: Sélectionnez au moins une démarche
             networks:
+              blank: Entrez au moins un réseau autorisé, ou choisissez la détection automatique au 1er appel
               invalid: Vous devez entrer des adresses IPv4 ou IPv6 valides
               too_wide: Les plages réseau ne peuvent pas être plus larges que /24 en IPv4 ou /48 en IPv6
             expires_at:
