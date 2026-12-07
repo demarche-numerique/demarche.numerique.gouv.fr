@@ -1,5 +1,5 @@
 en:
-  updated_at: "Updated on %{datetime} (%{source})"
+  updated_at: "Updated on %{date} (%{source})"
   usager: "user"
   instructeur: "administration"
   updated_by: "Updated by"
