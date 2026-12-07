@@ -51,6 +51,13 @@ describe Administrateurs::LabelsController, type: :controller do
       get :new, params: { procedure_id: procedure.id }
       expect(response.body).to have_text("The name must not exceed 30 characters.")
     end
+
+    it 'takes the name hint limit from the model' do
+      stub_const('Label::NAME_MAX_LENGTH', 42)
+      get :new, params: { procedure_id: procedure.id }
+      expect(response.body).to have_text("Le nom ne doit pas dépasser 42 caractères.")
+      expect(response.body).to have_css("input[name='label[name]'][maxlength='42']")
+    end
   end
 
   describe '#edit' do

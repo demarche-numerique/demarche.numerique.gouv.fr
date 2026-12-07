@@ -4,8 +4,6 @@ en:
       label:
         color: Colour
         name: Name
-        hints:
-          name: The name must not exceed 30 characters.
       label/color:
         green_tilleul_verveine: 'lime'
         green_bourgeon: 'bud'
