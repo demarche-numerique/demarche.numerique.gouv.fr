@@ -29,6 +29,18 @@ describe APIGeoDegradedService do
       expect(body).to be_an(Array)
       expect(body.first['nom']).to eq('Bouc-Bel-Air')
     end
+
+    it 'finds a short name that many communes contain' do
+      response = APIGeoDegradedService.fetch_communes_by_name('eu', departements_data)
+
+      expect(JSON.parse(response.body).first['nom']).to eq('Eu')
+    end
+
+    it 'finds the territories that have no postal code' do
+      response = APIGeoDegradedService.fetch_communes_by_name('terre', departements_data)
+
+      expect(JSON.parse(response.body).map { it['nom'] }).to include('La Terre-Adélie')
+    end
   end
 
   describe '.fetch_communes_by_postal_code' do
@@ -41,6 +53,12 @@ describe APIGeoDegradedService do
       expect(body).to be_an(Array)
       expect(body.first['nom']).to eq('Coucouron')
       expect(body.first['codesPostaux']).to include('07470')
+    end
+
+    it 'returns every commune of a postal code' do
+      response = APIGeoDegradedService.fetch_communes_by_postal_code('51300', departements_data)
+
+      expect(JSON.parse(response.body).size).to eq(46)
     end
   end
 
