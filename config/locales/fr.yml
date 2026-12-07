@@ -951,6 +951,7 @@ fr:
       message: "Votre session a été renouvelée. Merci de reprendre cette action depuis cette page."
   time:
     formats:
+      api: "%d %B %Y à %H:%M"
       default: "%d %B %Y %R"
       long_with_time_and_timezone: "%d %B %Y à %H:%M (%Z)"
       short_with_time: "%d/%m/%Y %H:%M"
