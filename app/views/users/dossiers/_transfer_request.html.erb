@@ -1,17 +1,19 @@
 <div class="card">
   <%= render partial: 'dossier_card_content', locals: { dossier: dossier, linkable: false } %>
 
-  <%= render Dsfr::AlertComponent.new(state: :info, size: :sm, extra_class_names: "fr-pb-1w fr-mb-2w") do |c| %>
+  <%= render Dsfr::AlertComponent.new(state: :info, size: :sm, extra_class_names: "fr-mb-2w") do |c| %>
     <% c.with_body do %>
-      <p class="fr-alert__title">
-        <%= t('views.users.dossiers.transfer_requests.received_from', email: dossier.transfer.sender) %>
+      <p>
+        <strong>
+          <%= t('views.users.dossiers.transfer_requests.received_from', email: dossier.transfer.sender) %>
+        </strong>
       </p>
 
-      <ul class="fr-links-group fr-links-group--inline">
+      <ul class="fr-mt-2w fr-btns-group fr-btns-group--inline fr-btns-group--sm">
         <li>
           <%= button_to t('views.users.dossiers.transfer_requests.accept'),
               transfer_path(dossier.transfer),
-              class: 'fr-link',
+              class: 'fr-btn',
               method: :patch,
               form: { class: 'inline', data: { turbo: true } } %>
         </li>
@@ -19,7 +21,7 @@
         <li>
           <%= button_to t('views.users.dossiers.transfer_requests.refuse'),
               transfer_path(dossier.transfer),
-              class: 'fr-link',
+              class: 'fr-btn fr-btn--secondary',
               method: :delete,
               form: { class: 'inline', data: { turbo: true } },
               data: {

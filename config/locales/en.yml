@@ -630,14 +630,14 @@ en:
           deleted_by_automatic: Moved to trash on %{date} because of expiration date
           procedure_closed:
             brouillon:
-              internal_procedure_html: <h4 class="card-title fr-mb-1v">This procedure is closed</h4><p>You cannot submit this file. We invite you to submit a new one on the %{link} which replaces it.</p>
-              other_html: <h4 class="card-title fr-mb-1v">This procedure is closed</h4><p>You cannot submit this file, nor submit a new one for this procedure. %{link}</p>
+              internal_procedure_html: <p><strong>This procedure is closed.</strong> You cannot submit this file. We invite you to submit a new one on the %{link} which replaces it.</p>
+              other_html: <p><strong>This procedure is closed.</strong> You cannot submit this file, nor submit a new one for this procedure. %{link}</p>
             en_cours:
-              internal_procedure_html: <h4 class="card-title fr-mb-1v">This procedure is closed</h4><p>Your file has been submitted and can be investigated by the administration. If necessary, you can submit a new file on the %{link} that replaces it.</p>
-              other_html: <h4 class="card-title fr-mb-1v">This procedure is closed</h4><p>Your file has been submitted and can be processed by the administration. You cannot submit a new file for this procedure. %{link}</p>
+              internal_procedure_html: <p><strong>This procedure is closed.</strong> Your file has been submitted and can be investigated by the administration. If necessary, you can submit a new file on the %{link} that replaces it.</p>
+              other_html: <p><strong>This procedure is closed.</strong> Your file has been submitted and can be processed by the administration. You cannot submit a new file for this procedure. %{link}</p>
             termine:
-              internal_procedure_html: <h4 class="card-title fr-mb-1v">This procedure is closed</h4><p>Your file has been processed by the administration. If necessary, you can submit a new file on the %{link} that replaces it.</p>
-              other_html: <h4 class="card-title fr-mb-1v">This procedure is closed</h4><p>Your file has been processed by the administration. You cannot submit a new file for this procedure. %{link}</p>
+              internal_procedure_html: <p><strong>This procedure is closed.</strong> Your file has been processed by the administration. If necessary, you can submit a new file on the %{link} that replaces it.</p>
+              other_html: <p><strong>This procedure is closed.</strong> Your file has been processed by the administration. You cannot submit a new file for this procedure. %{link}</p>
             title_new_procedure: New procedure available
             title_closing_details: More information on the closing procedure
             more_details: More information
@@ -663,7 +663,7 @@ en:
           sender_from_support: Technical support
           sender_pending_from_support_html: '<h4 class="card-title fr-mb-1v">A transfer offer from technical support is pending on file Nº %{id} to %{email}</h4>'
           cancel_html: 'Cancel this <span class="fr-sr-only">transfer</span> offer'
-          sender_title: "Transfer offer in progress"
+          sender_title: "Transfer offer in progress."
           sender_body: "You sent a transfer offer for this file to %{email}."
           sender_body_from_support: "The support team initiated a transfer offer for this file to %{email}."
           revoke: "Cancel this offer"

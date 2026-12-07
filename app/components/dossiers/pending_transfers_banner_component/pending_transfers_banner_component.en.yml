@@ -1,6 +1,6 @@
 ---
 en:
-  title: "Transfer offers"
+  title: "Transfer offers."
   link:
     one: "See the pending offer (%{count})"
     other: "See pending offers (%{count})"
