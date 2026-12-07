@@ -454,6 +454,10 @@ def add_etats_dossier(pdf, dossier)
   if dossier.processed_at.present?
     format_in_2_columns(pdf, "Décision le", try_format_datetime(dossier.processed_at, format: :short_with_time))
   end
+
+  if dossier.termine_and_accuse_lecture? && dossier.accuse_lecture_agreement_at.present?
+    format_in_2_columns(pdf, "Accusé de lecture le", try_format_datetime(dossier.accuse_lecture_agreement_at, format: :short))
+  end
 end
 
 prawn_document(page_size: "A4") do |pdf|
