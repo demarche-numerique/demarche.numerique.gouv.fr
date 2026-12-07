@@ -67,6 +67,21 @@ Production row counts, from the cleaned production dump of **2026-09-07** (updat
 - Emails are rendered in the **recipient's** locale, never the sender's: `deliver_later` replays the locale of the request that enqueued the email. `ApplicationMailer` renders in the default locale; an action whose recipient has an account calls `use_recipient_locale(user)` (or an email to look the account up), with `requested_by_recipient: true` when the recipient triggered the email themselves.
 - Remove dead and commented-out code. Keep refactoring commits separate from feature commits.
 
+## Dates
+
+- A displayed date uses one of five formats, always through `l(value, format: :<key>)`, never a hard-coded `strftime` pattern:
+
+  | Format | Rendering | Key |
+  |---|---|---|
+  | L1 long | 22 octobre 2025 | `date.formats.long` |
+  | L2 long + time | 22 octobre 2025 à 19:03 | `time.formats.long_with_time` |
+  | L3 long + weekday + time | mercredi 22 octobre 2025 à 19:03 | `time.formats.human` |
+  | C1 short | 22/10/2025 | `date.formats.short` |
+  | C2 short + time | 22/10/2025 19:03 | `time.formats.short_with_time` |
+
+- The time is always written `hh:mm` ("14:05"), never "14h05" or "14 h 05".
+- Exceptions: what the GraphQL API returns (frozen for integrators), exports and file names, and charts (`day_month_short`, `month_year`). The remaining legacy formats are tracked in #14866.
+
 ## Validations
 
 - Prefer a built-in validator (`comparison`, `numericality`, `inclusion`, `length`, `format`, `presence`, `uniqueness`) over a hand-written `validate :method`. Write the method only for business logic a built-in cannot express, or when it produces several distinct errors that matter to the user.

@@ -7,6 +7,7 @@ fr:
   confirm: Êtes-vous sûr de vouloir supprimer ce message ?
   confirm_cancel_correction: Êtes-vous sûr de vouloir annuler la demande de correction ? Le message restera visible.
   automatic_email: Email automatique
+  date: "Le %{date}"
   you: Vous
   deleted_body: Message supprimé
   read_label: Lu
