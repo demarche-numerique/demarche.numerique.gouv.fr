@@ -38,7 +38,7 @@ class TypesDeChampEditor::CardFooterComponent < ApplicationComponent
   end
 
   def move_button(direction)
-    title = t(".move_#{direction}_title")
+    title = t(".move_#{direction}_title.#{TypesDeChampEditor::SelectChampPositionComponent.moved(type_de_champ)}")
 
     button_to(
       send(:"move_#{direction}_admin_procedure_type_de_champ_path", procedure, type_de_champ.stable_id),

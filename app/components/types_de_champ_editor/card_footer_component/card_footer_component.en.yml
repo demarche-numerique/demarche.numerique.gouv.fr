@@ -3,8 +3,16 @@ en:
   position: "Position"
   properties: "Properties"
   properties_of: "of the field ‘%{libelle}’"
-  move_up_title: "Move the field up"
-  move_down_title: "Move the field down"
+  move_up_title:
+    champ: "Move the field up"
+    header_section: "Move the section up"
+    repetition: "Move the block up"
+    explication: "Move the explanation up"
+  move_down_title:
+    champ: "Move the field down"
+    header_section: "Move the section down"
+    repetition: "Move the block down"
+    explication: "Move the explanation down"
   confirm_prefilled_removal: "You have configured a prefilling of this field from the referential data of the field ‘%{libelle}’. Are you sure you want to delete it?"
   confirm_removal: "Are you sure you want to delete this field?"
   delete_title: "Delete the field"
