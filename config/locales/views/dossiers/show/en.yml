@@ -1,0 +1,77 @@
+en:
+  dossiers:
+    show:
+      dossier_number: Application no.
+      procedure: Procedure
+      organisation: Organisation
+      state: This application is <b>%{state}</b>.
+      state_pending_correction: This application is <b>%{state} (changes requested)</b>.
+      motivation: Reason for the decision
+      history: History
+      applicant_identity: Applicant details
+      france_connect: FranceConnect details
+      email: Email
+      form: Form
+      private_annotations: Internal fields
+      avis: Opinions
+      messagerie: Messaging
+      not_provided: Not provided
+      quote: ‘%{text}’
+      history_events:
+        depose_at: Submitted on
+        correction_requested_at: Changes requested on
+        en_instruction_at: Review started on
+        sva_svr_decision_triggered_at: "%{decision} decision made on"
+        sva_svr_decision_on: Expected %{decision} date
+        sva_svr_days_after_correction: "%{days} days after the changes"
+        processed_at: Decision on
+        accuse_lecture_agreement_at: Read acknowledged on
+      individual:
+        gender: Title
+        nom: Last name
+        prenom: First name
+        birthdate: Date of birth
+      etablissement:
+        siret: SIRET
+        siret_siege_social: SIRET of the registered office
+        denomination: Name
+        forme_juridique: Legal form
+        capital_social: Share capital
+        libelle_naf: NAF label
+        code_naf: NAF code
+        date_creation: Creation date
+        etat_administratif: Administrative status
+        effectif_mensuel: Monthly workforce %{mois} of the establishment (URSSAF or MSA)
+        effectif_annuel: Average annual workforce %{annee} of the legal unit (URSSAF or MSA)
+        effectif_ispf: Workforce (ISPF)
+        code_effectif: Workforce code
+        numero_tva: VAT number
+        adresse: Address
+        numero_rna: RNA number
+        titre: Title
+        objet: Purpose
+        date_publication: Publication date
+        date_declaration: Declaration date
+        unavailable: The company information could not be retrieved.
+      quotient_familial:
+        title: "Family quotient %{fournisseur}:"
+        valeur: Value
+        periode_effective: Effective period
+        allocataire: "Benefits recipient%{suffix}:"
+        enfant: "Child%{suffix}:"
+        adresse_famille: "Family address:"
+        destinataire: Recipient
+        adresse: Address
+        nom_naissance: Birth name
+        nom_usage: Used name
+        prenoms: First names
+        date_naissance: Date of birth
+        sexe: Sex
+      address:
+        code_insee: "INSEE code:"
+        code_postal: "Postcode:"
+        departement: "Department:"
+      automatic_email: Automatic email
+      avis_title: "Opinion requested from %{email}:"
+      avis_title_confidential: "Opinion requested from %{email} (confidential):"
+      avis_pending_answer: Awaiting answer

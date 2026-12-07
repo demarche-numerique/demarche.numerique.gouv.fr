@@ -1,0 +1,77 @@
+fr:
+  dossiers:
+    show:
+      dossier_number: Dossier n°
+      procedure: Démarche
+      organisation: Organisme
+      state: Ce dossier est <b>%{state}</b>.
+      state_pending_correction: Ce dossier est <b>%{state} (en attente de correction)</b>.
+      motivation: Motif de la décision
+      history: Historique
+      applicant_identity: Identité du demandeur
+      france_connect: Informations FranceConnect
+      email: Email
+      form: Formulaire
+      private_annotations: Annotations privées
+      avis: Avis
+      messagerie: Messagerie
+      not_provided: Non communiqué
+      quote: "« %{text} »"
+      history_events:
+        depose_at: Déposé le
+        correction_requested_at: Correction demandée le
+        en_instruction_at: En instruction le
+        sva_svr_decision_triggered_at: Décision %{decision} prise le
+        sva_svr_decision_on: Date prévisionnelle %{decision}
+        sva_svr_days_after_correction: "%{days} jours après la correction"
+        processed_at: Décision le
+        accuse_lecture_agreement_at: Accusé de lecture le
+      individual:
+        gender: Civilité
+        nom: Nom
+        prenom: Prénom
+        birthdate: Date de naissance
+      etablissement:
+        siret: SIRET
+        siret_siege_social: SIRET du siège social
+        denomination: Dénomination
+        forme_juridique: Forme juridique
+        capital_social: Capital social
+        libelle_naf: Libellé NAF
+        code_naf: Code NAF
+        date_creation: Date de création
+        etat_administratif: État administratif
+        effectif_mensuel: Effectif mensuel %{mois} de l’établissement (URSSAF ou MSA)
+        effectif_annuel: Effectif moyen annuel %{annee} de l’unité légale (URSSAF ou MSA)
+        effectif_ispf: Effectif (ISPF)
+        code_effectif: Code effectif
+        numero_tva: Numéro de TVA intracommunautaire
+        adresse: Adresse
+        numero_rna: Numéro RNA
+        titre: Titre
+        objet: Objet
+        date_publication: Date de publication
+        date_declaration: Date de déclaration
+        unavailable: Les informations sur l’entreprise n’ont pas pu être récupérées.
+      quotient_familial:
+        title: "Quotient familial %{fournisseur} :"
+        valeur: Valeur
+        periode_effective: Période effective
+        allocataire: "Allocataire%{suffix} :"
+        enfant: "Enfant%{suffix} :"
+        adresse_famille: "Adresse de la famille :"
+        destinataire: Identité du destinataire
+        adresse: Adresse
+        nom_naissance: Nom de naissance
+        nom_usage: Nom d’usage
+        prenoms: Prénoms
+        date_naissance: Date de naissance
+        sexe: Sexe
+      address:
+        code_insee: "Code INSEE :"
+        code_postal: "Code Postal :"
+        departement: "Département :"
+      automatic_email: Email automatique
+      avis_title: "Avis demandé à %{email} :"
+      avis_title_confidential: "Avis demandé à %{email} (confidentiel) :"
+      avis_pending_answer: En attente de réponse
