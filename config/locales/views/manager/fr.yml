@@ -80,8 +80,8 @@ fr:
           one: "%{count} fournisseur en panne"
           other: "%{count} fournisseurs en panne"
         summary_unknown:
-          one: État inconnu pour %{count} fournisseur (health-check arrêté ?)
-          other: État inconnu pour %{count} fournisseurs (health-check arrêté ?)
+          one: État inconnu pour %{count} fournisseur (health-check arrêté ?)
+          other: État inconnu pour %{count} fournisseurs (health-check arrêté ?)
         summary_up: Tout fonctionne
         providers: Fournisseurs
         degraded_html: "<strong>Données en mode dégradé</strong><br>(rattrapées automatiquement dès que le fournisseur répond à nouveau)"
@@ -97,7 +97,7 @@ fr:
         raw_status: Statut brut
         checked: Vérifié
         checked_ago: il y a %{time}
-        key_expired: clé expirée (cron arrêté ?)
+        key_expired: clé expirée (cron arrêté ?)
         parking_html: Parking (<code>parked_api_entreprise_fetches</code>)
         empty: Vide.
         job: Job
