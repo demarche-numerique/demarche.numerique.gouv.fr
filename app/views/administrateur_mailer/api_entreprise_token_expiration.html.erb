@@ -1,30 +1,23 @@
-<%- content_for(:title, "Renouvelez votre jeton API Entreprise") %>
+<%- content_for(:title, t('.title')) %>
 
-<p>Bonjour,</p>
+<p><%= t(:hello, scope: [:views, :shared, :greetings]) %></p>
 
 <p>
-  Vous êtes administrateur de la démarche
-  <%= link_to "« #{@procedure.libelle} »", admin_procedure_url(@procedure) %>.
+  <%= t('.administrator_html', procedure: link_to("« #{@procedure.libelle} »", admin_procedure_url(@procedure))) %>
 </p>
 
 <p>
   <strong>
-    Le jeton API Entreprise associé à cette démarche expirera le
-    <%= in_paris_time(l(@expires_at, format: :long_with_time)) %>.
+    <%= t('.expires', date: in_paris_time(l(@expires_at, format: :long_with_time))) %>
   </strong>
 </p>
 
 <p>
-  <strong>Attention :</strong> si votre jeton expire sans être renouvelé, selon
-  la structure de votre démarche, cela pourrait empêcher la création ou le dépôt
-  de dossiers.
+  <%= t('.warning_html') %>
 </p>
 
 <p>
-  Pour renouveler votre jeton, rapprochez-vous de
-  <%= link_to 'Datapass', 'https://datapass.api.gouv.fr' %>, puis copiez-collez
-  le nouveau jeton sur <%= APPLICATION_NAME %> depuis la page de configuration
-  de votre démarche :
+  <%= t('.renew_html', datapass: link_to('Datapass', 'https://datapass.api.gouv.fr'), application_name: APPLICATION_NAME) %>
   <br>
   <%= link_to api_entreprise_admin_procedure_jetons_url(@procedure), api_entreprise_admin_procedure_jetons_url(@procedure) %>
 </p>
