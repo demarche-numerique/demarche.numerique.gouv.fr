@@ -3,7 +3,8 @@
 describe DemarchesPubliquesExportService do
   include Logic
 
-  let(:procedure) { create(:procedure, :published, :with_zone, :with_service, :with_type_de_champ, estimated_dossiers_count: 4) }
+  let(:monavis_embed) { '<a href="https://jedonnemonavis.numerique.gouv.fr/Demarches/2969?button=3308"><img src="https://jedonnemonavis.numerique.gouv.fr/static/bouton-bleu-clair.svg" alt="Je donne mon avis" /></a>' }
+  let(:procedure) { create(:procedure, :published, :with_zone, :with_service, :with_type_de_champ, estimated_dossiers_count: 4, monavis_embed:) }
   let(:gzip_filename) { "demarches.json.gz" }
 
   after { FileUtils.rm(gzip_filename) }
@@ -42,6 +43,7 @@ describe DemarchesPubliquesExportService do
         zones: ["Ministère 1"],
         tags: ['Agriculture', 'Étrangers', 'Social'],
         dossiersCount: 4,
+        jdmaId: "2969",
         revision: {
           id: procedure.active_revision.to_typed_id,
           datePublication: procedure.active_revision.published_at.iso8601,
@@ -76,6 +78,14 @@ describe DemarchesPubliquesExportService do
       demarche = JSON.parse(deflat_gzip(gzip_filename)).find { it['number'] == procedure.id }
       expect(demarche['revision']['champDescriptors'].map { it.values_at('label', 'conditional') })
         .to eq([['Condition', false], ['Conditionné', true], ['Condition laissée vide', false]])
+    end
+
+    it 'leaves jdmaId empty when the procedure has no Je donne mon avis button' do
+      procedure = create(:procedure, :published, estimated_dossiers_count: 1, monavis_embed: nil)
+      DemarchesPubliquesExportService.new(gzip_filename).call
+
+      demarche = JSON.parse(deflat_gzip(gzip_filename)).find { it['number'] == procedure.id }
+      expect(demarche).to include('jdmaId' => nil)
     end
 
     it 'raises exception when procedure with bad data' do

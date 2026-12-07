@@ -475,6 +475,7 @@ class API::V2::StoredQuery
     dateDepublication
     dateFermeture
     dossiersCount
+    jdmaId
     logo {
       ...FileFragment
     }

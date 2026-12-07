@@ -1691,6 +1691,11 @@ type DemarcheDescriptor {
   dureeConservationDossiers: Int!
   forIndividual: Boolean!
   id: ID!
+
+  """
+  Identifiant de la démarche sur Je donne mon avis, quand elle affiche ce bouton.
+  """
+  jdmaId: String
   logo: File
 
   """
