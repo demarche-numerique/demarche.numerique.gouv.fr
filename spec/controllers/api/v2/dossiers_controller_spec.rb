@@ -19,6 +19,16 @@ describe API::V2::DossiersController do
         expect(subject.status).to eq(401)
       end
     end
+
+    it 'renders in the default locale whatever the Accept-Language' do
+      request.headers['Accept-Language'] = 'en'
+      locales = []
+      allow(controller).to receive(:render).and_wrap_original { |m, *args, **kwargs| locales << I18n.locale; m.call(*args, **kwargs) }
+
+      subject
+
+      expect(locales).to eq([:fr])
+    end
   end
 
   describe 'fetch geojson' do
