@@ -17,6 +17,7 @@ fr:
       last_error: "Dernière erreur rencontrée : %{error}"
       retention_html: "Les évènements de la démarche continuent d’être enregistrés pendant %{days} jours. Une fois le problème corrigé, vous pouvez réactiver le webhook via la mutation GraphQL <code>webhookActiver</code> : les évènements en attente seront alors livrés dans l’ordre."
     api_entreprise_token_expiration:
+      subject: "[Action requise] Votre jeton API Entreprise expire bientôt (démarche nº%{procedure_id})"
       title: Renouvelez votre jeton API Entreprise
       administrator_html: Vous êtes administrateur de la démarche %{procedure}.
       expires: Le jeton API Entreprise associé à cette démarche expirera le %{date}.
