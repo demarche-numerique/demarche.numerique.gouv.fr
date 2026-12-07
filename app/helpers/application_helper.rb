@@ -99,7 +99,7 @@ module ApplicationHelper
   end
 
   def format_deadline(time, format: :long_with_time)
-    "#{l(time, format:)} #{t('time.paris_time')}"
+    "#{l(time.in_time_zone, format:)} #{t('time.paris_time')}"
   end
 
   def try_format_datetime(datetime, format: nil)
