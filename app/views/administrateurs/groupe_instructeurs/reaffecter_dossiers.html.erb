@@ -16,7 +16,9 @@
     <%= t('administrateurs.groupe_instructeurs.reaffectation.hint', label: @groupe_instructeur.label, count: @groupes_instructeurs.count) %>
   </p>
 
-  <%= form_with url: reaffecter_admin_procedure_groupe_instructeur_path, method: :post, local: true, data: { turbo: true, controller: 'enable-submit-if-filled', action: 'change->enable-submit-if-filled#fill' } do |form| %>
+  <% confirm_messages = @groupes_instructeurs.to_h { [it.id, t('administrateurs.groupe_instructeurs.reaffectation.confirm', label: @groupe_instructeur.label, target_label: it.label)] } %>
+
+  <%= form_with url: reaffecter_admin_procedure_groupe_instructeur_path, method: :post, local: true, data: { turbo: true, controller: 'enable-submit-if-filled turbo-confirm-choice', action: 'change->enable-submit-if-filled#fill change->turbo-confirm-choice#update', turbo_confirm_choice_messages_value: confirm_messages } do |form| %>
     <div class="fr-grid-row fr-grid-row--gutters fr-grid-row--bottom fr-mt-3w">
       <div class="fr-col-8">
         <div class="fr-select-group">
@@ -26,7 +28,7 @@
               name: 'target_group',
               placeholder: t('administrateurs.groupe_instructeurs.reaffectation.select'),
               items: @groupes_instructeurs.map { |g| { label: g.label, value: g.id.to_s } },
-              data: { enable_submit_if_filled_target: 'input' } %>
+              data: { enable_submit_if_filled_target: 'input', turbo_confirm_choice_target: 'input' } %>
           </react-fragment>
         </div>
       </div>
@@ -34,7 +36,7 @@
       <div class="fr-col-4">
         <%= form.submit t('administrateurs.groupe_instructeurs.reaffectation.submit'),
           class: 'fr-btn fr-btn-sm',
-          data: { enable_submit_if_filled_target: 'submit', turbo_confirm: t('administrateurs.groupe_instructeurs.reaffectation.confirm', label: @groupe_instructeur.label) },
+          data: { enable_submit_if_filled_target: 'submit', turbo_confirm_choice_target: 'submit' },
           disabled: true %>
       </div>
     </div>

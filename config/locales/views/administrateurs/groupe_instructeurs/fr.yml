@@ -85,6 +85,6 @@ fr:
         label: Nouveau groupe instructeur
         select: Sélectionner
         submit: Réaffecter les dossiers à ce groupe
-        confirm: "Êtes-vous sûr de vouloir réaffecter les dossiers du groupe « %{label} » ?"
+        confirm: "Êtes-vous sûr de vouloir réaffecter les dossiers du groupe « %{label} » au groupe « %{target_label} » ?"
         success: "Les dossiers du groupe « %{group_label} » ont été réaffectés au groupe « %{target_group_label} »"
         error: "Veuillez sélectionner un groupe instructeur dans la liste ci-dessous"
