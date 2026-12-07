@@ -7,7 +7,10 @@
             <col class="api-tokens-table__token">
             <col class="api-tokens-table__scope">
             <col class="api-tokens-table__validity">
-            <col class="api-tokens-table__actions">
+
+            <% if @actions %>
+              <col class="api-tokens-table__actions">
+            <% end %>
           </colgroup>
 
           <thead>
@@ -16,9 +19,11 @@
               <th scope="col"><%= t('.scope') %></th>
               <th scope="col"><%= t('.validity') %></th>
 
-              <th scope="col">
-                <span class="fr-sr-only"><%= t('.actions') %></span>
-              </th>
+              <% if @actions %>
+                <th scope="col">
+                  <span class="fr-sr-only"><%= t('.actions') %></span>
+                </th>
+              <% end %>
             </tr>
           </thead>
 

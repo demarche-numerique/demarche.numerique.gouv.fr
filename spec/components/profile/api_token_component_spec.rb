@@ -2,6 +2,7 @@
 
 RSpec.describe Profile::APITokenComponent, type: :component do
   let(:owner) { administrateurs.default }
+  let(:recipient) { administrateurs.blank }
   let(:listed) { [procedures.individual, procedures.brouillon] }
   let(:api_token) do
     APIToken.generate(owner, name: 'Export', allowed_procedure_ids: listed.map(&:id), follows_clones: true, authorized_networks: [IPAddr.new('192.168.1.0/24'), IPAddr.new('10.0.0.1')]).first
@@ -60,5 +61,11 @@ RSpec.describe Profile::APITokenComponent, type: :component do
     let(:api_token) { APIToken.generate(owner).first.tap { it.update_column(:requires_ip_filtering, false) } }
 
     it { expect(page).to have_css('.fr-badge--warning', text: 'Aucun filtrage réseau') }
+  end
+
+  context 'when the token is proposed to a co-administrateur' do
+    let(:api_token) { APIToken.generate(owner, allowed_procedure_ids: listed.map(&:id)).first.tap { it.update_column(:transfer_recipient_id, recipient.id) } }
+
+    it { expect(page).to have_css('th', text: "Transmission proposée à #{recipient.email}") }
   end
 end

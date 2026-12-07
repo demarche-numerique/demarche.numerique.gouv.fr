@@ -1,0 +1,59 @@
+<% content_for :title, t('.title', name: @api_token.name) %>
+
+<%= render partial: 'shared/breadcrumbs_section',
+  locals: { steps: [[t('.dashboard'), tableau_de_bord_helper_path],
+    [t('users.profil.show.profile'), profil_path(context: :administrateur)],
+    [t('.title', name: @api_token.name)]] } %>
+
+<% missing = Procedure.where(id: @api_token.missing_procedure_ids_for(current_administrateur)).order(:libelle).to_a %>
+
+<div class="fr-container fr-mt-2w">
+  <h1 id="transfer-api-token-title">
+    <%= t('.title', name: @api_token.name) %>
+  </h1>
+
+  <p><%= t('.proposal', email: @api_token.administrateur.email) %></p>
+
+  <%= render Profile::APITokensTableComponent.new(
+    labelledby: 'transfer-api-token-title',
+    rows: [Profile::TransferAPITokenComponent.new(api_token: @api_token, reader_procedure_ids: current_administrateur.procedure_ids_without_manager)],
+    actions: false
+  ) %>
+
+  <% if @api_token.expiring_soon? %>
+    <p class="fr-text-default--warning fr-mt-2w"><%= t('.expiring_soon') %></p>
+  <% end %>
+
+  <% if @api_token.full_access? %>
+    <p class="fr-mt-2w">
+      <%= t('.full_access', email: @api_token.administrateur.email) %>
+    </p>
+  <% end %>
+
+  <%= render Dsfr::AlertComponent.new(title: nil, size: :sm, state: :warning, extra_class_names: 'fr-my-2w') do |c| %>
+    <% c.with_body do %>
+      <p><%= t('.consequences_html') %></p>
+    <% end %>
+  <% end %>
+
+  <% if missing.any? %>
+    <p><%= t('.missing', count: missing.size) %></p>
+    <ul>
+      <% missing.each do |procedure| %>
+        <li><%= "#{procedure.id} - #{procedure.libelle}" %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <ul class="fr-btns-group fr-btns-group--inline">
+    <li>
+      <%= button_to t('.decline'), decline_admin_api_token_transfer_path(@api_token), class: 'fr-btn fr-btn--secondary', form: { data: { turbo: true } } %>
+    </li>
+
+    <% if missing.empty? %>
+      <li>
+        <%= button_to t('.accept'), accept_admin_api_token_transfer_path(@api_token), class: 'fr-btn', form: { data: { turbo: true } } %>
+      </li>
+    <% end %>
+  </ul>
+</div>

@@ -1,0 +1,96 @@
+<% content_for :title, t('.title', name: @api_token.name) %>
+
+<%= render partial: 'shared/breadcrumbs_section',
+  locals: { steps: [[t('.dashboard'), tableau_de_bord_helper_path],
+    [t('users.profil.show.profile'), profil_path(context: :administrateur)],
+    [t('administrateurs.api_tokens.edit.title', name: @api_token.name), edit_admin_api_token_path(@api_token)],
+    [t('.title', name: @api_token.name)]] } %>
+
+<div class="fr-container fr-mt-2w fr-mb-5w">
+  <h1><%= t('.title', name: @api_token.name) %></h1>
+
+  <div class="fr-grid-row">
+    <div class="fr-col-12 fr-col-lg-8">
+      <p class="fr-mb-1w"><%= t('.once_accepted') %></p>
+
+      <ul class="fr-mb-5w">
+        <li><%= t('.new_owner_html') %></li>
+        <li><%= t('.same_secret_html') %></li>
+
+        <% if @api_token.full_access? %>
+          <li>
+            <%= t('.full_access_html', count: @api_token.procedure_ids.size) %>
+          </li>
+        <% end %>
+      </ul>
+
+      <% if @eligible_administrators.any? %>
+        <%= form_with url: admin_api_token_transfer_path(@api_token), method: :post, class: 'fr-mb-5w', data: { turbo: true } do |f| %>
+          <%= render Dsfr::RadioButtonListComponent.new(form: f,
+            target: :recipient_id,
+            error: @recipient_error,
+            regular_legend: false,
+            buttons: @eligible_administrators.map { |administrateur|
+              { label: administrateur.email,
+                value: administrateur.id,
+                hint: administrateur.user.last_sign_in_at ? t('.last_sign_in', date: l(administrateur.user.last_sign_in_at.to_date, format: :long)) : t('.never_signed_in') }
+            }) do %>
+            <%= t('.recipient') %>
+          <% end %>
+
+          <ul class="fr-btns-group fr-btns-group--inline-md">
+            <li>
+              <%= f.button t('.submit'), type: :submit, class: 'fr-btn' %>
+            </li>
+
+            <li>
+              <%= link_to t('.cancel'), edit_admin_api_token_path(@api_token), class: 'fr-btn fr-btn--secondary' %>
+            </li>
+          </ul>
+        <% end %>
+      <% else %>
+        <%= render Dsfr::AlertComponent.new(state: :info, size: :sm, title: nil, extra_class_names: 'fr-mb-5w') do |c| %>
+          <% c.with_body do %>
+            <p><%= t('.nobody') %></p>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <% if @ineligible_administrators.any? %>
+        <%= render Dsfr::AccordionComponent.new(id: 'ineligible-administrators', expanded: @eligible_administrators.none? || @ineligible_administrators.size < 5, title_tag: :h2) do |c| %>
+          <% c.with_title { t('.ineligible_administrators', count: @ineligible_administrators.size) } %>
+
+          <p class="fr-text--sm">
+            <%= t('.ineligible_administrators_hint') %>
+          </p>
+
+          <ul class="fr-raw-list">
+            <% @ineligible_administrators.each do |administrateur, missing_procedures| %>
+              <li class="fr-py-1w">
+                <details>
+                  <summary>
+                    <%= t('.missing_html', email: administrateur.email, count: missing_procedures.size) %>
+                  </summary>
+
+                  <ul class="fr-mt-1w api-token-missing-procedures">
+                    <% missing_procedures.each do |id, libelle| %>
+                      <li>
+                        <span class="fr-text-mention--grey api-token-missing-procedures__number">
+                          <%= t('.procedure_number', id:) %>
+                        </span>
+
+                        <span>
+                          <%= link_to libelle, admin_procedure_administrateurs_path(id) %>
+                        </span>
+                      </li>
+                    <% end %>
+                  </ul>
+                </details>
+              </li>
+            <% end %>
+          </ul>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>

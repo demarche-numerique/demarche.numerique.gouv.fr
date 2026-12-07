@@ -13,6 +13,10 @@
     margin: 16px auto;
   }
 
+  .fr-alert p {
+    margin: var(--text-spacing);
+  }
+
   .email-address {
     font-weight: bold;
   }
@@ -62,5 +66,23 @@
   .api-token-actions .fr-btn {
     width: auto;
     margin: 0;
+  }
+}
+
+.api-token-missing-procedures {
+  list-style: none;
+  padding-left: 1rem;
+
+  li {
+    display: flex;
+    gap: 0.5rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .api-token-missing-procedures__number {
+    flex: none;
+    min-width: 5.5em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
 }
