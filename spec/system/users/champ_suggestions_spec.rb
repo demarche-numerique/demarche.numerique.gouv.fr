@@ -25,11 +25,12 @@ describe 'Champ suggestions from the other dossiers', js: true do
     expect(page).to have_css('[role="group"]', text: title)
     expect(input.value).to be_blank
 
-    # The automatic hint leaves the label: it sits under the zone and the input points to it.
+    # The zone comes after the whole label: clicking the expected format still focuses the input.
     date = find_field('Date de naissance')
-    hints = find("##{date[:id].sub(/-input.*/, '')}-hints", text: 'Format attendu')
-    expect(date['aria-describedby'].split).to include(hints[:id])
-    expect(page).to have_css("[role='group'] + ##{hints[:id]}")
+    date_label = "label[for='#{date[:id]}']"
+    expect(page).to have_css("#{date_label} ~ [role='group']")
+    find("#{date_label} .fr-hint-text", text: 'Format attendu').click
+    expect(page.evaluate_script('document.activeElement.id')).to eq(date[:id])
 
     within(suggestions_zone) { click_button 'Marlène' }
 

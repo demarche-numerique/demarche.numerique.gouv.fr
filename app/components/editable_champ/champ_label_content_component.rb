@@ -7,9 +7,8 @@ class EditableChamp::ChampLabelContentComponent < ApplicationComponent
 
   attr_reader :attribute
 
-  # part: :libelle or :hints renders one half, when something sits between the two (the suggestions).
-  def initialize(form:, champ:, seen_at: nil, row_number: nil, part: :all)
-    @form, @champ, @seen_at, @row_number, @part = form, champ, seen_at, row_number, part
+  def initialize(form:, champ:, seen_at: nil, row_number: nil)
+    @form, @champ, @seen_at, @row_number = form, champ, seen_at, row_number
     @attribute = :value
   end
 

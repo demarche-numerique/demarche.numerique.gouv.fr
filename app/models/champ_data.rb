@@ -317,8 +317,6 @@ class ChampData < ApplicationRecord
     end
   end
 
-  def hints_id = "#{html_id}-hints"
-
   def describedby_id
     "#{html_id}-describedby_id"
   end
