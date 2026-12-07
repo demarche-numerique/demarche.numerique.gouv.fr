@@ -48,7 +48,8 @@ module ChampMatchingConcern
 
       eligible_dossiers
         .where(procedure_revisions: { procedure_id: procedure_ids })
-        .distinct
+        .group(:user_id, PROCEDURE_ID)
+        .having(['COUNT(*) <= ?', MAX_DOSSIERS_PER_USER_AND_PROCEDURE])
         .pluck(:user_id, PROCEDURE_ID)
         .group_by(&:first)
         .each_value do |rows|
@@ -94,6 +95,8 @@ module ChampMatchingConcern
     dossiers_of(left_procedure_id, right_procedure_id)
       .group(:user_id)
       .having("COUNT(DISTINCT #{PROCEDURE_ID}) = 2")
+      .having(["COUNT(*) FILTER (WHERE #{PROCEDURE_ID} = ?) <= ?", left_procedure_id, MAX_DOSSIERS_PER_USER_AND_PROCEDURE])
+      .having(["COUNT(*) FILTER (WHERE #{PROCEDURE_ID} = ?) <= ?", right_procedure_id, MAX_DOSSIERS_PER_USER_AND_PROCEDURE])
       .order(Arel.sql('MAX(dossiers.depose_at) DESC, dossiers.user_id DESC'))
       .limit(MAX_USERS)
       .pluck(:user_id)
@@ -105,7 +108,6 @@ module ChampMatchingConcern
       .order_by_depose_at
       .pluck(:user_id, :id, PROCEDURE_ID)
       .group_by(&:first)
-      .transform_values { most_recent_per_procedure(it) }
 
     values = comparable_values_by_dossier(rows_by_user.values.flatten(1).map(&:second))
 
@@ -124,12 +126,6 @@ module ChampMatchingConcern
 
       accumulate_couples(entries[left_procedure_id], entries[right_procedure_id], matching, answering)
     end
-  end
-
-  def most_recent_per_procedure(user_rows)
-    user_rows
-      .group_by { |_user_id, _dossier_id, procedure_id| procedure_id }
-      .flat_map { |_procedure_id, rows| rows.first(MAX_DOSSIERS_PER_USER_AND_PROCEDURE) }
   end
 
   def accumulate_couples(left_entries, right_entries, matching, answering)

@@ -10,7 +10,9 @@ class ChampMatchingResult
 
   Partner = Data.define(:procedure_id, :libelle, :common_users_count, :couples)
 
-  Value = Data.define(:raw, :comparable, :dossier_id)
+  # sections: the header sections holding the champ in the dossier's own
+  # revision, outermost first.
+  Value = Data.define(:raw, :comparable, :dossier_id, :sections)
 
   # What one usager answered on both champs of the couple, most recent dossier first.
   Observation = Data.define(:namespace, :values, :partner_namespace, :partner_values) do
@@ -33,7 +35,7 @@ class ChampMatchingResult
   def to_param = "#{id}-#{procedure_id}"
 
   # Replays, for this couple only and on today's data, the selection the
-  # matching makes: the same usagers, the same capped dossiers, the same
+  # matching makes: the same usagers, the same dossiers, the same
   # namespace rule. The spec holds it to the counts the matching stored.
   def observations
     common_user_ids.each_slice(ChampMatchingConcern::USERS_PER_SLICE).flat_map do |user_ids|
@@ -136,6 +138,8 @@ class ChampMatchingResult
     dossiers
       .group(:user_id)
       .having("COUNT(DISTINCT #{ChampMatchingConcern::PROCEDURE_ID}) = 2")
+      .having(["COUNT(*) FILTER (WHERE #{ChampMatchingConcern::PROCEDURE_ID} = ?) <= ?", procedure_id, ChampMatchingConcern::MAX_DOSSIERS_PER_USER_AND_PROCEDURE])
+      .having(["COUNT(*) FILTER (WHERE #{ChampMatchingConcern::PROCEDURE_ID} = ?) <= ?", partner_procedure_id, ChampMatchingConcern::MAX_DOSSIERS_PER_USER_AND_PROCEDURE])
       .order(Arel.sql('MAX(dossiers.depose_at) DESC, dossiers.user_id DESC'))
       .limit(ChampMatchingConcern::MAX_USERS)
       .pluck(:user_id)
@@ -145,13 +149,18 @@ class ChampMatchingResult
     dossiers
       .where(user_id: user_ids)
       .order_by_depose_at
-      .pluck(:user_id, :id, ChampMatchingConcern::PROCEDURE_ID)
+      .pluck(:user_id, :id, ChampMatchingConcern::PROCEDURE_ID, :revision_id)
       .group_by(&:first)
-      .transform_values do |user_rows|
-        user_rows
-          .group_by { |_user_id, _dossier_id, row_procedure_id| row_procedure_id }
-          .flat_map { |_procedure_id, rows| rows.first(ChampMatchingConcern::MAX_DOSSIERS_PER_USER_AND_PROCEDURE) }
-      end
+  end
+
+  # Each revision is laid out once, however many dossiers sit on it. A
+  # revision belongs to one procedure, so it is asked about one champ only.
+  def sections_in(revision_id, side_stable_id)
+    @sections_in ||= {}
+    @sections_in[revision_id] ||= begin
+      type_de_champ = ProcedureRevision.find(revision_id).type_de_champ(side_stable_id)
+      type_de_champ ? type_de_champ.ancestors.filter(&:header_section?).map(&:libelle) : []
+    end
   end
 
   def values_by_dossier(dossier_ids)
@@ -171,14 +180,14 @@ class ChampMatchingResult
     namespace = nil
     observed = []
 
-    user_rows.each do |_user_id, dossier_id, row_procedure_id|
+    user_rows.each do |_user_id, dossier_id, row_procedure_id, revision_id|
       next if row_procedure_id != side_procedure_id
 
       values.fetch(dossier_id, []).each do |row_namespace, row_stable_id, comparable, raw|
         next if row_stable_id != side_stable_id
 
         namespace ||= row_namespace
-        observed << Value.new(raw:, comparable:, dossier_id:) if row_namespace == namespace
+        observed << Value.new(raw:, comparable:, dossier_id:, sections: sections_in(revision_id, side_stable_id)) if row_namespace == namespace
       end
     end
 

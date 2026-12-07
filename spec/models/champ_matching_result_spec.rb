@@ -95,6 +95,48 @@ describe ChampMatchingResult do
     end
   end
 
+  describe 'the sections of each value' do
+    let(:left) { create(:procedure, :published, public_type_de_champs: [{ type: :text, libelle: 'Votre adresse' }]) }
+    let(:right) do
+      create(:procedure, :published, public_type_de_champs: [
+        { type: :header_section, level: 1, libelle: 'Vous' },
+        { type: :header_section, level: 2, libelle: 'Vos coordonnées' },
+        { type: :text, libelle: 'Adresse du domicile' },
+      ])
+    end
+
+    def depose(procedure, user, value)
+      create(:dossier, :en_construction, procedure:, user:).champ_data.find { !it.private? && it.type == 'Champs::TextChamp' }.update_column(:value, value)
+    end
+
+    before do
+      stub_const('ChampMatchingConcern::USERS_FLOOR', 1)
+
+      first_user, second_user = create_list(:user, 2)
+      [left, right].each { depose(it, first_user, '12 rue du Pont') }
+
+      draft = right.draft_revision
+      outer = draft.public_root_type_de_champs.find { it.libelle == 'Vous' }
+      draft.update_type_de_champ(draft.find_and_ensure_exclusive_use(outer.stable_id), libelle: 'Le demandeur')
+      right.publish_revision!(right.administrateurs.first)
+
+      [left, right].each { depose(it, second_user, '3 cours Lafayette') }
+
+      ProcedureUserOverlap.refresh_within([left.id, right.id])
+      ProcedureUserOverlap.find_each(&:refresh_champ_matches!)
+    end
+
+    it 'reads the header sections in the revision of the dossier each value was typed in' do
+      observations = described_class.find("#{TypeDeChampMatch.sole.id}-#{left.id}").observations
+
+      expect(observations.flat_map(&:values).map(&:sections)).to eq([[], []])
+      expect(observations.flat_map(&:partner_values).to_h { [it.raw, it.sections] }).to eq(
+        '12 rue du Pont' => ['Vous', 'Vos coordonnées'],
+        '3 cours Lafayette' => ['Le demandeur', 'Vos coordonnées']
+      )
+    end
+  end
+
   describe '.sections' do
     it 'groups the matches under each of their two procedures, best score first' do
       match!(1, 40)
