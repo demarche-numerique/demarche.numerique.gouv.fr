@@ -11,7 +11,9 @@
 <% end %>
 
 <%= form_with model: label, url: [:admin, @procedure, label], local: true do |f| %>
-  <%= render Dsfr::InputComponent.new(form: f, attribute: :name, input_type: :text_field, opts: { maxlength: Label::NAME_MAX_LENGTH}) %>
+  <%= render Dsfr::InputComponent.new(form: f, attribute: :name, input_type: :text_field, opts: { maxlength: Label::NAME_MAX_LENGTH }) do |c| %>
+    <% c.with_hint { t('.name_hint', max: Label::NAME_MAX_LENGTH) } %>
+  <% end %>
 
   <fieldset class="fr-fieldset">
     <legend class="fr-fieldset__legend fr-fieldset__legend--regular">

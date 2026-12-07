@@ -29,6 +29,7 @@ en:
         heading: Create a new label
       form:
         existing_labels: Reminder of existing labels
+        name_hint: The name must not exceed %{max} characters.
       order_positions:
         title: Labels
         back_to_labels: Labels list

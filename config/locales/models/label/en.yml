@@ -1,0 +1,17 @@
+en:
+  activerecord:
+    attributes:
+      label:
+        color: Colour
+        name: Name
+      label/color:
+        green_tilleul_verveine: 'lime'
+        green_bourgeon: 'bud'
+        green_emeraude: 'emerald'
+        green_menthe: 'mint'
+        blue_ecume: 'foam'
+        purple_glycine: 'wisteria'
+        pink_macaron: 'macaron'
+        yellow_tournesol: 'sunflower'
+        brown_cafe_creme: 'coffee'
+        beige_gris_galet: 'pebble'
