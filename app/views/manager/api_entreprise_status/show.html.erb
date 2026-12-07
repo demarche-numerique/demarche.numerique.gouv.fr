@@ -34,7 +34,9 @@
             <span class="api-status__state api-status__state--<%= provider.state %>"></span><%= provider.label %>
           </td>
 
-          <td><%= t(".states.#{provider.state}") %></td>
+          <td>
+            <%= t(".states.#{provider.state}", default: provider.state.to_s) %>
+          </td>
         </tr>
       <% end %>
     </tbody>
