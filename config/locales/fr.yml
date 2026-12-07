@@ -952,6 +952,7 @@ fr:
   time:
     formats:
       api: "%d %B %Y à %H:%M"
+      api_datetime: "%d %B %Y %H:%M"
       default: "%d %B %Y %R"
       long_with_time_and_timezone: "%d %B %Y à %H:%M (%Z)"
       short_with_time: "%d/%m/%Y %H:%M"
