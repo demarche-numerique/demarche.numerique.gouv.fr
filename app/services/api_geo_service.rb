@@ -495,7 +495,7 @@ class APIGeoService
       memoize(:departements_data) do
         departements.each_with_object({}) do |departement, data|
           next if departement[:code] == '99'
-          data[departement[:code]] = get_from_api_geo("communes-#{departement[:code]}")
+          data[departement[:code]] = communes(departement[:code])
         end.freeze
       end
     end
