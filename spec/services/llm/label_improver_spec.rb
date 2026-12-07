@@ -24,8 +24,8 @@ RSpec.describe LLM::LabelImprover do
   describe '#generate_for' do
     it 'aggregates tool calls into normalized items (no dedup, ignore unrelated tools)' do
       tool_calls = [
-        { name: 'improve_label', arguments: { 'update' => { 'stable_id' => 1, 'libelle' => 'Libellé 1', 'description' => 'bim', 'position' => 1 }, 'justification' => 'clarity' } },
-        { name: 'improve_label', arguments: { 'update' => { 'stable_id' => 2, 'libelle' => 'Libellé amélioré', 'description' => 'bam', 'position' => 2 } } },
+        { name: 'improve_label', model: 'some-model', arguments: { 'update' => { 'stable_id' => 1, 'libelle' => 'Libellé 1', 'description' => 'bim', 'position' => 1 }, 'justification' => 'clarity' } },
+        { name: 'improve_label', model: 'some-model', arguments: { 'update' => { 'stable_id' => 2, 'libelle' => 'Libellé amélioré', 'description' => 'bam', 'position' => 2 } } },
         # unrelated tool must be ignored
         { name: 'other_tool', arguments: { 'x' => 1 } },
       ]
@@ -41,7 +41,7 @@ RSpec.describe LLM::LabelImprover do
       expect(payloads).to include({ 'stable_id' => 1, 'libelle' => 'Libellé 1', 'description' => 'bim', 'position' => 1 })
       expect(payloads).to include({ 'stable_id' => 2, 'libelle' => 'Libellé amélioré', 'description' => 'bam', 'position' => 2 })
 
-      expect(tool_calls.first).to include(op_kind: 'update')
+      expect(tool_calls).to all(include(op_kind: 'update', model: 'some-model'))
       expect(tool_calls.find { |i| i[:stable_id] == 1 }[:justification]).to eq('clarity')
     end
   end

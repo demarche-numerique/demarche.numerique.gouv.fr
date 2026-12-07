@@ -154,11 +154,10 @@ module LLM
 
       tool_calls
         .filter { |call| call[:name] == suggestion.rule }
-        .map do |call|
+        .filter_map do |call|
           args = call[:arguments] || {}
-          build_item(args, tdc_index:)
+          build_item(args, tdc_index:)&.merge(model: call[:model])
         end
-        .compact
     end
 
     def create_batches_for_suggestion(schema, suggestion, level: 1)
