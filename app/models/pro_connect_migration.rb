@@ -128,6 +128,8 @@ class ProConnectMigration < ApplicationRecord
 
   def granted_to?(user) = children.granted.exists?(target_user: user)
 
+  def account_has_api_tokens? = APIToken.authenticable.unexpired.joins(:administrateur).exists?(administrateurs: { user_id: })
+
   private
 
   def copy_rights_to(user, procedure_ids:, groupe_instructeur_ids:)
