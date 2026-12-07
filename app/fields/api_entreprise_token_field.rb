@@ -5,14 +5,14 @@ require "administrate/field/base"
 class APIEntrepriseTokenField < Administrate::Field::Base
   def to_s
     token = data
-    if token.jwt_token.present?
-      expires_at = token.expires_at
-      return "Token présent, sans expiration" if expires_at.nil?
-      return "Token présent, expiré le #{I18n.l(expires_at, format: :short_with_time)}" if token.expired?
-      return "Token présent, expirera le #{I18n.l(expires_at, format: :short_with_time)}"
+    return I18n.t('manager.api_entreprise_token_field.missing') if token.jwt_token.blank?
 
-    else
-      "Pas de token"
-    end
+    expires_at = token.expires_at
+    return I18n.t('manager.api_entreprise_token_field.no_expiration') if expires_at.nil?
+
+    date = I18n.l(expires_at, format: :short_with_time)
+    return I18n.t('manager.api_entreprise_token_field.expired', date:) if token.expired?
+
+    I18n.t('manager.api_entreprise_token_field.expires', date:)
   end
 end

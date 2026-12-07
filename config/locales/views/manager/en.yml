@@ -1,5 +1,10 @@
 en:
   manager:
+    api_entreprise_token_field:
+      missing: No token
+      no_expiration: Token present, no expiration
+      expired: Token present, expired on %{date}
+      expires: Token present, expires on %{date}
     fresh_otp:
       invalid_code: "Invalid or missing OTP code. The operation has been cancelled."
     users:
