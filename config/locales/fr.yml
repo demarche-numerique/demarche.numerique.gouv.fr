@@ -993,6 +993,7 @@ fr:
           other: "presque %{count} ans"
   date:
     formats:
+      api: "%d %B %Y"
       long: "%d %B %Y"
       short: "%d/%m/%Y"
       dashed: "%Y-%m-%d"

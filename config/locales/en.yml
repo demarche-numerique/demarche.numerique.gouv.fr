@@ -986,6 +986,7 @@ en:
           other: "almost %{count} years"
   date:
     formats:
+      api: "%d %B %Y"
       long: "%d %B %Y"
       short: "%d %b %Y"
       dashed: "%Y-%m-%d"
