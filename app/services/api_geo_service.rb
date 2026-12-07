@@ -164,11 +164,9 @@ class APIGeoService
     end
 
     def commune_by_name_or_postal_code(query)
-      if postal_code?(query)
-        fetch_by_postal_code(query)
-      else
-        fetch_by_name(query)
-      end
+      return search_local_communes(query) if degraded_mode?
+
+      request_communes(query)
     end
 
     def commune_code(departement_code, name)
@@ -475,29 +473,21 @@ class APIGeoService
       @memo.put_if_absent(key, computed) || computed
     end
 
-    def fetch_by_name(name)
-      if degraded_mode?
-        APIGeoDegradedService.fetch_communes_by_name(name, prepare_departements_data)
-      else
-        Typhoeus.get("#{API_GEO_URL}/communes", params: {
-          type: 'commune-actuelle,arrondissement-municipal',
-          nom: name,
-          boost: 'population',
-          limit: 100,
-        }, timeout: 3)
-      end
+    def request_communes(query)
+      search = postal_code?(query) ? { codePostal: query, limit: 50 } : { nom: query, limit: 100 }
+
+      Typhoeus.get("#{API_GEO_URL}/communes", params: {
+        type: 'commune-actuelle,arrondissement-municipal',
+        boost: 'population',
+        **search,
+      }, timeout: 3)
     end
 
-    def fetch_by_postal_code(postal_code)
-      if degraded_mode?
-        APIGeoDegradedService.fetch_communes_by_postal_code(postal_code, prepare_departements_data)
+    def search_local_communes(query)
+      if postal_code?(query)
+        APIGeoDegradedService.fetch_communes_by_postal_code(query, prepare_departements_data)
       else
-        Typhoeus.get("#{API_GEO_URL}/communes", params: {
-          type: 'commune-actuelle,arrondissement-municipal',
-          codePostal: postal_code,
-          boost: 'population',
-          limit: 50,
-        }, timeout: 3)
+        APIGeoDegradedService.fetch_communes_by_name(query, prepare_departements_data)
       end
     end
 
