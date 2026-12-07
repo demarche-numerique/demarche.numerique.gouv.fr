@@ -17,6 +17,10 @@ fr:
       messagerie: Messagerie
       not_provided: Non communiqué
       quote: "« %{text} »"
+      draft_warning:
+        title: DÉMARCHE EN TEST
+        submitted_on_test_procedure: Ce dossier est déposé sur une démarche en test par l’administration.
+        may_be_deleted: Il peut être supprimé à tout moment et sans préavis, même après avoir été accepté.
       history_events:
         depose_at: Déposé le
         correction_requested_at: Correction demandée le
