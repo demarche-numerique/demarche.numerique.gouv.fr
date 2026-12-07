@@ -381,6 +381,7 @@ async function main() {
   // --lecteur vm : l'application reste ici, la VM la voit par un tunnel sous le même localhost:port.
   const voixEcran = opts.lecteur ? await import('../recette-pr-a11y/voix.mjs') : null;
   const lecteur = voixEcran ? await voixEcran.ouvrirLecteur({ ports: [new URL(baseURL).port, process.env.RECETTE_VITE_PORT].filter(Boolean) }) : null;
+  let filmDebut = null, film = null; // --lecteur vm : l'écran de la VM est filmé, chaque critère y a son repère
   // RECETTE_CDP_PORT : permet de piloter le mode guide depuis un autre process (test du runner).
   const browser = lecteur ? await chromium.connectOverCDP(lecteur.cdp) : await chromium.launch({
     headless: mode !== 'guide' || !!process.env.RECETTE_HEADLESS,
@@ -487,6 +488,7 @@ async function main() {
     const { windowId } = await cdp.send('Browser.getWindowForTarget');
     await cdp.send('Browser.setWindowBounds', { windowId, bounds: { left: 30, top: 30, width: 1350, height: 960 } });
     await page.bringToFront(); await lecteur.demarrer();
+    filmDebut = await lecteur.filmer().catch((e) => { console.warn(`vidéo de la VM impossible : ${e.message}`); return null; });
   }
 
   if (mode === 'sonde') {
@@ -514,7 +516,7 @@ async function main() {
   let onglet = 'consigne'; // onglet du panneau, revient sur la consigne à chaque critère
   function ecrireRapport() {
     writeFileSync(join(out, 'resultats.json'), JSON.stringify({ pr: scenario.pr, titre: scenario.titre, mode, juge: mode === 'guide' ? opts.juge : 'script', ...(lecteur ? { lecteur: 'VoiceOver, Chromium, VM macOS' } : {}),
-      resultats }, null, 2));
+      ...(film ? { film } : {}), resultats }, null, 2));
     // Un ✅ ne sort que d'un humain ; une vérification machine est un 🤖.
     const icone = { conforme: opts.juge === 'agent' ? '🤖' : '✅', vérifié: '🤖', joué: '▶️', 'non conforme': '❌', échec: '❌' };
     const cell = (t) => String(t ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
@@ -555,6 +557,7 @@ async function main() {
     const resultat = { etape: i + 1, titre: etape.titre, attendu: etape.attendu, debut: new Date().toISOString() };
     const repere = await lecteur?.repere();
     const regionsAvant = lecteur ? await regionsLive(page) : [];
+    if (filmDebut !== null) resultat.film = Math.round(((await lecteur.maintenant()) - filmDebut) / 100) / 10; // secondes dans la vidéo
 
     if (mode === 'guide') {
       // Le panneau se redessine après chaque navigation via __recetteState.
@@ -671,6 +674,10 @@ async function main() {
     await tenir(debut, 1500, parler(echec ? `Recette en échec au critère ${echec.etape}.` : finOk));
   }
   if (!ferme) await eteindre(page);
+  if (filmDebut !== null) {
+    const fichier = await lecteur.finFilm(join(out, `revue-a11y-pr-${scenario.pr ?? 'x'}.mp4`)).catch((e) => { console.warn(`vidéo de la VM non récupérée : ${e.message}`); return null; });
+    if (fichier) { film = { fichier, source: 'écran de la VM, sous-titres et voix de VoiceOver' }; console.log(`vidéo de la VM : ${fichier}`); }
+  }
   await context.close();
   await browser.close();
   await lecteur?.fermer();

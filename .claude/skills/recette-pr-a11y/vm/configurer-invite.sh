@@ -21,8 +21,14 @@ cp "$PARTAGE/skills/recette-pr-a11y/vm/package.json" "$OUTILS/package.json"
 (cd "$OUTILS" && npm install --no-audit --no-fund --loglevel=error)
 (cd "$OUTILS" && npx playwright install chromium)
 
-echo "== displayplacer (écran de l'invité en 1600×1000)"
+echo "== ffmpeg (vidéo de l'écran de la VM) et displayplacer (écran en 1600×1000)"
+command -v ffmpeg >/dev/null || HOMEBREW_NO_AUTO_UPDATE=1 brew install ffmpeg
 command -v displayplacer >/dev/null || HOMEBREW_NO_AUTO_UPDATE=1 brew install displayplacer
+
+echo "== son de la VM capté sans sortir sur l'hôte : périphérique virtuel BlackHole (redémarrage requis)"
+command -v SwitchAudioSource >/dev/null || HOMEBREW_NO_AUTO_UPDATE=1 brew install switchaudio-osx
+command -v sox >/dev/null || HOMEBREW_NO_AUTO_UPDATE=1 brew install sox
+brew list --cask blackhole-2ch >/dev/null 2>&1 || HOMEBREW_NO_AUTO_UPDATE=1 brew install --cask blackhole-2ch
 
 echo "== VoiceOver pilotable par AppleScript, autorisations (SIP est désactivé dans l'image : tout s'écrit sans dialogue)"
 # Sans --ci : cette option ajoute un « Ne pas déranger » par clics dans l'interface, qui échoue hors de l'anglais.
