@@ -1,18 +1,11 @@
 <%# we do this trick because some html elements should use 'label' and some should be plain paragraphs %>
 <% if @champ.html_label? %>
   <%= @form.label @champ.main_value_name, id: input_label_id(@champ), for: @champ.focusable_input_id, class: 'fr-label' do %>
-    <%= render EditableChamp::ChampLabelContentComponent.new(form: @form, champ: @champ, seen_at: @seen_at, row_number: @row_number, part: suggestions? ? :libelle : :all) %>
+    <%= render EditableChamp::ChampLabelContentComponent.new(form: @form, champ: @champ, seen_at: @seen_at, row_number: @row_number) %>
   <% end %>
   <% if @champ.description.present? %>
     <div class="fr-hint-text fr-mb-1w" id="<%= @champ.describedby_id %>">
       <%= render SimpleFormatComponent.new(@champ.description, allow_a: true) %>
-    </div>
-  <% end %>
-  <% if suggestions? %>
-    <%= render EditableChamp::SuggestionsComponent.new(champ: @champ) %>
-    <%# The automatic hints leave the label to sit under the suggestions: the input points to them instead. %>
-    <div class="fr-mt-n1w fr-mb-1w" id="<%= @champ.hints_id %>">
-      <%= render EditableChamp::ChampLabelContentComponent.new(form: @form, champ: @champ, part: :hints) %>
     </div>
   <% end %>
   <% if @champ.formatted? && @champ.type_de_champ.formatted_advanced? && @champ.type_de_champ.expression_reguliere_indications.present? %>
@@ -37,5 +30,5 @@
       <%= render SimpleFormatComponent.new(@champ.description, allow_a: true) %>
     </div>
   <% end %>
-  <%= render EditableChamp::SuggestionsComponent.new(champ: @champ) %>
 <% end %>
+<%= render EditableChamp::SuggestionsComponent.new(champ: @champ) %>

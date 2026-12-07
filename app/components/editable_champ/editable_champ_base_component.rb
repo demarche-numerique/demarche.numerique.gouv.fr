@@ -25,13 +25,6 @@ class EditableChamp::EditableChampBaseComponent < ApplicationComponent
     @champ.describedby_id
   end
 
-  # With suggestions, the automatic hints leave the label (EditableChamp::ChampLabelComponent): the input points to them.
-  def describedby_ids
-    ids = [@champ.describedby_id]
-    ids << @champ.hints_id if EditableChamp::SuggestionsComponent.displayed?(@champ) { current_user }
-    ids.join(' ')
-  end
-
   def labelledby_id_attr(label_id = nil)
     return {} if !@champ.in_repetition?
 
