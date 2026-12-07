@@ -101,7 +101,7 @@ describe 'Signin in:' do
         migrate(old_email, pro_connect_email: 'dominique.martin@exemple.fr')
 
         expect(page).to have_text('Migration terminée')
-        expect(page).to have_text('Les autres personnes qui avaient accès')
+        expect(page).to have_text('Les autres personnes qui administrent')
         expect(User.find_by!(email: 'dominique.martin@exemple.fr').administrateur.procedures).to match_array(admin.reload.procedures)
       end
 
