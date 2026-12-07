@@ -1,0 +1,30 @@
+<% procedure = dossier.procedure %>
+<% service = procedure.service %>
+<% title = procedure.discarded? ? "procedure_deleted_title" : "procedure_close_title" %>
+
+<% content =
+    if dossier.termine? && procedure.discarded?
+      "procedure_deleted_dossier_termine_content"
+    elsif !dossier.brouillon? && procedure.discarded?
+      "procedure_deleted_dossier_en_cours_content"
+    else
+      "procedure_close_content"
+    end %>
+
+<%= render Dsfr::AlertComponent.new(state: :warning, title: t("users.dossiers.header.banner.#{title}"), heading_level: 'h3', extra_class_names: 'fr-mb-2w') do |c| %>
+  <% c.with_body do %>
+    <p>
+      <%= t("users.dossiers.header.banner.#{content}") %>
+    </p>
+
+    <%= render 'users/dossiers/replacement_procedure', replacement_procedure: procedure.replaced_by_procedure %>
+
+    <p>
+      <%= t('users.dossiers.header.banner.contact_service_html', service_name: service.nom, service_phone_number: Phonelib.parse(service.telephone_url).full_national, service_email: service.email) %>
+    </p>
+
+    <% unless dossier.brouillon? %>
+      <%= render 'users/dossiers/show/download_dossier', dossier: %>
+    <% end %>
+  <% end %>
+<% end %>
