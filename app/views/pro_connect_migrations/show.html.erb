@@ -27,5 +27,9 @@
     </p>
   <% end %>
 
+  <% if @migration.parent && @migration.account_has_api_tokens? %>
+    <p><%= t('.co_holder_scope') %></p>
+  <% end %>
+
   <%= link_to t('.migrate'), pro_connect_login_path(migration: true), class: 'fr-btn fr-mt-3w' %>
 </div>
