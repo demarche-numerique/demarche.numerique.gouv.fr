@@ -1049,7 +1049,6 @@ en:
     procedures:
       created_at: created at
       published_at: published at
-      updated_at_today: updated at
       updated_at: updated at
       closed_at: closed at
       auto_archive_on: will close at

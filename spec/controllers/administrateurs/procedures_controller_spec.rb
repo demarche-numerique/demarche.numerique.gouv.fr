@@ -105,6 +105,24 @@ describe Administrateurs::ProceduresController, type: :controller do
     it { expect(subject.status).to eq(200) }
   end
 
+  describe 'GET #index modification date' do
+    render_views
+
+    let!(:procedure) { create(:procedure, :published, administrateur: admin) }
+
+    before { sign_in(admin.user) }
+
+    it 'shows the date and time even for a procedure updated today' do
+      travel_to(Time.zone.local(2026, 12, 1, 14, 5)) do
+        procedure.touch
+        get :index
+      end
+
+      expect(response.body).to include('modifiée le')
+      expect(response.body).to include('01/12/2026 14:05')
+    end
+  end
+
   describe 'GET #all' do
     let!(:draft_procedure)     { procedures.brouillon }
     let!(:published_procedure) { procedures.individual }
