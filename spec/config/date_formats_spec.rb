@@ -20,6 +20,7 @@ describe 'date formats' do
   it 'keeps the French short formats' do
     expect(I18n.l(first.to_date, format: :short)).to eq('01/10/2025')
     expect(I18n.l(first, format: :short_with_time)).to eq('01/10/2025 19:03')
+    expect(I18n.l(first, format: :short)).to eq('01/10/2025 19:03')
     expect(I18n.l(second.to_date, format: :short)).to eq('02/10/2025')
   end
 
