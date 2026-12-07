@@ -9,6 +9,10 @@
         champs_hidden: @france_connect_plus_hidden_dossier_ids&.include?(dossier.id)
       } %>
 
+      <% if dossier.en_construction? && @dossier_ids_with_user_buffer_changes.include?(dossier.id) %>
+        <%= render Dossiers::EnConstructionNotSubmittedComponent.new(dossier: dossier, user: current_user) %>
+      <% end %>
+
       <% if dossier.procedure.close? %>
         <%= render Dsfr::AlertComponent.new(state: :info, size: :sm, extra_class_names: "fr-mb-2w") do |c| %>
           <% c.with_body do %>
@@ -29,25 +33,6 @@
         <% end %>
       <% end %>
 
-      <% if dossier.en_construction? && @dossier_ids_with_user_buffer_changes.include?(dossier.id) %>
-        <%= render Dossiers::EnConstructionNotSubmittedComponent.new(dossier: dossier, user: current_user) %>
-      <% end %>
-
-      <% if dossier.pending_correction? %>
-        <%= render 'users/dossiers/pending_correction_notice', dossier: %>
-      <% end %>
-
-      <% if dossier.pending_response? %>
-        <%= render Dsfr::NoticeComponent.new(state: 'warning', extra_class_names: "fr-mb-2w notice-sm-icon") do |c| %>
-          <% c.with_title { t('views.users.dossiers.dossiers_list.pending_response.title') } %>
-          <% c.with_desc { t('views.users.dossiers.dossiers_list.pending_response.message_html', link: messagerie_dossier_path(dossier), id: number_with_html_delimiter(dossier.id)) } %>
-        <% end %>
-      <% end %>
-
-      <% if show_new_message_notification?(dossier) %>
-        <%= render 'message_notice', dossier: %>
-      <% end %>
-
       <% if dossier.transfer.present? %>
         <%= render Dsfr::AlertComponent.new(state: :info, size: :sm, extra_class_names: "fr-pb-1w fr-mb-2w") do |c| %>
           <% c.with_body do %>
@@ -66,6 +51,21 @@
             <%= button_to t('views.users.dossiers.transfers.revoke'), transfer_path(dossier.transfer), class: 'fr-btn fr-btn--sm fr-btn--secondary fr-mt-1w', method: :delete, form: { data: { turbo: true } } %>
           <% end %>
         <% end %>
+      <% end %>
+
+      <% if dossier.pending_correction? %>
+        <%= render 'users/dossiers/pending_correction_notice', dossier: %>
+      <% end %>
+
+      <% if dossier.pending_response? %>
+        <%= render Dsfr::NoticeComponent.new(state: 'warning', extra_class_names: "fr-mb-2w notice-sm-icon") do |c| %>
+          <% c.with_title { t('views.users.dossiers.dossiers_list.pending_response.title') } %>
+          <% c.with_desc { t('views.users.dossiers.dossiers_list.pending_response.message_html', link: messagerie_dossier_path(dossier), id: number_with_html_delimiter(dossier.id)) } %>
+        <% end %>
+      <% end %>
+
+      <% if show_new_message_notification?(dossier) %>
+        <%= render 'message_notice', dossier: %>
       <% end %>
 
       <% if @statut != "dossiers-supprimes" %>
