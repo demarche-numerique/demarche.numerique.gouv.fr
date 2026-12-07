@@ -81,7 +81,8 @@ Production row counts, from the cleaned production dump of **2026-09-07** (updat
 
 - The time is always written `hh:mm` ("14:05"), never "14h05" or "14 h 05".
 - French long formats write the day without a leading zero, and the first of the month as "1er" in plain text, never superscript ("1er octobre", "22 octobre"). Short formats keep the zero ("01/10/2025"); English never takes an ordinal.
-- Exceptions: what the GraphQL API returns (frozen for integrators, `date.formats.api` and `time.formats.api`), exports and file names, and charts (`day_month_short`, `month_year`). The remaining legacy formats are tracked in #14866.
+- A deadline appends the time zone from its own key: `in_paris_time(l(time, format: :long_with_time))` ("… à 14:05 (heure de Paris)").
+- Exceptions: what the APIs return (frozen for integrators: `date.formats.api`, `time.formats.api`, `time.formats.api_datetime`, `date.formats.api_month_year`), exports and file names (`dashed`), and charts (`day_month_short`, `month_year`).
 
 ## Validations
 
