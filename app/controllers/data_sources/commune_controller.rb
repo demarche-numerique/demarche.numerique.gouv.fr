@@ -4,23 +4,9 @@ class DataSources::CommuneController < DataSources::BaseController
   def search
     if params[:q].present? && params[:q].length > 1
       response = APIGeoService.commune_by_name_or_postal_code(params[:q])
+      results = JSON.parse(response.body, symbolize_names: true)
 
-      if response.success?
-        results = JSON.parse(response.body, symbolize_names: true)
-
-        render json: APIGeoService.format_commune_response(results, params[:with_combined_code])
-      elsif response.timed_out?
-        return head :gateway_timeout
-      else
-        if response.code == 0
-          error_message = response.return_message
-        else
-          error_message = "HTTP #{response.code}"
-        end
-
-        Sentry.capture_message("Commune API failure", extra: { code: response.code, message: error_message, body: response.body.to_s.truncate(200) })
-        return head :bad_gateway
-      end
+      render json: APIGeoService.format_commune_response(results, params[:with_combined_code])
     else
       render json: []
     end
