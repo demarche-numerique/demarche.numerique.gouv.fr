@@ -1,7 +1,7 @@
 // Le seul module voix de la recette : ce que dit le lecteur d'écran, lu en texte.
 // Côté hôte. VoiceOver et le navigateur tournent dans la VM (vm/voix-serveur.mjs) ; l'application
 // reste sur l'hôte et la VM la joint par un tunnel SSH, sans que le serveur quitte la boucle locale.
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,6 +56,7 @@ export async function ouvrirLecteur({ ports, cdp = Number(process.env.RECETTE_CD
     proc.stdin.write(`${JSON.stringify({ id, cmd, ...args })}\n`);
   });
 
+  let film = null; // base des fichiers du film en cours, dans la VM
   const { t: t0 } = await appeler('navigateur', { cdp }); // horloge de la VM : c'est elle qui date les phrases
   const lecteur = {
     cdp: `http://127.0.0.1:${cdp}`,
@@ -78,6 +79,27 @@ export async function ouvrirLecteur({ ports, cdp = Number(process.env.RECETTE_CD
       await appeler('presser', { touche: 'Tab' });
     },
     repere: async () => (await appeler('repere')).repere,
+    // Vidéo de l'écran de la VM. `filmer` rend l'instant du début, dans l'horloge des phrases ;
+    // `finFilm` arrête la capture et dépose le fichier à `destination`, sur l'hôte.
+    async filmer() {
+      const base = `/tmp/film-${process.pid}`;
+      const p = spawn(VM, ['filmer', base], { stdio: ['ignore', 'ignore', 'pipe'] });
+      await new Promise((ok, ko) => {
+        const delai = setTimeout(ok, 6000); // sans la ligne attendue, ffmpeg tourne quand même
+        createInterface({ input: p.stderr }).on('line', (l) => { if (/Output #0/.test(l)) { clearTimeout(delai); ok(); } });
+        p.on('exit', (code) => { clearTimeout(delai); ko(new Error(`ffmpeg s’est arrêté avant de filmer (code ${code})`)); });
+      });
+      film = base;
+      return (await appeler('repere')).t - t0;
+    },
+    maintenant: async () => (await appeler('repere')).t - t0,
+    async finFilm(destination) {
+      if (!film) return null;
+      const nom = `film-${process.pid}.mp4`;
+      await appeler('finFilm', { base: film, nom }, 120000); film = null;
+      spawnSync(VM, ['rapatrier', nom, destination], { stdio: 'inherit' });
+      return destination;
+    },
     // Ce qui a été dit depuis le repère. Une annonce polie arrive 2 à 4 s après l'action : on attend la
     // première phrase jusqu'à `max`, puis que VoiceOver se taise (`silence` ms sans rien de nouveau).
     async depuis(repere, { silence = 2500, max = 10000 } = {}) {

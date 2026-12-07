@@ -9,6 +9,8 @@
 #   vm.sh demarrer [vm]         démarre le clone jetable du cas (a11y-run-<nom>) depuis l'image figée
 #   vm.sh ssh <commande…>       exécute une commande dans la VM du cas (zsh de connexion)
 #   vm.sh lecteur <cdp> <port…> session du lecteur d'écran (voix-serveur.mjs), ports de l'hôte tunnelés ; pour voix.mjs
+#   vm.sh filmer <base>         filme l'écran et prend le son de la VM (filmer.sh par l'agent invité) ; pour voix.mjs
+#   vm.sh rapatrier <nom> <destination>   déplace un fichier du dossier partagé de la VM vers l'hôte
 #   vm.sh arreter               arrête la VM du cas et supprime son clone jetable
 set -euo pipefail
 
@@ -90,11 +92,17 @@ case "${1:-}" in
     tunnels=(-L "$cdp:127.0.0.1:$cdp"); for p in "$@"; do tunnels+=(-R "$p:localhost:$p"); done
     # Les scripts de l'invité partent par SSH : le dossier partagé ne montre pas toujours un fichier remplacé sur l'hôte.
     dans_vm 'mkdir -p ~/a11y/vm' </dev/null   # sans quoi il avalerait la première commande destinée au serveur
-    for f in voix-serveur.mjs; do dans_vm "cat > ~/a11y/vm/$f" < "$(dirname "$0")/$f"; done
+    for f in voix-serveur.mjs filmer.sh; do dans_vm "cat > ~/a11y/vm/$f" < "$(dirname "$0")/$f"; done
     exec ssh -i "$CLE" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
       -o LogLevel=ERROR -o ExitOnForwardFailure=yes "${tunnels[@]}" "admin@$(tart ip "$(en_cours)")" \
       'zsh -lc "cd ~/a11y && exec node vm/voix-serveur.mjs"' ;;
   ssh) shift; dans_vm "zsh -lc $(printf '%q' "$*")" ;;
+  filmer)
+    # Par l'agent invité de Tart, pas par SSH : dans l'image, lui seul a le droit de capter le son.
+    # Le script est celui que `vm.sh lecteur` a déposé dans la VM.
+    exec tart exec "$(en_cours)" /bin/zsh /Users/admin/a11y/vm/filmer.sh "${2:?usage: vm.sh filmer <base dans la VM>}" ;;
+  rapatrier)
+    mv "$PARTAGE/${2:?usage: vm.sh rapatrier <nom> <destination>}" "${3:?}" ;;
   arreter)
     vm="$(en_cours)"; tart stop "$vm" 2>/dev/null || true; rm -f "$ETAT"
     [ "$vm" = "$RUN" ] && tart delete "$RUN" 2>/dev/null || true
