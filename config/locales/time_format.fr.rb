@@ -19,6 +19,7 @@ long_date_with_time = -> (time, _) { "#{day[time]} %B %Y à %H:%M" }
       formats: {
         default: long_date,
         long: long_date,
+        month_year: -> (date, _) { "#{I18n.t('date.month_names', locale: :fr)[date.month].capitalize} %Y" },
       },
     },
 

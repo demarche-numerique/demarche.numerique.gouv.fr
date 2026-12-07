@@ -989,6 +989,7 @@ en:
       long: "%d %B %Y"
       short: "%d %b %Y"
       dashed: "%Y-%m-%d"
+      api_month_year: "%B %Y"
       month_year: "%B %Y"
       day_month_short: "%d %b"
   dates:

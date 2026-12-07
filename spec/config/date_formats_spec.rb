@@ -24,6 +24,11 @@ describe 'date formats' do
     expect(I18n.l(second.to_date, format: :short)).to eq('02/10/2025')
   end
 
+  it 'capitalizes the French month of the chart format' do
+    expect(I18n.l(first.to_date, format: :month_year)).to eq('Octobre 2025')
+    I18n.with_locale(:en) { expect(I18n.l(first.to_date, format: :month_year)).to eq('October 2025') }
+  end
+
   it 'keeps the frozen API format' do
     expect(I18n.l(first.to_date, format: :api)).to eq('01 octobre 2025')
     I18n.with_locale(:en) { expect(I18n.l(first.to_date, format: :api)).to eq('01 October 2025') }
