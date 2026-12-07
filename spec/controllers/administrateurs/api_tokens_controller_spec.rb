@@ -71,6 +71,16 @@ describe Administrateurs::APITokensController, type: :controller do
       end
     end
 
+    context 'with a network range wider than allowed' do
+      let(:params) { default_params.merge(network_filtering: 'customNetworks', networks: '192.168.0.0/16') }
+
+      it 'creates no token and renders the security step again' do
+        expect(token).to be_nil
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response).to render_template(:securite)
+      end
+    end
+
     context 'with network filtering' do
       let(:networks) { '192.168.1.23/32 2001:41d0:304:400::52f/128' }
       let(:params) { default_params.merge(network_filtering: 'customNetworks', networks:) }
@@ -159,6 +169,30 @@ describe Administrateurs::APITokensController, type: :controller do
     end
   end
 
+  describe 'destroy' do
+    render_views
+
+    let!(:token) { APIToken.generate(admin, name: 'À supprimer').first }
+    let(:card) { streams.at_css("turbo-stream[action='replace'][target='#{ActionView::RecordIdentifier.dom_id(admin, :profil_api_token)}'] template") }
+
+    let!(:expired) { APIToken.generate(admin, name: 'Expiré').first.tap { it.update_column(:expires_at, 1.day.ago.to_date) } }
+
+    it 'deletes the token and redraws the card, without an empty table' do
+      delete :destroy, params: { id: token.id }, format: :turbo_stream
+
+      expect(APIToken.exists?(token.id)).to be(false)
+      expect(card.at_css('table[aria-labelledby="my-api-tokens-title"]')).to be_nil
+    end
+
+    it 'keeps the expired tokens unfolded while deleting them one by one' do
+      APIToken.generate(admin, name: 'Autre expiré').first.update_column(:expires_at, 1.day.ago.to_date)
+      delete :destroy, params: { id: expired.id }, format: :turbo_stream
+
+      expect(card.at_css('table[aria-labelledby="my-api-tokens-title"] tbody th').text).to include('À supprimer')
+      expect(card.at_css('#expired-api-tokens .fr-accordion__btn')['aria-expanded']).to eq('true')
+    end
+  end
+
   describe 'update' do
     render_views
 
@@ -184,7 +218,11 @@ describe Administrateurs::APITokensController, type: :controller do
 
       before { subject }
 
-      it { expect(flash_message).to eq('Le jeton a été renommé.') }
+      it 'confirms it and shows the new name in the breadcrumb and the page title' do
+        expect(flash_message).to eq('Le jeton a été renommé.')
+        expect(streams.at_css('turbo-stream[action="replace"][target="breadcrumbs"] template .fr-breadcrumb__list').text).to include('new name')
+        expect(streams.at_css('turbo-stream[targets="head"] template dispatch-event[type="document:title"]').text).to include('new name')
+      end
     end
 
     context 'when changing its networks' do
@@ -203,6 +241,20 @@ describe Administrateurs::APITokensController, type: :controller do
       it 'does not update a token' do
         expect(token.authorized_networks).to be_blank
         expect(network_error).to eq('Vous devez entrer des adresses IPv4 ou IPv6 valides')
+      end
+    end
+
+    context 'with a network range wider than allowed' do
+      let(:networks) { '2001:db8::/32' }
+
+      before { subject; token.reload }
+
+      it 'does not update a token, and confirms no change' do
+        expect(token.name).not_to eq('new name')
+        expect(token.authorized_networks).to be_blank
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(network_error).to include('/48')
+        expect(streams.at_css('turbo-stream[target="flash_messages"] template .alert')).to be_nil
       end
     end
 

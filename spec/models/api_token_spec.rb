@@ -417,6 +417,14 @@ describe APIToken, type: :model do
     end
   end
 
+  describe '#authorized_networks_for_ui' do
+    it 'writes IPv6 networks in their compressed form' do
+      api_token = APIToken.new(authorized_networks: [IPAddr.new('192.168.1.0/24'), IPAddr.new('2a01:e0a:1f2:4b30::/64')])
+
+      expect(api_token.authorized_networks_for_ui).to eq('192.168.1.0/24, 2a01:e0a:1f2:4b30::/64')
+    end
+  end
+
   describe '#store_new_ip' do
     let(:api_token) { APIToken.generate(administrateur).first }
     let(:ip) { '192.168.0.1' }
@@ -434,6 +442,51 @@ describe APIToken, type: :model do
       before { api_token.update!(stored_ips: [ip]) }
 
       it { is_expected.to eq([IPAddr.new(ip)]) }
+    end
+  end
+
+  describe 'authorized_networks validation' do
+    let(:api_token) { APIToken.generate(administrateur).first }
+
+    before { api_token.authorized_networks = [IPAddr.new(network)] }
+
+    ['192.168.1.0/24', '192.168.1.23', '2001:db8:1234::/48', '2001:db8::1', '::ffff:10.0.0.0/120'].each do |accepted|
+      context "with #{accepted}" do
+        let(:network) { accepted }
+
+        it { expect(api_token).to be_valid }
+      end
+    end
+
+    ['192.168.0.0/23', '2001:db8::/47', '::ffff:10.0.0.0/112'].each do |rejected|
+      context "with #{rejected}" do
+        let(:network) { rejected }
+
+        it 'is rejected as too wide' do
+          expect(api_token).to be_invalid
+          expect(api_token.errors).to be_of_kind(:authorized_networks, :too_wide)
+        end
+      end
+    end
+
+    context 'with an existing token on a wider range' do
+      let(:network) { '10.0.0.0/16' }
+
+      before { api_token.save!(validate: false) }
+
+      it 'still records new IPs and other changes' do
+        api_token.store_new_ip('10.0.1.1')
+        api_token.update!(name: 'renamed')
+
+        expect(api_token.reload.stored_ips).to eq([IPAddr.new('10.0.1.1')])
+        expect(api_token.name).to eq('renamed')
+      end
+
+      it 'can be narrowed by changing only the prefix' do
+        api_token.update!(authorized_networks: [IPAddr.new('10.0.0.0/24')])
+
+        expect(api_token.reload.authorized_networks_for_ui).to eq('10.0.0.0/24')
+      end
     end
   end
 
