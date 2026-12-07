@@ -8,6 +8,11 @@ namespace :admin do
   patch 'activate' => '/users/activate#create'
   get 'procedures/archived', to: redirect('/admin/procedures?statut=archivees')
   get 'procedures/draft', to: redirect('/admin/procedures?statut=brouillons')
+  # The API token creation steps are posted, but Turbo rewrites their history
+  # entries into plain URLs: reloading one, or coming back to it, issues a GET.
+  get 'api_tokens/autorisations', to: redirect('/admin/api_tokens/nom', status: 302)
+  get 'api_tokens/securite', to: redirect('/admin/api_tokens/nom', status: 302)
+  get 'api_tokens', to: redirect('/profil?context=administrateur', status: 302)
 end
 
 scope module: 'administrateurs', path: 'admin', as: 'admin', defaults: { nav_bar_profile: :administrateur } do
@@ -278,9 +283,9 @@ scope module: 'administrateurs', path: 'admin', as: 'admin', defaults: { nav_bar
       delete 'remove_procedure'
     end
     collection do
-      get :nom
-      get :autorisations
-      get :securite
+      match :nom, via: [:get, :post]
+      post :autorisations
+      post :securite
     end
   end
 end
