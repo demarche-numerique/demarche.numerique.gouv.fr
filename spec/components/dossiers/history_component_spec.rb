@@ -19,7 +19,7 @@ RSpec.describe Dossiers::HistoryComponent, type: :component do
       'Modifié par l’usager le 20 mars 2025 à 18:15',
       'Passé en instruction le 15 avril 2026 à 00:00',
       'Correction demandée le 24 juin 2026 à 13:53',
-      'Modifié par l’instructeur le 08 juillet 2026 à 16:32',
+      'Modifié par l’instructeur le 8 juillet 2026 à 16:32',
     ])
   end
 end

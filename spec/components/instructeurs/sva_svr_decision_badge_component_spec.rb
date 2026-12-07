@@ -19,7 +19,7 @@ RSpec.describe Instructeurs::SVASVRDecisionBadgeComponent, type: :component do
       let(:dossier) { create(:dossier, :en_instruction, procedure:, sva_svr_decision_on: Date.new(2023, 9, 5)) }
       it do
         expect(subject).to have_text("dans 4 jours")
-        expect(title).to have_text("sera automatiquement traité le 05 septembre 2023")
+        expect(title).to have_text("sera automatiquement traité le 5 septembre 2023")
       end
 
       context 'with label' do

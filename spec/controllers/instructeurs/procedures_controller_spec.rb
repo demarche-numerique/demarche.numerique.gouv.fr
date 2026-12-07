@@ -394,7 +394,7 @@ describe Instructeurs::ProceduresController, type: :controller do
       end
 
       it 'tells the instructeurs new dossiers get no automatic decision' do
-        expect(response.body).to have_css('.fr-alert--info', text: "Le SVA ne s’applique plus : aucune décision automatique pour les dossiers déposés à partir du 07 octobre 2026 à 14:30.")
+        expect(response.body).to have_css('.fr-alert--info', text: "Le SVA ne s’applique plus : aucune décision automatique pour les dossiers déposés à partir du 7 octobre 2026 à 14:30.")
       end
 
       context 'once no dossier waits for the rule any more' do
