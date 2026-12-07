@@ -8,13 +8,6 @@ long_date_with_time = -> (time, _) { "#{day[time]} %B %Y à %H:%M" }
   :fr => {
     :time => {
       :formats => {
-        veryshort: lambda { |time, _|
-          if time.year == Date.current.year
-            "%d/%m %H:%M"
-          else
-            "%d/%m/%Y %H:%M"
-          end
-        },
         default: long_date_with_time,
         long: long_date_with_time,
         long_with_time: long_date_with_time,
