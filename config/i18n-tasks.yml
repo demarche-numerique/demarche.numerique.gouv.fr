@@ -101,7 +101,7 @@ ignore_missing:
   - 'conditions.conditions_component.*'
   # French long date formats are lambdas in config/locales/time_format.fr.rb.
   - 'date.formats.long'
-  - 'time.formats.{long_with_time,long_with_time_and_day}'
+  - 'time.formats.{default,long_with_time,long_with_time_and_day}'
 
 ## Consider these keys used:
 ignore_unused:
