@@ -20,7 +20,7 @@ RSpec.describe Dossiers::ChampUpdatedComponent, type: :component do
     let(:source_stream) { Dossier::MAIN_STREAM }
 
     it 'renders the usager source and no tooltip' do
-      expect(subject).to have_content('usager')
+      expect(subject).to have_content('Modifié le 19/05/2026 (usager)')
       expect(subject).not_to have_selector('.fr-tooltip')
     end
 

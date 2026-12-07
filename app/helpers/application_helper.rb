@@ -94,8 +94,8 @@ module ApplicationHelper
     end
   end
 
-  def try_format_date(date)
-    date.present? ? I18n.l(date.to_date, format: :long) : ''
+  def try_format_date(date, format: :long)
+    date.present? ? I18n.l(date.to_date, format:) : ''
   end
 
   def try_format_datetime(datetime, format: nil)
