@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module Maintenance
-  # this maintenance task should be run due to app/tasks/maintenance/fix_champs_commune_having_value_but_not_external_id_task.rb
-  # if you have not ran app/tasks/maintenance/fix_champs_commune_having_value_but_not_external_id_task.rb, this task is not required
+  # resolves the corrections asked by FixChampsCommuneHavingValueButNotExternalIdTask (September 2024, since removed)
+  # if that task never ran, this task is not required
   class ResolvePendingCorrectionForDossierWithInvalidCommuneExternalIdTask < MaintenanceTasks::Task
     DEFAULT_INSTRUCTEUR_EMAIL = ENV.fetch('DEFAULT_INSTRUCTEUR_EMAIL') { CONTACT_EMAIL }
 
