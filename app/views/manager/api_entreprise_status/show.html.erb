@@ -72,7 +72,7 @@
     <p>
       <strong><%= number_with_delimiter(pending.count) %></strong>
       <%= pending.count == 1 ? "donnée complémentaire (Kbis, TVA, bilans…) attend depuis le" : "données complémentaires (Kbis, TVA, bilans…) attendent, la plus ancienne depuis le" %>
-      <%= l(pending.oldest_at, format: "%d/%m/%Y à %H:%M") %>. Le rattrapage
+      <%= l(pending.oldest_at, format: :short_with_time) %>. Le rattrapage
       est automatique dès que le fournisseur répond à nouveau.
     </p>
   <% else %>
@@ -142,7 +142,7 @@
               <%= number_with_delimiter(row.retried_daily) %>
             </td>
 
-            <td><%= l(row.oldest_at, format: "%d/%m/%Y à %H:%M") %></td>
+            <td><%= l(row.oldest_at, format: :short_with_time) %></td>
           </tr>
         <% end %>
       </tbody>
@@ -184,7 +184,7 @@
         <td>Expire le</td>
 
         <td>
-          <%= token.expires_at ? l(token.expires_at, format: "%d/%m/%Y") : "—" %>
+          <%= token.expires_at ? l(token.expires_at.to_date, format: :short) : "—" %>
         </td>
       </tr>
     </tbody>
