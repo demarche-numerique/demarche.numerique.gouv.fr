@@ -98,6 +98,10 @@ module ApplicationHelper
     date.present? ? I18n.l(date.to_date, format:) : ''
   end
 
+  def in_paris_time(formatted_time)
+    "#{formatted_time} #{t('time.paris_time')}"
+  end
+
   def try_format_datetime(datetime, format: nil)
     datetime.present? ? I18n.l(datetime, format:) : ''
   end
