@@ -167,11 +167,13 @@ describe 'As an administrateur I can edit types de champ as cards', js: true do
       expect(moves.call).to eq([[false, false, false]])
 
       all(:button, text: /Ajouter/, visible: true).last.click
+      add_champ_menu_item('Texte court').click
       expect(page).to have_css(children, count: 2)
       # the second moves to the top of the repetition as well
       expect(moves.call).to eq([[false, true, true], [true, false, true]])
 
       all(:button, text: /Ajouter/, visible: true).last.click
+      add_champ_menu_item('Texte court').click
       expect(page).to have_css(children, count: 3)
       expect(moves.call).to eq([[false, true, true], [true, true, true], [true, false, true]])
     end
@@ -213,6 +215,50 @@ describe 'As an administrateur I can edit types de champ as cards', js: true do
     expect(page).to have_no_css('#type-de-champ-drawer', visible: true)
     wait_until { libelles.size == 6 }
     expect(libelles.third).to eq('Texte court')
+  end
+
+  scenario 'the button opens the menu of the types, with a search: the one picked is added, with the keyboard as well' do
+    item = champ_card('Intitulé du projet').ancestor('li', match: :first)
+    button = item.find_button("Ajouter\u00a0un\u00a0champ")
+    expect(page).to have_css('[data-dropdown-menu-ready]', visible: :all)
+
+    button.click
+    # its types by category, the search focused
+    expect(page).to have_css('[role=menu] [role=group] [role=menuitem]', exact_text: 'Texte long', visible: true)
+    expect(page).to have_css('[role=menu] header', exact_text: 'Champs standards')
+    expect(page).to have_css('input[type=search][aria-label="Rechercher un type de champ"]:focus')
+    expect(button['aria-expanded']).to eq('true')
+    # the arrows of the search scroll the menu, which axe does not see
+    expect(page).to be_axe_clean.within('.dropdown-menu-popover').skipping('scrollable-region-focusable')
+
+    find('input[type=search]').send_keys('piece')
+    expect(page).to have_css('[role=menuitem]', count: 1, visible: true)
+    add_champ_menu_item('Pièce à joindre').click
+
+    expect(page).to have_css('.type-de-champ-card', count: 7)
+    wait_until { draft.reload.public_root_type_de_champs.third.piece_justificative? }
+    expect(libelles.third).to eq('Pièce à joindre')
+    # the menu closes, the new card takes the focus
+    expect(page).to have_no_css('[role=menuitem]')
+    expect(page).to have_css("##{dom_id(draft.public_root_type_de_champs.third, :card_footer)} button[aria-controls='type-de-champ-drawer']:focus")
+
+    # from the button with an arrow, and out of it
+    button.send_keys(:down)
+    expect(page).to have_css('input[type=search]:focus')
+    find('input[type=search]').send_keys(:escape)
+    expect(page).to have_no_css('[role=menuitem]')
+    expect(button['aria-expanded']).to eq('false')
+    expect(page.evaluate_script('document.activeElement === arguments[0]', button)).to be(true)
+
+    button.send_keys(:down)
+    find('input[type=search]').send_keys('expli', :down, :enter)
+    wait_until { draft.reload.public_root_type_de_champs.third.explication? }
+    expect(page).to have_css('.type-de-champ-card', count: 8)
+
+    # what a repetition holds: no repetition
+    find("##{dom_id(draft.type_de_champs.find { it.libelle == 'Prénom' }, :type_de_champ_editor)}").click_on "Ajouter\u00a0un\u00a0champ"
+    expect(page).to have_css('[role=menuitem]', exact_text: 'Texte court', visible: true)
+    expect(page).to have_no_css('[role=menuitem]', exact_text: 'Bloc répétable')
   end
 
   scenario 'a repetition folds what it holds, and counts it' do
@@ -382,7 +428,9 @@ describe 'As an administrateur I can edit types de champ as cards', js: true do
       expect(page).to have_css("##{dom_id(type_de_champ('Date'), :move_to_place)}:focus")
 
       # no header section under the third level
-      within("##{dom_id(type_de_champ('Naissance'), :type_de_champ_add_button)}") { add_champ }
+      find("##{dom_id(type_de_champ('Naissance'), :type_de_champ_add_button)}").click_on "Ajouter\u00a0un\u00a0champ"
+      expect(page).to have_css('[role=menuitem][aria-disabled=true]', exact_text: 'Titre de section', visible: true)
+      add_champ_menu_item('Texte court').click
       wait_until { type_de_champ('Naissance').children.one? }
       open_champ_properties('Texte court')
       find_by_id(dom_id(type_de_champ('Texte court'), :type_champ)).click
