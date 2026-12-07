@@ -1053,7 +1053,6 @@ en:
       published_at: published at
       updated_at: updated at
       procedures_list:
-        edit: Edit
         actions: Actions
         number_html: "No. %{number}"
         delete_confirm: "Do you really want to delete the procedure?\nDeletion is permanent and applies to any other administrators of this procedure."

@@ -1198,7 +1198,6 @@ fr:
       published_at: publiée le
       updated_at: modifiée le
       procedures_list:
-        edit: Modifier
         actions: Actions
         number_html: "N° %{number}"
         delete_confirm: "Voulez-vous vraiment supprimer la démarche ?\nToute suppression est définitive et s’appliquera aux éventuels autres administrateurs de cette démarche !"

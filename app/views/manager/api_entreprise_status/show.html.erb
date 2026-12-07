@@ -6,7 +6,8 @@
 <header class="main-content__header">
   <h1 class="main-content__page-title"><%= content_for(:title) %></h1>
 
-  <%= link_to t('.status_link'), APIEntreprise::Status::STATUS_PAGE_URL, **external_link_attributes(t('.status_link')) %>
+  <% status_link = t('.status_link') %>
+  <%= link_to status_link, APIEntreprise::Status::STATUS_PAGE_URL, **external_link_attributes(status_link) %>
 </header>
 
 <section class="main-content__body api-status">
