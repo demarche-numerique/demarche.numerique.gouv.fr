@@ -1,9 +1,11 @@
 fr:
-  move_after:
-    champ: "Déplacer le champ après"
-    header_section: "Déplacer la section après"
-    repetition: "Déplacer le bloc après"
+  move:
+    champ: "Déplacer le champ"
+    header_section: "Déplacer la section"
+    repetition: "Déplacer le bloc"
+    explication: "Déplacer l’explication"
   label:
     champ: "Déplacer le champ à une autre position"
     header_section: "Déplacer la section à une autre position"
     repetition: "Déplacer le bloc à une autre position"
+    explication: "Déplacer l’explication à une autre position"

@@ -8,11 +8,25 @@ class TypesDeChampEditor::SelectChampPositionComponent < ApplicationComponent
     @type_de_champ = type_de_champ
   end
 
+  # What a card says it moves, its arrows as its select: a section, a block,
+  # an explanation or a field.
+  def self.moved(type_de_champ)
+    if type_de_champ.header_section?
+      :header_section
+    elsif type_de_champ.repetition?
+      :repetition
+    elsif type_de_champ.explication?
+      :explication
+    else
+      :champ
+    end
+  end
+
   # its own line in the list of places, disabled there
   def place = "after:#{@type_de_champ.stable_id}"
 
   def options
-    [[t(".move_after.#{moved}"), place]]
+    [[t(".move.#{moved}"), place]]
   end
 
   def describedby_id
@@ -21,16 +35,7 @@ class TypesDeChampEditor::SelectChampPositionComponent < ApplicationComponent
 
   private
 
-  # what the select says it moves: a section, a block, or a field
-  def moved
-    if @type_de_champ.header_section?
-      :header_section
-    elsif @type_de_champ.repetition?
-      :repetition
-    else
-      :champ
-    end
-  end
+  def moved = self.class.moved(@type_de_champ)
 
   def select_data
     {

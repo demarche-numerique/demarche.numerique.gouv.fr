@@ -5,7 +5,7 @@ describe TypesDeChampEditor::CardFooterComponent, type: :component do
   let(:procedure) do
     create(:procedure, public_type_de_champs: [
       { libelle: 'a' },
-      { type: :header_section, libelle: 's', children: [{ libelle: 'b' }, { type: :repetition, libelle: 'r', children: [{ libelle: 'r1' }, { libelle: 'r2' }] }] },
+      { type: :header_section, libelle: 's', children: [{ libelle: 'b' }, { type: :repetition, libelle: 'r', children: [{ libelle: 'r1' }, { type: :explication, libelle: 'r2' }] }] },
       { libelle: 'c' },
     ])
   end
@@ -39,17 +39,19 @@ describe TypesDeChampEditor::CardFooterComponent, type: :component do
   end
 
   it 'names the move after what it moves' do
-    names = ['a', 's', 'r'].map do |libelle|
+    names = ['a', 's', 'r', 'r2'].map do |libelle|
       type_de_champ = procedure.draft_revision.type_de_champs.find { it.libelle == libelle }
-      select = with_controller_class(Administrateurs::TypesDeChampController) { render_inline(described_class.new(type_de_champ:)) }.at_css('select')
+      footer = with_controller_class(Administrateurs::TypesDeChampController) { render_inline(described_class.new(type_de_champ:)) }
+      select = footer.at_css('select')
 
-      [select.at_css('option').text, select['aria-label']]
+      [select.at_css('option').text, select['aria-label'], footer.at_css('.move-up')['title'], footer.at_css('.move-down').text]
     end
 
     expect(names).to eq([
-      ['Déplacer le champ après', 'Déplacer le champ à une autre position'],
-      ['Déplacer la section après', 'Déplacer la section à une autre position'],
-      ['Déplacer le bloc après', 'Déplacer le bloc à une autre position'],
+      ['Déplacer le champ', 'Déplacer le champ à une autre position', 'Déplacer le champ vers le haut', 'Déplacer le champ vers le bas'],
+      ['Déplacer la section', 'Déplacer la section à une autre position', 'Déplacer la section vers le haut', 'Déplacer la section vers le bas'],
+      ['Déplacer le bloc', 'Déplacer le bloc à une autre position', 'Déplacer le bloc vers le haut', 'Déplacer le bloc vers le bas'],
+      ['Déplacer l’explication', 'Déplacer l’explication à une autre position', 'Déplacer l’explication vers le haut', 'Déplacer l’explication vers le bas'],
     ])
   end
 
