@@ -43,6 +43,7 @@ describe Administrateurs::LabelsController, type: :controller do
       expect(response.body).to have_text("Rappel des labels existants")
       expect(response.body).to have_text("Label existant")
       expect(response.body).to have_field("label[color]", type: :radio)
+      expect(response.body).to have_text("Le nom ne doit pas dépasser 30 caractères.")
     end
   end
 

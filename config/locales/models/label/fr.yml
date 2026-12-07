@@ -5,7 +5,7 @@ fr:
         color: Couleur
         name: Nom
         hints:
-          name: Le nom de doit pas dépasser 30 caractères.
+          name: Le nom ne doit pas dépasser 30 caractères.
       label/color: &color
         green_tilleul_verveine: 'tilleul'
         green_bourgeon: 'bourgeon'
