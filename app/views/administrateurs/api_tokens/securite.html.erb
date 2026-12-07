@@ -126,7 +126,7 @@
     </ul>
   <% end %>
 
-  <%= form_with model: @api_token_form, url: autorisations_admin_api_tokens_path, method: :post, id: 'api-token-securite-back' do |back| %>
+  <%= form_with model: @api_token_form, url: autorisations_admin_api_tokens_path, method: :post, id: 'api-token-securite-back', data: { turbo: false } do |back| %>
     <%= render APITokens::HiddenFieldsComponent.new(form: back) %>
   <% end %>
 </div>

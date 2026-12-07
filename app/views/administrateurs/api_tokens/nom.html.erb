@@ -10,7 +10,7 @@
     <%= api_token_form_title(@api_token_form) %>
   </h1>
 
-  <%= form_with model: @api_token_form, url: autorisations_admin_api_tokens_path, method: :post, html: { class: 'fr-mt-2w' } do |f| %>
+  <%= form_with model: @api_token_form, url: autorisations_admin_api_tokens_path, method: :post, html: { class: 'fr-mt-2w' }, data: { turbo: false } do |f| %>
     <%- name_error = @api_token_form.errors[:name].first -%>
 
     <div class="<%= class_names('fr-input-group': true, 'fr-input-group--error': name_error) %>">
