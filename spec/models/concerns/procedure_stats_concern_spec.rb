@@ -274,9 +274,9 @@ describe ProcedureStatsConcern do
 }
 
       it 'computes a time representative of the dossier instruction delay for each month except current month' do
-        expect(procedure.usual_traitement_time_by_month_in_days['Avril 2019']).to eq 54
-        expect(procedure.usual_traitement_time_by_month_in_days['Mai 2019']).to eq 3
-        expect(procedure.usual_traitement_time_by_month_in_days['Juin 2019']).to eq nil
+        expect(procedure.usual_traitement_time_by_month_in_days[Date.new(2019, 4, 1)]).to eq 54
+        expect(procedure.usual_traitement_time_by_month_in_days[Date.new(2019, 5, 1)]).to eq 3
+        expect(procedure.usual_traitement_time_by_month_in_days[Date.new(2019, 6, 1)]).to eq nil
       end
     end
 
@@ -285,7 +285,7 @@ describe ProcedureStatsConcern do
 
       it 'returns nil for that month instead of raising NoMethodError' do
         expect { procedure.usual_traitement_time_by_month_in_days }.not_to raise_error
-        expect(procedure.usual_traitement_time_by_month_in_days['Mai 2019']).to be_nil
+        expect(procedure.usual_traitement_time_by_month_in_days[Date.new(2019, 5, 1)]).to be_nil
       end
     end
   end
