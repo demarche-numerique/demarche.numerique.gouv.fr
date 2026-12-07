@@ -1051,6 +1051,11 @@ en:
       created_at: created at
       published_at: published at
       updated_at: updated at
+      procedures_list:
+        edit: Edit
+        actions: Actions
+        number_html: "No. %{number}"
+        delete_confirm: "Do you really want to delete the procedure?\nDeletion is permanent and applies to any other administrators of this procedure."
       closed_at: closed at
       auto_archive_on: will close at
   champs:
