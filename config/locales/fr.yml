@@ -1201,7 +1201,7 @@ fr:
         edit: Modifier
         actions: Actions
         number_html: "N° %{number}"
-        delete_confirm: "Voulez-vous vraiment supprimer la démarche ? \nToute suppression est définitive et s’appliquera aux éventuels autres administrateurs de cette démarche !"
+        delete_confirm: "Voulez-vous vraiment supprimer la démarche ?\nToute suppression est définitive et s’appliquera aux éventuels autres administrateurs de cette démarche !"
       closed_at: archivée le
       auto_archive_on: sera clôturée le
     jetons:
