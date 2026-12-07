@@ -37,8 +37,6 @@
 
                     %td
                       = deletion_reason_badge(deleted_dossier.reason)
-                      -# .fr-badge
-                      -#   = t("activerecord.attributes.deleted_dossier.reason.#{deleted_dossier.reason}")
                     %td.deleted-cell
                       = l(deleted_dossier.deleted_at.to_date, format: :short)
 
