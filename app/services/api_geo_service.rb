@@ -166,7 +166,12 @@ class APIGeoService
     def commune_by_name_or_postal_code(query)
       return search_local_communes(query) if degraded_mode?
 
-      request_communes(query)
+      response = request_communes(query)
+      response = request_communes(query) if response.timed_out?
+      return response if response.success?
+
+      report_communes_failure(response) if !response.timed_out?
+      search_local_communes(query)
     end
 
     def commune_code(departement_code, name)
@@ -480,7 +485,7 @@ class APIGeoService
         type: 'commune-actuelle,arrondissement-municipal',
         boost: 'population',
         **search,
-      }, timeout: 3)
+      }, timeout: 0.8)
     end
 
     def search_local_communes(query)
@@ -489,6 +494,11 @@ class APIGeoService
       else
         APIGeoDegradedService.fetch_communes_by_name(query, prepare_departements_data)
       end
+    end
+
+    def report_communes_failure(response)
+      message = response.code == 0 ? response.return_message : "HTTP #{response.code}"
+      Sentry.capture_message("Commune API failure", extra: { code: response.code, message:, body: response.body.to_s.truncate(200) })
     end
 
     def prepare_departements_data

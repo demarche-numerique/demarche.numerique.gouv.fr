@@ -69,17 +69,15 @@ describe 'address champ', js: true do
     expect(page).to have_css('.fr-message--error', text: 'Une erreur est survenue lors de la recherche')
   end
 
-  scenario "displays error message when commune API call fails" do
+  scenario "suggests the local communes when the commune API times out" do
     find('label', text: 'Je ne trouve pas mon adresse dans les suggestions').click
 
-    # Stub the commune API to return an error
     stub_request(:get, /geo\.api\.gouv\.fr\/communes/)
       .to_timeout
 
     fill_in('Ville ou commune', with: '75001')
 
-    # Wait for the error message to appear
-    expect(page).to have_css('.fr-message--error', text: 'Une erreur est survenue lors de la recherche')
+    expect(page).to have_css('[role="option"]', text: 'Paris 1er Arrondissement (75001)')
   end
 
   private

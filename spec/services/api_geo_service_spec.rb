@@ -231,6 +231,34 @@ describe APIGeoService do
     end
   end
 
+  describe 'commune_by_name_or_postal_code' do
+    let(:communes_api) { %r{\A#{API_GEO_URL}/communes} }
+
+    def commune_names(response) = JSON.parse(response.body).map { it['nom'] }
+
+    it 'asks the API again after a timeout' do
+      stub_request(:get, communes_api).to_timeout.then.to_return(body: [{ nom: 'Lyon' }].to_json)
+
+      expect(commune_names(APIGeoService.commune_by_name_or_postal_code('lyon'))).to eq(['Lyon'])
+    end
+
+    it 'searches the local communes after a second timeout' do
+      stub_request(:get, communes_api).to_timeout
+      expect(Sentry).not_to receive(:capture_message)
+
+      expect(commune_names(APIGeoService.commune_by_name_or_postal_code('stras')).first).to eq('Strasbourg')
+      expect(a_request(:get, communes_api)).to have_been_made.twice
+    end
+
+    it 'reports an API error and searches the local communes without asking again' do
+      stub_request(:get, communes_api).to_return(status: 502, body: "<!DOCTYPE html><html><body>#{'x' * 300}</body></html>")
+      expect(Sentry).to receive(:capture_message).with("Commune API failure", extra: { code: 502, message: "HTTP 502", body: a_string_starting_with("<!DOCTYPE html>").and(having_attributes(length: 200)) })
+
+      expect(commune_names(APIGeoService.commune_by_name_or_postal_code('41000')).first).to eq('Blois')
+      expect(a_request(:get, communes_api)).to have_been_made.once
+    end
+  end
+
   describe 'degraded mode' do
     before do
       allow(ENV).to receive(:[]).and_call_original
