@@ -45,6 +45,12 @@ describe Administrateurs::LabelsController, type: :controller do
       expect(response.body).to have_field("label[color]", type: :radio)
       expect(response.body).to have_text("Le nom ne doit pas dépasser 30 caractères.")
     end
+
+    it 'renders the name hint in English' do
+      admin.user.update!(locale: 'en')
+      get :new, params: { procedure_id: procedure.id }
+      expect(response.body).to have_text("The name must not exceed 30 characters.")
+    end
   end
 
   describe '#edit' do
