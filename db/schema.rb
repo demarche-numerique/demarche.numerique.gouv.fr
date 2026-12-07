@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_25_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_buffercache"
   enable_extension "pg_catalog.plpgsql"
@@ -258,6 +258,29 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_100000) do
     t.bigint "procedure_id"
     t.datetime "sent_at", precision: nil, null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "champ_suggestions", force: :cascade do |t|
+    t.datetime "accepted_at"
+    t.datetime "created_at", null: false
+    t.bigint "dossier_id", null: false
+    t.string "outcome"
+    t.integer "position"
+    t.bigint "procedure_id", null: false
+    t.float "score", null: false
+    t.bigint "source_champ_id"
+    t.bigint "source_dossier_id", null: false
+    t.jsonb "source_payload"
+    t.bigint "source_procedure_id", null: false
+    t.bigint "stable_id", null: false
+    t.string "state", default: "suggested", null: false
+    t.string "type", null: false
+    t.string "type_champ", null: false
+    t.datetime "updated_at", null: false
+    t.jsonb "validation_errors"
+    t.index ["dossier_id", "stable_id", "position"], name: "idx_on_dossier_id_stable_id_position_85dd188479", unique: true
+    t.index ["procedure_id", "created_at"], name: "index_champ_suggestions_on_procedure_id_and_created_at"
+    t.index ["source_dossier_id"], name: "index_champ_suggestions_on_source_dossier_id"
   end
 
   create_table "champs", id: :serial, force: :cascade do |t|
@@ -1630,6 +1653,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_25_100000) do
   add_foreign_key "avis", "experts_procedures"
   add_foreign_key "batch_operations", "instructeurs"
   add_foreign_key "bulk_messages", "procedures"
+  add_foreign_key "champ_suggestions", "dossiers", column: "source_dossier_id", on_delete: :cascade
+  add_foreign_key "champ_suggestions", "dossiers", on_delete: :cascade
   add_foreign_key "champs", "dossiers"
   add_foreign_key "champs", "etablissements"
   add_foreign_key "closed_mails", "procedures", on_delete: :cascade
