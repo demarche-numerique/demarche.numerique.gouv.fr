@@ -67,7 +67,7 @@
         - unless procedure.discarded?
           %li
             = link_to admin_procedure_path(procedure), class: 'fr-btn fr-icon-draft-line fr-btn--tertiary' do
-              = t('.edit')
+              = t('views.shared.actions.edit')
 
         = render Dropdown::MenuComponent.new(wrapper: :li, button_options: { class: ['fr-btn--tertiary'] }, menu_options: { id: dom_id(procedure, :actions_menu)}) do |menu|
           - menu.with_button_inner_html do
