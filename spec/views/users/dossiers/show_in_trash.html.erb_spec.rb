@@ -12,7 +12,7 @@ describe 'users/dossiers/show_in_trash', type: :view do
     it 'displays the title and trash link' do
       expect(rendered).to have_text("Le dossier n°\u00A0#{dossier.id} a été mis à la corbeille")
       expect(rendered).to have_text('Consulter la corbeille')
-      expect(rendered).not_to have_text('Si ce dossier"')
+      expect(rendered).not_to have_text('Si ce dossier')
     end
 
     it 'links to the trash page' do
