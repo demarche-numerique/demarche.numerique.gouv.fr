@@ -42,9 +42,10 @@ describe 'users/dossiers/show_in_trash', type: :view do
       expect(rendered).to have_text('Consulter la corbeille')
     end
 
-    it 'displays the restore and download options' do
+    it 'displays the restore and download options in a single list' do
       expect(rendered).to have_css('strong', text: 'restaurer')
       expect(rendered).to have_css('strong', text: 'télécharger')
+      expect(rendered).to have_css('.card > ul > li', count: 2)
     end
   end
 end
