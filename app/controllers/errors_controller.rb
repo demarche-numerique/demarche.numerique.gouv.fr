@@ -22,7 +22,7 @@ class ErrorsController < ApplicationController
     if retry_url
       redirect_to retry_url
     else
-      @back_url = SameOriginUri.parse(request.referer, request)&.to_s || root_path
+      @back_url = back_url
       render_error 422
     end
   end
@@ -61,6 +61,15 @@ class ErrorsController < ApplicationController
       format.html { render status: }
       format.json { render status:, json: { status:, name: Rack::Utils::HTTP_STATUS_CODES[status] } }
     end
+  end
+
+  def back_url
+    referer_uri = SameOriginUri.parse(request.referer, request)
+    return if referer_uri.nil?
+
+    params = Rack::Utils.parse_nested_query(referer_uri.query).except('csrf_retry')
+    referer_uri.query = params.presence&.to_query
+    referer_uri.to_s
   end
 
   # There's a subtle issue with using flash[:alert] here.

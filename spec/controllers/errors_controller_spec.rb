@@ -95,6 +95,12 @@ RSpec.describe ErrorsController, type: :controller do
       end
     end
 
+    it 'renders show in fr' do
+      get :show, params: { status: 426, locale: :fr }
+
+      expect(response.parsed_body.css('main').size).to eq(1)
+    end
+
     it 'renders show in en' do
       get :show, params: { status: 426, locale: :en }
 
@@ -112,7 +118,7 @@ RSpec.describe ErrorsController, type: :controller do
       end
 
       describe 'back link' do
-        subject(:back_links) do
+        subject(:hrefs) do
           get :unprocessable_entity, params: { locale: }, format: :html
           response.parsed_body.css('main a[href]').map { it['href'] }
         end
@@ -120,13 +126,16 @@ RSpec.describe ErrorsController, type: :controller do
         let(:locale) { :fr }
 
         context 'with a same-origin referer' do
-          before { request.env['HTTP_REFERER'] = 'http://test.host/dossiers/123' }
+          before { request.env['HTTP_REFERER'] = 'http://test.host/dossiers/123?page=2&csrf_retry=1' }
 
-          [:fr, :en].each do |locale|
+          { fr: 1, en: 2 }.each do |locale, links_count|
             context "in #{locale}" do
               let(:locale) { locale }
 
-              it { is_expected.to include('http://test.host/dossiers/123') }
+              it 'links back to the referer, without the csrf retry flag' do
+                expect(hrefs.count('http://test.host/dossiers/123?page=2')).to eq(links_count)
+                expect(hrefs).not_to include(a_string_starting_with('javascript:'))
+              end
             end
           end
         end
@@ -134,14 +143,20 @@ RSpec.describe ErrorsController, type: :controller do
         context 'with a cross-origin referer' do
           before { request.env['HTTP_REFERER'] = 'https://evil.example/phishing' }
 
-          it 'falls back to the homepage' do
-            expect(back_links).to include(root_path)
-            expect(back_links).not_to include('https://evil.example/phishing')
+          it 'offers the homepage instead' do
+            expect(hrefs).not_to include('https://evil.example/phishing')
+            expect(response.parsed_body.at_css("main a[href='#{root_path}']").text).to eq('Page d’accueil')
           end
         end
 
-        context 'without referer' do
-          it { is_expected.to include(root_path) }
+        context 'without referer, in en' do
+          let(:locale) { :en }
+
+          it 'offers the homepage instead' do
+            expect(hrefs).to include(root_path)
+            expect(response.parsed_body.at_css("main a[href='#{root_path}']").text).to eq('Homepage')
+            expect(response.parsed_body.at_css('main')).not_to have_link('the previous page')
+          end
         end
       end
     end

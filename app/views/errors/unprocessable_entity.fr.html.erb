@@ -21,7 +21,11 @@
 
       <ul class="fr-btns-group fr-btns-group--inline-md">
         <li>
-          <%= link_to("Retourner à la page précédente", @back_url, class: "fr-btn") %>
+          <% if @back_url %>
+            <%= link_to("Retourner à la page précédente", @back_url, class: "fr-btn") %>
+          <% else %>
+            <%= link_to("Page d’accueil", root_path, class: "fr-btn") %>
+          <% end %>
         </li>
       </ul>
 
