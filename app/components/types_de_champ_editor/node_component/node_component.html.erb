@@ -64,6 +64,6 @@
   <%= children if type_de_champ.header_section? %>
 
   <div class="type-de-champ-add-button <%= class_names(root: !type_de_champ.in_repetition?, flex: true) %>">
-    <%= render TypesDeChampEditor::AddChampButtonComponent.new(revision:, is_annotation: type_de_champ.private?, after_stable_id: type_de_champ.stable_id) %>
+    <%= render TypesDeChampEditor::AddChampButtonComponent.new(revision:, is_annotation: type_de_champ.private?, after: type_de_champ) %>
   </div>
 <% end %>

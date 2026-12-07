@@ -9,6 +9,8 @@
     <%= render select_template %>
   </div>
 
+  <%= render TypesDeChampEditor::AddChampMenuComponent.new(procedure: @revision.procedure, is_annotation: annotations?) %>
+
   <%= tag.div(id: 'empty-coordinates', hidden: type_de_champs.present?) do %>
     <%= render TypesDeChampEditor::AddChampButtonComponent.new(revision: @revision, is_annotation: annotations?) %>
   <% end %>

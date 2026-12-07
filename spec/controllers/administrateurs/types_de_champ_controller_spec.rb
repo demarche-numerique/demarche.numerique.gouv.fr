@@ -81,6 +81,23 @@ describe Administrateurs::TypesDeChampController, type: :controller do
       end
     end
 
+    context 'with a type picked in the menu' do
+      let(:params) { default_params.deep_merge(type_de_champ: { libelle: nil }) }
+
+      # the numbers and the dates are one type each in the menu
+      [['piece_justificative', 'piece_justificative', 'Pièce à joindre'], ['numeric', 'integer_number', 'Nombre entier'], ['temporal', 'date', 'Date']].each do |picked, added, libelle|
+        context picked do
+          let(:type_champ) { picked }
+
+          it do
+            is_expected.to have_http_status(:ok)
+            expect(flash.alert).to eq(nil)
+            expect([second_type_de_champ.type_champ, second_type_de_champ.libelle]).to eq([added, libelle])
+          end
+        end
+      end
+    end
+
     context 'with a type which does not exist' do
       let(:type_champ) { 'unknown' }
 
