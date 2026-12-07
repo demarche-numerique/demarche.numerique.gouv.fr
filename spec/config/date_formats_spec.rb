@@ -6,7 +6,7 @@ describe 'date formats' do
   it 'renders the long and short formats in French' do
     expect(I18n.l(time.to_date, format: :long)).to eq('01 décembre 2026')
     expect(I18n.l(time, format: :long_with_time)).to eq('01 décembre 2026 à 14:05')
-    expect(I18n.l(time, format: :human)).to eq('mardi 1 décembre 2026 à 14:05')
+    expect(I18n.l(time, format: :long_with_time_and_day)).to eq('mardi 1 décembre 2026 à 14:05')
     expect(I18n.l(time.to_date, format: :short)).to eq('01/12/2026')
     expect(I18n.l(time, format: :short_with_time)).to eq('01/12/2026 14:05')
   end

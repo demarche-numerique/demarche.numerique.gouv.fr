@@ -75,7 +75,7 @@ Production row counts, from the cleaned production dump of **2026-09-07** (updat
   |---|---|---|
   | L1 long | 22 octobre 2025 | `date.formats.long` |
   | L2 long + time | 22 octobre 2025 à 19:03 | `time.formats.long_with_time` |
-  | L3 long + weekday + time | mercredi 22 octobre 2025 à 19:03 | `time.formats.human` |
+  | L3 long + weekday + time | mercredi 22 octobre 2025 à 19:03 | `time.formats.long_with_time_and_day` |
   | C1 short | 22/10/2025 | `date.formats.short` |
   | C2 short + time | 22/10/2025 19:03 | `time.formats.short_with_time` |
 
