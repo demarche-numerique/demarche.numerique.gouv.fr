@@ -90,6 +90,7 @@ RSpec.describe ErrorsController, type: :controller do
           get action, params: { locale: }
 
           expect(response.body).to include("<h1>#{heading}</h1>")
+          expect(response.parsed_body.css('main').size).to eq(1)
         end
       end
     end
@@ -98,6 +99,7 @@ RSpec.describe ErrorsController, type: :controller do
       get :show, params: { status: 426, locale: :en }
 
       expect(response.body).to include('<h1>Upgrade Required</h1>', 'Error 426', 'What does that mean?')
+      expect(response.parsed_body.css('main').size).to eq(1)
     end
   end
 
@@ -107,6 +109,40 @@ RSpec.describe ErrorsController, type: :controller do
         get :unprocessable_entity, format: :html
 
         expect(response).to render_template('errors/unprocessable_entity')
+      end
+
+      describe 'back link' do
+        subject(:back_links) do
+          get :unprocessable_entity, params: { locale: }, format: :html
+          response.parsed_body.css('main a[href]').map { it['href'] }
+        end
+
+        let(:locale) { :fr }
+
+        context 'with a same-origin referer' do
+          before { request.env['HTTP_REFERER'] = 'http://test.host/dossiers/123' }
+
+          [:fr, :en].each do |locale|
+            context "in #{locale}" do
+              let(:locale) { locale }
+
+              it { is_expected.to include('http://test.host/dossiers/123') }
+            end
+          end
+        end
+
+        context 'with a cross-origin referer' do
+          before { request.env['HTTP_REFERER'] = 'https://evil.example/phishing' }
+
+          it 'falls back to the homepage' do
+            expect(back_links).to include(root_path)
+            expect(back_links).not_to include('https://evil.example/phishing')
+          end
+        end
+
+        context 'without referer' do
+          it { is_expected.to include(root_path) }
+        end
       end
     end
 
