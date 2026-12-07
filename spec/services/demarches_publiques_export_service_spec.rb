@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 describe DemarchesPubliquesExportService do
+  include Logic
+
   let(:procedure) { create(:procedure, :published, :with_zone, :with_service, :with_type_de_champ, estimated_dossiers_count: 4) }
   let(:gzip_filename) { "demarches.json.gz" }
 
@@ -49,6 +51,7 @@ describe DemarchesPubliquesExportService do
               description: procedure.active_revision.public_root_type_de_champs.first.description,
               label: procedure.active_revision.public_root_type_de_champs.first.libelle,
               required: true,
+              conditional: false,
               __typename: "TextChampDescriptor",
             },
           ],
@@ -60,6 +63,19 @@ describe DemarchesPubliquesExportService do
       expect(JSON.parse(deflat_gzip(gzip_filename))[0]
         .deep_symbolize_keys)
         .to eq(expected_result)
+    end
+
+    it 'tells whether each champ is conditional' do
+      procedure = create(:procedure, :published, estimated_dossiers_count: 1, public_type_de_champs: [
+        { type: :yes_no, libelle: 'Condition', stable_id: 1 },
+        { type: :text, libelle: 'Conditionné', condition: ds_eq(champ_value(1), constant(true)) },
+        { type: :text, libelle: 'Condition laissée vide', condition: empty_operator(empty, empty) },
+      ])
+      DemarchesPubliquesExportService.new(gzip_filename).call
+
+      demarche = JSON.parse(deflat_gzip(gzip_filename)).find { it['number'] == procedure.id }
+      expect(demarche['revision']['champDescriptors'].map { it.values_at('label', 'conditional') })
+        .to eq([['Condition', false], ['Conditionné', true], ['Condition laissée vide', false]])
     end
 
     it 'raises exception when procedure with bad data' do
