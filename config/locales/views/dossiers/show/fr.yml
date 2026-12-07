@@ -73,7 +73,7 @@ fr:
         sexe: Sexe
       address:
         code_insee: "Code INSEE :"
-        code_postal: "Code Postal :"
+        code_postal: "Code postal :"
         departement: "Département :"
       automatic_email: Email automatique
       avis_title: "Avis demandé à %{email} :"
