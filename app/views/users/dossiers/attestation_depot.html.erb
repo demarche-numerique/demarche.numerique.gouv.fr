@@ -37,7 +37,7 @@
         <%= t('.description',
           user_name: attestation_depot_requester_identity(@dossier),
           procedure: @dossier.procedure.libelle,
-          date: l(@dossier.depose_at, format: '%e %B %Y')) %>
+          date: l(@dossier.depose_at.to_date, format: :long)) %>
       </p>
 
       <section class="attestation-depot-section">
@@ -80,7 +80,7 @@
           <dt><%= Dossier.human_attribute_name(:id) %></dt>
           <dd><%= @dossier.id %></dd>
           <dt><%= t('.file_submitted_at') %></dt>
-          <dd><%= l(@dossier.depose_at, format: '%e %B %Y') %></dd>
+          <dd><%= l(@dossier.depose_at.to_date, format: :long) %></dd>
           <dt><%= t('.dossier_state') %></dt>
           <dd><%= attestation_depot_dossier_state(@dossier) %></dd>
         </dl>
