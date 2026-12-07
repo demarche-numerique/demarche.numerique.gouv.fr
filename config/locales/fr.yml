@@ -1196,7 +1196,6 @@ fr:
     procedures:
       created_at: créée le
       published_at: publiée le
-      updated_at_today: modifiée à
       updated_at: modifiée le
       closed_at: archivée le
       auto_archive_on: sera clôturée le

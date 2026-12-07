@@ -24,14 +24,9 @@
                   = t('administrateurs.procedures.published_at')
                   = l(procedure.published_at.to_date, format: :short)
 
-              - if procedure.updated_at.today?
-                %span
-                  = t('administrateurs.procedures.updated_at_today')
-                  = l(procedure.updated_at, format: '%H:%M')
-              - else
-                %span
-                  = t('administrateurs.procedures.updated_at')
-                  = l(procedure.updated_at, format: :short_with_time)
+              %span
+                = t('administrateurs.procedures.updated_at')
+                = l(procedure.updated_at, format: :short_with_time)
 
               - if procedure.closed_at.present?
                 %span
