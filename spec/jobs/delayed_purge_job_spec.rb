@@ -131,6 +131,14 @@ describe DelayedPurgeJob, type: :job do
       expect(blob).to receive(:purge)
       subject
     end
+
+    it 'reports the key of the file left behind when the storage fails' do
+      error = Seahorse::Client::NetworkingError.new(Errno::ECONNREFUSED.new)
+      allow(blob).to receive(:purge).and_raise(error)
+      expect(Sentry).to receive(:capture_exception).with(error, extra: { key: blob.key })
+
+      subject
+    end
   end
 
   context 'error handling' do

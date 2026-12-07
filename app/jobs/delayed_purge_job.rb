@@ -35,13 +35,20 @@ class DelayedPurgeJob < ApplicationJob
   def perform(blob)
     @blob = blob
     if !soft_delete_enabled?
-      blob.purge
+      purge_or_report_orphan
     else
       soft_delete
     end
   end
 
   private
+
+  # Blob#purge drops the row before the file: a retry would find the blob gone
+  def purge_or_report_orphan
+    blob.purge
+  rescue Aws::Errors::ServiceError, Seahorse::Client::NetworkingError => e
+    Sentry.capture_exception(e, extra: { key: })
+  end
 
   def delay = Integer(ENV['PURGE_LATER_DELAY_IN_DAY']).day.from_now.to_i
 
