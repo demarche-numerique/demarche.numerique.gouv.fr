@@ -108,7 +108,7 @@ describe Administrateurs::ProceduresController, type: :controller do
   describe 'GET #index modification date' do
     render_views
 
-    let!(:procedure) { create(:procedure, :published, administrateur: admin) }
+    let(:procedure) { procedures.individual }
 
     before { sign_in(admin.user) }
 
