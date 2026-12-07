@@ -10,7 +10,7 @@
 <p>
   <strong>
     Le jeton API Entreprise associé à cette démarche expirera le
-    <%= I18n.l(@expires_at, format: :deadline) %>.
+    <%= in_paris_time(l(@expires_at, format: :long_with_time)) %>.
   </strong>
 </p>
 
