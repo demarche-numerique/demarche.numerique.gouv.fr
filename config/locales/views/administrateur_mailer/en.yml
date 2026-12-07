@@ -16,3 +16,9 @@ en:
       disabled_gone: "The webhook %{webhook} was automatically disabled: its destination URL answered ‘410 Gone’, which asks for deliveries to stop."
       last_error: "Last error: %{error}"
       retention_html: "The events of the procedure are still recorded for %{days} days. Once the problem is fixed, you can reactivate the webhook with the <code>webhookActiver</code> GraphQL mutation: the pending events will then be delivered in order."
+    api_entreprise_token_expiration:
+      title: Renew your API Entreprise token
+      administrator_html: You are an administrator of the procedure %{procedure}.
+      expires: The API Entreprise token of this procedure will expire on %{date}.
+      warning_html: "<strong>Warning:</strong> if your token expires without being renewed, depending on how your procedure is set up, it could prevent applications from being created or submitted."
+      renew_html: "To renew your token, contact %{datapass}, then paste the new token into %{application_name} from the settings page of your procedure:"
