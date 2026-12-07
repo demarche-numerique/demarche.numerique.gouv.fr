@@ -66,11 +66,11 @@
           </span>
         <% else %>
           <span>
-            <%= t('views.users.dossiers.dossiers_list.created_at', date: l(dossier.created_at.to_date, format: :long)) %>
+            <%= safe_join([
+              t('views.users.dossiers.dossiers_list.created_at', date: l(dossier.created_at.to_date, format: :long)),
+              (t('views.users.dossiers.dossiers_list.updated_at', date: l(dossier.updated_at, format: :long_with_time)) if dossier.created_at != dossier.updated_at)
+            ].compact, ', ') %>
           </span>
-          <% if dossier.created_at != dossier.updated_at %>
-            <%= t('views.users.dossiers.dossiers_list.updated_at', date: l(dossier.updated_at, format: :long_with_time)) %>
-          <% end %>
         <% end %>
       </p>
       <% if dossier.invites.present? %>
