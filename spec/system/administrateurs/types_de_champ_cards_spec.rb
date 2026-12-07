@@ -314,7 +314,8 @@ describe 'As an administrateur I can edit types de champ as cards', js: true do
     def move_select(libelle) = find("##{dom_id(type_de_champ(libelle), :move_to_place)}")
     def move(libelle, to:) = move_select(libelle).tap(&:click).select(to)
 
-    # the places its select lists, once it took them from the ones of the form
+    # the places its select lists, once it took them from the ones of the
+    # form: its own line keeps the label of the select at rest
     def places(libelle)
       select = move_select(libelle)
       select.click
@@ -364,18 +365,18 @@ describe 'As an administrateur I can edit types de champ as cards', js: true do
     end
 
     scenario 'a type de champ moves after one of its kind or to the top of a header section, where the levels allow' do
-      expect(places('Nom')).to eq(['1 - Nom', '— Au début de « 1. Identité »', '— 3 - Prénom', '— — Au début de « 1.1. Naissance »', '— — 5 - Date', '— Au début de « 2. Divers »', '7 - Remarques'])
-      expect(places('Naissance')).to eq(['Au début', '2 - 1. Identité', '— Au début de « 1. Identité »', '— 4 - 1.1. Naissance', '6 - 2. Divers', '— Au début de « 2. Divers »'])
+      expect(places('Nom')).to eq(['Déplacer le champ', 'Au début de « 1. Identité » (2)', 'Après « Prénom » (3)', 'Au début de « 1.1. Naissance » (4)', 'Après « Date » (5)', 'Au début de « 2. Divers » (6)', 'Après « Remarques » (7)'])
+      expect(places('Naissance')).to eq(['Au début', 'Après « 1. Identité » (2)', 'Au début de « 1. Identité » (2)', 'Déplacer la section', 'Après « 2. Divers » (6)', 'Au début de « 2. Divers » (6)'])
       # with the header section it holds, it fits nowhere below the first level but in an empty one
-      expect(places('Identité')).to eq(['Au début', '2 - 1. Identité', '6 - 2. Divers', '— Au début de « 2. Divers »'])
+      expect(places('Identité')).to eq(['Au début', 'Déplacer la section', 'Après « 2. Divers » (6)', 'Au début de « 2. Divers » (6)'])
 
-      move('Identité', to: "— Au début de «\u00a02. Divers\u00a0»")
+      move('Identité', to: "Au début de «\u00a02. Divers\u00a0» (6)")
       wait_until { layout == ['Nom', { 'Divers' => [{ 'Identité' => ['Prénom', { 'Naissance' => ['Date'] }] }] }, 'Remarques'] }
       expect(page).to have_css("##{dom_id(type_de_champ('Naissance'), :editor_error)} .type-de-champ-card__type", text: 'Titre de section (niveau 3)')
       expect(page).to have_css("##{dom_id(type_de_champ('Divers'), :children)} ##{dom_id(type_de_champ('Date'), :type_de_champ_editor)}")
-      expect(places('Divers')).to eq(['Au début', '2 - 1. Divers'])
+      expect(places('Divers')).to eq(['Au début', 'Déplacer la section'])
 
-      move('Date', to: '1 - Nom')
+      move('Date', to: "Après «\u00a0Nom\u00a0» (1)")
       wait_until { layout.first(2) == ['Nom', 'Date'] }
       expect(page).to have_css('.types-de-champ-editor > ul > li:nth-child(2)', text: 'Date')
       expect(page).to have_css("##{dom_id(type_de_champ('Date'), :move_to_place)}:focus")

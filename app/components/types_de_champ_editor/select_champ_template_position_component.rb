@@ -6,6 +6,9 @@
 # Listed once per block, in document order: the select of a type de champ
 # copies the ones it may take (SelectChampPositionComponent).
 class TypesDeChampEditor::SelectChampTemplatePositionComponent < ApplicationComponent
+  # a libellé can run over lines, a place is one line of a menu
+  MAX_LIBELLE_LENGTH = 50
+
   # block: the revision or a repetition
   def initialize(block:, is_annotation: false)
     @block = block
@@ -40,11 +43,11 @@ class TypesDeChampEditor::SelectChampTemplatePositionComponent < ApplicationComp
   def places_of(type_de_champ, within, room)
     stable_id = type_de_champ.stable_id
     inside = [*within, stable_id]
-    libelle = type_de_champ.header_section? ? type_de_champ.numbered_libelle : type_de_champ.libelle
-    after = ["#{indent(within)}#{number} - #{libelle}", "after:#{stable_id}", { within: inside.join(' '), kind: type_de_champ.header_section? ? 'section' : 'champ', room: }]
+    libelle, number = libelle(type_de_champ), next_number
+    after = [t('.after', libelle:, number:), "after:#{stable_id}", { within: inside.join(' '), kind: type_de_champ.header_section? ? 'section' : 'champ', room: }]
 
     if type_de_champ.header_section?
-      first = ["#{indent(inside)}#{t('.first_of', libelle:)}", "first:#{stable_id}", { within: inside.join(' '), kind: 'first', room: room - 1 }]
+      first = [t('.first_of', libelle:, number:), "first:#{stable_id}", { within: inside.join(' '), kind: 'first', room: room - 1 }]
 
       [after, first, *type_de_champ.children.flat_map { places_of(it, inside, room - 1) }]
     else
@@ -52,10 +55,15 @@ class TypesDeChampEditor::SelectChampTemplatePositionComponent < ApplicationComp
     end
   end
 
-  # as the cards are numbered: in document order
-  def number
-    @number = @number.to_i + 1
+  # a header section under the number the form gives it
+  def libelle(type_de_champ)
+    libelle = type_de_champ.header_section? ? type_de_champ.numbered_libelle : type_de_champ.libelle
+
+    libelle.to_s.truncate(MAX_LIBELLE_LENGTH, separator: ' ', omission: '…')
   end
 
-  def indent(within) = "— " * within.size
+  # as the cards are numbered: in document order
+  def next_number
+    @number = @number.to_i + 1
+  end
 end

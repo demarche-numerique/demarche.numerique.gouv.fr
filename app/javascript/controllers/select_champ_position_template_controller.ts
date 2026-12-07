@@ -56,13 +56,18 @@ export class SelectChampPositionTemplateController extends ApplicationController
   private onFocus(event: Event): void {
     const focusedSelect = event.target as HTMLSelectElement;
     const options = this.places(focusedSelect);
+    const { selected } = focusedSelect.dataset;
+    const atRest = Array.from(focusedSelect.options).find(
+      (option) => option.value == selected
+    );
 
     if (options) {
       focusedSelect.innerHTML = options
         .map((option) => {
           const place = option.cloneNode(true) as HTMLOptionElement;
-          if (place.value == focusedSelect.dataset.selected) {
-            // where it sits: the line of the select at rest
+          if (place.value == selected) {
+            // where it sits: the line of the select at rest, under its label
+            place.textContent = atRest?.textContent ?? place.textContent;
             place.setAttribute('selected', 'selected');
             place.setAttribute('disabled', 'disabled');
           }

@@ -459,7 +459,7 @@ describe 'As an administrateur I can edit types de champ', js: true do
       # so do the places a type de champ moves to
       move_select = "##{dom_id(procedure.draft_revision.public_root_type_de_champs.first, :move_to_place)}"
       find(move_select).click
-      expect(find(move_select).all('option').map(&:text)).to eq(['1 - 1. Identité', '2 - 2. Projet', '— Au début de « 2. Projet »', '— 3 - 2.1. Budget', '— — Au début de « 2.1. Budget »'])
+      expect(find(move_select).all('option').map(&:text)).to eq(['Déplacer la section', 'Après « 2. Projet » (2)', 'Au début de « 2. Projet » (2)', 'Après « 2.1. Budget » (3)', 'Au début de « 2.1. Budget » (3)'])
 
       # a number of its own on one of them: the form numbers none
       open_champ_properties('Budget')
@@ -506,13 +506,13 @@ describe 'As an administrateur I can edit types de champ', js: true do
         page.find(initial_first_selector).click
         expect(page).to have_selector("#{initial_first_selector} option", count: 3)
         expect(page.find(initial_first_selector).find("option[selected]").value.to_s).to eq("after:#{initial_first_type_de_champ.stable_id}")
-        expect(page.find(initial_first_selector).all("option").map(&:text)).to match_array(['1 - first_tdc', '2 - middle_tdc', '3 - last_tdc'])
+        expect(page.find(initial_first_selector).all("option").map(&:text)).to eq(['Déplacer le champ', 'Après « middle_tdc » (2)', 'Après « last_tdc » (3)'])
 
         # after the one above is where it is already: not listed
         middle_selector = "##{ActionView::RecordIdentifier.dom_id(initial_second_type_de_champ, :move_to_place)}"
         page.find(middle_selector).click
         expect(page).to have_selector("#{middle_selector} option", count: 3)
-        expect(page.find(middle_selector).all("option").map(&:text)).to eq(['Au début', '2 - middle_tdc', '3 - last_tdc'])
+        expect(page.find(middle_selector).all("option").map(&:text)).to eq(['Au début', 'Déplacer le champ', 'Après « last_tdc » (3)'])
 
         # renaming a tdc renames it's option
         open_champ_properties('first_tdc')
@@ -521,14 +521,15 @@ describe 'As an administrateur I can edit types de champ', js: true do
         # wait until turbo response
         expect(page).to have_text('Formulaire enregistré')
         close_champ_properties
-        page.find(initial_first_selector).click
-        expect(page).to have_css("#{initial_first_selector} option", count: 3)
-        expect(page.find(initial_first_selector).all("option").map(&:text)).to match_array(['1 - renamed', '2 - middle_tdc', '3 - last_tdc'])
+        last_selector = "##{ActionView::RecordIdentifier.dom_id(initial_third_type_de_champ, :move_to_place)}"
+        page.find(last_selector).click
+        expect(page).to have_css("#{last_selector} option", count: 3)
+        expect(page.find(last_selector).all("option").map(&:text)).to eq(['Au début', 'Après « renamed » (1)', 'Déplacer le champ'])
       end
 
       scenario 'when select is changed, it moves the type de champ' do
         page.find(initial_first_selector).click # seeds
-        page.find(initial_first_selector).select("3 - #{initial_third_type_de_champ.libelle}")
+        page.find(initial_first_selector).select("Après «\u00a0#{initial_third_type_de_champ.libelle}\u00a0» (3)")
         wait_until do
           procedure.reload.draft_revision.public_root_type_de_champs.last.libelle == initial_first_type_de_champ.libelle
         end
@@ -574,13 +575,13 @@ describe 'As an administrateur I can edit types de champ', js: true do
         expect(page).to have_selector("#{first_child_selector} option", count: 2)
 
         opts = page.find(first_child_selector).all("option").map(&:text)
-        expect(opts).to match_array(children.map { "#{_1.position + 1} - #{_1.libelle}" })
+        expect(opts).to eq(['Déplacer le champ', "Après « #{children.last.libelle} » (2)"])
       end
 
       scenario 'when first child select is changed, move champ in repetition' do
         page.find(first_child_selector).click
         expect(children.first.position).to eq(0)
-        page.find(first_child_selector).select("2 - #{children.last.libelle}")
+        page.find(first_child_selector).select("Après «\u00a0#{children.last.libelle}\u00a0» (2)")
         # check reorder works on backend
         wait_until do
           procedure.reload.draft_revision.type_de_champ(children.first.stable_id).position == 1
