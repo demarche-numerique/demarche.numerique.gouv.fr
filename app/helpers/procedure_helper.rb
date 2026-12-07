@@ -25,11 +25,11 @@ module ProcedureHelper
 
   # Procedures close at the start of auto_archive_on, i.e. 23:59 the day before.
   def procedure_auto_archive_datetime(procedure)
-    in_paris_time(l((procedure.auto_archive_on - 1.day).in_time_zone.end_of_day, format: :long_with_time))
+    format_deadline((procedure.auto_archive_on - 1.day).in_time_zone.end_of_day)
   end
 
   def procedure_auto_archive_time
-    in_paris_time(l(Time.zone.now.end_of_day, format: :deadline_time))
+    format_deadline(Time.zone.now.end_of_day, format: :deadline_time)
   end
 
   def url_or_email_to_lien_dpo(procedure)

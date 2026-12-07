@@ -23,7 +23,7 @@
     <%= render Dsfr::AlertComponent.new(state: :warning, size: :sm, extra_class_names: 'fr-mb-2w') do |c| %>
       <% c.with_body do %>
         <p>
-          <%= t('.expires_soon', api_name:, date: in_paris_time(l(token.expires_at, format: :long_with_time))) %>
+          <%= t('.expires_soon', api_name:, date: format_deadline(token.expires_at)) %>
         </p>
       <% end %>
     <% end %>
