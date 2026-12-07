@@ -8,6 +8,7 @@
 #   vm.sh figer                 arrête a11y-voiceover et la clone en a11y-voiceover-pret
 #   vm.sh demarrer [vm]         démarre le clone jetable du cas (a11y-run-<nom>) depuis l'image figée
 #   vm.sh ssh <commande…>       exécute une commande dans la VM du cas (zsh de connexion)
+#   vm.sh lecteur <cdp> <port…> session du lecteur d'écran (voix-serveur.mjs), ports de l'hôte tunnelés ; pour voix.mjs
 #   vm.sh arreter               arrête la VM du cas et supprime son clone jetable
 set -euo pipefail
 
@@ -83,6 +84,16 @@ case "${1:-}" in
     tart stop "$TRAVAIL" 2>/dev/null || true; rm -f "$ETAT"
     tart delete "$PRET" 2>/dev/null || true
     tart clone "$TRAVAIL" "$PRET"; echo "✓ $PRET figée" ;;
+  lecteur)
+    shift; cdp="${1:?usage: vm.sh lecteur <port cdp> <ports applicatifs…>}"; shift
+    # -R : l'application de l'hôte apparaît dans la VM sous le même localhost:port, sans quitter la boucle locale.
+    tunnels=(-L "$cdp:127.0.0.1:$cdp"); for p in "$@"; do tunnels+=(-R "$p:localhost:$p"); done
+    # Les scripts de l'invité partent par SSH : le dossier partagé ne montre pas toujours un fichier remplacé sur l'hôte.
+    dans_vm 'mkdir -p ~/a11y/vm' </dev/null   # sans quoi il avalerait la première commande destinée au serveur
+    for f in voix-serveur.mjs; do dans_vm "cat > ~/a11y/vm/$f" < "$(dirname "$0")/$f"; done
+    exec ssh -i "$CLE" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+      -o LogLevel=ERROR -o ExitOnForwardFailure=yes "${tunnels[@]}" "admin@$(tart ip "$(en_cours)")" \
+      'zsh -lc "cd ~/a11y && exec node vm/voix-serveur.mjs"' ;;
   ssh) shift; dans_vm "zsh -lc $(printf '%q' "$*")" ;;
   arreter)
     vm="$(en_cours)"; tart stop "$vm" 2>/dev/null || true; rm -f "$ETAT"
