@@ -1,0 +1,43 @@
+<% content_for :title, t('.page_title', numero: @hidden_dossier.id) %>
+
+<div class="container">
+  <div class="fr-grid-row fr-grid-row--center">
+    <div class="fr-col-12">
+      <div class="fr-card fr-card--no-border">
+        <div class="fr-card__body">
+          <div class="fr-card__content">
+            <h1 class="fr-h2">
+              <%= t('.title', numero: @hidden_dossier.id) %>
+            </h1>
+
+            <p class="fr-mb-4w">
+              <%= t('.explanation_html', trash_link: trash_path) %>
+            </p>
+
+            <div class="card fr-mb-4w">
+              <ul>
+                <% if @hidden_dossier.brouillon? && @hidden_dossier.hidden_by_reason == 'user_request' %>
+                  <li>
+                    <%= t('.user_request_info_without_if_html') %>
+                  </li>
+                <% else %>
+                  <ul>
+                    <li>
+                      <%= t('.user_request_info_html') %>
+                    </li>
+
+                    <li>
+                      <%= t('.automatic_info_html') %>
+                    </li>
+                  </ul>
+                <% end %>
+              </ul>
+            </div>
+
+            <%= link_to t('.consult_trash'), trash_path, class: 'fr-btn' %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

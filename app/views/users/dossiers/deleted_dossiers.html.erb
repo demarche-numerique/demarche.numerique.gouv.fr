@@ -1,0 +1,3 @@
+<% content_for(:title, t('.title')) %>
+<%= render partial: 'shared/breadcrumbs_section', locals: { steps: [[t('.title')]] } %>
+<%= render Dossiers::DeletedDossiersComponent.new(deleted_dossiers: @deleted_dossiers) %>

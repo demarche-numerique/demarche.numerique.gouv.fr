@@ -1,0 +1,37 @@
+<% content_for :title, t('.page_title', numero: @deleted_dossier.dossier_id) %>
+
+<div class="container">
+  <div class="fr-grid-row fr-grid-row--center">
+    <div class="fr-col-12">
+      <div class="fr-card fr-card--no-border">
+        <div class="fr-card__body">
+          <div class="fr-card__content">
+            <h1 class="fr-h2">
+              <%= t('.title', numero: @deleted_dossier.dossier_id) %>
+            </h1>
+
+            <p class="fr-mb-4w">
+              <%= t('.explanation') %>
+            </p>
+
+            <div class="card fr-mb-4w">
+              <ul>
+                <li>
+                  <%= t('.reason_user_request') %>
+                </li>
+
+                <li>
+                  <%= t('.reason_automatic') %>
+                </li>
+              </ul>
+            </div>
+
+            <p>
+              <%= t('.history_link_html', history_link: deleted_dossiers_path) %>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

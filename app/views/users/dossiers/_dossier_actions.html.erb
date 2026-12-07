@@ -1,0 +1,112 @@
+<% has_edit_action = !dossier.read_only? %>
+<% has_delete_action = dossier.can_be_deleted_by_user? %>
+<% has_new_dossier_action = dossier.procedure.accepts_new_dossiers? || dossier.procedure.replaced_by_procedure? %>
+<% has_transfer_action = dossier.user == current_user %>
+<% has_actions = has_edit_action || has_delete_action || has_new_dossier_action || has_transfer_action %>
+
+<ul
+  class="
+    fr-btns-group fr-btns-group--inline-md fr-btns-group--icon-left
+    fr-btns-group--sm
+  "
+>
+  <% if has_actions %>
+    <% if has_edit_action %>
+      <% if dossier.brouillon? %>
+        <li>
+          <%= link_to url_for_dossier(dossier), class: 'fr-btn fr-btn--sm fr-mr-1w fr-icon-draft-line fr-btn--icon-left' do %>
+            <%= t('views.users.dossiers.dossier_action.edit_draft') %>
+
+            <span class="fr-sr-only">
+              <%= t('utils.file') %>
+              <%= t('utils.number') %>
+              <%= number_with_html_delimiter(dossier.id) %>
+            </span>
+          <% end %>
+        </li>
+      <% else %>
+        <li>
+          <%= link_to modifier_dossier_path(dossier), class: 'fr-btn fr-btn--sm fr-mr-1w fr-icon-draft-line fr-btn--icon-left' do %>
+            <%= t('views.users.dossiers.dossier_action.edit_dossier') %>
+
+            <span class="fr-sr-only">
+              <%= t('utils.number') %>
+              <%= number_with_html_delimiter(dossier.id) %>
+            </span>
+          <% end %>
+        </li>
+      <% end %>
+    <% end %>
+    <% if has_new_dossier_action %>
+      <li>
+        <%= link_to commencer_url(dossier.procedure.path), class: 'fr-btn fr-btn--sm fr-btn--tertiary fr-mr-1w fr-icon-file-fill fr-btn--icon-left' do %>
+          <%= t('views.users.dossiers.dossier_action.start_other_dossier') %>
+          <span class="fr-sr-only"><%= dossier.procedure.libelle %></span>
+        <% end %>
+      </li>
+    <% end %>
+    <%= render Dropdown::MenuComponent.new(wrapper: :li, wrapper_options: {class: 'invite-user-actions'}, menu_options: {id: dom_id(dossier, :actions_menu)}, button_options: {class: 'fr-btn--sm fr-btn--tertiary'}) do |menu| %>
+      <% menu.with_button_inner_html do %>
+        <% if has_edit_action %>
+          <%= t('views.users.dossiers.dossier_action.other_actions') %>
+        <% else %>
+          <%= t('views.users.dossiers.dossier_action.actions') %>
+        <% end %>
+      <% end %>
+
+      <% if has_transfer_action %>
+        <% menu.with_item do %>
+          <%= link_to(transferer_dossier_path(dossier), role: 'menuitem') do %>
+            <%= dsfr_icon('fr-icon-user-shared-line', :sm) %>
+
+            <div class="dropdown-description">
+              <%= t('views.users.dossiers.dossier_action.transfer_dossier') %>
+
+              <span class="fr-sr-only">
+                <%= t('utils.number') %>
+                <%= number_with_html_delimiter(dossier.id) %>
+              </span>
+            </div>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <% if has_new_dossier_action %>
+        <% menu.with_item do %>
+          <%= button_to(clone_dossier_path(dossier), method: :post, role: 'menuitem', class: 'dropdown-items-link', form: { role: 'none', data: { turbo: true } }) do %>
+            <%= dsfr_icon('fr-icon-file-copy-line', :sm) %>
+
+            <div class="dropdown-description">
+              <%= t('views.users.dossiers.dossier_action.clone') %>
+
+              <span class="fr-sr-only">
+                <%= t('utils.number') %>
+                <%= number_with_html_delimiter(dossier.id) %>
+              </span>
+            </div>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <% if has_delete_action %>
+        <% menu.with_item do %>
+          <% confirm = dossier.transfer.present? ? t("views.users.dossiers.dossier_action.delete_dossier_with_transfer_confirm", email: dossier.transfer.email) : t("views.users.dossiers.dossier_action.delete_dossier_confirm") %>
+
+          <%= button_to(dossier_path(dossier), role: 'menuitem', method: :delete, class: 'dropdown-items-link', form: { role: 'none', data: { turbo: true } }, data: { turbo_confirm: confirm }) do %>
+            <%= dsfr_icon('fr-icon-delete-fill', :sm) %>
+
+            <div class="dropdown-description">
+              <%= t('views.users.dossiers.dossier_action.delete_dossier') %>
+
+              <span class="fr-sr-only">
+                <%= t('utils.file') %>
+                <%= t('utils.number') %>
+                <%= number_with_html_delimiter(dossier.id) %>
+              </span>
+            </div>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</ul>
