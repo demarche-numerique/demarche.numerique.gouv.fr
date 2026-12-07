@@ -25,5 +25,7 @@ describe 'date formats' do
   it 'keeps the frozen API format' do
     expect(I18n.l(first.to_date, format: :api)).to eq('01 octobre 2025')
     I18n.with_locale(:en) { expect(I18n.l(first.to_date, format: :api)).to eq('01 October 2025') }
+    expect(I18n.l(first, format: :api_datetime)).to eq('01 octobre 2025 19:03')
+    I18n.with_locale(:en) { expect(I18n.l(first, format: :api_datetime)).to eq('01 October 2025 19:03') }
   end
 end
