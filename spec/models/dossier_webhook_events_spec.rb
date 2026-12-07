@@ -237,7 +237,7 @@ describe 'Webhook events emission', type: :model do
     let(:declarative_procedure) { create(:procedure, :published, :for_individual, declarative_with_state:) }
     let(:dossier) { create(:dossier, :brouillon, :with_individual, procedure: declarative_procedure) }
 
-    before { Webhook.create!(procedure: declarative_procedure, url: "https://exemple.fr/hook", event_types: Webhook::EVENT_TYPES) }
+    before { Webhook.create!(procedure: declarative_procedure, url: "https://webhook.exemple.gouv.fr/hook", event_types: Webhook::EVENT_TYPES) }
 
     context 'declarative accepte' do
       let(:declarative_with_state) { 'accepte' }

@@ -100,10 +100,10 @@ describe Webhooks::DeliveryJob, type: :job do
     end
 
     it 'requests the ASCII form of the url, the one the pin is for' do
-      webhook.update!(url: "HTTPS://Exämple.fr/hook")
-      stub_request(:post, "https://xn--exmple-cua.fr/hook").to_return(status: 200)
+      webhook.update!(url: "HTTPS://Exämple.gouv.fr/hook")
+      stub_request(:post, "https://xn--exmple-cua.gouv.fr/hook").to_return(status: 200)
 
-      expect(Typhoeus).to receive(:post).with("https://xn--exmple-cua.fr/hook", anything).and_call_original
+      expect(Typhoeus).to receive(:post).with("https://xn--exmple-cua.gouv.fr/hook", anything).and_call_original
 
       perform
 

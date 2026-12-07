@@ -87,6 +87,8 @@ class Webhook < ApplicationRecord
   validates :label, length: { maximum: LABEL_MAX_LENGTH }
   validates :event_types, presence: true
   validate :event_types_are_known
+  # a url saved before the check keeps working
+  validates :url, allowed_api_domain: true, if: :will_save_change_to_url?
   validate :webhooks_count_within_limit, on: :create
 
   before_validation :generate_secret, on: :create
@@ -155,6 +157,8 @@ class Webhook < ApplicationRecord
 
     Webhooks::DeliveryJob.set(wait: lag).perform_later(id)
   end
+
+  def url_allowed? = AllowedAPIDomainValidator.allowed?(url)
 
   def reactivate!
     update!(enabled: true, auto_disabled_at: nil, consecutive_failures: 0, retry_at: nil, last_error: nil, delivery_claimed_at: nil)

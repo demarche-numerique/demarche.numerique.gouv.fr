@@ -5,7 +5,7 @@ describe Webhook, type: :model do
 
   describe 'secret' do
     it 'is generated on create in the Standard Webhooks format' do
-      webhook = procedure.webhooks.create!(url: "https://example.com/hook", event_types: ["application_submitted"])
+      webhook = procedure.webhooks.create!(url: "https://webhook.exemple.gouv.fr/hook", event_types: ["application_submitted"])
 
       expect(webhook.secret).to start_with(Webhook::SECRET_PREFIX)
       key = Base64.strict_decode64(webhook.secret.delete_prefix(Webhook::SECRET_PREFIX))
@@ -41,7 +41,7 @@ describe Webhook, type: :model do
   describe 'validations' do
     subject(:webhook) { described_class.new(procedure:, url:, event_types:) }
 
-    let(:url) { "https://example.com/hook" }
+    let(:url) { "https://webhook.exemple.gouv.fr/hook" }
     let(:event_types) { ["application_submitted"] }
 
     it { expect(webhook).to be_valid }
@@ -64,8 +64,26 @@ describe Webhook, type: :model do
       end
     end
 
+    context 'with a domain not allowed' do
+      let(:url) { "https://hooks.editeur.com/hook" }
+
+      it do
+        expect(webhook).not_to be_valid
+        expect(webhook.errors).to be_of_kind(:url, :not_allowed)
+      end
+    end
+
+    context 'with a url saved before the check' do
+      let(:webhook) { webhooks.default.tap { it.update_column(:url, "https://hooks.editeur.com/hook") } }
+
+      it 'keeps it' do
+        webhook.label = "Autre libellé"
+        expect(webhook).to be_valid
+      end
+    end
+
     context 'with a too long url' do
-      let(:url) { "https://example.com/#{'a' * Webhook::URL_MAX_LENGTH}" }
+      let(:url) { "https://webhook.exemple.gouv.fr/#{'a' * Webhook::URL_MAX_LENGTH}" }
 
       it do
         expect(webhook).not_to be_valid
@@ -103,7 +121,7 @@ describe Webhook, type: :model do
     context 'when the procedure reached the webhooks limit' do
       before do
         rows = Array.new(Webhook::MAX_PER_PROCEDURE) do |i|
-          { procedure_id: procedure.id, url: "https://example.com/#{i}", secret: "secret", event_types: '{application_submitted}', created_at: Time.current, updated_at: Time.current }
+          { procedure_id: procedure.id, url: "https://webhook.exemple.gouv.fr/#{i}", secret: "secret", event_types: '{application_submitted}', created_at: Time.current, updated_at: Time.current }
         end
         Webhook.insert_all(rows)
       end
@@ -118,7 +136,7 @@ describe Webhook, type: :model do
   describe 'cursor initialization' do
     it 'starts after the latest event of the procedure' do
       event = WebhookEvent.create!(procedure:, dossier_id: 1, event_type: "application_submitted")
-      webhook = procedure.webhooks.create!(url: "https://example.com/hook", event_types: ["application_submitted"])
+      webhook = procedure.webhooks.create!(url: "https://webhook.exemple.gouv.fr/hook", event_types: ["application_submitted"])
 
       expect(webhook.cursor).to eq(event.id)
     end
@@ -194,7 +212,7 @@ describe Webhook, type: :model do
       expect(webhook.delivery_claimed_at).to be_nil
 
       webhook.update!(delivery_claimed_at: Time.current)
-      webhook.update!(url: "https://example.com/hook2")
+      webhook.update!(url: "https://webhook.exemple.gouv.fr/hook2")
       expect(webhook.delivery_claimed_at).to be_nil
     end
   end
@@ -207,7 +225,7 @@ describe Webhook, type: :model do
       webhook.update!(label: "Autre libellé")
       expect(webhook.retry_at).to be_present
 
-      webhook.update!(url: "https://example.com/hook2")
+      webhook.update!(url: "https://webhook.exemple.gouv.fr/hook2")
       expect(webhook).to have_attributes(consecutive_failures: 0, retry_at: nil, last_error: nil)
     end
   end
@@ -253,7 +271,7 @@ describe Webhook, type: :model do
 
   describe 'event type floors' do
     it 'floors newly added types at the latest event and drops removed types' do
-      webhook = procedure.webhooks.create!(url: "https://example.com/hook", event_types: ["application_submitted"])
+      webhook = procedure.webhooks.create!(url: "https://webhook.exemple.gouv.fr/hook", event_types: ["application_submitted"])
       event = WebhookEvent.create!(procedure:, dossier_id: 1, event_type: "message_sent")
 
       webhook.update!(event_types: ["application_submitted", "message_sent"])
@@ -264,7 +282,7 @@ describe Webhook, type: :model do
     end
 
     it 'filters pending events below the floor until the cursor passes it' do
-      webhook = procedure.webhooks.create!(url: "https://example.com/hook", event_types: ["application_submitted"])
+      webhook = procedure.webhooks.create!(url: "https://webhook.exemple.gouv.fr/hook", event_types: ["application_submitted"])
       floored = WebhookEvent.create!(procedure:, dossier_id: 1, event_type: "message_sent")
       webhook.update!(event_types: ["application_submitted", "message_sent"])
       newer = WebhookEvent.create!(procedure:, dossier_id: 1, event_type: "message_sent")
@@ -279,7 +297,7 @@ describe Webhook, type: :model do
   end
 
   describe 'legacy event types' do
-    let(:webhook) { procedure.webhooks.create!(url: "https://example.com/hook", event_types: ["application_submitted"]) }
+    let(:webhook) { procedure.webhooks.create!(url: "https://webhook.exemple.gouv.fr/hook", event_types: ["application_submitted"]) }
 
     before do
       webhook.update_columns(event_types: ["dossier_depose", "message_cree"], event_type_floors: { "message_cree" => 0 })
