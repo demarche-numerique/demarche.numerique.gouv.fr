@@ -1,0 +1,7 @@
+<% content_for(:title, t("metas.users.dossiers.merci.title", procedure_label: @dossier.procedure.libelle)) %>
+
+<% content_for :footer do %>
+  <%= render partial: "users/procedure_footer", locals: { procedure: @dossier.procedure, dossier: @dossier } %>
+<% end %>
+
+<%= render partial: 'users/dossiers/merci', locals: { dossier: @dossier, procedure: @dossier.procedure} %>

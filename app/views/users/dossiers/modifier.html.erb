@@ -1,0 +1,10 @@
+<% content_for(:title, t("metas.users.dossiers.modifier.title", number: @dossier.id.to_s, procedure_label: @dossier.procedure.libelle)) %>
+
+<% content_for :footer do %>
+  <%= render partial: "users/procedure_footer", locals: { procedure: @dossier.procedure, dossier: @dossier } %>
+<% end %>
+
+<div class="dossier-container">
+  <%= render partial: 'users/dossiers/show/header', locals: { dossier: @dossier } %>
+  <%= render partial: "shared/dossiers/edit", locals: { dossier: @dossier } %>
+</div>

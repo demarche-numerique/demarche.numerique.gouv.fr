@@ -3,9 +3,9 @@ en:
   users:
     dossiers:
       transferer:
-        title: Transfer your file
-        detail: "You are about to transfer the file #%{number} filed by %{demandeur} on %{created_at} to another user's account."
-        irrevocable_html: Once the transfer offer is accepted, the file will be associated with the recipient's account and <strong>you will no longer be able to access it</strong>.
+        title: Transfer your application
+        detail: "You are about to transfer application #%{number} created by %{demandeur} on %{created_at} to another applicant’s account."
+        irrevocable_html: Once the transfer offer is accepted, the application will be associated with the recipient’s account and <strong>you will no longer be able to access it</strong>.
         email_label: Email of the recipient account
         submit: Send transfer offer
         notice_sent: The transfer offer has been sent.

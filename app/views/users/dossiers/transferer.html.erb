@@ -1,0 +1,26 @@
+<% content_for(:title, t("metas.users.dossiers.transferer.title")) %>
+
+<div class="fr-container fr-mt-3w">
+  <div class="fr-grid-row">
+    <div class="fr-col-lg-8 fr-col-offset-lg-2">
+      <h1 class="fr-h2"><%= t(".title") %></h1>
+
+      <p>
+        <%= t(".detail", number: @dossier.id, demandeur: demandeur_dossier(@dossier), created_at: try_format_date(@dossier.created_at)) %>
+      </p>
+
+      <div class="fr-highlight">
+        <p><%= t(".irrevocable_html") %></p>
+      </div>
+
+      <%= form_for @transfer, url: transfer_dossier_path(@dossier), class: "fr-mt-4w" do |f| %>
+        <div class="fr-input-group">
+          <%= f.label :email, t('.email_label'), class: "fr-label" %>
+          <%= f.email_field :email, required: true, class: "fr-input" %>
+        </div>
+
+        <%= f.submit t('.submit'), class: 'fr-btn' %>
+      <% end %>
+    </div>
+  </div>
+</div>

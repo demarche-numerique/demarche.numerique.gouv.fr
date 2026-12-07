@@ -1,0 +1,17 @@
+<% content_for(:title, t("metas.users.dossiers.messagerie.title", number: @dossier.id.to_s, procedure_label: @dossier.procedure.libelle)) %>
+
+<% content_for :footer do %>
+  <%= render partial: "users/procedure_footer", locals: { procedure: @dossier.procedure, dossier: @dossier } %>
+<% end %>
+
+<div class="dossier-container fr-mb-8v">
+  <%= render partial: 'users/dossiers/show/header', locals: { dossier: @dossier } %>
+
+  <div class="fr-container">
+    <p class="fr-text-mention--grey">
+      <%= t('views.users.dossiers.messagerie.mailbox') %>
+    </p>
+  </div>
+</div>
+
+<%= render partial: "shared/dossiers/messagerie", locals: { dossier: @dossier, connected_user: current_user, messagerie_seen_at: nil, new_commentaire: @commentaire, form_url: commentaire_dossier_path(@dossier), instructeurs_messagerie_seen_at: @instructeurs_messagerie_seen_at } %>

@@ -1,0 +1,39 @@
+<ul>
+  <li><%= t('.siret') %> <%= pretty_siret(etablissement.siret) %></li>
+
+  <li><%= t('.libelle_naf') %> <%= etablissement.libelle_naf %></li>
+
+  <li><%= t('.code_naf') %> <%= etablissement.naf %></li>
+
+  <li>
+    <%= t('.adresse') %>
+
+    <% etablissement.adresse.split("\n").each do |line| %>
+      <%= line %>
+    <% end %>
+  </li>
+
+  <p>
+    <%= t('.more_information_fetched') %>
+  </p>
+
+  <p><%= t('.exercices') %></p>
+
+  <% api_token = etablissement.dossier.procedure.api_entreprise_token %>
+
+  <% if api_token.can_fetch_attestation_sociale? %>
+    <p><%= t('.attestation_sociale') %></p>
+  <% end %>
+
+  <% if api_token.can_fetch_attestation_fiscale? %>
+    <p><%= t('.attestation_fiscale') %></p>
+  <% end %>
+
+  <% if api_token.can_fetch_bilans_bdf? %>
+    <p><%= t('.bilans_bdf') %></p>
+  <% end %>
+</ul>
+
+<p>
+  <%= link_to "➡ #{t('.annuaire_link')}", annuaire_link(etablissement.siret), **external_link_attributes(t('.annuaire_link')) %>
+</p>

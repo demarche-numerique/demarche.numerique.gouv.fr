@@ -2,6 +2,17 @@ en:
   users:
     dossiers:
       etablissement:
+        infos_entreprise:
+          siret: "SIRET:"
+          libelle_naf: "NAF label:"
+          code_naf: "NAF code:"
+          adresse: "Address:"
+          more_information_fetched: "We will also retrieve the legal form, creation date, workforce, intra-community VAT number and share capital of your organisation. For associations, we will also retrieve the purpose and the dates of creation, declaration and publication."
+          exercices: "The financial statements of the last three years may be attached to your application."
+          attestation_sociale: "A social contribution certificate will be attached to your application."
+          attestation_fiscale: "A tax certificate will be attached to your application."
+          bilans_bdf: "The last 3 known financial statements of your company from Banque de France have been attached to your application."
+          annuaire_link: "Other information about the organisation on ‘annuaire-entreprises.data.gouv.fr’"
         title: "Establishment information"
         unverified_title: "We could not check your SIRET"
         insee_down: "The INSEE directory is unavailable, we cannot check your SIRET."
