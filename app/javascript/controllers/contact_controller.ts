@@ -8,10 +8,12 @@ declare global {
 }
 
 export class ContactController extends ApplicationController {
-  static targets = ['inputRadio', 'content'];
+  static targets = ['inputRadio', 'content', 'submit', 'submitStatus'];
 
   declare readonly inputRadioTargets: HTMLInputElement[];
   declare readonly contentTargets: HTMLElement[];
+  declare readonly submitTarget: HTMLInputElement;
+  declare readonly submitStatusTarget: HTMLElement;
 
   connect() {
     this.inputRadioTargets.forEach((inputRadio) => {
@@ -35,6 +37,20 @@ export class ContactController extends ApplicationController {
       show(content);
       content.setAttribute('aria-hidden', 'false');
     }
+
+    this.toggleSubmit();
+  }
+
+  private toggleSubmit() {
+    const disabled = this.inputRadioTargets.some(
+      (input) => input.checked && input.dataset.contactDisablesSubmit == 'true'
+    );
+    if (this.submitTarget.disabled == disabled) return;
+
+    this.submitTarget.disabled = disabled;
+    this.submitStatusTarget.textContent = disabled
+      ? (this.submitStatusTarget.dataset.message ?? '')
+      : '';
   }
 
   private getLabelForTarget(target: HTMLInputElement) {

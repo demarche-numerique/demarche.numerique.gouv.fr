@@ -20,6 +20,7 @@ fr:
       our_answer: Notre réponse
       notice_pj_product: Une capture d’écran peut nous aider à identifier plus facilement l’endroit à améliorer.
       notice_pj_other: Une capture d’écran peut nous aider à identifier plus facilement le problème.
+      submit_disabled: Le bouton « Envoyer le message » est désactivé. Utilisez la messagerie de votre dossier pour poser votre question.
       notice_upload_group: 'Taille maximale autorisée : 200 Mo. Formats supportés : jpg, png, pdf.'
     index:
       contact: Contacter %{app_name}
@@ -34,8 +35,9 @@ fr:
       instruction_info:
         question: J’ai une question sur l’instruction de mon dossier
         answer_html:
-          '<p>Si vous avez des questions sur l’instruction de votre dossier (par exemple sur les délais), nous vous invitons à <a href="%{link_instruction_info}">contacter directement les services qui instruisent votre dossier par votre messagerie (FAQ)</a>.</p>
-          <p>Si vous souhaitez poser une question pour un problème technique sur le site, utilisez le formulaire ci-dessous. Nous ne pourrons pas vous renseigner sur l’instruction de votre dossier.</p>'
+          '<p>Pour contacter votre interlocuteur administratif, ou transmettre des pièces justificatives, utilisez la messagerie de votre dossier. Pour cela, cliquez sur votre dossier dans le tableau de bord, puis sur l’onglet « Messagerie ».</p>
+          <p>Si la messagerie est désactivée, nous vous invitons à consulter les informations de contact situées en bas de la page de votre démarche.</p>'
+        dossiers_link: Accéder à mes dossiers
       product:
         question: J’ai une idée d’amélioration pour votre site
         dashboard_link: consulter notre tableau de bord des améliorations

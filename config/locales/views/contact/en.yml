@@ -20,6 +20,7 @@ en:
       our_answer: Our answer
       notice_pj_product: A screenshot can help us identify the element to improve.
       notice_pj_other: A screenshot can help us identify the issue.
+      submit_disabled: The “Send message” button is disabled. Use your application’s messaging to ask your question.
       notice_upload_group: 'Maximum size allowed: 200 MB. Supported formats: jpg, png, pdf.'
     index:
       contact: Contact %{app_name}
@@ -34,8 +35,9 @@ en:
       instruction_info:
         question: I have a question about the review of my application
         answer_html:
-          '<p>If you have questions about the review of your application (response delay for example), <a href="%{link_instruction_info}">contact directly the reviewer via our mail system (FAQ)</a>.</p>
-          <p>If you are facing technical issues on the website, use the form below. We will not be able to inform you about the review of your application.</p>'
+          '<p>To contact the administration in charge of your application, or to send supporting documents, use your application’s messaging. To do so, click on your application in the dashboard, then on the “Messaging” tab.</p>
+          <p>If the messaging is disabled, please refer to the contact information at the bottom of your procedure’s page.</p>'
+        dossiers_link: Go to my applications
       product:
         question: I have an idea to improve the website
         dashboard_link: Please check our enhancement dashboard
