@@ -1,16 +1,15 @@
-- content_for(:title, "Modifications")
+- content_for(:title, t('.page_title'))
 - render_procedure_sticky_title(@procedure)
 
 = render partial: 'shared/breadcrumbs_section',
   locals: { steps: [[admin_procedures_back_label(@procedure), admin_procedures_back_path(@procedure)],
                     [@procedure.libelle.truncate_words(10), admin_procedure_path(@procedure)],
-                    ['Champs du formulaire', champs_admin_procedure_path(@procedure)],
-                    ['Historique des modifications du formulaire']] }
+                    [t('.form_fields'), champs_admin_procedure_path(@procedure)],
+                    [t('.title')]] }
 .fr-container
   .fr-mb-3w
-    = link_to "Champs du formulaire", champs_admin_procedure_path(@procedure), class: "fr-link fr-icon-arrow-left-line fr-link--icon-left"
-  %h1.fr-h2
-    Historique des modifications du formulaire
+    = link_to t('.form_fields'), champs_admin_procedure_path(@procedure), class: "fr-link fr-icon-arrow-left-line fr-link--icon-left"
+  %h1.fr-h2= t('.title')
 
 .fr-container
   - previous_revision = nil
@@ -22,9 +21,9 @@
       .card.fr-mb-8v
         %h2.card-title
           - if revision.administrateur.present?
-            = "Modifications publiées le #{l(revision.published_at, format: :long_with_time)} par #{revision.administrateur.user.email}"
+            = t('.published_by', date: l(revision.published_at, format: :long_with_time), email: revision.administrateur.user.email)
           - else
-            = "Modifications publiées le #{l(revision.published_at, format: :long_with_time)}"
+            = t('.published', date: l(revision.published_at, format: :long_with_time))
         - if !dossiers_en_construction_count.zero? && !dossiers_en_instruction_count.zero?
           %p
             - if dossiers_en_construction_count == 1
