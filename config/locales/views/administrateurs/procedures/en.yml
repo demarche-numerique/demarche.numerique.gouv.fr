@@ -59,6 +59,34 @@ en:
           one: You want to send an email to the user with a submitted file
           other: You want to send an email to %{count} users with a submitted file
         email_content_en_cours: You want to send an email to users with a file ‘in construction’ or ‘under review’
+      show:
+        page_title: Management
+        title_html: Procedure management № %{number}
+        clone: Clone
+        delete: Delete
+        delete_confirm: Are you sure you want to delete this procedure?
+        download: Download
+        test: Test the procedure
+        send_copy: Send a copy
+        publish: Publish
+        reactivate: Reactivate
+        close: Close
+        publish_changes: Publish changes
+        publishing: Publishing...
+        publish_changes_confirm: Are you sure you want to publish the changes?
+        reset_changes: Reset changes
+        reset_changes_confirm: Are you sure you want to reset the changes?
+        priority_settings: Priority settings
+        other_settings: Other settings
+        closed:
+          title: This procedure is closed
+          description: Submitted applications can still be reviewed, but no new application can be submitted.
+          replaced_by: "This procedure is replaced by another procedure on %{application_name}:"
+          replaced_by_unavailable: "This procedure was replaced by ‘%{libelle}’, which is no longer available."
+          replaced_by_unknown: This procedure was replaced by a procedure that is no longer available.
+          more_information_html: More information on the %{link}, visible to applicants.
+          closing_page_link: closing page
+          applicants_notified: Applicants were notified by email on %{date}
       preview_unavailable: Preview is unavailable due to procedure misconfiguration
       modifications:
         page_title: Changes

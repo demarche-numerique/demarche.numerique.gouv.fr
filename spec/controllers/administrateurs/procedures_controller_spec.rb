@@ -2141,6 +2141,30 @@ describe Administrateurs::ProceduresController, type: :controller do
         end
       end
     end
+
+    context 'when the procedure is closed and its applicants were notified' do
+      render_views
+
+      let(:procedure) { procedures.close }
+
+      before do
+        procedure.update!(closing_notification_brouillon: true, closed_at: Time.zone.local(2026, 10, 2, 14, 5))
+      end
+
+      it 'dates the notification in French' do
+        subject
+
+        expect(response.body).to include('cette démarche est close', 'Un email a été envoyé pour informer les usagers le 2 octobre 2026', 'Paramètres prioritaires')
+      end
+
+      it 'dates the notification in English' do
+        admin.user.update!(locale: 'en')
+
+        subject
+
+        expect(response.body).to include('This procedure is closed', 'Applicants were notified by email on 2 October 2026', 'Priority settings')
+      end
+    end
   end
 
   describe 'lazy modal frames' do
