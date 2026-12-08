@@ -33,7 +33,7 @@ fr:
       api_doc:
         label: "Documentation de l’API"
         title: "Documentation de l’API au format graphql"
-        url: "https://doc.demarches-simplifiees.fr/api-graphql"
+        url: "https://doc.demarche.numerique.gouv.fr/api-graphql"
       numerique_gouv:
         title: "Le site de numerique.gouv"
         url: "https://www.numerique.gouv.fr/"
@@ -41,14 +41,14 @@ fr:
       cgu:
         label: "CGU"
         title: "Conditions Générales d’Utilisation"
-        url: "https://doc.demarches-simplifiees.fr/cgu"
+        url: "https://doc.demarche.numerique.gouv.fr/cgu"
       code:
         label: "Code source"
         url: "https://github.com/demarche-numerique/demarche.numerique.gouv.fr"
       doc:
         label: "Documentation"
         title: "Documentation utilisateur"
-        url: "https://doc.demarches-simplifiees.fr"
+        url: "https://doc.demarche.numerique.gouv.fr"
       vote_feature:
         label: "Améliorer le site"
         title: "Améliorer le site : votez pour les évolutions prioritaires ou proposez votre propre idée"

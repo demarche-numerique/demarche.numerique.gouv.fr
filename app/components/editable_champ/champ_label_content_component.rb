@@ -81,7 +81,7 @@ class EditableChamp::ChampLabelContentComponent < ApplicationComponent
 
   def carte_hints
     label = I18n.t("activerecord.attributes.champs/carte_champ.hints.help_link")
-    link = link_to(label, "https://doc.demarches-simplifiees.fr/pour-aller-plus-loin/cartographie", **external_link_attributes(label))
+    link = link_to(label, DOC_CARTOGRAPHIE_URL, **external_link_attributes(label))
     [ActiveSupport::HtmlSafeTranslation.translate("activerecord.attributes.champs/carte_champ.hints.help_html", link:)]
   end
 

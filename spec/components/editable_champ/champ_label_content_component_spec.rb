@@ -179,7 +179,7 @@ RSpec.describe EditableChamp::ChampLabelContentComponent, type: :component do
 
       it "links to the tutorial in a new tab" do
         expect(component.hints_for_champ.map { it[:text] }).to eq([
-          'Besoin d’aide ? <a title="consulter les tutoriels video — Nouvel onglet" target="_blank" rel="noopener external" href="https://doc.demarches-simplifiees.fr/pour-aller-plus-loin/cartographie">consulter les tutoriels video</a>',
+          'Besoin d’aide ? <a title="consulter les tutoriels video — Nouvel onglet" target="_blank" rel="noopener external" href="https://doc.demarche.numerique.gouv.fr/pour-aller-plus-loin/cartographie">consulter les tutoriels video</a>',
         ])
       end
     end
