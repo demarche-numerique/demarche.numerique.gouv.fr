@@ -84,12 +84,12 @@ module EtablissementHelper
   def humanized_etat_administratif(etablissement)
     case etablissement.etat_administratif_or_entreprise&.to_sym
     when :actif
-      t('activerecord.attributes.etablissement.etat_administratif.actif')
+      t('etablissement_helper.etat_administratif.actif')
     when :fermé
       if etablissement.date_fermeture.present?
-        t('activerecord.attributes.etablissement.etat_administratif.ferme_le', date: l(etablissement.date_fermeture, format: :long))
+        t('etablissement_helper.etat_administratif.ferme_le', date: l(etablissement.date_fermeture, format: :long))
       else
-        t('activerecord.attributes.etablissement.etat_administratif.ferme')
+        t('etablissement_helper.etat_administratif.ferme')
       end
     end
   end

@@ -52,8 +52,9 @@ describe APIEntreprise::EtablissementAdapter do
         expect(subject.value![:diffusable_commercialement]).to eq(true)
       end
 
-      it "contient l’etat_administratif de l’établissement" do
+      it "contient l’etat_administratif de l’établissement, sans date de fermeture s’il est actif" do
         expect(subject.value![:etat_administratif]).to eq('actif')
+        expect(subject.value![:date_fermeture]).to be_nil
       end
 
       context 'Concaténation lignes adresse' do

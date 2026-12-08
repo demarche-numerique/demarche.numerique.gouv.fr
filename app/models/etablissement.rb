@@ -165,8 +165,6 @@ class Etablissement < ApplicationRecord
       ['Établissement code postal', :code_postal],
       ['Établissement localité', :localite],
       ['Établissement code INSEE localité', :code_insee_localite],
-      ['Établissement état administratif', :etat_administratif],
-      ['Établissement date de fermeture', :date_fermeture],
       ['Entreprise SIREN', :entreprise_siren],
       ['Entreprise capital social', :entreprise_capital_social],
       ['Entreprise numero TVA intracommunautaire', :entreprise_numero_tva_intracommunautaire],
@@ -186,6 +184,8 @@ class Etablissement < ApplicationRecord
       ['Association date de création', :association_date_creation],
       ['Association date de déclaration', :association_date_declaration],
       ['Association date de publication', :association_date_publication],
+      ['Établissement état administratif', :etat_administratif],
+      ['Établissement date de fermeture', :date_fermeture],
     ]
   end
 
@@ -207,7 +207,10 @@ class Etablissement < ApplicationRecord
   end
 
   # Etablissements fetched before the etablissement state was stored only know the entreprise one.
+  # A closed entreprise wins over an etablissement Sirene still lists as active.
   def etat_administratif_or_entreprise
+    return entreprise_etat_administratif if entreprise_etat_administratif_fermé?
+
     etat_administratif || entreprise_etat_administratif
   end
 

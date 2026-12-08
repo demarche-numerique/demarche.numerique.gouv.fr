@@ -233,8 +233,6 @@ describe ProcedureExportService do
           "Établissement code postal",
           "Établissement localité",
           "Établissement code INSEE localité",
-          "Établissement état administratif",
-          "Établissement date de fermeture",
           "Entreprise SIREN",
           "Entreprise capital social",
           "Entreprise numero TVA intracommunautaire",
@@ -254,6 +252,8 @@ describe ProcedureExportService do
           "Association date de création",
           "Association date de déclaration",
           "Association date de publication",
+          "Établissement état administratif",
+          "Établissement date de fermeture",
         ])
       end
     end

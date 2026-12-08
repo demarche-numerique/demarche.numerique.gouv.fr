@@ -115,6 +115,12 @@ RSpec.describe EtablissementHelper, type: :helper do
       it { is_expected.to eq("fermé le 28 novembre 2016") }
     end
 
+    context "when the entreprise is closed but the etablissement is still listed as active" do
+      let(:etat_administratif) { "fermé" }
+      let(:etablissement_params) { super().merge(etat_administratif: 'actif') }
+      it { is_expected.to eq("fermé") }
+    end
+
     context "when the etablissement is closed without a closing date" do
       let(:etablissement_params) { super().merge(etat_administratif: 'fermé') }
       it { is_expected.to eq("fermé") }

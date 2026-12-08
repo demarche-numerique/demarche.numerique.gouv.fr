@@ -1,11 +1,6 @@
 en:
   activerecord:
     attributes:
-      etablissement:
-        etat_administratif:
-          actif: "active"
-          ferme: "closed"
-          ferme_le: "closed on %{date}"
       denomination: "Company name"
       siret: "SIRET"
       forme_juridique: "Legal form"
@@ -33,3 +28,8 @@ en:
       date_publication: "Publication date"
       date_declaration: "Declaration date"
       bilan_bdf: "Banque de France balance sheet"
+  etablissement_helper:
+    etat_administratif:
+      actif: "active"
+      ferme: "closed"
+      ferme_le: "closed on %{date}"
