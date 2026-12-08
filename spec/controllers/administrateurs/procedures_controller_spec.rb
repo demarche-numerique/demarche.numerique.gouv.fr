@@ -1654,6 +1654,16 @@ describe Administrateurs::ProceduresController, type: :controller do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('second champ')
       expect(response.body).not_to include('champ du brouillon')
+      expect(response.body).to include("Modifications publiées le", "par #{admin.user.email}")
+    end
+
+    it 'is translated in English' do
+      admin.user.update!(locale: 'en')
+      published_at = I18n.with_locale(:en) { I18n.l(procedure.published_revision.published_at, format: :long_with_time) }
+
+      get :modifications, params: { id: procedure.id }
+
+      expect(response.body).to include('Form change history', "Changes published on #{published_at} by #{admin.user.email}")
     end
   end
 
