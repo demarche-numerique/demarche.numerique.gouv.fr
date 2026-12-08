@@ -71,17 +71,17 @@ Production row counts, from the cleaned production dump of **2026-09-07** (updat
 
 - A displayed date uses one of five formats, always through `l(value, format: :<key>)`, never a hard-coded `strftime` pattern:
 
-  | Format | Rendering | Key |
-  |---|---|---|
-  | L1 long | 1er octobre 2025 | `date.formats.long` |
-  | L2 long + time | 1er octobre 2025 à 19:03 | `time.formats.long_with_time` |
-  | L3 long + weekday + time | mercredi 1er octobre 2025 à 19:03 | `time.formats.long_with_time_and_day` |
-  | C1 short | 22/10/2025 | `date.formats.short` |
-  | C2 short + time | 22/10/2025 19:03 | `time.formats.short_with_time` |
+  | Format | French | English | Key |
+  |---|---|---|---|
+  | L1 long | 1er octobre 2025 | 1 October 2025 | `date.formats.long` |
+  | L2 long + time | 1er octobre 2025 à 19:03 | 1 October 2025 at 7:03pm | `time.formats.long_with_time` |
+  | L3 long + weekday + time | mercredi 1er octobre 2025 à 19:03 | Wednesday 1 October 2025 at 7:03pm | `time.formats.long_with_time_and_day` |
+  | C1 short | 22/10/2025 | 22 Oct 2025 | `date.formats.short` |
+  | C2 short + time | 22/10/2025 19:03 | 22 Oct 2025 7:03pm | `time.formats.short_with_time` |
 
-- The time is always written `hh:mm` ("14:05"), never "14h05" or "14 h 05".
-- French long formats write the day without a leading zero, and the first of the month as "1er" in plain text, never superscript ("1er octobre", "22 octobre"). Short formats keep the zero ("01/10/2025"); English never takes an ordinal.
-- A deadline appends the time zone from its own key: `format_deadline(time)` ("… à 14:05 (heure de Paris)").
+- French writes the time `hh:mm` ("14:05"), never "14h05" or "14 h 05". English follows the GOV.UK style guide: a 12-hour clock with no space before the lowercase suffix ("2:05pm").
+- French long formats write the day without a leading zero, and the first of the month as "1er" in plain text, never superscript ("1er octobre", "22 octobre"). French short formats keep the zero ("01/10/2025"). English never takes a leading zero nor an ordinal ("1 October"), and its short formats keep the abbreviated month, since "02/10/2025" reads as 10 February to an American reader.
+- A deadline appends the time zone from its own key: `format_deadline(time)` ("… à 14:05 (heure de Paris)", "… at 2:05pm (Paris time)").
 - Exceptions: what the GraphQL API returns, frozen for integrators (`date.formats.api`, `time.formats.api`, `time.formats.api_datetime`, `date.formats.api_month_year`, which an export template also uses for a champ whose type changed), export file names (`dashed`), and charts (`day_month_short`, `month_year`). Export cells hold the raw date, never an i18n format.
 
 ## Validations
