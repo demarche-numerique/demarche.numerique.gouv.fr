@@ -81,17 +81,21 @@ module EtablissementHelper
     date.presence&.sub(/(?<year>\d{4})(?<month>\d{2})/, '\k<year>')
   end
 
-  def humanized_entreprise_etat_administratif(etablissement)
-    case etablissement.entreprise_etat_administratif&.to_sym
+  def humanized_etat_administratif(etablissement)
+    case etablissement.etat_administratif_or_entreprise&.to_sym
     when :actif
       t('activerecord.attributes.etablissement.etat_administratif.actif')
     when :fermé
-      t('activerecord.attributes.etablissement.etat_administratif.ferme')
+      if etablissement.date_fermeture.present?
+        t('activerecord.attributes.etablissement.etat_administratif.ferme_le', date: l(etablissement.date_fermeture, format: :long))
+      else
+        t('activerecord.attributes.etablissement.etat_administratif.ferme')
+      end
     end
   end
 
-  def entreprise_etat_administratif_badge_class(etablissement)
-    case etablissement.entreprise_etat_administratif&.to_sym
+  def etat_administratif_badge_class(etablissement)
+    case etablissement.etat_administratif_or_entreprise&.to_sym
     when :actif
       "fr-badge--success"
     when :fermé

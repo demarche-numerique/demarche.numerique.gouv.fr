@@ -5,6 +5,7 @@ fr:
         etat_administratif:
           actif: "en activité"
           ferme: "fermé"
+          ferme_le: "fermé le %{date}"
       denomination: "Dénomination"
       siret: "SIRET"
       forme_juridique: "Forme juridique"

@@ -5,6 +5,7 @@ en:
         etat_administratif:
           actif: "active"
           ferme: "closed"
+          ferme_le: "closed on %{date}"
       denomination: "Company name"
       siret: "SIRET"
       forme_juridique: "Legal form"
