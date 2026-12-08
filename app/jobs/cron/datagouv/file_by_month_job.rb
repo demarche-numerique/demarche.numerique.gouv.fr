@@ -15,13 +15,27 @@ class Cron::Datagouv::FileByMonthJob < Cron::Datagouv::BaseJob
   def data_for(month:)
     [
       month.strftime(DATE_FORMAT),
-      count_for(:created_at, month),
-      count_for(:depose_at, month),
+      created_count(month),
+      deposes_count(month),
     ]
   end
 
-  def count_for(date_column, month)
-    Dossier.where(for_procedure_preview: false, date_column => month.all_month).count +
-      DeletedDossier.where(date_column => month.all_month).count
+  def created_count(month)
+    start = month.in_time_zone.beginning_of_month
+    ids = first_id_created_from(start)...first_id_created_from(start.next_month)
+
+    ids.size - Dossier.where(id: ids, for_procedure_preview: true).count
+  end
+
+  def first_id_created_from(time)
+    (1..(Dossier.maximum(:id).to_i + 1)).bsearch do |id|
+      created_at = Dossier.where(id: id..).order(:id).pick(:created_at)
+      created_at.nil? || created_at >= time
+    end
+  end
+
+  def deposes_count(month)
+    Dossier.where(for_procedure_preview: false, depose_at: month.all_month).count +
+      DeletedDossier.where(depose_at: month.all_month).count
   end
 end

@@ -2,32 +2,55 @@
 
 RSpec.describe Cron::Datagouv::FileByMonthJob, type: :job do
   describe 'data_for' do
-    let(:month) { Date.parse('01/01/2024') }
+    let(:month) { Date.parse('01/01/2030') }
 
     subject { Cron::Datagouv::FileByMonthJob.new.send(:data_for, month:) }
 
-    context 'when a dossier has been created and submitted during the target month' do
-      let!(:dossier) { create(:dossier, created_at: Date.parse('10/01/2024'), depose_at: Date.parse('15/01/2024')) }
-
-      it { is_expected.to eq(['2024-01', 1, 1]) }
+    def create_dossier_at(date, **attributes)
+      travel_to(Time.zone.parse(date)) { create(:dossier, **attributes) }
     end
 
-    context 'when a dossier has been created before the target month and submitted during it' do
-      let!(:dossier) { create(:dossier, created_at: Date.parse('15/12/2023'), depose_at: Date.parse('15/01/2024')) }
+    before { create_dossier_at('15/12/2029') }
 
-      it { is_expected.to eq(['2024-01', 0, 1]) }
+    context 'when dossiers have been created during the target month' do
+      before do
+        create_dossier_at('01/01/2030 00:00')
+        create_dossier_at('31/01/2030 23:59')
+        create_dossier_at('01/02/2030 00:00')
+      end
+
+      it { is_expected.to eq(['2030-01', 2, 0]) }
     end
 
-    context 'when a dossier has been created during the target month but not submitted' do
-      let!(:dossier) { create(:dossier, created_at: Date.parse('15/01/2024')) }
+    context 'when a brouillon created during the target month was deleted without a trace' do
+      before do
+        create_dossier_at('10/01/2030')
+        create_dossier_at('11/01/2030').destroy!
+        create_dossier_at('12/01/2030')
+      end
 
-      it { is_expected.to eq(['2024-01', 1, 0]) }
+      it { is_expected.to eq(['2030-01', 3, 0]) }
     end
 
-    context 'when dossiers were deleted' do
-      let!(:deleted_dossier) { create(:deleted_dossier, created_at: Date.parse('10/01/2024'), depose_at: Date.parse('15/01/2024')) }
+    context 'when a preview dossier has been created during the target month' do
+      before do
+        create_dossier_at('10/01/2030')
+        create_dossier_at('11/01/2030', for_procedure_preview: true)
+      end
 
-      it { is_expected.to eq(['2024-01', 1, 1]) }
+      it { is_expected.to eq(['2030-01', 1, 0]) }
+    end
+
+    context 'when a dossier created before the target month has been submitted during it' do
+      let!(:dossier) { create(:dossier, depose_at: Date.parse('15/01/2030')) }
+
+      it { expect(subject.last).to eq(1) }
+    end
+
+    context 'when deleted dossiers have been submitted during the target month' do
+      let!(:deleted_dossier) { create(:deleted_dossier, depose_at: Date.parse('15/01/2030')) }
+
+      it { expect(subject.last).to eq(1) }
     end
   end
 end
