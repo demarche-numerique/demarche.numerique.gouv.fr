@@ -1,6 +1,6 @@
 fr:
-  created_at: "Ajoutée le %{date}"
-  updated_at: "Modifiée le %{date}"
+  created_at: "Ajoutée le %{datetime}"
+  updated_at: "Modifiée le %{datetime}"
   dossier_usager: "Dossier usager"
   annotation_privee: "Annotation privée"
   messagerie_instructeur: "Messagerie (instructeur)"

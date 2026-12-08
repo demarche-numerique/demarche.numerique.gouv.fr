@@ -1,6 +1,6 @@
 <span style="display: inline-flex" class="champ-updated">
   <span class="fr-ml-3v <%= badge_updated_class %>">
-    <%= t('.updated_at', date: helpers.try_format_date(updated_at, format: :short), source:) %>
+    <%= t('.updated_at', datetime: helpers.try_format_datetime(updated_at, format: :short_with_time), source:) %>
   </span>
 
   <% if updated_by_instructeur? %>
