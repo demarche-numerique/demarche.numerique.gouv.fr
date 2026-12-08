@@ -62,7 +62,7 @@ en:
       show:
         page_title: Management
         title_html: Procedure management № %{number}
-        clone: Clone
+        clone: Duplicate
         delete: Delete
         delete_confirm: Are you sure you want to delete this procedure?
         download: Download
