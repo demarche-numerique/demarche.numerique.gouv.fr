@@ -1091,18 +1091,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_100000) do
     t.index ["assign_to_id"], name: "index_procedure_presentations_on_assign_to_id", unique: true
   end
 
-  create_table "procedure_revision_types_de_champ", force: :cascade do |t|
-    t.datetime "created_at", precision: nil, null: false
-    t.bigint "parent_id"
-    t.integer "position", null: false
-    t.bigint "revision_id", null: false
-    t.bigint "type_de_champ_id", null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.index ["parent_id"], name: "index_procedure_revision_types_de_champ_on_parent_id"
-    t.index ["revision_id"], name: "index_procedure_revision_types_de_champ_on_revision_id"
-    t.index ["type_de_champ_id"], name: "index_procedure_revision_types_de_champ_on_type_de_champ_id"
-  end
-
   create_table "procedure_revisions", force: :cascade do |t|
     t.bigint "administrateur_id"
     t.datetime "created_at", precision: nil, null: false
