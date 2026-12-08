@@ -49,4 +49,4 @@ en:
         submit: Reassign the file to this group
         label: New review group
         select: Select
-        confirm: "Are you sure you want to reassign the file n° %{dossier_id} to the group ‘%{label}’?"
+        confirm: "Are you sure you want to reassign application n° %{dossier_id} from review group ‘%{label}’ to review group ‘%{target_label}’?"

@@ -85,6 +85,6 @@ en:
         label: New review group
         select: Select
         submit: Reassign applications to this review group
-        confirm: "Are you sure you want to reassign the applications from review group ‘%{label}’?"
+        confirm: "Are you sure you want to reassign the applications from review group ‘%{label}’ to review group ‘%{target_label}’?"
         success: "Applications from review group ‘%{group_label}’ have been reassigned to review group ‘%{target_group_label}’"
         error: "Please select a review group from the list below"

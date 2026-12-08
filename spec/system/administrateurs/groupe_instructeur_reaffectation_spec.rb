@@ -21,7 +21,7 @@ describe 'Reassign the dossiers of a groupe instructeur', js: true do
 
     expect(page).to have_button('Réaffecter les dossiers à ce groupe', disabled: false)
 
-    accept_confirm { click_on 'Réaffecter les dossiers à ce groupe' }
+    accept_confirm(/au groupe «[[:space:]]deuxième groupe[[:space:]]»/) { click_on 'Réaffecter les dossiers à ce groupe' }
 
     expect(page).to have_content("Les dossiers du groupe « #{groupe.label} » ont été réaffectés au groupe « deuxième groupe »")
     expect(dossiers.map { it.reload.groupe_instructeur }).to all(eq(autre_groupe))

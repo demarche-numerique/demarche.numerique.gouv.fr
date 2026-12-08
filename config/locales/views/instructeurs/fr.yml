@@ -60,4 +60,4 @@ fr:
         submit: Réaffecter le dossier à ce groupe
         label: Nouveau groupe instructeur
         select: Sélectionner
-        confirm: "Êtes-vous sûr de vouloir réaffecter le dossier n° %{dossier_id} du groupe « %{label} » ?"
+        confirm: "Êtes-vous sûr de vouloir réaffecter le dossier n° %{dossier_id} du groupe « %{label} » au groupe « %{target_label} » ?"
