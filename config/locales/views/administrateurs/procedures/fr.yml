@@ -59,6 +59,34 @@ fr:
           one: Souhaitez-vous envoyer un email à l’utilisateur avec un dossier déposé ?
           other: Souhaitez-vous envoyer un email aux %{count} utilisateurs avec un dossier déposé ?
         email_content_en_cours: Contenu de l’email
+      show:
+        page_title: Gestion
+        title_html: Gestion de la démarche № %{number}
+        clone: Cloner
+        delete: Supprimer
+        delete_confirm: Êtes-vous sûr de vouloir supprimer cette démarche ?
+        download: Télécharger
+        test: Tester la démarche
+        send_copy: Envoyer une copie
+        publish: Publier
+        reactivate: Réactiver
+        close: Clore
+        publish_changes: Publier les modifications
+        publishing: Publication...
+        publish_changes_confirm: Êtes-vous sûr de vouloir publier les modifications ?
+        reset_changes: Réinitialiser les modifications
+        reset_changes_confirm: Êtes-vous sûr de vouloir réinitialiser les modifications ?
+        priority_settings: Paramètres prioritaires
+        other_settings: Autres paramètres
+        closed:
+          title: cette démarche est close
+          description: Les dossiers en cours peuvent être instruits, mais aucun nouveau dossier ne peut plus être déposé.
+          replaced_by: "Cette démarche est remplacée par une autre démarche dans %{application_name} :"
+          replaced_by_unavailable: "Cette démarche était remplacée par « %{libelle} », démarche qui n'est plus disponible."
+          replaced_by_unknown: Cette démarche était remplacée par une démarche qui n'est plus disponible.
+          more_information_html: Plus d’informations dans la %{link}, visible par les usagers.
+          closing_page_link: page de fermeture
+          applicants_notified: Un email a été envoyé pour informer les usagers le %{date}
       preview_unavailable: Aperçu non disponible car la démarche est mal configurée
       modifications:
         page_title: Modifications
