@@ -6,6 +6,10 @@
     <% conditioned_parents.each do |parent| %>
       <li>
         <%= t('.parent_html', type: type_label(parent), link: condition_link(parent), condition: condition_text(parent)) %>
+
+        <% alternate_headings(parent).each do |alternate| %>
+          <%= t('.alternate_html', link: condition_link(alternate), condition: condition_text(alternate)) %>
+        <% end %>
       </li>
     <% end %>
   </ul>

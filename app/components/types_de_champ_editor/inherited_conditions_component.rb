@@ -31,6 +31,11 @@ class TypesDeChampEditor::InheritedConditionsComponent < ApplicationComponent
     end
   end
 
+  # what it holds also shows with them (TypeDeChamp#alternate_headings)
+  def alternate_headings(parent)
+    procedure.section_conditions_enabled? ? parent.alternate_headings : []
+  end
+
   def type_label(parent)
     t(parent.type_champ, scope: 'activerecord.attributes.type_de_champ.type_champs')
   end

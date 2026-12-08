@@ -574,6 +574,25 @@ class TypeDeChamp < ApplicationRecord
     parent&.children || (private? ? revision.private_type_de_champs : revision.public_type_de_champs)
   end
 
+  # The header sections right before this one, holding nothing and each under
+  # a condition, in document order: titles that stand in for its own above what
+  # it holds, one showing at a time ("déclare :" for an association, "le
+  # représentant légal déclare :" otherwise). What it holds shows when one of
+  # them does, as it did when a condition hid the title only.
+  def alternate_headings
+    return [] if !header_section? || children.empty?
+
+    siblings.take(position).reverse.take_while { conditioned_empty_header_section?(it) }.reverse
+  end
+
+  # the header section this one stands in for (alternate_headings)
+  def alternate_heading_for
+    return if !conditioned_empty_header_section?(self)
+
+    holder = siblings.drop(position + 1).find { !conditioned_empty_header_section?(it) }
+    holder if holder&.header_section? && holder.children.any?
+  end
+
   def in_repetition?
     ancestors.any?(&:repetition?)
   end
@@ -737,6 +756,10 @@ class TypeDeChamp < ApplicationRecord
 
   def preceding_type_de_champs
     flat_siblings.take_while { it.stable_id != stable_id }
+  end
+
+  def conditioned_empty_header_section?(type_de_champ)
+    type_de_champ.header_section? && type_de_champ.children.empty? && type_de_champ.condition.present?
   end
 
   # within a repetition, the ones of its row only. By stable id: a later edit

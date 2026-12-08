@@ -117,6 +117,39 @@ describe ChampConditionalConcern do
       end
     end
 
+    context 'with header sections standing in for the title of a section' do
+      let(:procedure) do
+        create(:procedure, public_type_de_champs: [
+          { type: :yes_no, stable_id: 1 },
+          { type: :header_section, level: 1, stable_id: 10, condition: ds_eq(champ_value(1), constant(true)) },
+          { type: :header_section, level: 1, stable_id: 11, condition: ds_eq(champ_value(1), constant(false)) },
+          { type: :text, stable_id: 12 },
+          { type: :header_section, level: 2, stable_id: 13 },
+          { type: :text, stable_id: 14 },
+          { type: :header_section, level: 1, stable_id: 20 },
+          { type: :header_section, level: 1, stable_id: 21, condition: ds_eq(constant(true), constant(false)) },
+          { type: :text, stable_id: 22 },
+        ])
+      end
+      let(:dossier) { create(:dossier, procedure:) }
+      let(:value) { 'true' }
+
+      before { dossier.champ_data.find { it.stable_id == 1 }.update_columns(value:) }
+
+      def visible_stable_ids = dossier.reload.public_flat_champs.filter(&:visible?).map(&:stable_id)
+
+      # 20 holds nothing but has no condition: 21 heads a section of its own
+      it 'shows the content of the section under the title that shows' do
+        expect(visible_stable_ids).to eq([1, 10, 12, 13, 14, 20])
+      end
+
+      context 'when the other title shows' do
+        let(:value) { 'false' }
+
+        it { expect(visible_stable_ids).to eq([1, 11, 12, 13, 14, 20]) }
+      end
+    end
+
     context 'when the condition of a header section reads a champ of its own section' do
       let(:procedure) do
         create(:procedure, public_type_de_champs: [

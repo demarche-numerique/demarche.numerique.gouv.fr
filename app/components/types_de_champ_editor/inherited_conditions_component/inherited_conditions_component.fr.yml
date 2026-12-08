@@ -3,3 +3,4 @@ fr:
   title: Conditions héritées
   hint: "S’affiche seulement si les conditions de ce qui le contient sont remplies."
   parent_html: "%{type} %{link} : %{condition}"
+  alternate_html: "ou le titre de section %{link}, qui le remplace : %{condition}"

@@ -65,6 +65,22 @@ RSpec.describe TypeDeChamps::ConditionCycleValidator do
     end
   end
 
+  context 'when a header section standing in for the title of a section reads what the section holds' do
+    let_it_be(:procedure) do
+      create(:procedure, public_type_de_champs: [
+        { type: :header_section, libelle: 'T', stable_id: 1, level: 1, condition: condition_on(3) },
+        { type: :header_section, libelle: 'S', stable_id: 2, level: 1, condition: ds_eq(constant(true), constant(false)) },
+        { type: :yes_no, libelle: 'P', stable_id: 3 },
+      ])
+    end
+
+    it 'refuses the publication: the title shows what the section holds' do
+      procedure.validate(:publication)
+
+      expect(cycle_error.options[:libelles]).to be_in(['T → P → T', 'P → T → P'])
+    end
+  end
+
   context 'when the cycle goes through several champs' do
     let_it_be(:procedure) do
       create(:procedure,

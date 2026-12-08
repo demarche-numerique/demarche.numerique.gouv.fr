@@ -3,3 +3,4 @@ en:
   title: Inherited conditions
   hint: "Only displayed when the conditions of what holds it are met."
   parent_html: "%{type} %{link}: %{condition}"
+  alternate_html: "or the header section %{link}, standing in for it: %{condition}"

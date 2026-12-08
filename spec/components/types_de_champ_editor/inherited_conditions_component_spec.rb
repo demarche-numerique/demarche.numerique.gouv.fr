@@ -48,6 +48,23 @@ describe TypesDeChampEditor::InheritedConditionsComponent, type: :component do
     it { expect(conditions.to_html).to be_empty }
   end
 
+  context 'with a header section standing in for the title of its section' do
+    let(:procedure) do
+      create(:procedure, public_type_de_champs: [
+        { type: :yes_no, libelle: 'Des enfants ?', stable_id: 1 },
+        { type: :header_section, level: 1, libelle: 'Sans enfant', stable_id: 10, condition: ds_eq(champ_value(1), constant(false)) },
+        { type: :header_section, level: 1, libelle: 'Enfants à charge', stable_id: 11, condition: with_children },
+        { type: :text, libelle: 'Nom', stable_id: 13 },
+      ])
+    end
+
+    it 'lists its condition with the one of the section' do
+      expect(items).to eq([
+        'Titre de section Enfants à charge : (Des enfants ? == Oui) ou le titre de section Sans enfant, qui le remplace : (Des enfants ? == Non)',
+      ])
+    end
+  end
+
   context 'on a procedure where the condition of a header section hides its title only' do
     let(:procedure_options) { { section_conditions_enabled: false } }
 
