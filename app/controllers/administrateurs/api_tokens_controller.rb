@@ -26,7 +26,7 @@ module Administrateurs
 
       @api_token, @packed_token = APIToken.generate(current_administrateur, expires_at: @api_token_form.expires_at, **@api_token_form.token_attributes)
 
-      @curl_command = curl_command(@packed_token, @api_token.procedure_ids.first)
+      @curl_command = curl_command(@packed_token, @api_token.procedure_ids.first, @api_token.authorized_networks.first)
     end
 
     def edit
@@ -117,11 +117,16 @@ module Administrateurs
 
     private
 
-    def curl_command(packed_token, procedure_id)
+    def curl_command(packed_token, procedure_id, authorized_ip = nil)
+      headers = {
+        "Content-Type" => 'application/json',
+        "Authorization" => "Bearer #{packed_token}",
+      }
+      headers["X-Forwarded-For"] = authorized_ip.to_string if authorized_ip
+
       <<~EOF
         curl \\
-        -H 'Content-Type: application/json' \\
-        -H 'Authorization: Bearer #{packed_token}' \\
+        #{headers.map { |(k, v)| "-H '#{k}: #{v}'" }.join(" \\\n")} \\
         --data '{ "query": "{ demarche(number: #{procedure_id}) { title } }" }' \\
         '#{api_v2_graphql_url}'
       EOF
