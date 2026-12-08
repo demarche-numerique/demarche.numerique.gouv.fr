@@ -66,19 +66,19 @@ en:
         form_fields: Form fields
         published: "Changes published on %{date}"
         published_by: "Changes published on %{date} by %{email}"
-        dossiers_en_construction_and_dossiers_en_instruction: "%{en_construction_count} files ‘in construction’ and %{en_instruction_count} files ‘under review’ on this procedure version."
+        dossiers_en_construction_and_dossiers_en_instruction: "%{en_construction_count} applications ‘submitted’ and %{en_instruction_count} applications ‘under review’ on this procedure version."
         dossier_en_construction_and_dossiers_en_instruction:
-          one: One file ‘in construction’ and one file ‘under review’ on this procedure version.
-          other: One file ‘in construction’ and %{count} files ‘under review’ on this procedure version.
+          one: One application ‘submitted’ and one application ‘under review’ on this procedure version.
+          other: One application ‘submitted’ and %{count} applications ‘under review’ on this procedure version.
         dossier_en_instruction_and_dossiers_en_construction:
-          one: One file ‘under review’ and one file ‘in construction’ on this procedure version.
-          other: One file ‘under review’ and %{count} files ‘in construction’ on this procedure version.
+          one: One application ‘under review’ and one application ‘submitted’ on this procedure version.
+          other: One application ‘under review’ and %{count} applications ‘submitted’ on this procedure version.
         dossiers_en_construction:
-          one: One file ‘in construction’ on this procedure version.
-          other: "%{count} files ‘in construction’ on this procedure version."
+          one: One application ‘submitted’ on this procedure version.
+          other: "%{count} applications ‘submitted’ on this procedure version."
         dossiers_en_instruction:
-          one: One file ‘under review’ on this procedure version.
-          other: "%{count} files ‘under review’ on this procedure version."
+          one: One application ‘under review’ on this procedure version.
+          other: "%{count} applications ‘under review’ on this procedure version."
       publication:
         publish_title: Publish your procedure
         confirmation: Your procedure is now published !
