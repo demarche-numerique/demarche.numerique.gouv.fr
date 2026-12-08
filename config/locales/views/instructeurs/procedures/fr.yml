@@ -56,4 +56,6 @@ fr:
         title: Contacter
         no_brouillon: Il n’y a aucun dossier en brouillon
         previous_messages: Messages envoyés précédemment
-        message_sent: "%{email} a envoyé ce message à %{dossier_count} usagers le %{date}"
+        message_sent:
+          one: "%{email} a envoyé ce message à %{count} usager le %{date}"
+          other: "%{email} a envoyé ce message à %{count} usagers le %{date}"
