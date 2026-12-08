@@ -619,14 +619,14 @@ fr:
           no_result_search_back_link: "revenir à la liste de vos dossiers"
           procedure_closed:
             brouillon:
-              internal_procedure_html: <h4 class="card-title fr-mb-1v">Cette démarche est close</h4><p>Vous ne pouvez pas déposer ce dossier. Nous vous invitons à en déposer un nouveau sur la %{link} qui la remplace.</p>
-              other_html: <h4 class="card-title fr-mb-1v">Cette démarche est close</h4><p>Vous ne pouvez pas déposer ce dossier, ni en déposer un nouveau pour cette démarche. %{link}</p>
+              internal_procedure_html: <p><strong>Cette démarche est close.</strong> Vous ne pouvez pas déposer ce dossier. Nous vous invitons à en déposer un nouveau sur la %{link} qui la remplace.</p>
+              other_html: <p><strong>Cette démarche est close.</strong> Vous ne pouvez pas déposer ce dossier, ni en déposer un nouveau pour cette démarche. %{link}</p>
             en_cours:
-              internal_procedure_html: <h4 class="card-title fr-mb-1v">Cette démarche est close</h4><p>Votre dossier est bien déposé et peut être instruit par l’administration. Au besoin, vous pouvez déposer un nouveau dossier sur la %{link} qui la remplace.</p>
-              other_html: <h4 class="card-title fr-mb-1v">Cette démarche est close</h4><p>Votre dossier est bien déposé et peut être instruit par l’administration. Vous ne pouvez pas déposer de nouveau dossier pour cette démarche. %{link}</p>
+              internal_procedure_html: <p><strong>Cette démarche est close.</strong> Votre dossier est bien déposé et peut être instruit par l’administration. Au besoin, vous pouvez déposer un nouveau dossier sur la %{link} qui la remplace.</p>
+              other_html: <p><strong>Cette démarche est close.</strong> Votre dossier est bien déposé et peut être instruit par l’administration. Vous ne pouvez pas déposer de nouveau dossier pour cette démarche. %{link}</p>
             termine:
-              internal_procedure_html: <h4 class="card-title fr-mb-1v">Cette démarche est close</h4><p>Votre dossier a bien été traité par l’administration. Au besoin, vous pouvez déposer un nouveau dossier sur la %{link} qui la remplace.</p>
-              other_html: <h4 class="card-title fr-mb-1v">Cette démarche est close</h4><p>Votre dossier a bien été traité par l’administration. Vous ne pouvez pas déposer de nouveau dossier pour cette démarche. %{link}</p>
+              internal_procedure_html: <p><strong>Cette démarche est close.</strong> Votre dossier a bien été traité par l’administration. Au besoin, vous pouvez déposer un nouveau dossier sur la %{link} qui la remplace.</p>
+              other_html: <p><strong>Cette démarche est close.</strong> Votre dossier a bien été traité par l’administration. Vous ne pouvez pas déposer de nouveau dossier pour cette démarche. %{link}</p>
             title_new_procedure: Nouvelle démarche disponible
             title_closing_details: Plus d’informations sur la clôture de la démarche
             more_details: Plus d’informations
@@ -684,7 +684,7 @@ fr:
           sender_from_support: Le support technique
           sender_pending_from_support_html: '<h4 class="card-title fr-mb-1v">Une proposition de transfert par le support technique est en cours sur le dossier n° %{id} pour %{email}</h4>'
           cancel_html: 'Annuler cette proposition <span class="fr-sr-only">de transfert</span>'
-          sender_title: "Proposition de transfert en cours"
+          sender_title: "Proposition de transfert en cours."
           sender_body: "Vous avez envoyé une proposition de transfert de ce dossier à %{email}."
           sender_body_from_support: "L’équipe support a initié une proposition de transfert de ce dossier vers %{email}."
           revoke: "Annuler cette proposition"

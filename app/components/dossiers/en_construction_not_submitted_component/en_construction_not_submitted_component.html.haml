@@ -1,6 +1,8 @@
-= render Dsfr::AlertComponent.new(title: t(".title"), state: :warning, heading_level: 'h2', extra_class_names: 'fr-mb-3w') do |c|
+= render Dsfr::AlertComponent.new(state: :warning, size: :sm, extra_class_names: 'fr-mb-2w') do |c|
   - c.with_body do
-    = t(".body")
+    %p
+      %strong= t(".title")
+      = t(".body")
 
     %ul.fr-mt-2w.fr-btns-group.fr-btns-group--inline.fr-btns-group--sm
       %li= button_to t(".buttons.submit"), modifier_dossier_path(dossier), class: "fr-btn", method: :post

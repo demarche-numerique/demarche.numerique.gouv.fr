@@ -1,8 +1,7 @@
-<%= render Dsfr::AlertComponent.new(state: :info, size: :sm, extra_class_names: "fr-pb-1w fr-mb-2w") do |c| %>
+<%= render Dsfr::AlertComponent.new(state: :info, size: :sm, extra_class_names: "fr-mb-2w") do |c| %>
   <% c.with_body do %>
-    <p class="fr-alert__title"><%= t('.title') %></p>
-
     <p>
+      <strong><%= t('.title') %></strong>
       <%= link_to t('.link', count: count), transferts_path, class: 'fr-link', data: { turbo_frame: '_top' } %>
     </p>
   <% end %>
