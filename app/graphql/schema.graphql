@@ -4696,7 +4696,9 @@ type Mutation {
   ): GroupeInstructeurSupprimerInstructeursPayload
 
   """
-  Activer un webhook (après une désactivation manuelle ou automatique). Les évènements en attente sont livrés dans l’ordre.
+  Activer un webhook (après une désactivation manuelle ou automatique). Les
+  évènements en attente sont livrés dans l’ordre. Refusé tant que l’URL n’est
+  pas sur un domaine autorisé : modifiez-la avec `webhookModifier`.
   """
   webhookActiver(
     """

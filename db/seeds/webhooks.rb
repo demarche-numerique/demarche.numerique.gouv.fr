@@ -3,7 +3,7 @@
 webhooks.create(
   :default,
   procedure: procedures.individual,
-  url: "https://webhook.exemple.fr/endpoint",
+  url: "https://webhook.exemple.gouv.fr/endpoint",
   label: "Webhook de démonstration",
   event_types: ["application_submitted", "application_approved", "application_rejected"]
 )

@@ -179,13 +179,10 @@ class Referentiels::APIReferentiel < Referentiel
       errors.add(:url_tiptap, :tag_in_domain)
     end
 
-    if uri.tld != "gouv.fr" || uri.domain == "beta.gouv.fr"
-      allowed_hosts = ENV.fetch('ALLOWED_API_DOMAINS_FROM_FRONTEND', '').split(',').filter_map { Addressable::URI.parse(_1).host rescue nil }
-      if uri.host.blank? || allowed_hosts.none? { uri.host == _1 || uri.host.end_with?(".#{_1}") }
-        errors.add(:url_tiptap, :not_allowed, contact_email: CONTACT_EMAIL)
-      end
+    unless AllowedAPIDomainValidator.allowed?(raw_url)
+      errors.add(:url_tiptap, :not_allowed, contact_email: CONTACT_EMAIL)
     end
-  rescue Addressable::URI::InvalidURIError, URI::InvalidURIError, PublicSuffix::DomainInvalid
+  rescue Addressable::URI::InvalidURIError, URI::InvalidURIError
     errors.add(:url_tiptap, :invalid_format)
   end
 

@@ -62,7 +62,7 @@ RSpec.describe Types::WebhookType, type: :graphql do
 
   describe 'webhookCreer' do
     let(:query) { WEBHOOK_CREER_QUERY }
-    let(:variables) { { demarcheNumber: procedure.id, url: "https://example.com/hook", eventTypes: ["application_submitted"] } }
+    let(:variables) { { demarcheNumber: procedure.id, url: "https://webhook.exemple.gouv.fr/hook", eventTypes: ["application_submitted"] } }
 
     it 'creates a webhook and returns the secret' do
       expect(errors).to be_nil
@@ -70,7 +70,7 @@ RSpec.describe Types::WebhookType, type: :graphql do
       payload = data[:webhookCreer]
       expect(payload[:errors]).to be_nil
       expect(payload[:secret]).to be_present
-      expect(payload[:webhook][:url]).to eq("https://example.com/hook")
+      expect(payload[:webhook][:url]).to eq("https://webhook.exemple.gouv.fr/hook")
 
       created = Webhook.find(ApplicationRecord.id_from_typed_id(payload[:webhook][:id]))
       expect(created.secret).to eq(payload[:secret])
@@ -97,6 +97,15 @@ RSpec.describe Types::WebhookType, type: :graphql do
       end
     end
 
+    context 'with a domain not allowed' do
+      let(:variables) { { demarcheNumber: procedure.id, url: "https://hooks.editeur.com/hook", eventTypes: ["application_submitted"] } }
+
+      it 'returns a localized validation error' do
+        expect(data[:webhookCreer][:errors].sole[:message]).to include("doit être autorisée par notre équipe")
+        expect(data[:webhookCreer][:webhook]).to be_nil
+      end
+    end
+
     context 'with a read only token' do
       let(:context) { { administrateur_id: admin.id, procedure_ids: admin.procedure_ids, write_access: false, remote_ip: '192.168.1.23' } }
 
@@ -105,7 +114,7 @@ RSpec.describe Types::WebhookType, type: :graphql do
 
     context 'on a demarche of another administrateur' do
       let(:other_procedure) { create(:procedure, :new_administrateur) }
-      let(:variables) { { demarcheNumber: other_procedure.id, url: "https://example.com/hook", eventTypes: ["application_submitted"] } }
+      let(:variables) { { demarcheNumber: other_procedure.id, url: "https://webhook.exemple.gouv.fr/hook", eventTypes: ["application_submitted"] } }
 
       it { expect(data[:webhookCreer][:errors]).to be_present }
     end
@@ -121,7 +130,7 @@ RSpec.describe Types::WebhookType, type: :graphql do
     end
 
     context 'on a webhook of another administrateur' do
-      let(:other_webhook) { Webhook.create!(procedure: create(:procedure, :new_administrateur), url: "https://exemple.fr/hook", event_types: ["application_submitted"]) }
+      let(:other_webhook) { Webhook.create!(procedure: create(:procedure, :new_administrateur), url: "https://webhook.exemple.gouv.fr/hook", event_types: ["application_submitted"]) }
       let(:variables) { { id: other_webhook.to_typed_id, eventTypes: ["message_sent"] } }
 
       it 'hides the webhook behind a top-level error' do
@@ -263,6 +272,23 @@ RSpec.describe Types::WebhookType, type: :graphql do
       expect(webhook.consecutive_failures).to eq(0)
       expect(webhook.last_error).to be_nil
       expect(Webhooks::DeliveryJob).to have_been_enqueued.with(webhook.id)
+    end
+  end
+
+  describe 'webhookActiver with a url on a domain not allowed' do
+    let(:query) { WEBHOOK_ACTIVER_QUERY }
+    let(:variables) { { id: webhook.to_typed_id } }
+
+    before do
+      webhook.update!(enabled: false, auto_disabled_at: Time.current, last_error: "L'URL du webhook n'est pas autorisée")
+      # saved before the check
+      webhook.update_column(:url, "https://hooks.editeur.com/hook")
+    end
+
+    it 'keeps the webhook disabled until its url changes' do
+      expect(data[:webhookActiver][:errors].sole[:message]).to include("doit être autorisée par notre équipe")
+      expect(webhook.reload.enabled).to be(false)
+      expect(Webhooks::DeliveryJob).not_to have_been_enqueued
     end
   end
 
