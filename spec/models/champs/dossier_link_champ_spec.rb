@@ -91,15 +91,36 @@ describe Champs::DossierLinkChamp, type: :model do
 
       it 'is invalid with correct error message' do
         is_expected.to be_falsey
-        expect(champ.errors.full_messages).to include("Ce dossier n’est pas dans une démarche autorisée")
+        expect(champ.errors.full_messages).to include("Ce dossier ne fait pas partie des démarches autorisées par l’administration")
       end
     end
 
     context 'when dossier belongs to another user' do
       let(:value) { create(:dossier, :en_construction, procedure: allowed_procedure).id }
 
-      it 'is invalid' do
+      it 'is invalid with correct error message' do
         is_expected.to be_falsey
+        expect(champ.errors.full_messages).to include("Ce dossier n’a pas été déposé depuis votre compte")
+      end
+    end
+
+    context 'when dossier belongs to another user and to another procedure' do
+      let(:value) { create(:dossier, :en_construction, procedure: other_procedure).id }
+
+      it 'does not reveal the procedure of the dossier' do
+        is_expected.to be_falsey
+        expect(champ.errors).to be_of_kind(:value, :not_owned)
+        expect(champ.errors).not_to be_of_kind(:value, :not_in_allowed_procedures)
+      end
+    end
+
+    context 'when dossier is a brouillon of another user' do
+      let(:value) { create(:dossier, procedure: allowed_procedure).id }
+
+      it 'does not reveal the state of the dossier' do
+        is_expected.to be_falsey
+        expect(champ.errors).to be_of_kind(:value, :not_owned)
+        expect(champ.errors).not_to be_of_kind(:value, :brouillon_not_allowed)
       end
     end
 
@@ -113,7 +134,7 @@ describe Champs::DossierLinkChamp, type: :model do
 
       it 'is invalid with correct error message' do
         is_expected.to be_falsey
-        expect(champ.errors.full_messages).to include("Ce dossier n’est pas dans une démarche autorisée")
+        expect(champ.errors).to be_of_kind(:value, :not_in_allowed_procedures)
       end
     end
 
@@ -122,6 +143,7 @@ describe Champs::DossierLinkChamp, type: :model do
 
       it 'is invalid' do
         is_expected.to be_falsey
+        expect(champ.errors).to be_of_kind(:value, :not_owned)
       end
     end
 
@@ -130,7 +152,7 @@ describe Champs::DossierLinkChamp, type: :model do
         type_de_champ.update!(options: type_de_champ.options.merge('procedures_limit' => nil))
       end
 
-      let(:value) { create(:dossier, :en_construction, procedure: other_procedure, user:).id }
+      let(:value) { create(:dossier, :en_construction, procedure: other_procedure).id }
       it { is_expected.to be_truthy }
     end
 
@@ -139,8 +161,41 @@ describe Champs::DossierLinkChamp, type: :model do
         type_de_champ.update!(options: type_de_champ.options.merge('dossier_link_procedure_ids' => []))
       end
 
-      let(:value) { create(:dossier, :en_construction, procedure: other_procedure, user:).id }
+      let(:value) { create(:dossier, :en_construction, procedure: other_procedure).id }
       it { is_expected.to be_truthy }
+    end
+
+    context 'when the dossier is a brouillon of the current user on another procedure' do
+      let(:value) { create(:dossier, procedure: other_procedure, user:).id }
+
+      it 'reports the procedure, not the state' do
+        is_expected.to be_falsey
+        expect(champ.errors).to be_of_kind(:value, :not_in_allowed_procedures)
+      end
+    end
+
+    context 'on a private annotation' do
+      let(:procedure) { create(:procedure, private_type_de_champs: [{ type: :dossier_link }]) }
+      let(:champ) { dossier.private_root_champs.first.tap { it.update(value:) } }
+      let(:type_de_champ) { procedure.draft_revision.type_de_champs.first }
+
+      context 'when the dossier belongs to the applicant on another procedure' do
+        let(:value) { create(:dossier, :en_construction, procedure: other_procedure, user:).id }
+
+        it 'does not tell the instructeur the dossier belongs to the applicant' do
+          is_expected.to be_falsey
+          expect(champ.errors.full_messages).to include("Ce dossier n’a pas été déposé par l’usager sur une des démarches autorisées par l’administration")
+        end
+      end
+
+      context 'when the dossier belongs to another user on an allowed procedure' do
+        let(:value) { create(:dossier, :en_construction, procedure: allowed_procedure).id }
+
+        it 'gives the same error' do
+          is_expected.to be_falsey
+          expect(champ.errors).to be_of_kind(:value, :not_applicant_dossier_in_allowed_procedures)
+        end
+      end
     end
   end
 

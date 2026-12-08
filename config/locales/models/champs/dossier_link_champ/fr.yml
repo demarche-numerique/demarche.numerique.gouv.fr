@@ -14,4 +14,6 @@ fr:
               invalid: "Le numéro de dossier ne doit contenir que des chiffres"
               not_found: "Le dossier n’existe pas"
               brouillon_not_allowed: "Le dossier n’a pas encore été déposé"
-              not_in_allowed_procedures: "Ce dossier n’est pas dans une démarche autorisée"
+              not_owned: "Ce dossier n’a pas été déposé depuis votre compte"
+              not_in_allowed_procedures: "Ce dossier ne fait pas partie des démarches autorisées par l’administration"
+              not_applicant_dossier_in_allowed_procedures: "Ce dossier n’a pas été déposé par l’usager sur une des démarches autorisées par l’administration"
