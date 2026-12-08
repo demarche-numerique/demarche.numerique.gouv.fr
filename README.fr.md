@@ -1,12 +1,12 @@
-# demarche.numerique.gouv.fr
+# demarche-numerique
 
 ## Contexte
 
-[demarche.numerique.gouv.fr](https://demarche.numerique.gouv.fr) est un site web conçu afin de répondre au besoin urgent de l’État d’appliquer la directive sur le 100 % dématérialisation pour les démarches administratives.
+[demarche-numerique](https://demarche.numerique.gouv.fr) est un site web conçu afin de répondre au besoin urgent de l’État d’appliquer la directive sur le 100 % dématérialisation pour les démarches administratives.
 
 ## Comment contribuer ?
 
-demarche.numerique.gouv.fr est un [logiciel libre](https://fr.wikipedia.org/wiki/Logiciel_libre) sous licence AGPL.
+demarche-numerique est un [logiciel libre](https://fr.wikipedia.org/wiki/Logiciel_libre) sous licence AGPL.
 
 Le système de design de l'État (`@gouvfr/dsfr`) et les éléments de la marque de l'État présents dans ce dépôt font exception à l'AGPL. Jusqu'à la version 1.14.3, le DSFR était publié sous licence MIT et ses conditions d'utilisation autorisaient expressément les tiers hors administration à en réutiliser le code source. Ce n'est plus le cas : depuis la 1.15.1, le code est sous [licence Etalab 2.0](https://github.com/GouvernementFR/dsfr/blob/main/LICENSE.md), qui précise que « le DSFR ne doit pas être utilisé par des entités extérieures à l'administration, et limite sa réplicabilité en dehors d'un nom de domaine en `.gouv.fr` », et son usage est encadré par des [modalités d'utilisation](https://github.com/GouvernementFR/dsfr/blob/main/doc/legal/cgu.md) que vous acceptez du seul fait de les télécharger et de les utiliser, et dont nous ne pouvons pas vous dispenser.
 
