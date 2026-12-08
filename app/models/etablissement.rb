@@ -78,6 +78,8 @@ class Etablissement < ApplicationRecord
     "entreprise_date_creation" => { type: :date, filterable: false },
     "libelle_naf" => { type: :text },
     "libelle_naf_2025" => { type: :text },
+    "etat_administratif" => { type: :text },
+    "date_fermeture" => { type: :date, filterable: false },
   }.freeze
 
   EXPORTABLE_ETABLISSEMENT_COLUMNS = {
