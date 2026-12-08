@@ -71,7 +71,6 @@ fr:
         publish: Publier
         reactivate: Réactiver
         close: Clore
-        publish_changes: Publier les modifications
         publishing: Publication...
         publish_changes_confirm: Êtes-vous sûr de vouloir publier les modifications ?
         reset_changes: Réinitialiser les modifications
@@ -85,7 +84,6 @@ fr:
           replaced_by_unavailable: "Cette démarche était remplacée par « %{libelle} », démarche qui n’est plus disponible."
           replaced_by_unknown: Cette démarche était remplacée par une démarche qui n’est plus disponible.
           more_information_html: Plus d’informations dans la %{link}, visible par les usagers.
-          closing_page_link: page de fermeture
           applicants_notified: Un email a été envoyé pour informer les usagers le %{date}
       preview_unavailable: Aperçu non disponible car la démarche est mal configurée
       modifications:

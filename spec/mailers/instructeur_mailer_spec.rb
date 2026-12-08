@@ -72,7 +72,8 @@ RSpec.describe InstructeurMailer, type: :mailer do
   describe '#trusted_device_token_renewal' do
     let(:user) { create(:instructeur) }
     let(:token) { SecureRandom.hex }
-    subject { described_class.trusted_device_token_renewal(user, token, 1.week.from_now) }
+    let(:valid_until) { 1.week.from_now }
+    subject { described_class.trusted_device_token_renewal(user, token, valid_until) }
 
     it { expect(subject[BalancerDeliveryMethod::BYPASS_UNVERIFIED_MAIL_PROTECTION]).not_to be_present }
 
@@ -84,8 +85,6 @@ RSpec.describe InstructeurMailer, type: :mailer do
 
     context 'when the reviewer reads English' do
       let(:valid_until) { Time.zone.local(2026, 10, 2, 14, 5) }
-
-      subject { described_class.trusted_device_token_renewal(user, token, valid_until) }
 
       before { user.user.update!(locale: 'en') }
 
