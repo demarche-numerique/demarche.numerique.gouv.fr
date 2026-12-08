@@ -2154,7 +2154,7 @@ describe Administrateurs::ProceduresController, type: :controller do
       it 'dates the notification in French' do
         subject
 
-        expect(response.body).to include('cette démarche est close', 'Un email a été envoyé pour informer les usagers le 2 octobre 2026', 'Paramètres prioritaires')
+        expect(response.body).to include('Cette démarche est close', 'Un email a été envoyé pour informer les usagers le 2 octobre 2026', 'Paramètres prioritaires')
       end
 
       it 'dates the notification in English' do

@@ -79,11 +79,11 @@ fr:
         priority_settings: Paramètres prioritaires
         other_settings: Autres paramètres
         closed:
-          title: cette démarche est close
+          title: Cette démarche est close
           description: Les dossiers en cours peuvent être instruits, mais aucun nouveau dossier ne peut plus être déposé.
           replaced_by: "Cette démarche est remplacée par une autre démarche dans %{application_name} :"
-          replaced_by_unavailable: "Cette démarche était remplacée par « %{libelle} », démarche qui n'est plus disponible."
-          replaced_by_unknown: Cette démarche était remplacée par une démarche qui n'est plus disponible.
+          replaced_by_unavailable: "Cette démarche était remplacée par « %{libelle} », démarche qui n’est plus disponible."
+          replaced_by_unknown: Cette démarche était remplacée par une démarche qui n’est plus disponible.
           more_information_html: Plus d’informations dans la %{link}, visible par les usagers.
           closing_page_link: page de fermeture
           applicants_notified: Un email a été envoyé pour informer les usagers le %{date}
