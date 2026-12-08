@@ -54,15 +54,13 @@ class Etablissement < ApplicationRecord
     '93', # Fondation (0 / 861)
   ].freeze
 
-  enum :entreprise_etat_administratif, {
+  ETATS_ADMINISTRATIFS = {
     actif: "actif",
     fermé: "fermé",
-  }, prefix: true
+  }.freeze
 
-  enum :etat_administratif, {
-    actif: "actif",
-    fermé: "fermé",
-  }, prefix: true
+  enum :entreprise_etat_administratif, ETATS_ADMINISTRATIFS, prefix: true
+  enum :etat_administratif, ETATS_ADMINISTRATIFS, prefix: true
 
   after_commit -> { dossier&.index_search_terms_later }
 

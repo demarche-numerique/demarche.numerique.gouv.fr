@@ -1,5 +1,5 @@
 %span{ 'data-to-copy': true }= date_creation
-- if etablissement.etat_administratif_or_entreprise.present?
+- if badge_content.present?
   %span.fr-badge.fr-badge--sm.fr-ml-1v{ class: badge_class }
     = badge_content
 %span{ 'data-copy-message-placeholder': true }
