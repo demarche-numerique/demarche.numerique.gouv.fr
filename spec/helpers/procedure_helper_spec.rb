@@ -13,7 +13,7 @@ RSpec.describe ProcedureHelper, type: :helper do
 
     it "is fully translated in English" do
       I18n.with_locale(:en) do
-        expect(subject).to eq("01 August 2020 at 23:59 (Paris time)")
+        expect(subject).to eq("1 August 2020 at 11:59pm (Paris time)")
       end
     end
   end
@@ -21,7 +21,7 @@ RSpec.describe ProcedureHelper, type: :helper do
   describe '#procedure_auto_archive_time' do
     it 'gives the ending time in both languages' do
       expect(helper.procedure_auto_archive_time).to eq("à 23:59 (heure de Paris)")
-      I18n.with_locale(:en) { expect(helper.procedure_auto_archive_time).to eq("at 23:59 (Paris time)") }
+      I18n.with_locale(:en) { expect(helper.procedure_auto_archive_time).to eq("at 11:59pm (Paris time)") }
     end
   end
 
