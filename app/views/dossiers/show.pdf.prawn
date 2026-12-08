@@ -127,8 +127,8 @@ def add_identite_etablissement(pdf, etablissement)
     format_in_2_columns(pdf, "Code NAF ", etablissement.naf)
     format_in_2_columns(pdf, "Date de création ", try_format_date(etablissement.entreprise.date_creation))
 
-    if etablissement.entreprise_etat_administratif.present?
-      format_in_2_columns(pdf, "État administratif", humanized_entreprise_etat_administratif(etablissement))
+    if etablissement.etat_administratif_or_entreprise.present?
+      format_in_2_columns(pdf, "État administratif", humanized_etat_administratif(etablissement))
     end
 
     if @acls[:include_infos_administration]

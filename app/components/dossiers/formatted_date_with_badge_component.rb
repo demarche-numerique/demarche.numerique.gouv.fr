@@ -12,10 +12,10 @@ class Dossiers::FormattedDateWithBadgeComponent < ApplicationComponent
   end
 
   def badge_class
-    helpers.entreprise_etat_administratif_badge_class(etablissement)
+    helpers.etat_administratif_badge_class(etablissement)
   end
 
   def badge_content
-    helpers.humanized_entreprise_etat_administratif(etablissement)
+    helpers.humanized_etat_administratif(etablissement)
   end
 end

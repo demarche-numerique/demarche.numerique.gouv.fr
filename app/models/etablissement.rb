@@ -59,6 +59,11 @@ class Etablissement < ApplicationRecord
     fermé: "fermé",
   }, prefix: true
 
+  enum :etat_administratif, {
+    actif: "actif",
+    fermé: "fermé",
+  }, prefix: true
+
   after_commit -> { dossier&.index_search_terms_later }
 
   alias_attribute :code_naf, :naf
@@ -197,6 +202,11 @@ class Etablissement < ApplicationRecord
       complement_adresse,
       "#{code_postal} #{localite}",
     ].compact_blank.join(', ').squeeze(' ')
+  end
+
+  # Etablissements fetched before the etablissement state was stored only know the entreprise one.
+  def etat_administratif_or_entreprise
+    etat_administratif || entreprise_etat_administratif
   end
 
   def association?

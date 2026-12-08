@@ -52,6 +52,10 @@ describe APIEntreprise::EtablissementAdapter do
         expect(subject.value![:diffusable_commercialement]).to eq(true)
       end
 
+      it "contient l’etat_administratif de l’établissement" do
+        expect(subject.value![:etat_administratif]).to eq('actif')
+      end
+
       context 'Concaténation lignes adresse' do
         it 'L’entreprise contient bien une adresse sur plusieurs lignes' do
           expect(subject.value![:adresse]).to eq("DIRECTION INTERMINISTERIELLE DU NUMERIQUE\r\nJEAN MARIE DURAND\r\nZAE SAINT GUENAULT\r\n51 BIS RUE DE LA PAIX\r\nCS 72809\r\n75256 PARIX CEDEX 12\r\nFRANCE")
@@ -175,6 +179,14 @@ describe APIEntreprise::EtablissementAdapter do
 
     it 'L’entreprise contient bien un diffusable_commercialement qui vaut false' do
       expect(subject.value![:diffusable_commercialement]).to eq(false)
+    end
+
+    it "garde l’établissement fermé même si l’entreprise est active" do
+      expect(subject.value!).to include(
+        etat_administratif: 'fermé',
+        date_fermeture: Time.zone.at(1480287600).to_date,
+        entreprise_etat_administratif: 'actif'
+      )
     end
   end
 

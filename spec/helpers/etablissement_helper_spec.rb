@@ -102,22 +102,52 @@ RSpec.describe EtablissementHelper, type: :helper do
     it { is_expected.to eq("2019") }
   end
 
-  describe "#humanized_entreprise_etat_administratif" do
-    subject { humanized_entreprise_etat_administratif(etablissement) }
+  describe "#humanized_etat_administratif" do
+    subject { humanized_etat_administratif(etablissement) }
 
-    context "when etat_administratif is A" do
-      let(:etat_administratif) { "actif" }
+    context "when the etablissement is open" do
+      let(:etablissement_params) { super().merge(etat_administratif: 'actif') }
       it { is_expected.to eq("en activité") }
     end
 
-    context "when etat_administratif is F" do
-      let(:etat_administratif) { "fermé" }
+    context "when the etablissement is closed but its entreprise is still active" do
+      let(:etablissement_params) { super().merge(etat_administratif: 'fermé', date_fermeture: Date.new(2016, 11, 28)) }
+      it { is_expected.to eq("fermé le 28 novembre 2016") }
+    end
+
+    context "when the etablissement is closed without a closing date" do
+      let(:etablissement_params) { super().merge(etat_administratif: 'fermé') }
       it { is_expected.to eq("fermé") }
     end
 
-    context "when etat_administratif is nil" do
-      let(:etat_administratif) { nil }
-      it { is_expected.to be_nil }
+    context "when only the entreprise etat_administratif is known" do
+      context "and the entreprise is active" do
+        let(:etat_administratif) { "actif" }
+        it { is_expected.to eq("en activité") }
+      end
+
+      context "and the entreprise is closed" do
+        let(:etat_administratif) { "fermé" }
+        it { is_expected.to eq("fermé") }
+      end
+
+      context "and it is unknown" do
+        let(:etat_administratif) { nil }
+        it { is_expected.to be_nil }
+      end
+    end
+  end
+
+  describe "#etat_administratif_badge_class" do
+    subject { etat_administratif_badge_class(etablissement) }
+
+    context "when the etablissement is closed but its entreprise is still active" do
+      let(:etablissement_params) { super().merge(etat_administratif: 'fermé') }
+      it { is_expected.to eq("fr-badge--error") }
+    end
+
+    context "when only the entreprise etat_administratif is known" do
+      it { is_expected.to eq("fr-badge--success") }
     end
   end
 end
