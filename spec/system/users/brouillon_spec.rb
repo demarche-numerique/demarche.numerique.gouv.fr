@@ -610,6 +610,36 @@ describe 'The user', js: true do
       end
     end
 
+    context 'with a header section standing in for the title of the next one' do
+      let(:stable_id) { 999 }
+      let(:procedure) do
+        create(:procedure, :published, :for_individual,
+          public_type_de_champs: [
+            { type: :yes_no, libelle: 'association', mandatory: false, stable_id: },
+            { type: :header_section, libelle: 'L’association déclare', level: 1, condition: ds_eq(champ_value(stable_id), constant(true)) },
+            { type: :header_section, libelle: 'Le représentant légal déclare', level: 1, condition: ds_eq(champ_value(stable_id), constant(false)) },
+            { type: :text, libelle: 'engagement', mandatory: false },
+          ])
+      end
+
+      scenario 'the content of the section shows under either title' do
+        log_in_fast(user, procedure)
+
+        expect(page).to have_no_css('label', text: 'engagement', visible: true)
+
+        page.find('label', text: 'Oui').click
+        wait_for_autosave
+        expect(page).to have_css('h3', text: 'L’association déclare', visible: true)
+        expect(page).to have_css('label', text: 'engagement', visible: true)
+
+        page.find('label', text: 'Non', exact_text: true).click
+        wait_for_autosave
+        expect(page).to have_css('h3', text: 'Le représentant légal déclare', visible: true)
+        expect(page).to have_no_css('h3', text: 'L’association déclare', visible: true)
+        expect(page).to have_css('label', text: 'engagement', visible: true)
+      end
+    end
+
     context 'with a condition inside repetition' do
       let(:a_stable_id) { 999 }
       let(:b_stable_id) { 9999 }

@@ -10,3 +10,5 @@ en:
   private_annotations_group: Private annotations
   whole_section: "Applies to the whole section: its title and the fields it holds, subsections included."
   title_only: "Only hides the title of the section, not the fields of the section."
+  whole_section_with_alternates: "Applies to the whole section: its title and the fields it holds, subsections included. Its fields also show when one of the empty header sections right before it shows: %{libelles}."
+  alternate_heading: "This empty header section stands in for the title of the section ‘%{libelle}’ after it: when it shows, the fields of that section show too."

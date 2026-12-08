@@ -19,7 +19,7 @@ class TypeDeChamps::ConditionCycleValidator < ActiveModel::EachValidator
     tdcs_by_stable_id = tdcs.index_by(&:stable_id)
     edges = tdcs.to_h do |tdc|
       sources = tdc.condition? ? tdc.condition.sources.filter { visible_from?(tdcs_by_stable_id[it], tdc) } : []
-      [tdc.stable_id, [*sources, *hiding_parent(tdc, section_conditions)&.stable_id]]
+      [tdc.stable_id, [*sources, *hiders(tdc, section_conditions).map(&:stable_id)]]
     end
     cycle = find_cycle(edges)
 
@@ -38,9 +38,11 @@ class TypeDeChamps::ConditionCycleValidator < ActiveModel::EachValidator
   end
 
   # Comme Champ#visible? : ce qui contient un champ le masque avec lui, sa répétition et,
-  # si la condition d'un titre de section vaut pour toute sa section, ce titre.
-  def hiding_parent(tdc, section_conditions)
-    section_conditions ? tdc.parent : tdc.enclosing_repetition
+  # si la condition d'un titre de section vaut pour toute sa section, ce titre et ceux qui
+  # le remplacent (TypeDeChamp#alternate_headings).
+  def hiders(tdc, section_conditions)
+    parent = section_conditions ? tdc.parent : tdc.enclosing_repetition
+    parent ? [parent, *parent.alternate_headings] : []
   end
 
   def find_cycle(edges)
