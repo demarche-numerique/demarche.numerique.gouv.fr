@@ -6,7 +6,6 @@ describe 'As an administrateur I can use Simpliscore to improve my procedure', j
   let(:rule) { 'improve_label' }
 
   before do
-    Flipper.enable(:llm_nightly_improve_procedure, procedure)
     login_as administrateur.user, scope: :user
   end
 

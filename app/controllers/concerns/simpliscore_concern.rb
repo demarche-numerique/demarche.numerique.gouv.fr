@@ -113,9 +113,9 @@ module SimpliscoreConcern
   end
 
   def ensure_simpliscore_enabled
-    return if @procedure.feature_enabled?(:llm_nightly_improve_procedure)
+    return if LLM::OpenAIClient.enabled?
 
-    redirect_to admin_procedure_path(@procedure), alert: "Les appels aux modèles de langage ne sont pas activés pour cette procédure."
+    redirect_to admin_procedure_path(@procedure), alert: "Les appels aux modèles de langage ne sont pas configurés sur cette instance."
   end
 
   def current_schema_hash

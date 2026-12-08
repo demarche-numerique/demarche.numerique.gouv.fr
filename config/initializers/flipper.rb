@@ -31,7 +31,6 @@ features = [
   :prefill_iban,
   :sva,
   :switch_domain,
-  :llm_nightly_improve_procedure,
   :ami_notifications,
   :brevo_api_delivery,
   :champ_matching,

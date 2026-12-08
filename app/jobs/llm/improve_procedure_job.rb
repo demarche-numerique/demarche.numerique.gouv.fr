@@ -8,7 +8,6 @@ module LLM
 
     # BREAKING: Ajout du paramètre tunnel_id
     def perform(procedure, tunnel_id, rule, action:, user_id: nil)
-      return unless Flipper.enabled?(:llm_nightly_improve_procedure, procedure)
       procedure_revision = procedure.draft_revision
       schema_hash = Digest::SHA256.hexdigest(procedure_revision.schema_to_llm.to_json)
 
