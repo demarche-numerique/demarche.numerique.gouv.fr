@@ -82,6 +82,18 @@ RSpec.describe InstructeurMailer, type: :mailer do
       expect(body).to include('Cliquer sur ce lien suffit à renouveler votre connexion')
     end
 
+    context 'when the reviewer reads English' do
+      let(:valid_until) { Time.zone.local(2026, 10, 2, 14, 5) }
+
+      subject { described_class.trusted_device_token_renewal(user, token, valid_until) }
+
+      before { user.user.update!(locale: 'en') }
+
+      it 'writes the email and its expiry date in English' do
+        expect(subject.body).to include('Your secure connection to', 'until Friday 2 October 2026 at 2:05pm', 'can be reused')
+      end
+    end
+
     context 'without SafeMailer configured' do
       it { expect(subject[BalancerDeliveryMethod::FORCE_DELIVERY_METHOD_HEADER]&.value).to eq(nil) }
     end
