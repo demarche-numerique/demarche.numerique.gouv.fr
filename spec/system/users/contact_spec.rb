@@ -12,6 +12,7 @@ describe 'Contact form', js: true do
 
     expect(page).to have_text('utilisez la messagerie de votre dossier')
     expect(page).to have_button('Envoyer le message', disabled: true)
+    expect(page).to have_css('[role=status]', text: 'Le bouton « Envoyer le message » est désactivé', visible: :all)
 
     choose 'Autre sujet', allow_label_click: true
 

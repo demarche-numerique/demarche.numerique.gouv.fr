@@ -20,7 +20,7 @@ fr:
       our_answer: Notre réponse
       notice_pj_product: Une capture d’écran peut nous aider à identifier plus facilement l’endroit à améliorer.
       notice_pj_other: Une capture d’écran peut nous aider à identifier plus facilement le problème.
-      submit_disabled: Le bouton « Envoyer le message » est désactivé. Utilisez la messagerie de votre dossier pour poser votre question.
+      submit_disabled: Le bouton « %{button} » est désactivé. Utilisez la messagerie de votre dossier pour poser votre question.
       notice_upload_group: 'Taille maximale autorisée : 200 Mo. Formats supportés : jpg, png, pdf.'
     index:
       contact: Contacter %{app_name}

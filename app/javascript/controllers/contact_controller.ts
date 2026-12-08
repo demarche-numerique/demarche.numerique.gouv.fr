@@ -23,6 +23,7 @@ export class ContactController extends ApplicationController {
       this.on(inputRadio, 'keydown', this.onChange.bind(this));
     });
 
+    this.toggleSubmit();
     this.openCrispOnDesktop();
   }
 

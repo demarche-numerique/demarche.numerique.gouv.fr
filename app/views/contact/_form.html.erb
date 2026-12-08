@@ -85,14 +85,19 @@
 
   <%= invisible_captcha %>
 
+  <% submit_disabled = form.question_type == ContactForm::TYPE_INSTRUCTION %>
+  <% submit_disabled_message = t('.submit_disabled', button: t('send_mail', scope: [:utils])) %>
+
   <div class="fr-input-group fr-my-3w">
-    <%= f.submit t('send_mail', scope: [:utils]), type: :submit, class: 'fr-btn', disabled: form.question_type == ContactForm::TYPE_INSTRUCTION, data: { "contact-target": "submit" } %>
+    <%= f.submit t('send_mail', scope: [:utils]), type: :submit, class: 'fr-btn', disabled: submit_disabled, data: { "contact-target": "submit" } %>
 
     <p
       class="fr-sr-only"
       role="status"
       data-contact-target="submitStatus"
-      data-message="<%= t('.submit_disabled') %>"
-    ></p>
+      data-message="<%= submit_disabled_message %>"
+    >
+      <%= submit_disabled_message if submit_disabled %>
+    </p>
   </div>
 <% end %>
