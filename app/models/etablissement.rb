@@ -78,6 +78,8 @@ class Etablissement < ApplicationRecord
     "entreprise_date_creation" => { type: :date, filterable: false },
     "libelle_naf" => { type: :text },
     "libelle_naf_2025" => { type: :text },
+    "etat_administratif" => { type: :text },
+    "date_fermeture" => { type: :date, filterable: false },
   }.freeze
 
   EXPORTABLE_ETABLISSEMENT_COLUMNS = {
@@ -165,6 +167,8 @@ class Etablissement < ApplicationRecord
       ['Établissement code postal', :code_postal],
       ['Établissement localité', :localite],
       ['Établissement code INSEE localité', :code_insee_localite],
+      ['Établissement état administratif', :etat_administratif],
+      ['Établissement date de fermeture', :date_fermeture],
       ['Entreprise SIREN', :entreprise_siren],
       ['Entreprise capital social', :entreprise_capital_social],
       ['Entreprise numero TVA intracommunautaire', :entreprise_numero_tva_intracommunautaire],

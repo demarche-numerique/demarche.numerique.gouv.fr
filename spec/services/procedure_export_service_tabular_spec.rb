@@ -233,6 +233,8 @@ describe ProcedureExportService do
           "Établissement code postal",
           "Établissement localité",
           "Établissement code INSEE localité",
+          "Établissement état administratif",
+          "Établissement date de fermeture",
           "Entreprise SIREN",
           "Entreprise capital social",
           "Entreprise numero TVA intracommunautaire",

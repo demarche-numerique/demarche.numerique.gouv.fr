@@ -92,6 +92,8 @@ module DossierExportConcern
         ['Établissement code postal', etablissement&.code_postal],
         ['Établissement localité', etablissement&.localite],
         ['Établissement code INSEE localité', etablissement&.code_insee_localite],
+        ['Établissement état administratif', etablissement&.etat_administratif],
+        ['Établissement date de fermeture', etablissement&.date_fermeture],
         ['Entreprise SIREN', etablissement&.entreprise_siren],
         ['Entreprise capital social', etablissement&.entreprise_capital_social],
         ['Entreprise numero TVA intracommunautaire', etablissement&.entreprise_numero_tva_intracommunautaire],
