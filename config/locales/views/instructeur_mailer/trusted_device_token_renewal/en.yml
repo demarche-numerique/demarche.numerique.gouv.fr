@@ -2,3 +2,7 @@ en:
   instructeur_mailer:
     trusted_device_token_renewal:
       subject: "Secure connection renewal for %{application_name}"
+      hello: Hello
+      expiry: "Your secure connection to %{application_name} will expire in one week. You can renew it now by clicking the following link:"
+      link_validity_html: This link is <b>valid for one week</b> (until %{date}) and can be reused <b>several times.</b>
+      nothing_else_to_do: "Clicking this link is enough to renew your connection: you do not need to do anything else."
