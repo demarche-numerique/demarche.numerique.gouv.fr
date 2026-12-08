@@ -115,7 +115,7 @@ class ProConnectMigration < ApplicationRecord
   def copy_to_existing_account!(auth:, shared:)
     transaction do
       shared_account = User.unscope(:eager_load).lock.find(user_id)
-      next false if taken_over?(shared_account) || auth.email != pro_connect_email
+      next false if taken_over?(shared_account) || auth.email != pro_connect_email || outcome_for(pro_connect_email) != :awaiting_code
 
       target = User.find_or_create_for_pro_connect!(pro_connect_email)
       procedure_ids = owned_procedure_ids(shared_account)
@@ -200,6 +200,9 @@ class ProConnectMigration < ApplicationRecord
       :awaiting_code
     elsif email == source_email
       :same_email
+    elsif User.find_by(email:)&.active_for_authentication? == false
+      # Unconfirmed, blocked or locked: the copy would go through, then the sign in would fail.
+      :existing_account
     else
       :awaiting_code
     end

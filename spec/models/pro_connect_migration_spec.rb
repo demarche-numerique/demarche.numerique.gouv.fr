@@ -41,6 +41,12 @@ describe ProConnectMigration do
       it { subject; expect(migration).to be_awaiting_code }
     end
 
+    context 'with an address whose account cannot sign in' do
+      let(:email) { create(:user, :unconfirmed, email: 'camille.dupont@exemple.fr').email }
+
+      it { subject; expect(migration).to be_existing_account }
+    end
+
     context 'with a free address of the same domain' do
       let(:email) { 'camille.dupont@exemple.fr' }
 
@@ -229,6 +235,13 @@ describe ProConnectMigration do
 
     it 'gives up when another migration copied the shared account to an existing one in the meantime' do
       ProConnectMigration.create!(user: account, source_email: account.email, state: :granted, target_user: users.usager)
+
+      expect(migration.copy_to_existing_account!(auth:, shared: true)).to be false
+      expect(target.reload.procedures).not_to include(procedure)
+    end
+
+    it 'gives up when the existing account can no longer sign in' do
+      target.user.update_column(:blocked_at, Time.current)
 
       expect(migration.copy_to_existing_account!(auth:, shared: true)).to be false
       expect(target.reload.procedures).not_to include(procedure)
