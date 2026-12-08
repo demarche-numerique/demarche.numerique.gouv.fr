@@ -1,6 +1,10 @@
 fr:
   activerecord:
     attributes:
+      etablissement:
+        etat_administratif:
+          actif: "en activité"
+          ferme: "fermé"
       denomination: "Dénomination"
       siret: "SIRET"
       forme_juridique: "Forme juridique"

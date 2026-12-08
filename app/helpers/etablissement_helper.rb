@@ -84,9 +84,9 @@ module EtablissementHelper
   def humanized_entreprise_etat_administratif(etablissement)
     case etablissement.entreprise_etat_administratif&.to_sym
     when :actif
-      "en activité"
+      t('activerecord.attributes.etablissement.etat_administratif.actif')
     when :fermé
-      "fermé"
+      t('activerecord.attributes.etablissement.etat_administratif.ferme')
     end
   end
 
