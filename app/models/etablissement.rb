@@ -205,7 +205,10 @@ class Etablissement < ApplicationRecord
   end
 
   # Etablissements fetched before the etablissement state was stored only know the entreprise one.
+  # A closed entreprise wins over an etablissement Sirene still lists as active.
   def etat_administratif_or_entreprise
+    return entreprise_etat_administratif if entreprise_etat_administratif_fermé?
+
     etat_administratif || entreprise_etat_administratif
   end
 
