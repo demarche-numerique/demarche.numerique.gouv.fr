@@ -36,8 +36,8 @@ en:
         question: I have a question about the review of my application
         answer_html:
           '<p>To contact the administration in charge of your application, or to send supporting documents, use your application’s messaging. To do so, click on your application in the dashboard, then on the “Messaging” tab.</p>
-          <p>If the messaging is disabled, please refer to the contact information at the bottom of your procedure’s page.</p>'
-        dossiers_link: Go to my applications
+          <p>If the messaging is disabled, please refer to the contact information at the bottom of your procedure’s page.</p>
+          <p><a class="fr-btn" href="%{link_instruction_info}">Go to my applications</a></p>'
       product:
         question: I have an idea to improve the website
         dashboard_link: Please check our enhancement dashboard

@@ -36,8 +36,8 @@ fr:
         question: J’ai une question sur l’instruction de mon dossier
         answer_html:
           '<p>Pour contacter votre interlocuteur administratif, ou transmettre des pièces justificatives, utilisez la messagerie de votre dossier. Pour cela, cliquez sur votre dossier dans le tableau de bord, puis sur l’onglet « Messagerie ».</p>
-          <p>Si la messagerie est désactivée, nous vous invitons à consulter les informations de contact situées en bas de la page de votre démarche.</p>'
-        dossiers_link: Accéder à mes dossiers
+          <p>Si la messagerie est désactivée, nous vous invitons à consulter les informations de contact situées en bas de la page de votre démarche.</p>
+          <p><a class="fr-btn" href="%{link_instruction_info}">Accéder à mes dossiers</a></p>'
       product:
         question: J’ai une idée d’amélioration pour votre site
         dashboard_link: consulter notre tableau de bord des améliorations

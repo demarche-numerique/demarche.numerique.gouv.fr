@@ -1,4 +1,4 @@
-<%= form_for form, url: contact_path, method: :post, multipart: true, class: 'fr-form-group', data: { turbo: true, controller: :contact } do |f| %>
+<%= form_for form, url: contact_path, method: :post, multipart: true, class: 'fr-form-group', data: { turbo: true, controller: :contact, contact_blocking_type_value: ContactForm::TYPE_INSTRUCTION } do |f| %>
   <p class="fr-hint-text"><%= t('asterisk_html', scope: [:utils]) %></p>
 
   <% if form.require_email? %>
@@ -16,7 +16,7 @@
     <div class="fr-fieldset__content">
       <% form.options.each do |(question, question_type, link)| %>
         <div class="fr-radio-group">
-          <%= f.radio_button :question_type, question_type, required: true, data: { "contact-target": "inputRadio", "contact-disables-submit": question_type == ContactForm::TYPE_INSTRUCTION }, checked: question_type == form.question_type %>
+          <%= f.radio_button :question_type, question_type, required: true, data: { "contact-target": "inputRadio" }, checked: question_type == form.question_type %>
 
           <%= f.label "question_type_#{question_type}", { 'aria-controls': link ? "card-#{question_type}" : nil, class: 'fr-label' } do %>
             <%= question %>
@@ -32,12 +32,8 @@
               <%= render Dsfr::CalloutComponent.new(title: t('.our_answer')) do |c| %>
                 <% c.with_html_body do %>
                   <%# i18n-tasks-use t("contact.index.#{question_type}.answer_html") %>
-                  <% case question_type %>
-                  <% when ContactForm::TYPE_AMELIORATION %>
+                  <% if question_type == ContactForm::TYPE_AMELIORATION %>
                     <%= t('answer_html', scope: [:contact, :index, question_type], dashboard_link: link_to(t('contact.index.product.dashboard_link'), link, **external_link_attributes(t('contact.index.product.dashboard_link')))) %>
-                  <% when ContactForm::TYPE_INSTRUCTION %>
-                    <%= t('answer_html', scope: [:contact, :index, question_type]) %>
-                    <%= link_to t('contact.index.instruction_info.dossiers_link'), link, class: 'fr-btn' %>
                   <% else %>
                     <%= t('answer_html', scope: [:contact, :index, question_type], base_url: Current.application_base_url, "link_#{question_type}": link) %>
                   <% end %>

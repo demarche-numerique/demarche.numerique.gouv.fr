@@ -9,11 +9,13 @@ declare global {
 
 export class ContactController extends ApplicationController {
   static targets = ['inputRadio', 'content', 'submit', 'submitStatus'];
+  static values = { blockingType: String };
 
   declare readonly inputRadioTargets: HTMLInputElement[];
   declare readonly contentTargets: HTMLElement[];
   declare readonly submitTarget: HTMLInputElement;
   declare readonly submitStatusTarget: HTMLElement;
+  declare readonly blockingTypeValue: string;
 
   connect() {
     this.inputRadioTargets.forEach((inputRadio) => {
@@ -43,7 +45,7 @@ export class ContactController extends ApplicationController {
 
   private toggleSubmit() {
     const disabled = this.inputRadioTargets.some(
-      (input) => input.checked && input.dataset.contactDisablesSubmit == 'true'
+      (input) => input.checked && input.value == this.blockingTypeValue
     );
     if (this.submitTarget.disabled == disabled) return;
 
