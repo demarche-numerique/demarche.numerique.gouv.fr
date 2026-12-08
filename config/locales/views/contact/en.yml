@@ -7,7 +7,7 @@ en:
         phone: Professional phone number (direct line)
         subject: Subject
         text: Message
-        dossier_id: File number
+        dossier_id: Application number
         hints:
           email: 'Example: address@mail.com'
     errors:
@@ -29,7 +29,7 @@ en:
       procedure_info:
         question: I've encountered a problem while completing my application
         answer_html:
-          '<p>Are you sure that all the mandatory fields (<span class= mandatory> * </span>) are properly filled?
+          '<p>Are you sure that all the mandatory fields (<span class= mandatory> * </span>) are properly filled?</p>
           <p>If you have questions about the information requested, <a href="%{link_procedure_info}">contact the service in charge of the procedure (FAQ)</a>.</p>'
       instruction_info:
         question: I have a question about the review of my application
@@ -40,7 +40,7 @@ en:
         question: I have an idea to improve the website
         dashboard_link: Please check our enhancement dashboard
         answer_html:
-          '<p>Got an idea? %{dashboard_link} :</p>
+          '<p>Got an idea? %{dashboard_link}:</p>
           <ul><li>Vote for your priority improvements</li>
           <li>Share your own ideas</li></ul>'
       lost_user:
@@ -53,9 +53,9 @@ en:
         question: Other topic
     admin:
       admin_intro_html:
-        '<p>As an administration, you can contact us through this form. We''ll answer you as quickly as possibly by e-mail or phone.</p>
+        '<p>As an administration, you can contact us through this form. We''ll answer you as quickly as possible by e-mail or phone.</p>
         <p><strong>Caution, this form is dedicated to public bodies only.</strong>
-        It does not concern individuals, companies nor associations (except those recognised of public utility). If you belong to one of these categories, contact us <a href="%{contact_path}">here</a>.</p>'
+        It does not concern individuals, companies or associations (except those recognised of public utility). If you belong to one of these categories, contact us <a href="%{contact_path}">here</a>.</p>'
       contact_team: Contact our team
       admin_question:
         question: I have a question about %{app_name}
@@ -75,9 +75,9 @@ en:
         body: |
           Hello,
 
-          I encountered an error during autosave of my file (error code: %{error_id}).
+          I encountered an error during autosave of my application (error code: %{error_id}).
           Please describe below which field(s) were affected and any other useful information:
     create:
-      direct_message_sent: Your message has been sent to the mailbox in your file.
+      direct_message_sent: Your message has been sent to your application's messaging.
       message_sent: Your message has been sent.
       invalid_piece_jointe: 'The attachment must be a file'

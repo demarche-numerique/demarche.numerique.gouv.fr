@@ -9,7 +9,7 @@ fr:
         text: Message
         dossier_id: Numéro de dossier
         hints:
-          email: 'Exemple: adresse@mail.com'
+          email: 'Exemple : adresse@mail.com'
     errors:
       models:
         contact_form:
@@ -29,7 +29,7 @@ fr:
       procedure_info:
         question: J’ai un problème lors du remplissage de mon dossier
         answer_html:
-          '<p>Avez-vous bien vérifié que tous les champs obligatoires (<span class= mandatory> * </span>) sont remplis ?
+          '<p>Avez-vous bien vérifié que tous les champs obligatoires (<span class= mandatory> * </span>) sont remplis ?</p>
           <p>Si vous avez des questions sur les informations à saisir, <a href="%{link_procedure_info}">contactez les services en charge de la démarche (FAQ)</a>.</p>'
       instruction_info:
         question: J’ai une question sur l’instruction de mon dossier
@@ -53,7 +53,7 @@ fr:
 
     admin:
       admin_intro_html:
-        '<p>En tant qu’administration, vous pouvez nous contactez via ce formulaire. Nous vous répondrons dans les plus brefs délais, par email ou par téléphone.</p>
+        '<p>En tant qu’administration, vous pouvez nous contacter via ce formulaire. Nous vous répondrons dans les plus brefs délais, par email ou par téléphone.</p>
         <p><strong>Attention, ce formulaire est réservé uniquement aux organismes publics.</strong>
         Il ne concerne ni les particuliers, ni les entreprises, ni les associations (sauf celles reconnues d’utilité publique). Si c''est votre cas, rendez-vous sur notre
         <a href="%{contact_path}">formulaire de contact public</a>.</p>'
