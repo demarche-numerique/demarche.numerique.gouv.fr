@@ -6,6 +6,8 @@ en:
     index:
       cta: Connect with ProConnect
       explanation_html: "Only professionals with <strong>a ProConnect account</strong> can access their <strong>administrator space</strong>. Please sign in or sign up by clicking the button below:"
+      private_sector_html: "Do you represent a company or an association? Creating a ProConnect account may currently take several days. To submit your application without waiting, %{sign_up_link} with your email address."
+      private_sector_sign_up: create an account
       full_deploy_title: ProConnect is fully deployed
       full_deploy_body: All ministries and operators can use it today.
       whats_ds: '%{application_name}, the national platform for digitizing administrative procedures'

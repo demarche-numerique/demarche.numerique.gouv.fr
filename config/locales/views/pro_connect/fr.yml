@@ -6,6 +6,8 @@ fr:
     index:
       cta: Se connecter avec ProConnect
       explanation_html: "Seuls les professionnels disposant <strong>d’un compte ProConnect</strong> peuvent accéder à leur <strong>espace administrateur</strong>. Veuillez vous connecter ou vous inscrire en cliquant sur le bouton ci-dessous :"
+      private_sector_html: "Vous représentez une entreprise ou une association ? La création d’un compte ProConnect peut actuellement prendre plusieurs jours. Pour déposer votre dossier sans attendre, %{sign_up_link} avec votre adresse électronique."
+      private_sector_sign_up: créez un compte
       full_deploy_title: ProConnect est entièrement déployé
       full_deploy_body: Tous les ministères et opérateurs peuvent l’utiliser à ce jour.
       whats_ds: '%{application_name}, la plateforme nationale de dématérialisation des démarches administratives'

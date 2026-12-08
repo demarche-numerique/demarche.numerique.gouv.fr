@@ -84,7 +84,11 @@ module Users
       return procedure_not_found if @procedure.blank?
 
       store_user_location!(@procedure)
-      redirect_to pro_connect_path
+      if @procedure.pro_connect_restriction_all?
+        redirect_to pro_connect_path(force_pro_connect: true)
+      else
+        redirect_to pro_connect_path
+      end
     end
 
     def france_connect_plus
