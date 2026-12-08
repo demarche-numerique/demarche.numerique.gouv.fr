@@ -71,7 +71,6 @@ en:
         publish: Publish
         reactivate: Reactivate
         close: Close
-        publish_changes: Publish changes
         publishing: Publishing...
         publish_changes_confirm: Are you sure you want to publish the changes?
         reset_changes: Reset changes
@@ -85,7 +84,6 @@ en:
           replaced_by_unavailable: "This procedure was replaced by ‘%{libelle}’, which is no longer available."
           replaced_by_unknown: This procedure was replaced by a procedure that is no longer available.
           more_information_html: More information on the %{link}, visible to applicants.
-          closing_page_link: closing page
           applicants_notified: Applicants were notified by email on %{date}
       preview_unavailable: Preview is unavailable due to procedure misconfiguration
       modifications:
