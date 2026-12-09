@@ -12,7 +12,10 @@ class EditableChamp::ChampLabelComponent < ApplicationComponent
     @attribute = :value
   end
 
+  # Single source of truth for the description block rendered under @champ.describedby_id.
   def describedby_present?
+    return false if !@champ.html_label? && !@champ.legend_label?
+
     @champ.description.present? || expression_reguliere_indications.present? || referentiel_hint.present? || hints_for_champ.any?
   end
 

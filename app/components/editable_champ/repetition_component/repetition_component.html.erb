@@ -1,9 +1,9 @@
-<%= tag.legend(class: "fr-fieldset__legend fr-h5", id: repetition_fieldset_legend_id(@champ), **legend_params) do %>
+<%= tag.legend(class: "fr-fieldset__legend fr-h5", id: repetition_fieldset_legend_id(@champ)) do %>
   <%= @champ.libelle %>
 <% end %>
 
-<% if @champ.description.present? %>
-  <%= tag.div(class: "fr-messages-group notice fr-mt-n2w", **notice_params) do %>
+<% if describedby_present? %>
+  <%= tag.div(class: "fr-messages-group notice fr-mt-n2w", id: describedby_id) do %>
     <%= render SimpleFormatComponent.new(@champ.description, allow_a: true) %>
   <% end %>
 <% end %>
