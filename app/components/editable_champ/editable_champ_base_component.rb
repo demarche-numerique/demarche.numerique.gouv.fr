@@ -25,10 +25,12 @@ class EditableChamp::EditableChampBaseComponent < ApplicationComponent
     @champ.describedby_id
   end
 
+  # Whether the description block under describedby_id is rendered:
+  # by ChampLabelComponent, which a champ without label does not render.
   def describedby_present?
     return @describedby_present if defined?(@describedby_present)
 
-    @describedby_present = EditableChamp::ChampLabelComponent.new(form: @form, champ: @champ).describedby_present?
+    @describedby_present = @champ.type_de_champ.has_label? && champ_label_describedby_present?
   end
 
   def labelledby_id_attr(label_id = nil)
@@ -52,6 +54,10 @@ class EditableChamp::EditableChampBaseComponent < ApplicationComponent
   end
 
   private
+
+  def champ_label_describedby_present?
+    EditableChamp::ChampLabelComponent.new(form: @form, champ: @champ).describedby_present?
+  end
 
   def select_options(selected:, label: t('views.components.select_list'))
     if selected.blank?

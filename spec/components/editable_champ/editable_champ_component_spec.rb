@@ -122,6 +122,25 @@ describe EditableChamp::EditableChampComponent, type: :component do
     end
   end
 
+  describe "aria references" do
+    let(:html) do
+      ActionView::Base.empty.form_for(champ, url: '/') do |form|
+        render_inline(described_class.new(form:, champ:))
+      end
+      Nokogiri::HTML.fragment(rendered_content)
+    end
+
+    context "with a repetition champ with a description" do
+      let(:public_type_de_champs) { [{ type: :repetition, description: "Description de l'admin", children: [{ type: :text }] }] }
+
+      it "names the fieldset with the legend then the description" do
+        labelledby = html.at_css("fieldset")["aria-labelledby"].split
+        expect(labelledby.size).to eq(2)
+        expect(labelledby).to all(satisfy { html.at_css("[id='#{it}']") })
+      end
+    end
+  end
+
   describe "#row_number_if_in_repetition" do
     subject { component.row_number_if_in_repetition }
 

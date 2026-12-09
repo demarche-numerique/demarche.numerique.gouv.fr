@@ -13,7 +13,7 @@
 <% end %>
 
 <%# the automatic hints come last, just above the input %>
-<% if (@champ.html_label? || @champ.legend_label?) && describedby_present? %>
+<% if describedby_present? %>
   <div
     class="<%= class_names('fr-hint-text', 'fr-mb-1w': @champ.html_label?) %>"
     id="<%= @champ.describedby_id %>"
