@@ -126,3 +126,37 @@ suite('RemoteComboBox with a preselected item', () => {
     expect(hiddenInput('champ[data]').value).toBe('token-lyon-2');
   });
 });
+
+suite('RemoteComboBox when the search fails', () => {
+  const message = 'La recherche n’a pas abouti.';
+  const failingLoader: Loader = async () => {
+    throw new Error(message);
+  };
+
+  function announcements() {
+    return [...document.querySelectorAll('[data-live-announcer]')]
+      .map((region) => region.textContent)
+      .join(' ');
+  }
+
+  test('announces the error to screen readers', async () => {
+    root.render(
+      <form>
+        <RemoteComboBox
+          label="Établissement"
+          loader={failingLoader}
+          name="champ[value]"
+          minimumInputLength={0}
+          debounce={0}
+        />
+      </form>
+    );
+
+    await userEvent.fill(
+      page.getByRole('combobox', { name: 'Établissement' }),
+      '0100026'
+    );
+
+    await expect.poll(announcements).toContain(message);
+  });
+});
