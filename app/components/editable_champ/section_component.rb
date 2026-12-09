@@ -1,14 +1,15 @@
 # frozen_string_literal: true
 
 # The champs at the top of a form, of a repetition row or of a header section:
-# each header section among them is a section of its own.
+# each header section among them is a section of its own, but the ones standing
+# in for the title of a later section, which show in its legend.
 class EditableChamp::SectionComponent < ApplicationComponent
   include ApplicationHelper
 
   attr_reader :header_section
 
   def initialize(champs:, header_section: nil, row_number: nil)
-    @champs = champs
+    @champs = champs.reject { it.header_section? && it.alternate_heading? }
     @header_section = header_section
     @row_number = row_number
   end
