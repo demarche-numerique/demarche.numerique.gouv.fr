@@ -190,7 +190,6 @@ ignore_unused:
   - 'utils.string'
   - 'views.shared.avis.avis_non_rendu'
   - 'views.shared.avis.en_attente'
-  - 'views.shared.actions.edit'
   - 'insee_down'
   - 'clipboard.copy_procedure_link'
   - 'links.main_navigation.doc.expert_title'
