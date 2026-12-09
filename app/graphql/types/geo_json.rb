@@ -2,32 +2,40 @@
 
 module Types
   class GeoJSON < Types::BaseObject
+    description "Géométrie GeoJSON."
+
     class CoordinatesType < Types::BaseScalar
-      description "GeoJSON coordinates"
+      description "Coordonnées GeoJSON : tableaux imbriqués de longitudes et latitudes, selon le type de géométrie."
 
       def self.coerce_result(ruby_value, context)
         ruby_value
       end
     end
 
-    field :type, String, null: false
-    field :coordinates, CoordinatesType, null: false
+    field :type, String, "Type de géométrie GeoJSON (`Point`, `LineString`, `Polygon`…).", null: false
+    field :coordinates, CoordinatesType, "Coordonnées de la géométrie.", null: false
 
     class GeometryType < Types::BaseObject
       graphql_name "GeoJSONGeometry"
-      field :type, String, null: false
-      field :coordinates, CoordinatesType, null: false
+      description "Géométrie GeoJSON d’une zone."
+
+      field :type, String, "Type de géométrie GeoJSON (`Point`, `LineString`, `Polygon`…).", null: false
+      field :coordinates, CoordinatesType, "Coordonnées de la géométrie.", null: false
     end
 
     class FeaturePropertiesType < Types::BaseObject
       graphql_name "GeoJSONFeatureProperties"
-      field :description, String, null: true
+      description "Propriétés d’une zone GeoJSON."
+
+      field :description, String, "Description de la zone, saisie par l’usager le cas échéant.", null: true
     end
 
     class FeatureType < Types::BaseObject
       graphql_name "GeoJSONFeature"
-      field :geometry, Types::GeoJSON::GeometryType, null: false
-      field :properties, Types::GeoJSON::FeaturePropertiesType, null: false
+      description "Zone géographique au format GeoJSON (Feature)."
+
+      field :geometry, Types::GeoJSON::GeometryType, "Géométrie de la zone.", null: false
+      field :properties, Types::GeoJSON::FeaturePropertiesType, "Propriétés de la zone.", null: false
     end
   end
 end
