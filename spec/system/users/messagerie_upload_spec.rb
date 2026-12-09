@@ -43,6 +43,21 @@ describe 'Messagerie upload PJ', js: true do
     end
   end
 
+  describe 'usager sending a blank message' do
+    before { login_as users.usager, scope: :user }
+
+    scenario 'focuses the message field, so its error is read out' do
+      visit messagerie_dossier_path(dossiers.en_construction)
+      open_messagerie_form
+
+      fill_in 'commentaire_body', with: '   '
+      click_on 'Envoyer le message'
+
+      expect(page).to have_css('#commentaire-body-error', text: 'Le champ « Votre message » ne peut être vide')
+      expect(page).to have_field('commentaire_body', focused: true)
+    end
+  end
+
   describe 'usager adding files in several picks' do
     let(:dossier) { dossiers.en_construction }
 

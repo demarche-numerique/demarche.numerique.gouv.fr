@@ -34,4 +34,18 @@ describe 'shared/dossiers/messages/_form', type: :view do
       expect(rendered_form).to include('fr-input-group--error')
     end
   end
+
+  context 'quand le message est vide' do
+    before { commentaire.errors.add(:body, :blank) }
+
+    it 'relie le champ à son erreur et le signale invalide' do
+      textarea = Nokogiri::HTML.fragment(rendered_form).at_css('textarea#commentaire_body')
+      expect(textarea['aria-describedby']).to eq('commentaire-body-error')
+      expect(textarea['aria-invalid']).to eq('true')
+    end
+  end
+
+  it 'ne signale pas le champ invalide sans erreur' do
+    expect(Nokogiri::HTML.fragment(rendered_form).at_css('textarea#commentaire_body')['aria-invalid']).to be_nil
+  end
 end
