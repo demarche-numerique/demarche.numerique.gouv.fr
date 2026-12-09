@@ -159,11 +159,11 @@ class EditableChamp::ChampLabelComponent < ApplicationComponent
       max = @champ.max_number.presence
 
       if min && max
-        hints << I18n.t('activerecord.attributes.champs/decimal_number_champ.hints.range.both', min: min, max: max)
+        hints << I18n.t('activerecord.attributes.champs/decimal_number_champ.hints.range.both', min:, max:)
       elsif min
-        hints << I18n.t('activerecord.attributes.champs/decimal_number_champ.hints.range.min_only', min: min)
+        hints << I18n.t('activerecord.attributes.champs/decimal_number_champ.hints.range.min_only', min:)
       elsif max
-        hints << I18n.t('activerecord.attributes.champs/decimal_number_champ.hints.range.max_only', max: max)
+        hints << I18n.t('activerecord.attributes.champs/decimal_number_champ.hints.range.max_only', max:)
       end
     end
 
