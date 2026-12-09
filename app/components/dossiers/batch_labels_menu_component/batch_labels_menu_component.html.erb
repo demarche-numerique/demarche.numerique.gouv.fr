@@ -1,0 +1,18 @@
+<%= render Dropdown::MenuComponent.new(
+  wrapper: :div,
+  wrapper_options: { class: 'fr-ml-1w', data: { modal_type: 'labels', action: 'menu-button:open->batch-operation#injectSelectedIdsIntoModal menu-button:open->batch-labels#load' } },
+  button_options: { class: ['fr-btn--sm', 'fr-btn--secondary'], disabled: true, data: { operation: 'update_labels' } },
+  menu_options: { id: 'batch-labels-menu', class: ['dropdown-label'] }
+) do |menu| %>
+  <% menu.with_button_inner_html do %>
+    <%= t('.button') %>
+  <% end %>
+
+  <% menu.with_form do %>
+    <div id="batch-labels-menu-content" data-batch-labels-target="content"></div>
+
+    <template data-batch-labels-target="loading">
+      <div class="fr-p-3w"></div>
+    </template>
+  <% end %>
+<% end %>
