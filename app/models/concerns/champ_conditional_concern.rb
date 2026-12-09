@@ -46,6 +46,13 @@ module ChampConditionalConcern
     visible? || alternate_headings.any?(&:visible?)
   end
 
+  # the titles shown in its legend ahead of its own (TypeDeChamp#alternate_headings)
+  def alternate_headings
+    return [] if !header_section?
+
+    type_de_champ.alternate_headings.map { dossier.champ(it.public_id(row_id)) }
+  end
+
   def submitted_filled?
     return false if dossier.submitted_revision_id.blank?
     return false if dossier.submitted_revision_id == dossier.revision_id
@@ -66,12 +73,6 @@ module ChampConditionalConcern
 
   def parent_hidden?
     hiding_parent&.content_visible? == false
-  end
-
-  def alternate_headings
-    return [] if !header_section?
-
-    type_de_champ.alternate_headings.map { dossier.champ(it.public_id(row_id)) }
   end
 
   # What hides it with itself: the repetition holding it. And the header
