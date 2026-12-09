@@ -434,6 +434,18 @@ describe Instructeurs::ProceduresController, type: :controller do
         end
       end
 
+      context "with dossiers listed" do
+        before do
+          create_list(:dossier, 2, :en_construction, procedure:)
+          create(:dossier, :accepte, procedure:)
+          subject
+        end
+
+        it "counts the rows of the page among the dossiers the session has seen" do
+          expect(instructeur.user.user_sessions.sole.seen_dossiers_count).to eq(2)
+        end
+      end
+
       describe "displayed columns" do
         let!(:admin_instructeur) { create(:instructeur) }
 

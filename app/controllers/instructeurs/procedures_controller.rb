@@ -196,6 +196,7 @@ module Instructeurs
       @displayed_columns = procedure_presentation.effective_displayed_columns
 
       @projected_dossiers = DossierProjectionService.project(@filtered_sorted_paginated_ids, @displayed_columns)
+      Current.user_session.count_seen_dossiers!(@filtered_sorted_paginated_ids)
 
       # Reprend le scope de `Instructeur#follow?`, que les opérations de masse
       # appelaient par ligne : plus large que @followed_dossiers_id, qui ne retient
