@@ -108,6 +108,7 @@ Production row counts, from the cleaned production dump of **2026-09-07** (updat
 
 - Brakeman runs in CI, and the codebase handles sensitive government data throughout.
 - Identity documents (`Champs::TitreIdentiteChamp`) are watermarked on upload for privacy; image processing goes through `BlobProcessorConcern` (libvips via `ruby-vips`).
+- Each session counts the distinct dossiers its instructeur has seen (`UserSession#seen_dossiers_count`), to detect data leaks. An instructeur action that loads its dossier into `@dossier` is counted by `Instructeurs::InstructeurController`; any other screen, list or download showing dossier data to an instructeur calls `Current.user_session.count_seen_dossiers!(dossier_ids)` itself. Every instructeur route is filed in `spec/controllers/instructeurs/seen_dossiers_inventory_spec.rb`, which fails on a route it does not know.
 - AGPL license — every dependency and contribution must be compatible with it.
 
 <!--
