@@ -845,6 +845,20 @@ describe Administrateurs::TypesDeChampController, type: :controller do
       end
     end
 
+    context 'when it was the last one of a repetition' do
+      render_views
+      let(:procedure) { create(:procedure, public_type_de_champs: [{ type: :repetition, libelle: 'held', children: [{ libelle: 'child' }] }]) }
+      let(:child) { procedure.draft_revision.type_de_champs.find { it.libelle == 'child' } }
+      let(:params) { { procedure_id: procedure.id, stable_id: child.stable_id } }
+
+      it 'shows the add button of the repetition, not the one of an empty form' do
+        is_expected.to have_http_status(:ok)
+        expect(assigns(:destroyed).libelle).to eq('child')
+        expect(response.body).to have_css("turbo-stream[action='show'][target='#{ActionView::RecordIdentifier.dom_id(first_type_de_champ, :type_de_champ_add_button)}']")
+        expect(response.body).not_to have_css("turbo-stream[action='show'][target='empty-coordinates']")
+      end
+    end
+
     context 'rejected if type changed and routing involved' do
       let(:params) do
         { procedure_id: procedure.id, stable_id: third_type_de_champ.stable_id }

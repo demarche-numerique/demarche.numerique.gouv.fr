@@ -17,7 +17,7 @@
 <% if @destroyed.present? %>
   <%= turbo_stream.remove dom_id(@destroyed, :type_de_champ_editor) %>
 
-  <% if @siblings.empty? %>
+  <% if @siblings.empty? && !@repetition %>
     <%= turbo_stream.show 'empty-coordinates' %>
   <% end %>
 <% end %>
