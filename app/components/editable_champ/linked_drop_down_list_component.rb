@@ -15,4 +15,8 @@ class EditableChamp::LinkedDropDownListComponent < EditableChamp::EditableChampB
 
     @describedby_present = champ_label_describedby_present?
   end
+
+  def secondary_describedby
+    token_list(("#{describedby_id}-secondary" if @champ.drop_down_secondary_description.present?), @champ.error_id(:value))
+  end
 end

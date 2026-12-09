@@ -2,7 +2,7 @@
   %div{ class: class_names("fr-select-group", "fr-select-group--error": @champ.errors.include?(:value)) }
     = render EditableChamp::ChampLabelComponent.new form: @form, champ: @champ, seen_at: @seen_at
 
-    = @form.select :primary_value, @champ.primary_options, select_options(selected: @champ.primary_value), required: @champ.required?, class: 'fr-select fr-mb-3v', id: @champ.focusable_input_id, aria: { **labelledby_id_attr, describedby: "#{@champ.describedby_id} #{@champ.error_id(:value)}" }, translate: 'no'
+    = @form.select :primary_value, @champ.primary_options, select_options(selected: @champ.primary_value), required: @champ.required?, class: 'fr-select fr-mb-3v', id: @champ.focusable_input_id, aria: { **labelledby_id_attr, describedby: input_describedby }, translate: 'no'
 
 - if @champ.has_secondary_options_for_primary?
   .fr-fieldset__element.fr-pl-0
@@ -15,6 +15,6 @@
       - if @champ.drop_down_secondary_description.present?
         .fr-hint-text.fr-mb-1w{ id: "#{@champ.describedby_id}-secondary" }
           = render SimpleFormatComponent.new(@champ.drop_down_secondary_description, allow_a: true)
-      = @form.select :secondary_value, @champ.secondary_options[@champ.primary_value], select_options(selected: @champ.secondary_value), required: @champ.required?, class: 'fr-select', id: @champ.focusable_input_id(:secondary_value), aria: { **labelledby_id_attr, describedby: "#{@champ.describedby_id}-secondary #{@champ.error_id(:value)}" }, translate: 'no', data: { turbo_force: :server }
+      = @form.select :secondary_value, @champ.secondary_options[@champ.primary_value], select_options(selected: @champ.secondary_value), required: @champ.required?, class: 'fr-select', id: @champ.focusable_input_id(:secondary_value), aria: { **labelledby_id_attr, describedby: secondary_describedby }, translate: 'no', data: { turbo_force: :server }
 - else
   = @form.hidden_field :secondary_value, value: ''

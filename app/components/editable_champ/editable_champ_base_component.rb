@@ -33,6 +33,12 @@ class EditableChamp::EditableChampBaseComponent < ApplicationComponent
     @describedby_present = @champ.type_de_champ.has_label? && champ_label_describedby_present?
   end
 
+  # The description block when rendered, then the messages group (errors, statuses)
+  # that Dsfr::InputStatusMessageComponent always renders under error_id.
+  def input_describedby
+    token_list((describedby_id if describedby_present?), @champ.error_id(:value))
+  end
+
   def labelledby_id_attr(label_id = nil)
     return {} if !@champ.in_repetition?
 
