@@ -1486,6 +1486,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_100100) do
     t.boolean "persistent", default: false, null: false
     t.datetime "revoked_at"
     t.string "revoked_reason"
+    t.integer "seen_dossiers_count", default: 0, null: false
     t.bigint "sessionable_id", null: false
     t.string "sessionable_type", null: false
     t.datetime "updated_at", null: false

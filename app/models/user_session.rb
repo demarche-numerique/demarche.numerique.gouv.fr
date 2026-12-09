@@ -6,6 +6,8 @@ class UserSession < ApplicationRecord
   belongs_to :sessionable, polymorphic: true
   belongs_to :france_connect_information, optional: true
 
+  kredis_proxy :seen_dossiers
+
   # How the session was opened. Nil on the rows opened before it was recorded.
   enum :login_method, {
     password: 'password',
@@ -85,5 +87,19 @@ class UserSession < ApplicationRecord
   # Written only when the day turns: one UPDATE a day for each session in use.
   def touch_last_seen!
     update_column(:last_seen_on, Date.current) if last_seen_on != Date.current
+  end
+
+  # An estimate, about 1 % off: the set of ids is a Redis HyperLogLog. The
+  # column keeps the highest count read from it, so a key lost by Redis stalls
+  # the count instead of resetting it.
+  def count_seen_dossiers!(dossier_ids)
+    return if dossier_ids.empty?
+    return if !seen_dossiers.pfadd(dossier_ids)
+
+    seen_dossiers.expireat(expires_at.to_i)
+
+    # Compared in SQL: parallel requests of one session each hold their own copy of the row.
+    count = seen_dossiers.pfcount.to_i
+    UserSession.where(id:, seen_dossiers_count: ...count).update_all(seen_dossiers_count: count)
   end
 end

@@ -60,6 +60,42 @@ describe UserSession, type: :model do
     end
   end
 
+  describe '#count_seen_dossiers!' do
+    let(:user_session) { UserSession.create!(sessionable:, expires_at: 1.hour.from_now) }
+
+    it 'counts a dossier once, however many times it is seen' do
+      user_session.count_seen_dossiers!([1, 2, 3])
+      user_session.count_seen_dossiers!([3, 4])
+
+      expect(user_session.reload.seen_dossiers_count).to eq(4)
+    end
+
+    it 'counts each session on its own' do
+      other = UserSession.create!(sessionable:, expires_at: 1.hour.from_now)
+
+      user_session.count_seen_dossiers!([1, 2, 3])
+      other.count_seen_dossiers!([1])
+
+      expect(other.reload.seen_dossiers_count).to eq(1)
+    end
+
+    it 'does not go down when Redis loses the set, even from a stale copy of the row' do
+      stale = UserSession.find(user_session.id)
+      user_session.count_seen_dossiers!([1, 2, 3])
+      user_session.seen_dossiers.del
+
+      stale.count_seen_dossiers!([4])
+
+      expect(user_session.reload.seen_dossiers_count).to eq(3)
+    end
+
+    it 'lets the set expire with the session' do
+      user_session.count_seen_dossiers!([1])
+
+      expect(user_session.seen_dossiers.ttl).to be_between(3590, 3600)
+    end
+  end
+
   # Three lists have to agree and nothing binds them: the reasons here, the
   # subset User treats as total, and the messages the failure app looks up by
   # name. A missing message is a sign in page with no explanation.
