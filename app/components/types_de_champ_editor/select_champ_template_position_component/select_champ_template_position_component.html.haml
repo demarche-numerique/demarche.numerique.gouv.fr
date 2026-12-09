@@ -2,6 +2,6 @@
   %select
     - @type_de_champs.each.with_index(1) do |type_de_champ, position|
       - if type_de_champ.header_section?
-        %option{ value: type_de_champ.stable_id }= "----- #{type_de_champ.libelle} -----"
+        %option{ value: type_de_champ.stable_id }= "----- #{type_de_champ.numbered_libelle} -----"
       - else
         %option{ value: type_de_champ.stable_id }= "#{position} - #{type_de_champ.libelle}"

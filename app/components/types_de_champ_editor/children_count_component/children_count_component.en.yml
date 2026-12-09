@@ -1,0 +1,5 @@
+en:
+  count:
+    zero: "No fields"
+    one: "1 field"
+    other: "%{count} fields"

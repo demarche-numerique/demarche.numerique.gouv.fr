@@ -598,6 +598,17 @@ class TypeDeChamp < ApplicationRecord
     ancestors.count(&:header_section?) + (header_section? ? 1 : 0)
   end
 
+  # Whether the form numbers the header sections listed with it: never in a
+  # repetition, nor once one of them starts with a number of its own.
+  def section_numbered?
+    !in_repetition? && flat_siblings.none? { it.header_section? && it.libelle&.match?(/^\d/) }
+  end
+
+  # the libelle of a header section as the form shows it, after its number
+  def numbered_libelle
+    section_numbered? ? "#{section_number}. #{libelle}" : libelle
+  end
+
   # The number of a header section in the outline of its block, "2.1" for the
   # first one the second section holds: each section holding it, then itself,
   # counted among the header sections of its siblings. The block given tells

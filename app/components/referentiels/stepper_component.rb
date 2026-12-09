@@ -73,11 +73,7 @@ class Referentiels::StepperComponent < StepperBaseComponent
   end
 
   def back_path
-    if type_de_champ.public?
-      helpers.champs_admin_procedure_path(procedure)
-    else
-      helpers.annotations_admin_procedure_path(procedure)
-    end
+    helpers.type_de_champ_properties_path(procedure, type_de_champ, tab: :options)
   end
 
   def step_component_class = step_component.class
