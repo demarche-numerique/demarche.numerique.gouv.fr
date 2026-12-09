@@ -53,6 +53,15 @@ end
       expect(subject.body).to include("empêcher la création")
       expect(subject.body).to include("(heure de Paris)")
     end
+
+    it "is written in the locale of the admin's account" do
+      administrateur.user.update!(locale: 'en')
+
+      expect(subject.subject).to eq("[Action required] Your API Entreprise token expires soon (procedure no. #{procedure.id})")
+      expect(subject.body).to include("will expire on")
+      expect(subject.body).to include("(Paris time)")
+      expect(subject.body).not_to include("translation_missing")
+    end
   end
 
   describe '.notify_webhook_auto_disabled' do
