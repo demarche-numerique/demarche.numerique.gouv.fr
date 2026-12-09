@@ -296,6 +296,16 @@ describe DataSources::ReferentielController, type: :controller do
             expect(subject).to have_http_status(:ok)
             expect(response.parsed_body).to eq([])
           end
+
+          it 'tags the Sentry report with the procedure and the referentiel' do
+            allow(Sentry).to receive(:set_tags).and_call_original
+            allow(Sentry).to receive(:capture_message)
+
+            subject
+
+            expect(Sentry).to have_received(:set_tags).with(procedure: procedure.id, referentiel: referentiel.id)
+            expect(Sentry).to have_received(:capture_message).with("Referentiel API failure")
+          end
         end
 
         context 'when service fails with retryable error' do
