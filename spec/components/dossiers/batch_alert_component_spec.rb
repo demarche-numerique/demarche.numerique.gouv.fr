@@ -856,4 +856,178 @@ RSpec.describe Dossiers::BatchAlertComponent, type: :component do
       end
     end
   end
+
+  describe 'update_labels' do
+    let!(:dossier) { create(:dossier, :accepte, procedure: procedure) }
+    let!(:dossier_2) { create(:dossier, :accepte, procedure: procedure) }
+    let(:dossiers) { [dossier, dossier_2] }
+    let(:label_ids_to_add) { nil }
+    let(:label_ids_to_remove) { nil }
+    let!(:batch_operation) { create(:batch_operation, operation: :update_labels, dossiers:, instructeur:, label_ids_to_add:, label_ids_to_remove:) }
+
+    context 'finished and success' do
+      before {
+        dossiers.each { batch_operation.track_processed_dossier(true, it, nil) }
+        batch_operation.finalize_if_complete!
+        batch_operation.reload
+      }
+
+      context 'one label added and one removed on two dossiers' do
+        let(:label_ids_to_add) { [1] }
+        let(:label_ids_to_remove) { [2] }
+
+        it do
+          is_expected.to have_selector('.fr-alert--success')
+          is_expected.to have_text("Un label a été ajouté sur 2/2 dossiers")
+        end
+      end
+
+      context 'several labels added on two dossiers' do
+        let(:label_ids_to_add) { [1, 2] }
+
+        it { is_expected.to have_text("Des labels ont été ajoutés sur 2/2 dossiers") }
+      end
+
+      context 'several labels added on one dossier' do
+        let(:dossiers) { [dossier] }
+        let(:label_ids_to_add) { [1, 2] }
+
+        it { is_expected.to have_text("Des labels ont été ajoutés sur 1 dossier") }
+      end
+
+      context 'one label added on one dossier' do
+        let(:dossiers) { [dossier] }
+        let(:label_ids_to_add) { [1] }
+
+        it { is_expected.to have_text("Un label a été ajouté sur 1 dossier") }
+      end
+
+      context 'one label removed on two dossiers' do
+        let(:label_ids_to_remove) { [2] }
+
+        it { is_expected.to have_text("Un label a été retiré sur 2/2 dossiers") }
+      end
+
+      context 'one label removed on one dossier' do
+        let(:dossiers) { [dossier] }
+        let(:label_ids_to_remove) { [2] }
+
+        it { is_expected.to have_text("Un label a été retiré sur 1 dossier") }
+      end
+
+      context 'several labels removed on two dossiers' do
+        let(:label_ids_to_remove) { [2, 3] }
+
+        it { is_expected.to have_text("Des labels ont été retirés sur 2/2 dossiers") }
+      end
+
+      context 'several labels removed on one dossier' do
+        let(:dossiers) { [dossier] }
+        let(:label_ids_to_remove) { [2, 3] }
+
+        it { is_expected.to have_text("Des labels ont été retirés sur 1 dossier") }
+      end
+    end
+
+    context 'finished and fail on a single dossier' do
+      let(:dossiers) { [dossier] }
+      let(:label_ids_to_add) { [1] }
+
+      before {
+        batch_operation.track_processed_dossier(false, dossier, 'boom')
+        batch_operation.finalize_if_complete!
+        batch_operation.reload
+      }
+
+      it do
+        is_expected.to have_selector('.fr-alert--warning')
+        is_expected.to have_text("Le label n’a pas pu être ajouté sur le dossier")
+        is_expected.not_to have_text("Un label a été ajouté sur 1 dossier")
+      end
+    end
+
+    context 'finished and fail on a single dossier with labels removed' do
+      let(:dossiers) { [dossier] }
+      let(:label_ids_to_remove) { [2, 3] }
+
+      before {
+        batch_operation.track_processed_dossier(false, dossier, 'boom')
+        batch_operation.finalize_if_complete!
+        batch_operation.reload
+      }
+
+      it do
+        is_expected.to have_text("Les labels n’ont pas pu être retirés du dossier")
+        is_expected.not_to have_text("Des labels ont été retirés sur 1 dossier")
+      end
+    end
+
+    context 'in_progress' do
+      before {
+        batch_operation.track_processed_dossier(true, dossier, nil)
+        batch_operation.reload
+      }
+
+      context 'one label added' do
+        let(:label_ids_to_add) { [1] }
+
+        it do
+          is_expected.to have_selector('.fr-alert--info')
+          is_expected.to have_text("Un label est en cours d’ajout sur 1/2 dossiers")
+        end
+      end
+
+      context 'several labels added' do
+        let(:label_ids_to_add) { [1, 2] }
+
+        it { is_expected.to have_text("Des labels sont en cours d’ajout sur 1/2 dossiers") }
+      end
+
+      context 'one label removed' do
+        let(:label_ids_to_remove) { [2] }
+
+        it { is_expected.to have_text("Un label est en cours de retrait sur 1/2 dossiers") }
+      end
+
+      context 'several labels removed' do
+        let(:label_ids_to_remove) { [2, 3] }
+
+        it { is_expected.to have_text("Des labels sont en cours de retrait sur 1/2 dossiers") }
+      end
+
+      context 'on a single dossier' do
+        let(:dossiers) { [dossier] }
+        let(:label_ids_to_add) { [1] }
+
+        it { is_expected.to have_text("Un label est en cours d’ajout sur 1 dossier") }
+      end
+    end
+
+    context 'english' do
+      let(:label_ids_to_add) { [1] }
+
+      around { |example| I18n.with_locale(:en) { example.run } }
+
+      before {
+        dossiers.each { batch_operation.track_processed_dossier(true, it, nil) }
+        batch_operation.finalize_if_complete!
+        batch_operation.reload
+      }
+
+      it { is_expected.to have_text("A label was added to 2/2 applications") }
+    end
+  end
+
+  describe 'other operations keep their text' do
+    let!(:dossier) { create(:dossier, :accepte, procedure: procedure) }
+    let!(:batch_operation) { create(:batch_operation, operation: :archiver, dossiers: [dossier], instructeur: instructeur) }
+
+    before {
+      batch_operation.track_processed_dossier(true, dossier, nil)
+      batch_operation.finalize_if_complete!
+      batch_operation.reload
+    }
+
+    it { is_expected.to have_text("1/1 dossier a été placé dans « à archiver »") }
+  end
 end
