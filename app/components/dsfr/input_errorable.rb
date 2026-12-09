@@ -66,8 +66,6 @@ module Dsfr
         end
       end
 
-      def describedby_present? = object.respond_to?(:description) && object.description.present?
-
       def default_hint
         # HtmlSafeTranslation honours the `_html` convention that `I18n.t` ignores.
         # Not the view-context `t`: a slot reads this hint before any render.
