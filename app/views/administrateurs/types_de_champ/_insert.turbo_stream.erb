@@ -4,11 +4,11 @@
 <% if @siblings %>
   <% c = TypesDeChampEditor::SelectChampTemplatePositionComponent.new(block:, type_de_champs: @siblings) %>
   <%= turbo_stream.replace c.block_id, render(c) %>
+
+  <%= turbo_stream.replace 'errors-summary', render(Procedure::ErrorsSummary.new(procedure: @procedure, validation_context: @private ? :private_type_de_champs_editor : :public_type_de_champs_editor)) %>
+
+  <%= turbo_stream.replace 'summary', render(TypesDeChampEditor::HeaderSectionsSummaryComponent.new(procedure: @procedure, is_private: @private)) %>
 <% end %>
-
-<%= turbo_stream.replace 'errors-summary', render(Procedure::ErrorsSummary.new(procedure: @procedure, validation_context: @private ? :private_type_de_champs_editor : :public_type_de_champs_editor)) %>
-
-<%= turbo_stream.replace 'summary', render(TypesDeChampEditor::HeaderSectionsSummaryComponent.new(procedure: @procedure, is_private: @private)) %>
 
 <% unless flash.alert %>
   <%= render AutosaveNoticeTurboStreamComponent.new %>

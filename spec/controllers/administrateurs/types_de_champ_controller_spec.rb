@@ -92,6 +92,19 @@ describe Administrateurs::TypesDeChampController, type: :controller do
       end
     end
 
+    context "refused from the annotations editor" do
+      render_views
+      let(:type_champ) { nil }
+      let(:params) { default_params.deep_merge(type_de_champ: { private: true, after_stable_id: nil }) }
+
+      it "leaves the summaries of the page alone: nothing was edited" do
+        is_expected.to have_http_status(:ok)
+        expect(siblings).to be_nil
+        expect(response.body).not_to have_css("turbo-stream[target='summary']")
+        expect(response.body).not_to have_css("turbo-stream[target='errors-summary']")
+      end
+    end
+
     context "after a type de champ removed since (double click, another tab)" do
       let(:type_champ) { TypeDeChamp.type_champs.fetch(:text) }
 
