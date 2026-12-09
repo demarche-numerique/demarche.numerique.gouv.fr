@@ -990,7 +990,6 @@ describe Administrateurs::TypesDeChampController, type: :controller do
     let(:tunnel_id) { SecureRandom.hex(3) }
     let(:procedure_revision) { procedure.draft_revision }
     let(:schema_hash) { Digest::SHA256.hexdigest(procedure_revision.schema_to_llm.to_json) }
-    before { Flipper.enable_actor(:llm_nightly_improve_procedure, procedure) }
     subject { get :simplify, params: { procedure_id: procedure.id, tunnel_id:, rule: llm_rule_suggestion.rule } }
 
     context 'without LLM Suggestion' do
@@ -1063,7 +1062,6 @@ describe Administrateurs::TypesDeChampController, type: :controller do
     let(:tunnel_id) { SecureRandom.hex(3) }
 
     before {
-      Flipper.enable_actor(:llm_nightly_improve_procedure, procedure)
       # Create a suggestion with different rule in the tunnel so ensure_valid_tunnel passes
       # This simulates that the tunnel already exists from a previous step
       create(:llm_rule_suggestion,
@@ -1091,12 +1089,12 @@ describe Administrateurs::TypesDeChampController, type: :controller do
       expect(flash[:notice]).to eq('Une recherche est déjà en cours pour cette règle.')
     end
 
-    it 'does not enqueue when feature disabled' do
-      Flipper.disable_actor(:llm_nightly_improve_procedure, procedure)
+    it 'does not enqueue when the instance has no LLM configured' do
+      allow(LLM::OpenAIClient).to receive(:enabled?).and_return(false)
       expect(LLM::ImproveProcedureJob).not_to receive(:perform_now)
 
       expect(subject).to redirect_to(admin_procedure_path(procedure))
-      expect(flash[:alert]).to eq('Les appels aux modèles de langage ne sont pas activés pour cette procédure.')
+      expect(flash[:alert]).to eq('Les appels aux modèles de langage ne sont pas configurés sur cette instance.')
     end
 
     it 're-enqueues after a failure' do
@@ -1118,7 +1116,6 @@ describe Administrateurs::TypesDeChampController, type: :controller do
       ]
     end
     let(:tunnel_id) { SecureRandom.hex(3) }
-    before { Flipper.enable_actor(:llm_nightly_improve_procedure, procedure) }
     subject do
       post :accept_simplification, params: {
         procedure_id: procedure.id,
@@ -1203,8 +1200,6 @@ describe Administrateurs::TypesDeChampController, type: :controller do
     let(:draft) { procedure.draft_revision }
     let(:initial_schema_hash) { Digest::SHA256.hexdigest(draft.schema_to_llm.to_json) }
     let(:tunnel_id) { SecureRandom.hex(3) }
-
-    before { Flipper.enable_actor(:llm_nightly_improve_procedure, procedure) }
 
     def current_schema_hash
       Digest::SHA256.hexdigest(draft.reload.schema_to_llm.to_json)
@@ -1354,8 +1349,6 @@ describe Administrateurs::TypesDeChampController, type: :controller do
     let(:draft) { procedure.draft_revision }
     let(:initial_schema_hash) { Digest::SHA256.hexdigest(draft.schema_to_llm.to_json) }
     let(:tunnel_id) { SecureRandom.hex(3) }
-
-    before { Flipper.enable_actor(:llm_nightly_improve_procedure, procedure) }
 
     def current_schema_hash
       Digest::SHA256.hexdigest(draft.reload.schema_to_llm.to_json)

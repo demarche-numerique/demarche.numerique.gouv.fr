@@ -8,7 +8,7 @@ class Procedure::Card::AiComponent < ApplicationComponent
   end
 
   def render?
-    procedure.feature_enabled?(:llm_nightly_improve_procedure)
+    LLM::OpenAIClient.enabled?
   end
 
   def improved?

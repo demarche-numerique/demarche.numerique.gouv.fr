@@ -8,6 +8,10 @@ module LLM
   class OpenAIClient
     TIMEOUT = 180
 
+    def self.enabled?
+      ENV['LLM_URI_BASE'].present?
+    end
+
     def self.instance
       @instance ||= Langchain::LLM::OpenAI.new(
         api_key: ENV["LLM_API_KEY"],

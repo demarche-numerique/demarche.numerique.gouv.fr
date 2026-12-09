@@ -9,14 +9,15 @@ RSpec.describe Procedure::Card::AiComponent, type: :component do
   subject { described_class.new(procedure:) }
 
   describe '#render?' do
-    context 'when LLM feature is enabled' do
-      before { Flipper.enable_actor(:llm_nightly_improve_procedure, procedure) }
+    context 'when the instance has an LLM configured' do
       it 'returns true' do
         expect(subject.render?).to be true
       end
     end
 
-    context 'when LLM feature is disabled' do
+    context 'when the instance has no LLM configured' do
+      before { allow(LLM::OpenAIClient).to receive(:enabled?).and_return(false) }
+
       it 'returns false' do
         expect(subject.render?).to be false
       end
@@ -24,7 +25,6 @@ RSpec.describe Procedure::Card::AiComponent, type: :component do
   end
 
   describe '#any_tunnel_finished?' do
-    before { Flipper.enable_actor(:llm_nightly_improve_procedure, procedure) }
     let(:schema_hash) { Digest::SHA256.hexdigest(draft_revision.schema_to_llm.to_json) }
 
     context 'when cleaner rule is accepted' do
@@ -77,8 +77,6 @@ RSpec.describe Procedure::Card::AiComponent, type: :component do
   end
 
   describe 'rendered component' do
-    before { Flipper.enable_actor(:llm_nightly_improve_procedure, procedure) }
-
     context 'with suggestions' do
       let(:schema_hash) { Digest::SHA256.hexdigest(draft_revision.schema_to_llm.to_json) }
       before do
