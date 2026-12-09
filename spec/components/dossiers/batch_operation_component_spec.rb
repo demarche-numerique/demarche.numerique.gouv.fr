@@ -142,6 +142,66 @@ RSpec.describe Dossiers::BatchOperationComponent, type: :component do
         is_expected.to have_button('Restaurer et conserver un mois de plus', disabled: true)
       end
     end
+
+    context 'labels menu' do
+      let(:statut) { 'a-suivre' }
+      let(:button_labels) { page.all('button', visible: :all).map { it.text.strip } }
+
+      before do
+        create(:label, procedure:)
+        render_inline(component)
+      end
+
+      %w[a-suivre suivis traites tous expirant archives].each do |tab|
+        context "statut #{tab}" do
+          let(:statut) { tab }
+
+          it do
+            expect(page).to have_button('Ajouter un label', disabled: true)
+            expect(page).to have_css("button[data-operation='update_labels'].fr-btn--sm.fr-btn--secondary", text: 'Ajouter un label')
+            expect(page).to have_css("form#batch-labels-load-form[action$='batch_labels_menu']", visible: :all)
+            expect(page).to have_css("form#batch-labels-form[action$='create_batch_labels']", visible: :all)
+            expect(page).to have_no_css("form[data-turbo-confirm]#batch-labels-form", visible: :all)
+            expect(page).to have_no_css("form form", visible: :all)
+            expect(page).to have_css("#batch-labels-menu.dropdown-label:not(.left-aligned) #batch-labels-menu-content", visible: :all)
+          end
+        end
+      end
+
+      context 'statut a-suivre inline buttons' do
+        it do
+          expect(page).to have_no_css("form#new_batch_operation #batch-labels-menu", visible: :all)
+          expect(page).to have_css("form#new_batch_operation + .dropdown #batch-labels-menu_button", visible: :all)
+        end
+      end
+
+      %w[suivis tous].each do |tab|
+        context "statut #{tab} with the other actions menu" do
+          let(:statut) { tab }
+
+          it do
+            expect(button_labels.index('Ajouter un label')).to eq(button_labels.index('Autres actions multiples') - 1)
+          end
+        end
+      end
+
+      context 'statut supprimes' do
+        let(:statut) { 'supprimes' }
+
+        it { expect(page).to have_no_button('Ajouter un label', disabled: :all) }
+      end
+    end
+
+    context 'labels menu on a procedure without label' do
+      let(:statut) { 'a-suivre' }
+
+      before { render_inline(component) }
+
+      it do
+        expect(page).to have_no_button('Ajouter un label', disabled: :all)
+        expect(page).to have_no_css("#batch-labels-form", visible: :all)
+      end
+    end
   end
 
   describe "operations_for_dossier" do
@@ -170,7 +230,7 @@ RSpec.describe Dossiers::BatchOperationComponent, type: :component do
       let(:dossier) { create(:dossier, :en_construction) }
 
       it do
-        expect(subject).to match_array(["passer_en_instruction", "repousser_expiration", "create_avis", "restaurer_repousser_expiration", "follow", "create_commentaire"])
+        expect(subject).to match_array(["passer_en_instruction", "repousser_expiration", "create_avis", "restaurer_repousser_expiration", "follow", "create_commentaire", "update_labels"])
       end
     end
 
@@ -184,6 +244,7 @@ RSpec.describe Dossiers::BatchOperationComponent, type: :component do
           "instruction",
           "follow",
           "create_commentaire",
+          "update_labels",
         ])
       end
     end
@@ -193,7 +254,7 @@ RSpec.describe Dossiers::BatchOperationComponent, type: :component do
         let(:dossier) { create(:dossier, :accepte) }
 
         it do
-          expect(subject).to match_array(["archiver", "desarchiver", "supprimer", "repousser_expiration", "restaurer", "follow", "create_commentaire"])
+          expect(subject).to match_array(["archiver", "desarchiver", "supprimer", "repousser_expiration", "restaurer", "follow", "create_commentaire", "update_labels"])
         end
       end
 
@@ -201,7 +262,7 @@ RSpec.describe Dossiers::BatchOperationComponent, type: :component do
         let(:dossier) { create(:dossier, :accepte, hidden_by_administration_at: Time.zone.now) }
 
         it do
-          expect(subject).to match_array(["archiver", "desarchiver", "supprimer", "repousser_expiration", "restaurer", "follow", "create_commentaire"])
+          expect(subject).to match_array(["archiver", "desarchiver", "supprimer", "repousser_expiration", "restaurer", "follow", "create_commentaire", "update_labels"])
         end
       end
 
@@ -209,7 +270,7 @@ RSpec.describe Dossiers::BatchOperationComponent, type: :component do
         let(:dossier) { create(:dossier, :accepte, hidden_by_expired_at: Time.zone.now) }
 
         it do
-          expect(subject).to match_array(["archiver", "desarchiver", "supprimer", "repousser_expiration", "restaurer_repousser_expiration", "follow", "create_commentaire"])
+          expect(subject).to match_array(["archiver", "desarchiver", "supprimer", "repousser_expiration", "restaurer_repousser_expiration", "follow", "create_commentaire", "update_labels"])
         end
       end
 
@@ -219,7 +280,7 @@ RSpec.describe Dossiers::BatchOperationComponent, type: :component do
         before { instructeur.follow(dossier) }
 
         it do
-          expect(subject).to match_array(["archiver", "desarchiver", "repousser_expiration", "restaurer", "supprimer", "unfollow", "create_commentaire"])
+          expect(subject).to match_array(["archiver", "desarchiver", "repousser_expiration", "restaurer", "supprimer", "unfollow", "create_commentaire", "update_labels"])
         end
       end
     end
