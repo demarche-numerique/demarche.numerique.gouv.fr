@@ -28,6 +28,7 @@ class EditableChamp::ReferentielComponent < EditableChamp::EditableChampBaseComp
       loader: data_sources_data_source_referentiel_path(referentiel_id: referentiel.id, dossier_id: @champ.dossier_id, row_id: @champ.row_id),
       minimum_input_length: DataSources::ReferentielController::MIN_QUERY_LENGTH,
       use_post: true,
+      translations: { search_error: t('.search_error') },
       is_disabled: locked?,
       ariaLabelledbyPrefix: aria_labelledby_prefix,
       labelId: input_label_id(@champ),

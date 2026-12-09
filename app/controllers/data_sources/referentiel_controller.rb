@@ -30,6 +30,7 @@ class DataSources::ReferentielController < DataSources::BaseController
       rescue StandardError => e
         Sentry.capture_exception(e)
       end
+      return head :bad_gateway
     end
     render json: []
   end

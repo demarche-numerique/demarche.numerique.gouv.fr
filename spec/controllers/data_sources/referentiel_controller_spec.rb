@@ -139,7 +139,7 @@ describe DataSources::ReferentielController, type: :controller do
             sign_in(user, login_method: :france_connect_plus)
 
             expect(service).to receive(:call).and_return(Failure(code: 500))
-            expect(subject).to have_http_status(:ok)
+            expect(subject).to have_http_status(:bad_gateway)
           end
         end
 
@@ -292,16 +292,24 @@ describe DataSources::ReferentielController, type: :controller do
         context 'when service fails' do
           let(:service_respone) { Failure(code: 404) }
 
-          it 'returns an empty array and logs the error' do
-            expect(subject).to have_http_status(:ok)
-            expect(response.parsed_body).to eq([])
+          it 'answers with a bad gateway so the usager sees a search error' do
+            expect(subject).to have_http_status(:bad_gateway)
+          end
+        end
+
+        context 'when service raises' do
+          let(:referentiel_service) { double }
+
+          it 'answers with a bad gateway' do
+            expect(referentiel_service).to receive(:call).and_raise(StandardError)
+            expect(subject).to have_http_status(:bad_gateway)
           end
         end
 
         context 'when service fails with retryable error' do
           let(:service_respone) { Failure(retryable: true, code: 503) }
           let(:retryable_failure) { service_respone }
-          let(:success_response) { Success(body: { 'result' => 'ok' }) }
+          let(:success_response) { Success({ 'data' => [] }) }
 
           it 'retries and succeeds' do
             expect(referentiel_service).to receive(:call).and_return(retryable_failure, success_response)
@@ -311,18 +319,16 @@ describe DataSources::ReferentielController, type: :controller do
 
           it 'retries and fails' do
             expect(referentiel_service).to receive(:call).twice.and_return(retryable_failure, retryable_failure)
-            expect(subject).to have_http_status(:ok)
-            expect(response.parsed_body).to eq([])
+            expect(subject).to have_http_status(:bad_gateway)
           end
         end
 
         context 'when service fails with non-retryable error' do
           let(:service_respone) { Failure(retryable: false, code: 404) }
 
-          it 'does not retry and logs the error' do
+          it 'does not retry and answers with a bad gateway' do
             expect(referentiel_service).to receive(:call).once.and_return(service_respone)
-            expect(subject).to have_http_status(:ok)
-            expect(response.parsed_body).to eq([])
+            expect(subject).to have_http_status(:bad_gateway)
           end
         end
       end

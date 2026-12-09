@@ -1,3 +1,4 @@
 ---
 fr:
   locked: "Le dossier ne peut plus revenir à l’usager : ce champ, qui préremplit son formulaire, n’est plus modifiable."
+  search_error: "La recherche n’a pas abouti. Vérifiez le format de votre saisie ou réessayez plus tard."
