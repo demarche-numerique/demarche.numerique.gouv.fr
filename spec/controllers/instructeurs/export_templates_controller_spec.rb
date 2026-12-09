@@ -367,6 +367,12 @@ describe Instructeurs::ExportTemplatesController, type: :controller do
       let(:dossier_id) { chosen.id }
 
       it { subject; expect(response.body).to include "DOSSIER_#{chosen.id}" }
+
+      it 'counts the dossiers offered for the preview among those the session has seen' do
+        subject
+
+        expect(instructeur.user.user_sessions.sole.seen_dossiers_count).to eq(2)
+      end
     end
 
     context 'with a dossier of a groupe the instructeur does not belong to' do
