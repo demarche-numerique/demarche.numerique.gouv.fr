@@ -27,8 +27,8 @@ RSpec.describe EditableChamp::ChampLabelComponent, type: :component do
 
   let(:component) do
     described_class.new(
-      form: form,
-      champ: champ,
+      form:,
+      champ:,
       seen_at: nil,
       row_number: nil
     )
