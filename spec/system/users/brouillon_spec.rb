@@ -586,14 +586,17 @@ describe 'The user', js: true do
 
         expect(page).to have_css('label', text: 'remarque', visible: true)
         expect(page).to have_no_css('label', text: 'prenom_enfant', visible: true)
+        expect(page).to have_css('.fr-fieldset__element[id$="-section"]', count: 1, visible: true)
 
         find('label', text: 'avec_enfants').click # check
         wait_for_autosave
         expect(page).to have_css('label', text: 'prenom_enfant', visible: true)
+        expect(page).to have_css('.fr-fieldset__element[id$="-section"]', count: 2, visible: true)
 
         find('label', text: 'avec_enfants').click # uncheck
         wait_for_autosave
         expect(page).to have_no_css('label', text: 'prenom_enfant', visible: true)
+        expect(page).to have_css('.fr-fieldset__element[id$="-section"]', count: 1, visible: true)
 
         click_on 'Déposer le dossier'
         expect(page).to have_current_path(merci_dossier_path(user_dossier))
@@ -629,14 +632,16 @@ describe 'The user', js: true do
 
         page.find('label', text: 'Oui').click
         wait_for_autosave
-        expect(page).to have_css('h3', text: 'L’association déclare', visible: true)
+        expect(page).to have_css('legend h3', text: 'L’association déclare', visible: true)
         expect(page).to have_css('label', text: 'engagement', visible: true)
 
         page.find('label', text: 'Non', exact_text: true).click
         wait_for_autosave
-        expect(page).to have_css('h3', text: 'Le représentant légal déclare', visible: true)
+        expect(page).to have_css('legend h3', text: 'Le représentant légal déclare', visible: true)
         expect(page).to have_no_css('h3', text: 'L’association déclare', visible: true)
         expect(page).to have_css('label', text: 'engagement', visible: true)
+        # both titles in the legend of the fieldset holding the champ
+        expect(page).to have_css('fieldset:has(legend h3 + h3) label', text: 'engagement', visible: true)
       end
     end
 

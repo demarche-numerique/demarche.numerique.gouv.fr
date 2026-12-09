@@ -22,14 +22,22 @@ module TurboChampsConcern
   end
 
   def champs_to_toggle(champs, to_update)
-    champs.filter(&:conditional_display?)
-      .partition(&:visible?)
-      .map { champs_to_one_selector(it - to_update) }
+    conditional = champs.filter(&:conditional_display?)
+    champs_to_show, champs_to_hide = (conditional - to_update).partition(&:visible?)
+    # a section leaves the form once none of its titles and nothing it holds shows
+    sections_to_show, sections_to_hide = conditional
+      .filter { it.header_section? && !it.alternate_heading? }
+      .partition(&:section_visible?)
+
+    [
+      ids_to_one_selector(champs_to_show.map(&:input_group_id) + sections_to_show.map(&:section_group_id)),
+      ids_to_one_selector(champs_to_hide.map(&:input_group_id) + sections_to_hide.map(&:section_group_id)),
+    ]
   end
 
-  def champs_to_one_selector(champs)
-    champs
-      .map { "##{it.input_group_id}" }
+  def ids_to_one_selector(ids)
+    ids
+      .map { "##{it}" }
       .join(',')
   end
 end
