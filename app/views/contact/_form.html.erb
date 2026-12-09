@@ -51,7 +51,7 @@
   <% if form.for_admin? %>
     <%= render Dsfr::InputComponent.new(form: f, attribute: :phone, required: false) %>
   <% elsif form.user.present? %>
-    <%= render 'contact/dossier_select', f:, form: %>
+    <%= render 'contact/application_select', f:, form: %>
   <% else %>
     <%= render Dsfr::InputComponent.new(form: f, attribute: :dossier_id, required: false) %>
   <% end %>

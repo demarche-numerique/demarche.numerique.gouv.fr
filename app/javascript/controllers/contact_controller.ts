@@ -13,8 +13,8 @@ export class ContactController extends ApplicationController {
     'content',
     'submit',
     'submitStatus',
-    'dossierSelect',
-    'messagerieUnavailable',
+    'applicationSelect',
+    'messagingUnavailable',
     'contactInformation',
     'contactInformationFallback'
   ];
@@ -24,9 +24,9 @@ export class ContactController extends ApplicationController {
   declare readonly contentTargets: HTMLElement[];
   declare readonly submitTarget: HTMLInputElement;
   declare readonly submitStatusTarget: HTMLElement;
-  declare readonly hasDossierSelectTarget: boolean;
-  declare readonly dossierSelectTarget: HTMLSelectElement;
-  declare readonly messagerieUnavailableTarget: HTMLElement;
+  declare readonly hasApplicationSelectTarget: boolean;
+  declare readonly applicationSelectTarget: HTMLSelectElement;
+  declare readonly messagingUnavailableTarget: HTMLElement;
   declare readonly contactInformationTargets: HTMLElement[];
   declare readonly contactInformationFallbackTarget: HTMLElement;
   declare readonly blockingTypeValue: string;
@@ -37,8 +37,12 @@ export class ContactController extends ApplicationController {
       this.on(inputRadio, 'keydown', this.onChange.bind(this));
     });
 
-    if (this.hasDossierSelectTarget) {
-      this.on(this.dossierSelectTarget, 'change', this.toggleSubmit.bind(this));
+    if (this.hasApplicationSelectTarget) {
+      this.on(
+        this.applicationSelectTarget,
+        'change',
+        this.toggleSubmit.bind(this)
+      );
     }
 
     this.toggleSubmit();
@@ -66,18 +70,19 @@ export class ContactController extends ApplicationController {
     const reviewQuestion = this.inputRadioTargets.some(
       (input) => input.checked && input.value == this.blockingTypeValue
     );
-    const option = this.hasDossierSelectTarget
-      ? this.dossierSelectTarget.selectedOptions[0]
+    const option = this.hasApplicationSelectTarget
+      ? this.applicationSelectTarget.selectedOptions[0]
       : undefined;
-    const messagerieUnavailable =
-      reviewQuestion && option?.dataset.messagerieAvailable == 'false';
-    const disabled = this.hasDossierSelectTarget
-      ? messagerieUnavailable
+    const messagingUnavailable =
+      reviewQuestion && option?.dataset.messagingAvailable == 'false';
+    const disabled = this.hasApplicationSelectTarget
+      ? messagingUnavailable
       : reviewQuestion;
 
-    if (this.hasDossierSelectTarget) {
-      this.toggleMessagerieUnavailable(
-        messagerieUnavailable,
+    if (this.hasApplicationSelectTarget) {
+      this.applicationSelectTarget.required = reviewQuestion;
+      this.toggleMessagingUnavailable(
+        messagingUnavailable,
         option?.dataset.contactInformation
       );
     }
@@ -90,7 +95,7 @@ export class ContactController extends ApplicationController {
       : '';
   }
 
-  private toggleMessagerieUnavailable(
+  private toggleMessagingUnavailable(
     unavailable: boolean,
     contactInformation?: string
   ) {
@@ -101,7 +106,7 @@ export class ContactController extends ApplicationController {
       toggle(element, selected);
     });
     toggle(this.contactInformationFallbackTarget, !contactInformationFound);
-    toggle(this.messagerieUnavailableTarget, unavailable);
+    toggle(this.messagingUnavailableTarget, unavailable);
   }
 
   private getLabelForTarget(target: HTMLInputElement) {

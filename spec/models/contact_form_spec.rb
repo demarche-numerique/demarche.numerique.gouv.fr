@@ -31,17 +31,17 @@ describe ContactForm do
     end
   end
 
-  describe '#selectable_dossiers' do
+  describe '#selectable_applications' do
     it 'lists the dossiers of the user' do
-      expect(ContactForm.new.selectable_dossiers).to eq([])
-      expect(ContactForm.new(user: users.usager).selectable_dossiers).to include(dossiers.en_construction, dossiers.brouillon)
+      expect(ContactForm.new.selectable_applications).to eq([])
+      expect(ContactForm.new(user: users.usager).selectable_applications).to include(dossiers.en_construction, dossiers.brouillon)
     end
 
     it 'includes the prefilled dossier beyond the limit' do
-      stub_const('ContactForm::SELECTABLE_DOSSIERS_LIMIT', 1)
+      stub_const('ContactForm::SELECTABLE_APPLICATIONS_LIMIT', 1)
       dossier = users.usager.dossiers.visible_by_user.order(:updated_at).first
 
-      expect(ContactForm.new(user: users.usager, dossier_id: dossier.id).selectable_dossiers).to include(dossier)
+      expect(ContactForm.new(user: users.usager, dossier_id: dossier.id).selectable_applications).to include(dossier)
     end
   end
 

@@ -45,7 +45,7 @@ class ContactForm < ApplicationRecord
   # Still offered as an option, but only ever sent to the dossier messaging
   validates :question_type, exclusion: { in: [TYPE_INSTRUCTION] }
 
-  SELECTABLE_DOSSIERS_LIMIT = 100
+  SELECTABLE_APPLICATIONS_LIMIT = 100
 
   def self.default_options
     [
@@ -79,12 +79,12 @@ class ContactForm < ApplicationRecord
 
   def require_email? = user.blank?
 
-  def selectable_dossiers
+  def selectable_applications
     return [] if user.nil?
 
-    @selectable_dossiers ||= begin
+    @selectable_applications ||= begin
       scope = user.dossiers.visible_by_user.includes(procedure: :service, groupe_instructeur: :contact_information)
-      dossiers = scope.order(updated_at: :desc).limit(SELECTABLE_DOSSIERS_LIMIT).to_a
+      dossiers = scope.order(updated_at: :desc).limit(SELECTABLE_APPLICATIONS_LIMIT).to_a
       prefilled = scope.find_by(id: dossier_id) if dossier_id.present? && dossiers.none? { it.id == dossier_id }
       [prefilled, *dossiers].compact
     end

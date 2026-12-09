@@ -17,6 +17,7 @@ en:
           attributes:
             question_type:
               format: '%{message}'
+              inclusion: Choose the topic of your question in the list.
               exclusion: Your question was not sent. For a question about the review of your application, choose one of your applications whose messaging is available.
   contact:
     form:
@@ -27,12 +28,12 @@ en:
       submit_disabled: The ‘%{button}’ button is disabled. Use your application’s messaging to ask your question.
       notice_upload_group: 'Maximum size allowed: 200 MB. Supported formats: jpg, png, pdf.'
       submit_disabled_messagerie_unavailable: The ‘%{button}’ button is disabled because the messaging of this application is not available.
-    dossier_select:
-      dossier_option: No. %{id} – %{procedure}
+    application_select:
+      application_option: No. %{id} – %{procedure}
       blank: Select an application
       not_found: Can’t find your application?
       not_found_link: Look for it in the list of my applications
-      messagerie_unavailable: The messaging of this application is not available
+      messaging_unavailable: The messaging of this application is not available
       contact_information: 'Contact the administration in charge of your application:'
       contact_information_fallback: Please refer to the contact information at the bottom of your procedure’s page.
     index:

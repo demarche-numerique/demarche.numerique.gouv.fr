@@ -36,6 +36,7 @@ describe 'Contact form', js: true do
     choose instruction_question, allow_label_click: true
     expect(page).to have_text('votre message et ses pièces jointes seront envoyés dans la messagerie de ce dossier')
     expect(page).to have_link('Le chercher dans la liste de mes dossiers', href: dossiers_path)
+    expect(page).to have_css('select#contact_form_dossier_id[required]')
 
     select "N° #{dossiers.brouillon.id} – #{procedure_libelle}", from: 'Numéro de dossier'
     expect(page).to have_text('La messagerie de ce dossier n’est pas disponible')
@@ -44,7 +45,7 @@ describe 'Contact form', js: true do
 
     select "N° #{dossiers.en_construction.id} – #{procedure_libelle}", from: 'Numéro de dossier'
     expect(page).to have_button('Envoyer le message', disabled: false)
-    expect(page).to have_css('[data-contact-target="messagerieUnavailable"]', visible: :hidden)
+    expect(page).to have_css('[data-contact-target="messagingUnavailable"]', visible: :hidden)
     fill_in 'Sujet', with: 'Délai'
     fill_in 'Message', with: 'Où en est mon dossier ?'
     click_on 'Envoyer le message'

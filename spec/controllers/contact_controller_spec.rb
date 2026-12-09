@@ -18,8 +18,8 @@ describe ContactController, question_type: :controller do
     end
 
     describe "with dossier" do
-      let(:user) { dossier.user }
-      let(:dossier) { create(:dossier) }
+      let(:user) { users.usager }
+      let(:dossier) { dossiers.brouillon }
 
       it 'preselects the dossier in the list of the user dossiers' do
         get :index, params: { dossier_id: dossier.id }
@@ -96,8 +96,8 @@ describe ContactController, question_type: :controller do
         end
 
         context 'when a drafted dossier is mentionned' do
-          let(:dossier) { create(:dossier) }
-          let(:user) { dossier.user }
+          let(:dossier) { dossiers.brouillon }
+          let(:user) { users.usager }
 
           let(:params) do
             {
@@ -119,8 +119,8 @@ describe ContactController, question_type: :controller do
         end
 
         context 'when a submitted dossier is mentionned' do
-          let(:dossier) { create(:dossier, :en_construction) }
-          let(:user) { dossier.user }
+          let(:dossier) { dossiers.en_construction }
+          let(:user) { users.usager }
 
           let(:params) do
             {
@@ -144,7 +144,17 @@ describe ContactController, question_type: :controller do
             expect(response).to redirect_to messagerie_dossier_path(dossier)
           end
 
+          context 'without a message' do
+            let(:params) { super().merge(text: '') }
+
+            it 'posts nothing' do
+              expect { subject }.to change(Commentaire, :count).by(0).and change(ContactForm, :count).by(0)
+              expect(response).to have_http_status(:unprocessable_content)
+            end
+          end
+
           context 'on a procedure that requires FranceConnect+, from a session opened another way' do
+            let(:user) { dossier.user }
             let(:dossier) { create(:dossier, :en_construction, procedure: create(:procedure, :published, france_connect_plus_required: true)) }
 
             before { sign_in(user, login_method: :password) }
