@@ -1,0 +1,6 @@
+---
+fr:
+  fold:
+    repetition: "Contenu du bloc"
+    header_section: "Contenu de la section"
+  section_end: "Fin de la section de niveau %{level}"

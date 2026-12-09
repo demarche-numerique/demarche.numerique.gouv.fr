@@ -1,0 +1,5 @@
+---
+fr:
+  first: "Au début"
+  first_of: "Au début de « %{libelle} » (%{number})"
+  after: "Après « %{libelle} » (%{number})"

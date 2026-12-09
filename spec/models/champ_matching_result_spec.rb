@@ -32,7 +32,7 @@ describe ChampMatchingResult do
     it 'gives a champ the last libellé it was given' do
       match = match!(0, 78)
       draft = left.draft_revision
-      draft.update_type_de_champ(draft.find_and_ensure_exclusive_use(stable_ids(left).first), libelle: 'Adresse postale')
+      draft.update_type_de_champ(stable_ids(left).first, libelle: 'Adresse postale')
       left.publish_revision!(left.administrateurs.first)
 
       expect(described_class.find("#{match.id}-#{left.id}").libelle).to eq('Adresse postale')
@@ -117,7 +117,7 @@ describe ChampMatchingResult do
 
       draft = right.draft_revision
       outer = draft.public_root_type_de_champs.find { it.libelle == 'Vous' }
-      draft.update_type_de_champ(draft.find_and_ensure_exclusive_use(outer.stable_id), libelle: 'Le demandeur')
+      draft.update_type_de_champ(outer.stable_id, libelle: 'Le demandeur')
       right.publish_revision!(right.administrateurs.first)
 
       [left, right].each { depose(it, second_user, '3 cours Lafayette') }

@@ -48,35 +48,53 @@
   width: 100%;
   scroll-margin: 1em;
 
-  // By where the card sits in its block, not by a class it is rendered with:
-  // the cards around one that is added or removed are not rendered again. The
-  // block ends with the template of the positions, hence the last but one.
+  // By where the card sits in its list, not by a class it is rendered with:
+  // the cards around one that is added or removed are not rendered again.
   &:first-child > .type-de-champ-card > .type-de-champ-card__footer .move-up,
-  &:nth-last-child(2)
-    > .type-de-champ-card
-    > .type-de-champ-card__footer
-    .move-down {
-    display: none;
-  }
-
-  // alone: no move at all
-  &:first-child:nth-last-child(2)
-    > .type-de-champ-card
-    > .type-de-champ-card__footer
-    .type-de-champ-card__moves {
-    display: none;
-  }
-
-  // alone, or the second of two: after any other is where it is already
-  &:nth-child(-n + 2):nth-last-child(2)
-    > .type-de-champ-card
-    > .type-de-champ-card__footer
-    .type-de-champ-card__move-after {
+  &:last-child > .type-de-champ-card > .type-de-champ-card__footer .move-down {
     display: none;
   }
 
   &.type-header-section > .type-de-champ-card {
     border-left: 4px solid var(--background-action-high-blue-france);
+  }
+
+  // What a header section holds, after its card: cards like its own, down to
+  // where the section ends.
+  &__children {
+    width: 100%;
+    margin-bottom: 1.5rem;
+
+    .types-de-champ-block {
+      padding-left: 0;
+    }
+
+    // as far from the line as the button after a card is
+    > div > .type-de-champ-add-button {
+      margin-bottom: 1.25rem;
+    }
+
+    // no padding of a card to reach into
+    > .type-de-champ-card__fold {
+      margin-left: 0;
+    }
+  }
+
+  // Where a header section ends: a line across, its level in the middle.
+  &__end {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.25rem 0 0;
+    color: var(--text-mention-grey);
+    font-size: 0.875rem;
+
+    &::before,
+    &::after {
+      content: '';
+      flex: 1;
+      border-top: 1px solid var(--border-default-grey);
+    }
   }
 }
 
@@ -177,6 +195,11 @@
     form {
       display: flex;
       margin: 0;
+
+      // a move with nowhere to go
+      &[hidden] {
+        display: none;
+      }
     }
 
     // the label of the button ends where the content of the card does

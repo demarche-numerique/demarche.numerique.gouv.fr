@@ -1,0 +1,5 @@
+---
+en:
+  first: "First"
+  first_of: "First of ‘%{libelle}’ (%{number})"
+  after: "After ‘%{libelle}’ (%{number})"
