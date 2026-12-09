@@ -34,10 +34,10 @@
                   <%# i18n-tasks-use t("contact.index.#{question_type}.answer_html") %>
                   <% if question_type == ContactForm::TYPE_AMELIORATION %>
                     <%= t('answer_html', scope: [:contact, :index, question_type], dashboard_link: link_to(t('contact.index.product.dashboard_link'), link, **external_link_attributes(t('contact.index.product.dashboard_link')))) %>
+                  <% elsif question_type == ContactForm::TYPE_INSTRUCTION && form.user.present? %>
+                    <%= t('contact.index.instruction_info.answer_signed_in_html') %>
                   <% else %>
-                    <%# i18n-tasks-use t("contact.index.instruction_info.answer_signed_in_html") %>
-                    <% answer_key = question_type == ContactForm::TYPE_INSTRUCTION && form.user.present? ? 'answer_signed_in_html' : 'answer_html' %>
-                    <%= t(answer_key, scope: [:contact, :index, question_type], base_url: Current.application_base_url, "link_#{question_type}": link) %>
+                    <%= t('answer_html', scope: [:contact, :index, question_type], base_url: Current.application_base_url, "link_#{question_type}": link) %>
                   <% end %>
                 <% end %>
               <% end %>
@@ -89,13 +89,12 @@
 
   <%= invisible_captcha %>
 
-  <%# i18n-tasks-use t('contact.form.submit_disabled') %>
-  <%# i18n-tasks-use t('contact.form.submit_disabled_messagerie_unavailable') %>
+  <% submit_label = t('send_mail', scope: [:utils]) %>
   <% submit_disabled = form.question_type == ContactForm::TYPE_INSTRUCTION && form.user.blank? %>
-  <% submit_disabled_message = t(form.user.present? ? '.submit_disabled_messagerie_unavailable' : '.submit_disabled', button: t('send_mail', scope: [:utils])) %>
+  <% submit_disabled_message = form.user.present? ? t('.submit_disabled_messagerie_unavailable', button: submit_label) : t('.submit_disabled', button: submit_label) %>
 
   <div class="fr-input-group fr-my-3w">
-    <%= f.submit t('send_mail', scope: [:utils]), type: :submit, class: 'fr-btn', disabled: submit_disabled, data: { "contact-target": "submit" } %>
+    <%= f.submit submit_label, type: :submit, class: 'fr-btn', disabled: submit_disabled, data: { "contact-target": "submit" } %>
 
     <p
       class="fr-sr-only"

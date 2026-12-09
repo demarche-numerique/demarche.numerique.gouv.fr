@@ -1,12 +1,13 @@
-<% dossiers = form.selectable_dossiers %>
-<% contact_informations = dossiers.reject(&:messagerie_available?).filter_map(&:service_or_contact_information).uniq %>
+<% contact_informations = {} %>
 
-<% dossier_options = dossiers.map do |dossier|
-  contact_information_index = contact_informations.index(dossier.service_or_contact_information) unless dossier.messagerie_available?
+<% dossier_options = form.selectable_dossiers.map do |dossier|
+  messagerie_open = dossier.messagerie_open_for?(Current.user_session)
+  contact_information = dossier.service_or_contact_information unless messagerie_open
+  contact_informations[dom_id(contact_information)] = contact_information if contact_information
   [
     t('.dossier_option', id: dossier.id, procedure: dossier.procedure.libelle),
     dossier.id,
-    { data: { messagerie_available: dossier.messagerie_available?, contact_information: contact_information_index } },
+    { data: { messagerie_available: messagerie_open, contact_information: contact_information && dom_id(contact_information) } },
   ]
 end %>
 
@@ -27,11 +28,11 @@ end %>
         <%= t('.contact_information_fallback') %>
       </p>
 
-      <% contact_informations.each_with_index do |contact_information, index| %>
+      <% contact_informations.each do |key, contact_information| %>
         <div
           class="hidden"
           data-contact-target="contactInformation"
-          data-index="<%= index %>"
+          data-key="<%= key %>"
         >
           <p class="fr-mb-1w"><%= t('.contact_information') %></p>
           <%= render Procedure::ServiceListContactComponent.new(service_or_contact_information: contact_information, dossier: nil) %>

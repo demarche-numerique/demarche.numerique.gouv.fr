@@ -42,8 +42,8 @@ class ContactForm < ApplicationRecord
   VALID_PUBLIC_TYPES = [TYPE_INFO, TYPE_PERDU, TYPE_INSTRUCTION, TYPE_AMELIORATION, TYPE_AUTRE].freeze
   VALID_ADMIN_TYPES = [ADMIN_TYPE_RDV, ADMIN_TYPE_QUESTION, ADMIN_TYPE_SOUCIS, ADMIN_TYPE_PRODUIT, ADMIN_TYPE_DEMANDE_COMPTE, ADMIN_TYPE_AUTRE].freeze
 
-  # A question about the review of an application goes to its messaging, never to the support
-  validates :question_type, exclusion: { in: [TYPE_INSTRUCTION].freeze }
+  # Still offered as an option, but only ever sent to the dossier messaging
+  validates :question_type, exclusion: { in: [TYPE_INSTRUCTION] }
 
   SELECTABLE_DOSSIERS_LIMIT = 100
 
@@ -83,14 +83,10 @@ class ContactForm < ApplicationRecord
     return [] if user.nil?
 
     @selectable_dossiers ||= begin
-      dossiers = user.dossiers.visible_by_user
-        .includes(procedure: :service, groupe_instructeur: :contact_information)
-        .order(updated_at: :desc)
-        .limit(SELECTABLE_DOSSIERS_LIMIT)
-        .to_a
-
-      prefilled = dossier_id.present? && dossiers.none? { it.id == dossier_id } ? user.dossiers.visible_by_user.find_by(id: dossier_id) : nil
-      prefilled ? [prefilled, *dossiers] : dossiers
+      scope = user.dossiers.visible_by_user.includes(procedure: :service, groupe_instructeur: :contact_information)
+      dossiers = scope.order(updated_at: :desc).limit(SELECTABLE_DOSSIERS_LIMIT).to_a
+      prefilled = scope.find_by(id: dossier_id) if dossier_id.present? && dossiers.none? { it.id == dossier_id }
+      [prefilled, *dossiers].compact
     end
   end
 

@@ -1,5 +1,5 @@
 import { ApplicationController } from './application_controller';
-import { hide, show } from '@utils';
+import { hide, show, toggle } from '@utils';
 
 declare global {
   interface Window {
@@ -66,17 +66,20 @@ export class ContactController extends ApplicationController {
     const reviewQuestion = this.inputRadioTargets.some(
       (input) => input.checked && input.value == this.blockingTypeValue
     );
-    let disabled = reviewQuestion;
+    const option = this.hasDossierSelectTarget
+      ? this.dossierSelectTarget.selectedOptions[0]
+      : undefined;
+    const messagerieUnavailable =
+      reviewQuestion && option?.dataset.messagerieAvailable == 'false';
+    const disabled = this.hasDossierSelectTarget
+      ? messagerieUnavailable
+      : reviewQuestion;
 
     if (this.hasDossierSelectTarget) {
-      const option = this.dossierSelectTarget.selectedOptions[0];
-      const messagerieUnavailable =
-        reviewQuestion && option?.dataset.messagerieAvailable == 'false';
       this.toggleMessagerieUnavailable(
         messagerieUnavailable,
         option?.dataset.contactInformation
       );
-      disabled = messagerieUnavailable;
     }
 
     if (this.submitTarget.disabled == disabled) return;
@@ -93,15 +96,12 @@ export class ContactController extends ApplicationController {
   ) {
     let contactInformationFound = false;
     this.contactInformationTargets.forEach((element) => {
-      const selected = element.dataset.index == contactInformation;
+      const selected = element.dataset.key == contactInformation;
       contactInformationFound ||= selected;
-      element.classList.toggle('hidden', !selected);
+      toggle(element, selected);
     });
-    this.contactInformationFallbackTarget.classList.toggle(
-      'hidden',
-      contactInformationFound
-    );
-    this.messagerieUnavailableTarget.classList.toggle('hidden', !unavailable);
+    toggle(this.contactInformationFallbackTarget, !contactInformationFound);
+    toggle(this.messagerieUnavailableTarget, unavailable);
   }
 
   private getLabelForTarget(target: HTMLInputElement) {
