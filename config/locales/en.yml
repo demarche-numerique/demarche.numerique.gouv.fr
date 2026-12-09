@@ -949,7 +949,7 @@ en:
       api_datetime: "%d %B %Y %H:%M"
       default: "%d %B %Y %R"
       long_with_time: "%d %B %Y at %H:%M"
-      short: "%d %b %H:%M"
+      short: "%d %b %Y at %H:%M"
       short_with_time: "%d %b %Y at %H:%M"
       long_with_time_and_day: "%A %-d %B at %Hh%M"
       deadline_time: "at %H:%M"
