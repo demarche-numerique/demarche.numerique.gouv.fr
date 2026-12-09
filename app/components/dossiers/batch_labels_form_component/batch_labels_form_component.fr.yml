@@ -1,0 +1,9 @@
+fr:
+  title:
+    one: Ajouter un label sur le dossier sélectionné
+    other: Ajouter un label sur les %{count} dossiers sélectionnés
+  need_more: Besoin d’autres labels ?
+  contact_html: Contactez les %{link}
+  contact_link: administrateurs de la démarche
+  cancel: Annuler
+  submit: Valider

@@ -1,0 +1,50 @@
+<div class="fr-p-3w">
+  <fieldset class="fr-fieldset fr-mb-0">
+    <legend class="fr-fieldset__legend fr-text--lg fr-text--bold fr-pb-0">
+      <%= title %>
+    </legend>
+
+    <%= hidden_field_tag 'batch_operation[dossier_ids][]', dossier_ids_value, id: nil, form: FORM_ID %>
+
+    <% rows.each do |row| %>
+      <div class="fr-fieldset__element">
+        <div class="fr-checkbox-group fr-checkbox-group--sm fr-mb-1w">
+          <%= check_box_tag 'batch_operation[label_ids][]', row[:label].id, row[:checked], id: row[:id], form: FORM_ID, data: row[:data] %>
+          <%= label_tag row[:id], row[:label].name, class: row[:tag_class] %>
+          <%= hidden_field_tag 'batch_operation[shown_label_ids][]', row[:label].id, id: nil, form: FORM_ID %>
+
+          <% if row[:mixed] %>
+            <%= hidden_field_tag 'batch_operation[untouched_label_ids][]', row[:label].id, id: nil, form: FORM_ID, data: { batch_labels_untouched: true } %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </fieldset>
+
+  <hr class="fr-pb-2w">
+
+  <p class="fr-text--sm fr-text-mention--grey fr-mb-0">
+    <b><%= t('.need_more') %></b><br>
+    <%= t('.contact_html', link: admins_link) %>
+  </p>
+</div>
+
+<div class="batch-labels-footer fr-p-3w">
+  <button
+    class="fr-btn fr-btn--secondary fr-mr-1w"
+    type="button"
+    data-action="menu-button#close"
+  >
+    <%= t('.cancel') %>
+  </button>
+
+  <button
+    class="fr-btn"
+    type="submit"
+    form="<%= FORM_ID %>"
+    disabled
+    data-batch-labels-target="submit"
+  >
+    <%= t('.submit') %>
+  </button>
+</div>
