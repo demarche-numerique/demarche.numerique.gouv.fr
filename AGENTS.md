@@ -82,7 +82,7 @@ Production row counts, from the cleaned production dump of **2026-09-07** (updat
 - The time is always written `hh:mm` ("14:05"), never "14h05" or "14 h 05".
 - French long formats write the day without a leading zero, and the first of the month as "1er" in plain text, never superscript ("1er octobre", "22 octobre"). Short formats keep the zero ("01/10/2025"); English never takes an ordinal.
 - A deadline appends the time zone from its own key: `format_deadline(time)` ("… à 14:05 (heure de Paris)").
-- Exceptions: what the GraphQL API returns, frozen for integrators (`date.formats.api`, `time.formats.api`, `time.formats.api_datetime`, `date.formats.api_month_year`, which an export template also uses for a champ whose type changed), export file names (`dashed`), and charts (`day_month_short`, `month_year`). Export cells hold the raw date, never an i18n format.
+- Exceptions: what the APIs return, frozen for integrators (`date.formats.api`, `time.formats.api` and `time.formats.api_datetime` in the GraphQL API, `date.formats.api_month_year` in the public stats API); a champ whose type changed is cast to text with `api` or `api_datetime` (`Columns::ChampColumn::CAST`), in the GraphQL API and in exports alike. Export file names use `dashed`, charts `day_month_short` and `month_year`. Export cells otherwise hold the raw date, never an i18n format.
 
 ## Validations
 
