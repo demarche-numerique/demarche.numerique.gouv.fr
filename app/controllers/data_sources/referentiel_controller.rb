@@ -9,6 +9,8 @@ class DataSources::ReferentielController < DataSources::BaseController
     if query && params[:referentiel_id].present?
       return render json: [] if !referentiel&.autocomplete_ready?
 
+      Sentry.set_tags(procedure: @dossier.procedure.id, referentiel: referentiel.id)
+
       begin
         result = referentiel_service.call(query, dossier: dossier_on_edit_stream, row_id: params[:row_id].presence)
 
