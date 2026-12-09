@@ -23,6 +23,28 @@ describe ContactForm do
     end
   end
 
+  describe 'question about the review of an application' do
+    it 'is never sent to the support' do
+      form = ContactForm.new(question_type: ContactForm::TYPE_INSTRUCTION, subject: 'Test', text: 'Test', user: users.usager)
+      form.valid?
+      expect(form.errors).to be_of_kind(:question_type, :exclusion)
+    end
+  end
+
+  describe '#selectable_dossiers' do
+    it 'lists the dossiers of the user' do
+      expect(ContactForm.new.selectable_dossiers).to eq([])
+      expect(ContactForm.new(user: users.usager).selectable_dossiers).to include(dossiers.en_construction, dossiers.brouillon)
+    end
+
+    it 'includes the prefilled dossier beyond the limit' do
+      stub_const('ContactForm::SELECTABLE_DOSSIERS_LIMIT', 1)
+      dossier = users.usager.dossiers.visible_by_user.order(:updated_at).first
+
+      expect(ContactForm.new(user: users.usager, dossier_id: dossier.id).selectable_dossiers).to include(dossier)
+    end
+  end
+
   describe 'normalization' do
     it 'strips subject and text' do
       form = ContactForm.new(subject: '  Hello  ', text: "  world\n")

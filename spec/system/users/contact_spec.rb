@@ -28,6 +28,31 @@ describe 'Contact form', js: true do
     expect(page).to have_current_path(dossiers_path)
   end
 
+  scenario 'a signed in usager sends a question about the review to the messaging of one of their dossiers' do
+    login_as users.usager, scope: :user
+    procedure_libelle = dossiers.en_construction.procedure.libelle
+    visit contact_path
+
+    choose instruction_question, allow_label_click: true
+    expect(page).to have_text('votre message et ses pièces jointes seront envoyés dans la messagerie de ce dossier')
+    expect(page).to have_link('Le chercher dans la liste de mes dossiers', href: dossiers_path)
+
+    select "N° #{dossiers.brouillon.id} – #{procedure_libelle}", from: 'Numéro de dossier'
+    expect(page).to have_text('La messagerie de ce dossier n’est pas disponible')
+    expect(page).to have_link('contact@exemple.fr')
+    expect(page).to have_button('Envoyer le message', disabled: true)
+
+    select "N° #{dossiers.en_construction.id} – #{procedure_libelle}", from: 'Numéro de dossier'
+    expect(page).to have_button('Envoyer le message', disabled: false)
+    expect(page).to have_css('[data-contact-target="messagerieUnavailable"]', visible: :hidden)
+    fill_in 'Sujet', with: 'Délai'
+    fill_in 'Message', with: 'Où en est mon dossier ?'
+    click_on 'Envoyer le message'
+
+    expect(page).to have_text('Votre message a été envoyé sur la messagerie de votre dossier.')
+    expect(dossiers.en_construction.commentaires.last.body).to include('Où en est mon dossier ?')
+  end
+
   scenario 'the other questions can still be sent' do
     visit contact_path
 

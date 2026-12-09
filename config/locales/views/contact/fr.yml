@@ -14,6 +14,10 @@ fr:
       models:
         contact_form:
           invalid_email_format: 'est invalide. Saisissez une adresse électronique valide. Exemple : adresse@mail.com'
+          attributes:
+            question_type:
+              format: '%{message}'
+              exclusion: Votre question n’a pas été envoyée. Pour une question sur l’instruction de votre dossier, choisissez un de vos dossiers dont la messagerie est disponible.
   contact:
     form:
       your_question: Votre question
@@ -22,6 +26,15 @@ fr:
       notice_pj_other: Une capture d’écran peut nous aider à identifier plus facilement le problème.
       submit_disabled: Le bouton « %{button} » est désactivé. Utilisez la messagerie de votre dossier pour poser votre question.
       notice_upload_group: 'Taille maximale autorisée : 200 Mo. Formats supportés : jpg, png, pdf.'
+      submit_disabled_messagerie_unavailable: Le bouton « %{button} » est désactivé, car la messagerie de ce dossier n’est pas disponible.
+    dossier_select:
+      dossier_option: N° %{id} – %{procedure}
+      blank: Sélectionnez un dossier
+      not_found: Vous ne trouvez pas votre dossier ?
+      not_found_link: Le chercher dans la liste de mes dossiers
+      messagerie_unavailable: La messagerie de ce dossier n’est pas disponible
+      contact_information: 'Contactez l’administration en charge de votre dossier :'
+      contact_information_fallback: Nous vous invitons à consulter les informations de contact situées en bas de la page de votre démarche.
     index:
       contact: Contacter %{app_name}
       intro_html:
@@ -38,6 +51,7 @@ fr:
           '<p>Pour contacter votre interlocuteur administratif, ou transmettre des pièces justificatives, utilisez la messagerie de votre dossier. Pour cela, cliquez sur votre dossier dans le tableau de bord, puis sur l’onglet « Messagerie ».</p>
           <p>Si la messagerie est désactivée, nous vous invitons à consulter les informations de contact situées en bas de la page de votre démarche.</p>
           <p><a class="fr-btn" href="%{link_instruction_info}">Accéder à mes dossiers</a></p>'
+        answer_signed_in_html: '<p>Choisissez votre dossier dans la liste ci-dessous : votre message et ses pièces jointes seront envoyés dans la messagerie de ce dossier, à votre interlocuteur administratif.</p>'
       product:
         question: J’ai une idée d’amélioration pour votre site
         dashboard_link: consulter notre tableau de bord des améliorations
