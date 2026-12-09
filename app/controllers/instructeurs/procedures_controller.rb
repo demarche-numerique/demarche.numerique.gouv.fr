@@ -115,6 +115,7 @@ module Instructeurs
     def display_notifications
       if params[:display] == 'true'
         notifications = DossierNotification.notifications_for_instructeur_procedure(groupe_instructeur_ids, current_instructeur)
+        Current.user_session.count_seen_dossiers!(notifications.values.flat_map(&:values).flatten.map(&:id))
       end
 
       respond_to do |format|
