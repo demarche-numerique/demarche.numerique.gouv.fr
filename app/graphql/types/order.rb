@@ -2,7 +2,9 @@
 
 module Types
   class Order < Types::BaseEnum
-    value('ASC', 'L’ordre ascendant.', value: :asc)
-    value('DESC', 'L’ordre descendant.', value: :desc)
+    description "Ordre de tri."
+
+    value('ASC', 'Ordre croissant.', value: :asc)
+    value('DESC', 'Ordre décroissant.', value: :desc)
   end
 end

@@ -7,7 +7,7 @@ module Mutations
     argument :webhook, ID, "Identifiant du webhook.", required: true, loads: Types::WebhookType
 
     field :id, ID, null: true, description: "Identifiant du webhook supprimé."
-    field :errors, [Types::ValidationErrorType], null: true
+    field :errors, [Types::ValidationErrorType], "Erreurs qui ont empêché la mutation. Nul si elle a réussi.", null: true
 
     def resolve(webhook:)
       webhook.destroy!

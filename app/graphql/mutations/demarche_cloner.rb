@@ -4,12 +4,12 @@ module Mutations
   class DemarcheCloner < Mutations::BaseMutation
     description "Cloner une démarche."
 
-    argument :demarche, Types::DemarcheDescriptorType::FindDemarcheInput, "La démarche", required: true
+    argument :demarche, Types::DemarcheDescriptorType::FindDemarcheInput, "La démarche.", required: true
     argument :title, String, "Le titre de la nouvelle démarche.", required: false
     argument :clone_service, Boolean, "Cloner le service de la démarche.", required: false
 
-    field :demarche, Types::DemarcheDescriptorType, null: true
-    field :errors, [Types::ValidationErrorType], null: true
+    field :demarche, Types::DemarcheDescriptorType, "Démarche créée par le clonage. Nulle en cas d’erreur.", null: true
+    field :errors, [Types::ValidationErrorType], "Erreurs qui ont empêché la mutation. Nul si elle a réussi.", null: true
 
     def resolve(demarche:, title: nil, clone_service: nil)
       demarche_number = demarche.number.presence || ApplicationRecord.id_from_typed_id(demarche.id)

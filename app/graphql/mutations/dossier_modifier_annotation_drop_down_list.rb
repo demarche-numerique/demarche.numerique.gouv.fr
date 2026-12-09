@@ -2,9 +2,9 @@
 
 module Mutations
   class DossierModifierAnnotationDropDownList < Mutations::DossierModifierAnnotation
-    description "Modifier l’annotation d’un champs de type dropdown list."
+    description "Modifier l’annotation au format choix simple."
 
-    argument :value, GraphQL::Types::String, required: true
+    argument :value, GraphQL::Types::String, "Nouvelle valeur de l’annotation.", required: true
 
     def resolve(dossier:, annotation_id:, instructeur:, value:)
       resolve_with_type(dossier:, annotation_id:, instructeur:, value:)
