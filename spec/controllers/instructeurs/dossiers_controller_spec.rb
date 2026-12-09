@@ -2376,6 +2376,12 @@ describe Instructeurs::DossiersController, type: :controller do
     end
 
     it { expect(subject).to have_http_status(:ok) }
+
+    it 'counts the dossier among those the session has seen' do
+      subject
+
+      expect(instructeur.user.user_sessions.sole.seen_dossiers_count).to eq(1)
+    end
   end
 
   describe '#pieces_jointes' do
