@@ -10,7 +10,14 @@ import {
   Virtualizer,
   ListLayout
 } from 'react-aria-components';
-import { useMemo, useRef, createContext, useContext, useId } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  createContext,
+  useContext,
+  useId
+} from 'react';
 import type { RefObject } from 'react';
 import * as v from 'valibot';
 
@@ -29,6 +36,7 @@ import {
   MultiComboBoxProps,
   RemoteComboBoxProps
 } from './react-aria/props';
+import { announce } from './react-aria/announce';
 import { DropdownItem } from './react-aria/components/ListBox';
 import { TagGroup } from './react-aria/components/TagGroup';
 
@@ -285,6 +293,12 @@ export function RemoteComboBox({
         dispatch();
       }
     });
+
+  useEffect(() => {
+    if (error) {
+      announce(error.message);
+    }
+  }, [error]);
 
   return (
     <>
