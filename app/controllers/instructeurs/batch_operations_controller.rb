@@ -123,7 +123,45 @@ module Instructeurs
       end
     end
 
+    def batch_labels_menu
+      @dossier_ids = submitted_dossier_ids
+
+      if @dossier_ids.size > BatchOperation::BATCH_SELECTION_LIMIT
+        @limit_message = labels_selection_limit_message
+      else
+        @selection = BatchLabelSelection.new(instructeur: current_instructeur, procedure: @procedure, dossier_ids: @dossier_ids)
+      end
+
+      respond_to do |format|
+        format.turbo_stream
+      end
+    end
+
+    def create_batch_labels
+      dossier_ids = submitted_dossier_ids
+
+      if dossier_ids.size > BatchOperation::BATCH_SELECTION_LIMIT
+        flash.alert = labels_selection_limit_message
+      else
+        label_params = params.require(:batch_operation).permit(label_ids: [], untouched_label_ids: [], shown_label_ids: [])
+        BatchLabelSelection.create_batch!(
+          instructeur: current_instructeur,
+          procedure: @procedure,
+          dossier_ids:,
+          checked_label_ids: label_params[:label_ids] || [],
+          untouched_label_ids: label_params[:untouched_label_ids] || [],
+          shown_label_ids: label_params[:shown_label_ids] || []
+        )
+      end
+
+      redirect_back_or_to(instructeur_procedure_url(@procedure.id))
+    end
+
     private
+
+    def labels_selection_limit_message
+      t('instructeurs.batch_operations.labels_selection_limit_exceeded', limit: BatchOperation::BATCH_SELECTION_LIMIT)
+    end
 
     def batch_operation_params
       params.require(:batch_operation)

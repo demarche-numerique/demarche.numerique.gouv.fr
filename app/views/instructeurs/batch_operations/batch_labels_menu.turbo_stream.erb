@@ -1,0 +1,13 @@
+<%= turbo_stream.update "batch-labels-menu-content" do %>
+  <div data-batch-labels-target="loaded">
+    <% if @limit_message %>
+      <%= render Dsfr::AlertComponent.new(state: :error, size: :sm) do |c| %>
+        <% c.with_body do %>
+          <p><%= @limit_message %></p>
+        <% end %>
+      <% end %>
+    <% else %>
+      <%= render Dossiers::BatchLabelsFormComponent.new(procedure: @procedure, selection: @selection, dossier_ids: @dossier_ids) %>
+    <% end %>
+  </div>
+<% end %>

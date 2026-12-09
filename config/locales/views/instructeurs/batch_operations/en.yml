@@ -1,6 +1,7 @@
 en:
   instructeurs:
     batch_operations:
+      labels_selection_limit_exceeded: Bulk label update is limited to %{limit} applications. Please reduce the number of selected applications.
       commentaire_form:
         notice: Your message will be added to the message box of each folder
         submit: Send the message

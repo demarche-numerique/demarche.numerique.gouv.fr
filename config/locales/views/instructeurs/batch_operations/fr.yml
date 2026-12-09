@@ -1,6 +1,7 @@
 fr:
   instructeurs:
     batch_operations:
+      labels_selection_limit_exceeded: L’ajout de labels en masse est limité à %{limit} dossiers. Veuillez restreindre le nombre de dossiers sélectionnés
       commentaire_form:
         notice: Votre message s’ajoutera dans le fil de messagerie de chaque dossier
         submit: Envoyer le message
