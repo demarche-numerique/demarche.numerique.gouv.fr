@@ -133,7 +133,7 @@ module Experts
       else
         flash.now.alert = @avis.errors.full_messages
         @new_avis = Avis.new
-        render :instruction
+        render :instruction, status: :unprocessable_content
       end
     end
 
@@ -216,7 +216,7 @@ module Experts
             render template: 'shared/dossiers/create_commentaire', status: :unprocessable_content
           end
           format.html do
-            flash.alert = @commentaire.errors.full_messages
+            flash.now.alert = @commentaire.errors.full_messages
             render :messagerie, status: :unprocessable_content
           end
         end
