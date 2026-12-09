@@ -38,6 +38,10 @@ describe EditableChamp::ReferentielComponent, type: :component do
       expect(subject.to_html).not_to include("row_id")
     end
 
+    it 'gives the combobox a message to show when the search fails' do
+      expect(subject.to_html).to include("Vérifiez le format de votre saisie")
+    end
+
     context 'when the champ is inside a repetition' do
       let(:public_type_de_champs) do
         [{ type: :repetition, stable_id: 100, children: [{ type: :referentiel, stable_id: 101, referentiel:, referentiel_mapping: {} }] }]
