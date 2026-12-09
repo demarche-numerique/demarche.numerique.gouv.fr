@@ -80,7 +80,7 @@ describe EditableChamp::EditableChampComponent, type: :component do
       it "renders the hint after the description, outside the label, and describes the input with it" do
         expect(page).not_to have_css("label .fr-hint-text")
         expect(describedby.text.squish).to eq("Description de l'admin Exemple : adresse@mail.com")
-        expect(page.find("input[type=email]")["aria-describedby"]).to start_with(champ.describedby_id)
+        expect(page.find("input[type=email]")["aria-describedby"]).to eq("#{champ.describedby_id} #{champ.error_id(:value)}")
       end
 
       it "writes aria-describedby once" do
@@ -123,6 +123,7 @@ describe EditableChamp::EditableChampComponent, type: :component do
   end
 
   describe "aria references" do
+    let(:public_type_de_champs) { [{ type:, description: }] }
     let(:html) do
       ActionView::Base.empty.form_for(champ, url: '/') do |form|
         render_inline(described_class.new(form:, champ:))
@@ -130,13 +131,47 @@ describe EditableChamp::EditableChampComponent, type: :component do
       Nokogiri::HTML.fragment(rendered_content)
     end
 
+    def aria_ids(attribute)
+      html.css("[#{attribute}]").flat_map { it[attribute].split }
+    end
+
+    def missing_ids
+      (aria_ids("aria-describedby") + aria_ids("aria-labelledby")).uniq.reject { html.at_css("[id='#{it}']") }
+    end
+
+    [:text, :email, :integer_number, :date, :checkbox, :drop_down_list, :multiple_drop_down_list, :linked_drop_down_list, :pays, :siret, :dossier_link].each do |champ_type|
+      context "with a #{champ_type} champ" do
+        let(:type) { champ_type }
+
+        context "without description" do
+          let(:description) { nil }
+
+          it { expect(missing_ids).to be_empty }
+        end
+
+        context "with a description" do
+          let(:description) { "Description de l'admin" }
+
+          it { expect(missing_ids).to be_empty }
+        end
+      end
+    end
+
     context "with a repetition champ with a description" do
       let(:public_type_de_champs) { [{ type: :repetition, description: "Description de l'admin", children: [{ type: :text }] }] }
 
       it "names the fieldset with the legend then the description" do
-        labelledby = html.at_css("fieldset")["aria-labelledby"].split
-        expect(labelledby.size).to eq(2)
-        expect(labelledby).to all(satisfy { html.at_css("[id='#{it}']") })
+        expect(missing_ids).to be_empty
+        expect(html.at_css("fieldset")["aria-labelledby"].split.size).to eq(2)
+      end
+    end
+
+    context "with a text champ without description" do
+      let(:type) { :text }
+      let(:description) { nil }
+
+      it "describes the input with the messages group only" do
+        expect(html.at_css("input[type=text]")["aria-describedby"]).to eq(champ.error_id(:value))
       end
     end
   end

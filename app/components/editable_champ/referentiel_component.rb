@@ -10,7 +10,7 @@ class EditableChamp::ReferentielComponent < EditableChamp::EditableChampBaseComp
   def locked_message_id = "#{@champ.html_id}-locked"
 
   def described_by
-    [@champ.describedby_id, @champ.error_id(:value), (locked_message_id if locked?)].compact.join(' ')
+    token_list(input_describedby, (locked_message_id if locked?))
   end
 
   def dsfr_input_classname
