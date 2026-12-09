@@ -658,6 +658,189 @@ describe 'BatchOperation a dossier:', js: true do
     end
   end
 
+  context 'with the bulk labels menu' do
+    let!(:urgent) { create(:label, procedure:, name: 'Urgent', color: 'green-bourgeon') }
+    let!(:a_relancer) { create(:label, procedure:, name: 'À relancer', color: 'green-bourgeon') }
+    let!(:a_signer) { create(:label, procedure:, name: 'À signer', color: 'green-bourgeon') }
+    let!(:dossier_1) { create(:dossier, :en_instruction, procedure:).tap { it.add_label(a_relancer) && it.add_label(urgent) } }
+    let!(:dossier_2) { create(:dossier, :en_instruction, procedure:).tap { it.add_label(urgent) } }
+    let!(:dossier_3) { create(:dossier, :en_instruction, procedure:) }
+    let!(:dossier_4) { create(:dossier, :en_instruction, procedure:).tap { it.add_label(urgent) } }
+
+    before do
+      login_as(instructeur.user, scope: :user)
+      presentation = instructeur.procedure_presentation_for_procedure_id(procedure.id)
+      presentation.update!(displayed_columns: procedure.default_displayed_columns + [procedure.find_column(label: 'Labels')])
+    end
+
+    def checkbox_for(dossier) = dom_id(BatchOperation.new, "checkbox_#{dossier.id}")
+
+    def menu_field(name) = find('#batch-labels-menu').find_field(name, visible: :all)
+
+    def toggle_label(name) = find('#batch-labels-menu label', text: name, exact_text: true).click
+
+    def label_names(dossier) = dossier.reload.labels.map(&:name)
+
+    def open_labels_menu(*dossiers)
+      visit instructeur_procedure_path(procedure, statut: 'tous')
+      dossiers.each { check(checkbox_for(it)) }
+      click_on 'Ajouter un label'
+    end
+
+    def run_batch_and_revisit
+      expect(page).to have_content('Une action de masse est en cours')
+      perform_enqueued_jobs(only: [BatchOperationEnqueueAllJob])
+      perform_enqueued_jobs(only: [BatchOperationProcessOneJob])
+      visit instructeur_procedure_path(procedure, statut: 'tous')
+    end
+
+    scenario 'add a label on a selection with mixed labels' do
+      visit instructeur_procedure_path(procedure, statut: 'tous')
+      expect(page).to have_button('Ajouter un label', disabled: true)
+
+      [dossier_1, dossier_2, dossier_3].each { check(checkbox_for(it)) }
+      click_on 'Ajouter un label'
+
+      expect(page).to have_content('Ajouter un label sur les 3 dossiers sélectionnés')
+      expect(page).to have_css('#batch-labels-menu input[type=checkbox]', count: 3, visible: :all)
+      expect(menu_field('Urgent')).not_to be_checked
+      expect(page.evaluate_script("document.getElementById('#{menu_field('Urgent')[:id]}').indeterminate")).to be(true)
+      expect(page.evaluate_script("document.getElementById('#{menu_field('À relancer')[:id]}').indeterminate")).to be(true)
+      expect(page.evaluate_script("document.getElementById('#{menu_field('À signer')[:id]}').indeterminate")).to be(false)
+      expect(menu_field('À signer')).not_to be_checked
+      expect(page).to have_css('#batch-labels-menu button[type=submit][disabled]')
+
+      toggle_label('Urgent')
+      expect(menu_field('Urgent')).to be_checked
+      expect(page).to have_css('#batch-labels-menu button[type=submit]:not([disabled])')
+
+      toggle_label('Urgent')
+      expect(menu_field('Urgent')).not_to be_checked
+      expect(page.evaluate_script("document.getElementById('#{menu_field('Urgent')[:id]}').indeterminate")).to be(false)
+
+      toggle_label('À relancer')
+      toggle_label('À relancer')
+      toggle_label('À signer')
+      expect(menu_field('À signer')).to be_checked
+
+      expect(page).to be_axe_clean.within('#batch-labels-menu')
+
+      within('#batch-labels-menu') { click_on 'Valider' }
+      run_batch_and_revisit
+
+      expect(page).to have_content('L’action de masse est terminée')
+      expect(page).to have_content('Un label a été ajouté sur 3/3 dossiers')
+      expect(BatchOperation.where(instructeur:).last.operation).to eq('update_labels')
+      [dossier_1, dossier_2, dossier_3].each do |dossier|
+        expect(label_names(dossier)).to contain_exactly('À signer')
+        expect(page).to have_css("#table-dossiers-row-#{dossier.id}", text: 'À signer')
+      end
+      expect(label_names(dossier_4)).to contain_exactly('Urgent')
+    end
+
+    scenario 'remove a label from a selection' do
+      open_labels_menu(dossier_2)
+      expect(menu_field('Urgent')).to be_checked
+
+      toggle_label('Urgent')
+      within('#batch-labels-menu') { click_on 'Valider' }
+      run_batch_and_revisit
+
+      expect(page).to have_content('L’action de masse est terminée')
+      expect(page).to have_content('Un label a été retiré sur 1 dossier')
+      expect(label_names(dossier_2)).to be_empty
+      expect(label_names(dossier_1)).to contain_exactly('À relancer', 'Urgent')
+    end
+
+    scenario 'a toggled-back selection creates no batch' do
+      open_labels_menu(dossier_3)
+      toggle_label('À signer')
+      toggle_label('À signer')
+      within('#batch-labels-menu') { click_on 'Valider' }
+
+      expect(page).to have_button('Ajouter un label', disabled: true)
+      expect(BatchOperation.where(instructeur:)).to be_empty
+      expect(page).to have_no_content('Une action de masse est en cours')
+      expect(page).to have_no_css('#batch-labels-menu', visible: :visible)
+    end
+
+    scenario 'cancelling closes the menu and reopening starts from a clean form' do
+      open_labels_menu(dossier_3)
+      toggle_label('À signer')
+      within('#batch-labels-menu') { click_on 'Annuler' }
+
+      expect(page).to have_no_css('#batch-labels-menu', visible: :visible)
+      expect(page).to have_css('#batch-labels-menu_button:focus')
+
+      click_on 'Ajouter un label'
+      expect(menu_field('À signer')).not_to be_checked
+      expect(page).to have_css('#batch-labels-menu button[type=submit][disabled]')
+    end
+
+    scenario 'the menu is operable with the keyboard and exposes the mixed state' do
+      visit instructeur_procedure_path(procedure, statut: 'tous')
+      [dossier_1, dossier_2, dossier_3].each { check(checkbox_for(it)) }
+
+      find('#batch-labels-menu_button').send_keys(:enter)
+
+      expect(page).to have_css('#batch-labels-menu', visible: :visible)
+      expect(page).to have_css('#batch-labels-menu input[type=checkbox]', count: 3, visible: :all)
+      expect(page).to have_css('#batch-labels-menu_button:focus')
+
+      tree = page.driver.with_playwright_page { it.locator('#batch-labels-menu').aria_snapshot }
+      expect(tree).to include('group "Ajouter un label sur les 3 dossiers sélectionnés"')
+      expect(tree).to include('checkbox "Urgent" [checked=mixed]')
+      expect(tree).to include('button "Valider" [disabled]')
+
+      page.send_keys(:tab)
+      expect(page).to have_css("##{menu_field('Urgent')[:id]}:focus", visible: :all)
+
+      page.send_keys(:space)
+      within('#batch-labels-menu') { expect(page).to have_checked_field('Urgent', visible: :all) }
+      expect(page).to have_css('#batch-labels-menu button[type=submit]:not([disabled])')
+
+      page.send_keys(:space)
+      within('#batch-labels-menu') { expect(page).to have_unchecked_field('Urgent', visible: :all) }
+
+      find('#batch-labels-menu button[type=submit]').send_keys(:enter)
+      run_batch_and_revisit
+
+      expect(page).to have_content('Un label a été retiré sur 3/3 dossiers')
+      expect(label_names(dossier_1)).to eq(['À relancer'])
+      expect(label_names(dossier_2)).to be_empty
+    end
+
+    scenario 'an extended selection reaches dossiers beyond the page' do
+      stub_const 'Instructeurs::ProceduresController::ITEMS_PER_PAGE', 2
+      visit instructeur_procedure_path(procedure, statut: 'tous')
+
+      find("##{dom_id(BatchOperation.new, :checkbox_all)}").check
+      click_on 'Sélectionner la totalité des 4 dossiers'
+      click_on 'Ajouter un label'
+
+      expect(page).to have_content('Ajouter un label sur les 4 dossiers sélectionnés')
+      toggle_label('À signer')
+      within('#batch-labels-menu') { click_on 'Valider' }
+      run_batch_and_revisit
+
+      expect(page).to have_content('Un label a été ajouté sur 4/4 dossiers')
+      [dossier_1, dossier_2, dossier_3, dossier_4].each { expect(label_names(it)).to include('À signer') }
+    end
+
+    scenario 'the menu is absent in the trash and without labels' do
+      trashed = create(:dossier, :accepte, :hidden_by_administration, procedure:)
+      visit instructeur_procedure_path(procedure, statut: 'supprimes')
+      expect(page).to have_css("##{checkbox_for(trashed)}")
+      expect(page).to have_no_button('Ajouter un label', visible: :all)
+
+      other_procedure = create(:simple_procedure, :published, instructeurs: [instructeur], administrateurs: [administrateurs.default])
+      unlabeled = create(:dossier, :en_instruction, procedure: other_procedure)
+      visit instructeur_procedure_path(other_procedure, statut: 'tous')
+      expect(page).to have_css("##{checkbox_for(unlabeled)}")
+      expect(page).to have_no_button('Ajouter un label', visible: :all)
+    end
+  end
+
   def log_in(email, password)
     visit new_user_session_path
     expect(page).to have_current_path(new_user_session_path)
