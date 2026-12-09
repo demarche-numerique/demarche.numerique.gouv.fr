@@ -101,6 +101,8 @@ scope module: 'instructeurs', as: 'instructeur', defaults: { nav_bar_profile: :i
           collection do
             post 'create_batch_avis' => 'batch_operations#create_batch_avis'
             post 'create_batch_commentaire' => 'batch_operations#create_batch_commentaire'
+            post 'batch_labels_menu' => 'batch_operations#batch_labels_menu'
+            post 'create_batch_labels' => 'batch_operations#create_batch_labels'
             post 'batch_instruction_modal/:operation', to: 'batch_operations#batch_instruction_modal', as: :batch_instruction_modal
           end
         end
