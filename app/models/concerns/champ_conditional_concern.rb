@@ -7,6 +7,11 @@ module ChampConditionalConcern
     type_de_champ.read_attribute_before_type_cast('condition').present?
   end
 
+  # displayed under a condition: its own, or the one of what hides it with itself
+  def conditional_display?
+    conditional? || hiding_parent&.conditional_display? || false
+  end
+
   def used_by_a_form_condition?
     dossier.revision.dependent_conditions(type_de_champ).any?
   end
@@ -16,14 +21,36 @@ module ChampConditionalConcern
   def visible?
     # Huge gain perf for cascade conditions
     return @visible if instance_variable_defined? :@visible
+    # Asked again while it is being worked out: conditions that hang on each
+    # other, through what holds their champs or not. Nothing of the loop shows.
+    return false if @visible_asked
 
-    return false if parent_hidden?
+    begin
+      @visible_asked = true
 
-    @visible = if conditional?
-      type_de_champ.condition.compute(champs_for_condition)
-    else
-      true
+      return false if parent_hidden?
+
+      @visible = if conditional?
+        type_de_champ.condition.compute(champs_for_condition)
+      else
+        true
+      end
+    ensure
+      @visible_asked = false
     end
+  end
+
+  # Whether what it holds shows: with itself or, for a header section, with one
+  # of the titles standing in for its own (TypeDeChamp#alternate_headings).
+  def content_visible?
+    visible? || alternate_headings.any?(&:visible?)
+  end
+
+  # the titles shown in its legend ahead of its own (TypeDeChamp#alternate_headings)
+  def alternate_headings
+    return [] if !header_section?
+
+    type_de_champ.alternate_headings.map { dossier.champ(it.public_id(row_id)) }
   end
 
   def submitted_filled?
@@ -45,8 +72,17 @@ module ChampConditionalConcern
   end
 
   def parent_hidden?
-    return false if !in_repetition?
+    hiding_parent&.content_visible? == false
+  end
 
-    !enclosing_repetition.visible?
+  # What hides it with itself: the repetition holding it. And the header
+  # section holding it, on a procedure that reads the condition of a header
+  # section as the one of its whole section (section_conditions_enabled).
+  def hiding_parent
+    if dossier.procedure.section_conditions_enabled?
+      parent if in_section? || in_repetition?
+    elsif in_repetition?
+      enclosing_repetition
+    end
   end
 end

@@ -10,6 +10,8 @@
     <% end %>
   </div>
 
+  <%= render Procedure::LegacySectionConditionsNoticeComponent.new(procedure: @procedure) %>
+
   <%= render NestedForms::FormOwnerComponent.new %>
 
   <div class="fr-grid-row">

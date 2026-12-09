@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 describe EditableChamp::SectionComponent, type: :component do
+  include Logic
+
   let(:procedure) { create(:procedure, public_type_de_champs:) }
   let(:public_type_de_champs) { [] }
   let(:dossier) { create(:dossier, :with_populated_champs, procedure:) }
@@ -93,6 +95,49 @@ describe EditableChamp::SectionComponent, type: :component do
     it 'keeps the champ in the section opened last' do
       expect(page).to have_selector("fieldset fieldset input[type=text]", count: 1)
       expect(page).to have_selector("fieldset fieldset fieldset", count: 0)
+    end
+  end
+
+  context 'with a header section under a condition' do
+    let(:never) { ds_eq(constant(true), constant(false)) }
+    let(:public_type_de_champs) do
+      [
+        { type: :header_section, level: 1, stable_id: 10, condition: never },
+        { type: :text, stable_id: 11, condition: never },
+        { type: :header_section, level: 1, stable_id: 20, condition: never },
+        { type: :text, stable_id: 21 },
+      ]
+    end
+
+    it 'hides the whole section, keeping the id of the champ on its title' do
+      expect(page).to have_selector(".fr-fieldset__element.hidden#champ-10-section > fieldset > legend > h3.hidden#champ-10")
+      expect(page).to have_selector(".fr-fieldset__element.hidden#champ-20-section")
+    end
+
+    context 'on a procedure where the condition of a header section hides its title only' do
+      let(:procedure) { create(:procedure, section_conditions_enabled: false, public_type_de_champs:) }
+
+      it 'hides the section holding nothing that shows, not the one a champ shows in' do
+        expect(page).to have_selector(".fr-fieldset__element.hidden#champ-10-section")
+        expect(page).to have_selector(".fr-fieldset__element:not(.hidden)#champ-20-section h3.hidden#champ-20")
+      end
+    end
+  end
+
+  context 'with header sections standing in for the title of a section' do
+    let(:public_type_de_champs) do
+      [
+        { type: :header_section, level: 1, stable_id: 10, condition: ds_eq(constant(true), constant(true)) },
+        { type: :header_section, level: 1, stable_id: 11, condition: ds_eq(constant(true), constant(false)) },
+        { type: :text, stable_id: 12 },
+      ]
+    end
+
+    it 'renders them in the legend of the section, which shows with one of them' do
+      expect(page).to have_selector("fieldset", count: 1)
+      expect(page).to have_selector(".fr-fieldset__element:not(.hidden)#champ-11-section > fieldset > legend > h3", count: 2)
+      expect(page).to have_selector("legend > h3:not(.hidden)#champ-10 + h3.hidden#champ-11")
+      expect(page).to have_selector("#champ-11-section input[type=text]")
     end
   end
 

@@ -37,6 +37,49 @@ describe Conditions::ChampsConditionsComponent, type: :component do
       end
     end
 
+    context 'on a header section' do
+      let(:procedure) do
+        create(:procedure, **procedure_options, public_type_de_champs: [
+          { type: :yes_no, libelle: 'Majeur ?', stable_id: 1 },
+          { type: :header_section, level: 1, libelle: 'Mineur', stable_id: 10, condition: ds_eq(champ_value(1), constant(false)) },
+          { type: :header_section, level: 1, libelle: 'Majeur', stable_id: 11, condition: ds_eq(champ_value(1), constant(true)) },
+          { type: :text, stable_id: 12 },
+          { type: :header_section, level: 1, libelle: 'Divers', stable_id: 20 },
+          { type: :text, stable_id: 21 },
+        ])
+      end
+      let(:procedure_options) { {} }
+      let(:stable_id) { 20 }
+      let(:tdc) { procedure.draft_revision.type_de_champs.find { it.stable_id == stable_id } }
+      let(:upper_tdcs) { [build(:type_de_champ_integer_number)] }
+
+      it { expect(page).to have_css('.fr-hint-text', text: 'S’applique à toute la section') }
+
+      context 'with a header section standing in for its title' do
+        let(:stable_id) { 11 }
+
+        it { expect(page).to have_css('.fr-hint-text', text: 'l’un des titres sans contenu qui le précèdent : « Mineur »') }
+      end
+
+      context 'standing in for the title of the section after it' do
+        let(:stable_id) { 10 }
+
+        it { expect(page).to have_css('.fr-hint-text', text: "remplace celui de la section «\u00A0Majeur\u00A0»") }
+      end
+
+      context 'on a procedure where its condition hides its title only' do
+        let(:procedure_options) { { section_conditions_enabled: false } }
+
+        it { expect(page).to have_css('.fr-hint-text', text: 'Ne masque que le titre de section') }
+      end
+    end
+
+    context 'when there are upper tdc but no condition to display' do
+      let(:upper_tdcs) { [build(:type_de_champ_integer_number)] }
+
+      it { expect(page).to have_no_css('.fr-hint-text') }
+    end
+
     context 'when the upper tdc is a pre_rempli' do
       let(:upper_tdcs) { [create(:type_de_champ_pre_rempli, drop_down_options: ['a', 'b'])] }
 

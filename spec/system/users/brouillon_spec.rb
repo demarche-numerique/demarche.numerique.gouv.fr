@@ -568,6 +568,83 @@ describe 'The user', js: true do
       end
     end
 
+    context 'with a header section' do
+      let(:stable_id) { 999 }
+      let(:procedure) do
+        create(:procedure, :published, :for_individual,
+          public_type_de_champs: [
+            { type: :checkbox, libelle: 'avec_enfants', mandatory: false, stable_id: },
+            { type: :header_section, libelle: 'Enfants', level: 1, condition: ds_eq(champ_value(stable_id), constant(true)) },
+            { type: :text, libelle: 'prenom_enfant', mandatory: true },
+            { type: :header_section, libelle: 'Divers', level: 1 },
+            { type: :text, libelle: 'remarque', mandatory: false },
+          ])
+      end
+
+      scenario 'the section shows and hides with its title, and asks nothing while hidden' do
+        log_in_fast(user, procedure)
+
+        expect(page).to have_css('label', text: 'remarque', visible: true)
+        expect(page).to have_no_css('label', text: 'prenom_enfant', visible: true)
+        expect(page).to have_css('.fr-fieldset__element[id$="-section"]', count: 1, visible: true)
+
+        find('label', text: 'avec_enfants').click # check
+        wait_for_autosave
+        expect(page).to have_css('label', text: 'prenom_enfant', visible: true)
+        expect(page).to have_css('.fr-fieldset__element[id$="-section"]', count: 2, visible: true)
+
+        find('label', text: 'avec_enfants').click # uncheck
+        wait_for_autosave
+        expect(page).to have_no_css('label', text: 'prenom_enfant', visible: true)
+        expect(page).to have_css('.fr-fieldset__element[id$="-section"]', count: 1, visible: true)
+
+        click_on 'Déposer le dossier'
+        expect(page).to have_current_path(merci_dossier_path(user_dossier))
+      end
+
+      context 'on a procedure where the condition of a header section hides its title only' do
+        before { procedure.update!(section_conditions_enabled: false) }
+
+        scenario 'the champs of the section stay' do
+          log_in_fast(user, procedure)
+
+          expect(page).to have_css('label', text: 'prenom_enfant', visible: true)
+        end
+      end
+    end
+
+    context 'with a header section standing in for the title of the next one' do
+      let(:stable_id) { 999 }
+      let(:procedure) do
+        create(:procedure, :published, :for_individual,
+          public_type_de_champs: [
+            { type: :yes_no, libelle: 'association', mandatory: false, stable_id: },
+            { type: :header_section, libelle: 'L’association déclare', level: 1, condition: ds_eq(champ_value(stable_id), constant(true)) },
+            { type: :header_section, libelle: 'Le représentant légal déclare', level: 1, condition: ds_eq(champ_value(stable_id), constant(false)) },
+            { type: :text, libelle: 'engagement', mandatory: false },
+          ])
+      end
+
+      scenario 'the content of the section shows under either title' do
+        log_in_fast(user, procedure)
+
+        expect(page).to have_no_css('label', text: 'engagement', visible: true)
+
+        page.find('label', text: 'Oui').click
+        wait_for_autosave
+        expect(page).to have_css('legend h3', text: 'L’association déclare', visible: true)
+        expect(page).to have_css('label', text: 'engagement', visible: true)
+
+        page.find('label', text: 'Non', exact_text: true).click
+        wait_for_autosave
+        expect(page).to have_css('legend h3', text: 'Le représentant légal déclare', visible: true)
+        expect(page).to have_no_css('h3', text: 'L’association déclare', visible: true)
+        expect(page).to have_css('label', text: 'engagement', visible: true)
+        # both titles in the legend of the fieldset holding the champ
+        expect(page).to have_css('fieldset:has(legend h3 + h3) label', text: 'engagement', visible: true)
+      end
+    end
+
     context 'with a condition inside repetition' do
       let(:a_stable_id) { 999 }
       let(:b_stable_id) { 9999 }

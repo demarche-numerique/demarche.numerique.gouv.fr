@@ -8,3 +8,7 @@ fr:
   add_condition: Ajouter une condition
   remove_a_row: Supprimer la ligne
   private_annotations_group: Annotations privées
+  whole_section: "S’applique à toute la section : son titre et les champs qu’elle contient, sous-sections comprises."
+  title_only: "Ne masque que le titre de section, pas les champs de sa section."
+  whole_section_with_alternates: "S’applique à toute la section : son titre et les champs qu’elle contient, sous-sections comprises. Ses champs s’affichent aussi quand s’affiche l’un des titres sans contenu qui le précèdent : %{libelles}."
+  alternate_heading: "Ce titre sans contenu remplace celui de la section « %{libelle} » qui le suit : quand il s’affiche, les champs de cette section s’affichent aussi."
