@@ -86,6 +86,7 @@ export class MenuButtonController extends ApplicationController {
   private open(focusMenuItem: 'first' | 'last' = 'first') {
     this.buttonTarget.setAttribute('aria-expanded', 'true');
     this.menuTarget.parentElement?.classList.add('open');
+    this.dispatch('open');
     // a disclosure keeps the focus on its button
     if (!this.isMenu) return;
     this.menuTarget.focus();
