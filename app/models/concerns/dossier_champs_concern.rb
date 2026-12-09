@@ -22,7 +22,7 @@ module DossierChampsConcern
   # The champs laid out as the types de champ of the revision are, until the
   # champs change (reset_champs_cache): the same champ whoever asks.
   def champ_layout
-    @champ_layout ||= ChampLayout.lay_out(self, champ_data_on_stream + champ_data_outside_revision)
+    @champ_layout ||= ChampLayout.lay_out(self)
   end
 
   # public_champs and private_champs hold the top of the form, the rest being
@@ -288,37 +288,12 @@ module DossierChampsConcern
     history_stream
   end
 
-  def champ_data_on_stream
-    @champ_data_on_stream ||= if user_buffer_stream?
-      (champ_data_on_user_buffer_stream + champ_data_on_main_stream).uniq(&:public_id)
-    elsif instructeur_buffer_stream?
-      (champ_data_on_instructeur_buffer_stream + champ_data_on_main_stream).uniq(&:public_id)
-    elsif user_history_stream?
-      champ_data
-        # only "main" and "history"
-        .reject(&:buffer_stream?)
-        # only updates made before last submission
-        .filter { _1.value_updated_at <= en_construction_at }
-        # take last change
-        .sort_by(&:value_updated_at).reverse
-        # compact
-        .uniq(&:public_id)
-    else
-      champ_data_on_main_stream
-    end
-  end
-
   def revision_stable_ids
     @revision_stable_ids ||= revision.type_de_champs.map(&:stable_id).to_set
   end
 
   def champ_data_in_revision
     champ_data.filter { stable_id_in_revision?(_1.stable_id) }
-  end
-
-  # main stream only: what exports read for the fields of other revisions
-  def champ_data_outside_revision
-    champ_data.filter(&:main_stream?).reject { stable_id_in_revision?(_1.stable_id) }
   end
 
   def champ_data_on_main_stream
@@ -423,6 +398,5 @@ module DossierChampsConcern
   def reset_champs_cache
     @champ_layout = nil
     @revision_stable_ids = nil
-    @champ_data_on_stream = nil
   end
 end
