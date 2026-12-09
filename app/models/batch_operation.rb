@@ -19,6 +19,7 @@ class BatchOperation < ApplicationRecord
     create_avis: 'create_avis',
     create_commentaire: 'create_commentaire',
     restaurer_repousser_expiration: 'restaurer_repousser_expiration',
+    update_labels: 'update_labels',
   }
 
   # autosave: attaching a dossier must not re-validate it. Without it Rails
@@ -30,7 +31,7 @@ class BatchOperation < ApplicationRecord
   has_many :groupe_instructeurs, through: :dossier_operations
   belongs_to :instructeur
 
-  store_accessor :payload, :motivation, :justificatif_motivation, :emails, :introduction, :question_label, :introduction_file, :confidentiel, :body, :piece_jointe, :statut, :mark_as_pending_response
+  store_accessor :payload, :motivation, :justificatif_motivation, :emails, :introduction, :question_label, :introduction_file, :confidentiel, :body, :piece_jointe, :statut, :mark_as_pending_response, :label_ids_to_add, :label_ids_to_remove
 
   validates :operation, presence: true
   validates :justificatif_motivation, empty_file: true, on: :create
@@ -93,6 +94,8 @@ class BatchOperation < ApplicationRecord
       query.visible_by_administration
     when BatchOperation.operations.fetch(:restaurer_repousser_expiration) then
       query.hidden_by_expired
+    when BatchOperation.operations.fetch(:update_labels) then
+      query.visible_by_administration
     end
   end
 
@@ -148,6 +151,10 @@ class BatchOperation < ApplicationRecord
       dossier.flag_as_pending_response!(commentaire) if mark_as_pending_response && commentaire.errors.empty?
     when BatchOperation.operations.fetch(:restaurer_repousser_expiration)
       dossier.extend_conservation_and_restore(Dossier::CONSERVATION_EXTENSION_DURATION, instructeur)
+    when BatchOperation.operations.fetch(:update_labels)
+      labels = Label.where(procedure: dossier.procedure)
+      labels.where(id: label_ids_to_add || []).find_each { dossier.add_label(it) }
+      labels.where(id: label_ids_to_remove || []).find_each { dossier.remove_label(it) }
     end
   end
 
