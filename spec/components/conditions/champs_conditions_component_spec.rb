@@ -11,9 +11,12 @@ describe Conditions::ChampsConditionsComponent, type: :component do
     let(:upper_tdcs) { [] }
     let(:component) { described_class.new(tdc:, upper_tdcs:, procedure:) }
     let(:column_mode) { false }
+    # public champs then list their targets in full: they may cite private annotations
+    let(:annotation_condition_champs_public) { false }
 
     before do
       allow(procedure).to receive(:champ_value_in_condition?).and_return(!column_mode)
+      Flipper.enable(:annotation_condition_champs_public, procedure) if annotation_condition_champs_public
       render_inline(component)
     end
 
@@ -230,6 +233,7 @@ describe Conditions::ChampsConditionsComponent, type: :component do
             public_type_de_champs: [{ type: :header_section, level: 1, libelle: 'Section publique' }, { type: :yes_no, libelle: 'Statut' }],
             private_type_de_champs: [{ type: :yes_no, libelle: 'Statut' }])
         end
+        let(:annotation_condition_champs_public) { true }
         let(:annotation) { procedure.draft_revision.private_root_type_de_champs.first }
         let(:upper_tdcs) { procedure.draft_revision.public_root_type_de_champs + [annotation] }
         let(:condition) { ds_eq(champ_value(annotation.stable_id), constant(true)) }
@@ -253,6 +257,7 @@ describe Conditions::ChampsConditionsComponent, type: :component do
             { type: :yes_no, libelle: 'c' },
           ])
         end
+        let(:annotation_condition_champs_public) { true }
         let(:upper_tdcs) { procedure.draft_revision.public_root_type_de_champs }
         let(:condition) { empty_operator(empty, empty) }
         let(:select) { "select[name='type_de_champ[condition_form][rows][][targeted_champ]']" }
@@ -260,6 +265,44 @@ describe Conditions::ChampsConditionsComponent, type: :component do
         it 'groups them under the ones at the top of the tree, whatever the level they declare' do
           expect(page.all("#{select} > option").map(&:text)).to eq(['Sélectionner', 'Première partie', 'a', 'b', 'Seconde partie', 'c'])
           expect(page.all("#{select} > option[disabled]").map(&:text)).to eq(['Première partie', 'Seconde partie'])
+        end
+      end
+
+      context 'listing its targets from the template of the editor' do
+        let(:procedure) do
+          create(:procedure, public_type_de_champs: [
+            { type: :header_section, level: 1, libelle: 'Partie' },
+            { type: :yes_no, libelle: 'a' },
+            { type: :yes_no, libelle: 'b' },
+          ])
+        end
+        let(:upper_tdcs) { procedure.draft_revision.public_root_type_de_champs }
+        let(:b) { upper_tdcs.last }
+        let(:condition) { ds_eq(champ_value(b.stable_id), constant(true)) }
+        let(:select) { "select[name='type_de_champ[condition_form][rows][][targeted_champ]']" }
+
+        it 'renders the chosen target only, for the controller to fill in the others' do
+          expect(page.all("#{select} > option").map(&:text)).to eq(['Sélectionner', 'b'])
+          expect(page).to have_selector("#{select}[data-controller='condition-targets-template'][data-condition-targets-template-stable-id-value='#{tdc.stable_id}']:not(.alert)")
+          expect(page).to have_selector("#{select} > option[selected]", text: 'b')
+        end
+
+        context 'when the chosen target is no longer above' do
+          let(:condition) { ds_eq(champ_value(123_456), constant(true)) }
+
+          it 'leaves « Sélectionner » chosen and flags it' do
+            expect(page.all("#{select} > option").map(&:text)).to eq(['Sélectionner'])
+            expect(page).to have_selector("#{select}.alert > option[selected]", text: 'Sélectionner')
+          end
+        end
+
+        context 'for a private annotation' do
+          let(:tdc) { create(:type_de_champ, :private, condition:) }
+
+          it 'renders every target' do
+            expect(page.all("#{select} > option").map(&:text)).to eq(['Sélectionner', 'Partie', 'a', 'b'])
+            expect(page).to have_no_selector("#{select}[data-controller]")
+          end
         end
       end
 

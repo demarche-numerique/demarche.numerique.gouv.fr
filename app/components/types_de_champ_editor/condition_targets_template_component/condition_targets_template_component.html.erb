@@ -1,0 +1,7 @@
+<%= tag.div(id: ID, hidden: true, data: { turbo_force: :server, version: }) do %>
+  <select disabled>
+    <% entries.each do |entry| %>
+      <%= tag.option(entry.text, **entry.option_options) %>
+    <% end %>
+  </select>
+<% end %>

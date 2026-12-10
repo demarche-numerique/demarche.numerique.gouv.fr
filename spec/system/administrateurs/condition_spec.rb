@@ -105,7 +105,11 @@ describe 'As an administrateur I can edit types de champ condition', js: true do
           click_on 'Ajouter une condition'
 
           within '.condition-table tbody tr:nth-child(2)' do
-            within('.target') { select('age') }
+            # in champ_value mode the list holds its targets once used
+            within('.target') do
+              find('select').click
+              select('age')
+            end
             within('.operator') { select('Inférieur à') }
             within('.value') { fill_in with: 10 }
           end

@@ -33,6 +33,10 @@
   = turbo_stream.replace dom_id(champ_component.type_de_champ, :type_de_champ_editor) do
     - render champ_component
 
+- if @siblings && !@private
+  = turbo_stream.replace TypesDeChampEditor::ConditionTargetsTemplateComponent::ID do
+    - render TypesDeChampEditor::ConditionTargetsTemplateComponent.new(revision: @procedure.draft_revision)
+
 - if @siblings
   = turbo_stream.replace dom_id(@procedure.draft_revision, :estimated_fill_duration) do
     - render TypesDeChampEditor::EstimatedFillDurationComponent.new(revision: @procedure.draft_revision, is_annotation: @private)
