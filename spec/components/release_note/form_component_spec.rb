@@ -23,7 +23,7 @@ describe ReleaseNote::FormComponent, type: :component do
   end
 
   context 'with a persisted release note' do
-    let(:release_note) { create(:release_note) }
+    let(:release_note) { build_stubbed(:release_note) }
 
     it 'renders the new note link and the delete button' do
       subject

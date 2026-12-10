@@ -28,8 +28,8 @@
     <div class="fr-fieldset__element">
       <fieldset
         class="<%= categories_fieldset_class %>"
-        aria-labelledby="<%= token_list(dom_id(release_note, "category_legend"), categories_errors_describedby_id) %>"
-        role="<%= categories_error? ? "group" : nil %>"
+        aria-labelledby="<%= token_list(dom_id(release_note, :category_legend), categories_errors_describedby_id) %>"
+        <%= tag.attributes(role: ("group" if categories_error?)) %>
       >
         <legend
           class="fr-fieldset__legend fr-fieldset__legend--regular"
@@ -42,7 +42,7 @@
         <% ReleaseNote::CATEGORIES.each do |category| %>
           <div class="fr-fieldset__element fr-fieldset__element--inline">
             <div class="fr-checkbox-group">
-              <%= f.check_box :categories, { multiple: true, include_hidden: false, id: dom_id(release_note, "category_#{category}"), "aria-describedby" => "#{dom_id(release_note, "category_#{category}_messages")}" }, category, nil %>
+              <%= f.check_box :categories, { multiple: true, include_hidden: false, id: dom_id(release_note, "category_#{category}"), "aria-describedby" => dom_id(release_note, "category_#{category}_messages") }, category, nil %>
 
               <label
                 class="fr-label"
@@ -72,11 +72,7 @@
                 class="fr-error-text"
                 id="<%= categories_errors_describedby_id %>"
               >
-                <ul class="list-style-type-none fr-pl-0">
-                  <% categories_full_messages_errors.map do |error_message| %>
-                    <li><%= error_message %></li>
-                  <% end %>
-                </ul>
+                <%= render partial: "shared/errors_list", locals: { object: release_note, attribute: :categories } %>
               </div>
             <% end %>
           </div>
