@@ -3,7 +3,7 @@ en:
     sva_svr:
       edit:
         title: Automatic decision
-        heading: Automatic approval or rejection
+        heading: Automatic approval or rejection (SVA/SVR)
         callout_title: How automatic decision (SVA/SVR) works
         principle_html: "Automatic approval (SVA, ‘silence vaut accord’) or automatic rejection (SVR, ‘silence vaut rejet’) is a legal principle that defines what happens to a request when the administration remains silent: either the request is automatically approved (SVA), or it is automatically rejected (SVR). <strong>%{application_name}</strong> applies this principle to the procedures concerned."
         silence: "In practice, silence means that no reviewer has reviewed an application by the end of the time limit. As soon as it is submitted, an application goes straight ‘under review’ (the applicant can no longer edit it) and the time limit starts the next day. At the end of the time limit, if no reviewer has reviewed the application, it is automatically approved or rejected, as if a reviewer had done it manually. All other features remain unchanged."
