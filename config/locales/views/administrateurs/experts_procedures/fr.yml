@@ -2,6 +2,9 @@ fr:
   administrateurs:
     experts_procedures:
       index:
+        page_title: Experts
+        title: Avis externes
+        description: Pendant l’instruction d’un dossier, les instructeurs peuvent demander leur avis à un ou plusieurs experts.
         titles:
           allow_invite_experts: "Autoriser les instructeurs à solliciter des experts"
           allow_expert_messaging: "Autoriser les experts à accéder à la messagerie usager"
@@ -11,4 +14,20 @@ fr:
           allow_expert_messaging: Lorsque cette fonctionnalité est active, les experts peuvent demander des informations aux usagers
           manage_procedure_experts: Lorsque cette fonctionnalité est active, les instructeurs peuvent uniquement solliciter les experts de votre liste
         experts_doc:
+          link: Comment gérer les avis externes
           title: Avis externes documentation
+        invitation_typo_title: Avant d’ajouter l’adresse électronique à la liste d’expert prédéfinie, veuillez confirmer
+        emails_hint: Entrez les adresses électroniques des experts que vous souhaitez ajouter à la liste prédéfinie
+        emails_label: Emails
+        add_to_list: Ajouter à la liste
+        table:
+          experts: Liste des experts
+          avis_count: Nombre d’avis
+          notify_decisions: Notifier des décisions sur les dossiers
+          action: Action
+        notify: Notifier
+        remove: Retirer
+        remove_confirm: "Êtes-vous sûr de vouloir révoquer l’expert « %{email} » de la démarche %{procedure} ? Les instructeurs ne pourront plus lui demander d’avis"
+        empty:
+          title: Aucun expert sollicité pour le moment.
+          details: Les instructeurs de cette démarche n’ont pas encore fait appel aux experts.
