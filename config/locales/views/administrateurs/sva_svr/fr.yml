@@ -5,17 +5,17 @@ fr:
         title: SVA/SVR
         heading: Silence Vaut Accord ou Rejet
         callout_title: Fonctionnement du SVA/SVR
-        principle_html: "Le SVA “Silence Vaut Accord” ou SVR “Silence Vaut Rejet” est un principe législatif qui définit le comportement d’une demande en cas de silence de l’administration : soit la demande est automatiquement acceptée (SVA), soit elle est automatiquement rejetée (SVR). <strong>%{application_name}</strong> permet l’application de ce principe pour les démarches concernées."
-        silence: "Concrètement, le silence est l’absence d’instruction d’un dossier par un instructeur à l’issue du délai imparti. À son dépôt, un dossier passe immédiatement “en instruction” (l’usager ne peut plus le modifier) et le calcul du délai démarrera le lendemain. À l’issue du délai, si le dossier n’a pas été instruit par un instructeur, il sera automatiquement accepté ou refusé, comme si un instructeur l’avait fait manuellement. Toutes les autres fonctionnalités restent inchangées."
-        suspension_html: "L’écoulement du délai est suspendu quand un instructeur <strong>demande des corrections</strong> ou déclare le <strong>dossier incomplet</strong> (actions <em>Demander une correction</em> et <em>Demander à compléter</em> ). Le dossier repasse alors en construction. Une fois les corrections effectuées, l’usager re-dépose son dossier. En fonction de la démarche et de la complétude du dossier, l’écoulement du délai reprend, ou est réinitialisé à 0."
+        principle_html: "Le SVA « Silence Vaut Accord » ou SVR « Silence Vaut Rejet » est un principe législatif qui définit le comportement d’une demande en cas de silence de l’administration : soit la demande est automatiquement acceptée (SVA), soit elle est automatiquement rejetée (SVR). <strong>%{application_name}</strong> permet l’application de ce principe pour les démarches concernées."
+        silence: "Concrètement, le silence est l’absence d’instruction d’un dossier par un instructeur à l’issue du délai imparti. À son dépôt, un dossier passe immédiatement « en instruction » (l’usager ne peut plus le modifier) et le calcul du délai démarrera le lendemain. À l’issue du délai, si le dossier n’a pas été instruit par un instructeur, il sera automatiquement accepté ou refusé, comme si un instructeur l’avait fait manuellement. Toutes les autres fonctionnalités restent inchangées."
+        suspension_html: "L’écoulement du délai est suspendu quand un instructeur <strong>demande des corrections</strong> ou déclare le <strong>dossier incomplet</strong> (actions <em>Demander une correction</em> et <em>Demander à compléter</em>). Le dossier repasse alors en construction. Une fois les corrections effectuées, l’usager redépose son dossier. En fonction de la démarche et de la complétude du dossier, l’écoulement du délai reprend, ou est réinitialisé à 0."
         settings_html: "Cet écran permet le réglage des paramètres nécessaires au fonctionnement du SVA ou SVR. <br><strong>Les réglages ne seront plus modifiables sur une démarche publiée. L’option SVA/SVR pourra en revanche être désactivée définitivement.</strong>"
         legifrance_link: Texte sur LegiFrance
-        legifrance_title: En savoir plus sur le LegiFrance
+        legifrance_title: En savoir plus sur LegiFrance
         service_public_link: Liste des démarches encadrées par ce principe
         service_public_title: Rechercher les démarches avec SVA sur service-public.fr
-        disabled_notice: "Le %{rule} est désactivé depuis le %{date} : les dossiers déposés depuis ne reçoivent plus de décision automatique."
+        disabled_notice: "Le %{rule} est désactivé depuis le %{date} : les dossiers déposés depuis ne reçoivent plus de décision automatique."
         pending_dossiers:
-          one: "%{count} dossier déposé avant reste soumis au %{rule} : sans décision d’un instructeur d’ici là, il sera automatiquement %{outcome} à son échéance."
-          other: "%{count} dossiers déposés avant restent soumis au %{rule} : sans décision d’un instructeur d’ici là, chacun sera automatiquement %{outcome} à son échéance."
+          one: "%{count} dossier déposé avant reste soumis au %{rule} : sans décision d’un instructeur d’ici là, il sera automatiquement %{outcome} à son échéance."
+          other: "%{count} dossiers déposés avant restent soumis au %{rule} : sans décision d’un instructeur d’ici là, chacun sera automatiquement %{outcome} à son échéance."
         approved: accepté
         rejected: refusé
