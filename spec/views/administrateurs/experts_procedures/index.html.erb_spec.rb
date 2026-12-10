@@ -5,7 +5,6 @@ describe 'administrateurs/experts_procedures/index', type: :view do
   let(:experts_procedure) { [experts_procedures.default, experts_procedures.second] }
 
   before do
-    controller.request.path_parameters[:procedure_id] = procedure.id
     assign(:procedure, procedure)
     assign(:experts_procedure, experts_procedure)
     allow(view).to receive(:current_administrateur).and_return(administrateurs.default)
@@ -62,6 +61,7 @@ describe 'administrateurs/experts_procedures/index', type: :view do
       expect(rendered).to have_css('th', text: 'Action')
       expect(rendered).to have_css('tbody input[type=checkbox]', count: 2)
       expect(rendered).to have_button('Retirer', count: 2)
+      expect(rendered).to have_css("form[action='#{admin_procedure_expert_path(procedure, experts_procedures.default)}']", count: 2)
       expect(rendered).to have_css("[data-turbo-confirm*='expert@exemple.fr'][data-turbo-confirm$='ne pourront plus lui demander d’avis.']")
     end
   end
