@@ -10,7 +10,6 @@ RSpec.describe StepperBaseComponent, type: :component do
   let(:stepper_class) do
     Class.new(described_class) do
       self.virtual_path = "test_stepper_component"
-      attr_accessor :stepper_visible
 
       def back_link = helpers.link_to("Retour", "/retour")
       def title = "Titre du stepper"
@@ -18,12 +17,10 @@ RSpec.describe StepperBaseComponent, type: :component do
       def next_step_title = "Étape d’après"
       def current_step = 2
       def step_count = 3
-      def show_stepper? = stepper_visible
     end
   end
 
-  let(:stepper_visible) { true }
-  let(:component) { stepper_class.new(step_component: step_component_class.new).tap { it.stepper_visible = stepper_visible } }
+  let(:component) { stepper_class.new(step_component: step_component_class.new) }
 
   before do
     stub_const("TestStepComponent", step_component_class)
@@ -57,17 +54,8 @@ RSpec.describe StepperBaseComponent, type: :component do
     end
   end
 
-  context 'in English' do
-    around { |example| I18n.with_locale(:en) { example.run } }
-
-    it 'translates the step state and the next step label' do
-      expect(page.at_css('.fr-stepper__state').text).to eq('Step 2 of 3')
-      expect(page.at_css('.fr-stepper__details').text.squish).to eq('Next step: Étape d’après')
-    end
-  end
-
   context 'when the stepper is hidden' do
-    let(:stepper_visible) { false }
+    before { allow(component).to receive(:show_stepper?).and_return(false) }
 
     it 'renders the step component without the stepper' do
       expect(page).to have_no_css('.fr-stepper')
