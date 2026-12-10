@@ -6,18 +6,18 @@
 >
   <ul class="fr-nav__list">
     <li class="fr-nav__item">
-      <%= link_to 'Mes démarches', admin_procedures_path, class:'fr-nav__link', 'aria-current': current_page?(controller: 'administrateurs/procedures', action: :index) ? 'true' : nil %>
+      <%= link_to t('.procedures'), admin_procedures_path, class:'fr-nav__link', 'aria-current': current_page?(controller: 'administrateurs/procedures', action: :index) ? 'true' : nil %>
     </li>
 
     <% if Rails.application.config.ds_zonage_enabled %>
       <li class="fr-nav__item">
-        <%= link_to 'Annuaire des démarches', all_admin_procedures_path(zone_ids: :admin_default), class:'fr-nav__link', 'aria-current': current_page?(all_admin_procedures_path) ? 'page' : nil %>
+        <%= link_to t('.procedures_directory'), all_admin_procedures_path(zone_ids: :admin_default), class:'fr-nav__link', 'aria-current': current_page?(all_admin_procedures_path) ? 'page' : nil %>
       </li>
     <% end %>
 
     <% if current_administrateur.groupe_gestionnaire_id %>
       <li class="fr-nav__item">
-        <%= link_to 'Mon groupe gestionnaire', admin_groupe_gestionnaire_path, class:'fr-nav__link', 'aria-current': current_page?(admin_groupe_gestionnaire_path) ? 'page' : nil %>
+        <%= link_to t('.administrator_group'), admin_groupe_gestionnaire_path, class:'fr-nav__link', 'aria-current': current_page?(admin_groupe_gestionnaire_path) ? 'page' : nil %>
       </li>
     <% end %>
 
