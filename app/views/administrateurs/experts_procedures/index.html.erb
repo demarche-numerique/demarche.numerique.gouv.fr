@@ -91,12 +91,12 @@
 
               <% if @procedure.experts_require_administrateur_invitation? %>
                 <td class="fr-cell--center">
-                  <%= form_for expert_procedure, url: admin_procedure_expert_path(id: expert_procedure), method: :put, data: { controller: 'autosubmit', turbo: 'true' } do |f| %>
+                  <%= form_for expert_procedure, url: admin_procedure_expert_path(@procedure, expert_procedure), method: :put, data: { controller: 'autosubmit', turbo: 'true' } do |f| %>
                     <%= render Dsfr::ToggleComponent.new(form: f, title: t('.notify'), target: :allow_decision_access) %>
                   <% end %>
                 </td>
                 <td class="actions">
-                  <%= button_to t('.remove'), admin_procedure_expert_path(id: expert_procedure, procedure: @procedure), method: :delete, data: { turbo_confirm: t('.remove_confirm', email: expert_procedure.expert.email, procedure: expert_procedure.procedure.libelle) }, form: { data: { turbo: true } }, class: 'fr-btn fr-btn--secondary' %>
+                  <%= button_to t('.remove'), admin_procedure_expert_path(@procedure, expert_procedure), method: :delete, data: { turbo_confirm: t('.remove_confirm', email: expert_procedure.expert.email, procedure: expert_procedure.procedure.libelle) }, form: { data: { turbo: true } }, class: 'fr-btn fr-btn--secondary' %>
                 </td>
               <% end %>
             </tr>
