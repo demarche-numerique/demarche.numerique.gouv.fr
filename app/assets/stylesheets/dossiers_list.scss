@@ -181,9 +181,13 @@
       white-space: nowrap;
     }
   }
+}
 
+.user-filter-panel,
+.user-actions-panel {
   @media (min-width: 768px) {
-    .user-filter-panel__content {
+    .user-filter-panel__content,
+    .user-actions-panel__content {
       position: fixed;
       inset: 0 0 0 auto;
       width: 420px;
@@ -261,6 +265,11 @@
   .fr-badges-group {
     min-width: 0;
   }
+
+  .fr-btn {
+    flex-shrink: 0;
+    margin-top: -0.375rem;
+  }
 }
 
 .dossier-card-procedure {
@@ -272,4 +281,82 @@
 .dossier-card-meta,
 .dossier-card-title--static {
   color: var(--text-mention-grey);
+}
+
+.user-actions-panel {
+  turbo-frame {
+    display: block;
+
+    > * {
+      animation: user-actions-panel-slide-up 0.25s ease-out both;
+
+      @media (min-width: 768px) {
+        animation-name: user-actions-panel-slide-in;
+      }
+    }
+  }
+
+  &__loading {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: 2rem auto;
+    border: 2px solid var(--border-default-grey);
+    border-top-color: var(--border-action-high-blue-france);
+    border-radius: 50%;
+    animation: user-actions-panel-spin 0.8s linear infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    turbo-frame > *,
+    &__loading {
+      animation: none;
+    }
+  }
+
+  &__reminder {
+    color: var(--text-mention-grey);
+  }
+
+  &__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+
+    li {
+      padding: 0;
+    }
+  }
+}
+
+@keyframes user-actions-panel-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes user-actions-panel-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes user-actions-panel-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }

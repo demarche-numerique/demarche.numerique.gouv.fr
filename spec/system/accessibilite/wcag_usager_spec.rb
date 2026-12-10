@@ -171,7 +171,8 @@ describe 'wcag rules for usager', js: true do
       dossier
       visit dossiers_path
       expect(page).to be_axe_clean
-      page.find("#actions_menu_dossier_#{dossier.id}_button").click
+      within("#dossier_#{dossier.id}") { click_on 'Actions' }
+      expect(page).to have_css('#dossier-actions-modal-title')
       expect(page).to be_axe_clean
     end
 
