@@ -17,10 +17,10 @@
         <label
           class="fr-toggle__label"
           for="<%= dom_id(release_note, :published) %>"
-          data-fr-checked-label="Publié"
-          data-fr-unchecked-label="Brouillon"
+          data-fr-checked-label="<%= t(".published") %>"
+          data-fr-unchecked-label="<%= t(".draft") %>"
         >
-          Publier
+          <%= t(".publish") %>
         </label>
       </div>
     </div>
@@ -92,14 +92,16 @@
 
     <div class="fr-fieldset__element">
       <ul class="fr-btns-group fr-btns-group--inline fr-btns-group--icon-left">
-        <li><%= f.button "Valider", class: "fr-btn fr-icon-check-line" %></li>
+        <li>
+          <%= f.button t(".submit"), class: "fr-btn fr-icon-check-line" %>
+        </li>
 
         <% if release_note.persisted? %>
           <li>
             <%= link_to t(".new"), new_super_admins_release_note_path(date: release_note.released_on), class: "fr-btn fr-btn--secondary fr-icon-add-line" %>
           </li>
           <li>
-            <%= render NestedForms::OwnedButtonComponent.new(formaction: super_admins_release_note_path(release_note), http_method: :delete, opt: { class: "fr-btn fr-btn--secondary fr-icon-delete-line", data: { turbo_confirm: "Supprimer cette note ?" } }) do %>
+            <%= render NestedForms::OwnedButtonComponent.new(formaction: super_admins_release_note_path(release_note), http_method: :delete, opt: { class: "fr-btn fr-btn--secondary fr-icon-delete-line", data: { turbo_confirm: t(".delete_confirm") } }) do %>
               <%= t('.delete') %>
             <% end %>
           </li>
