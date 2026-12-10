@@ -1,0 +1,3 @@
+<%= turbo_frame_tag 'dossier-actions-frame' do %>
+  <%= render Dossiers::UserActionsComponent.new(dossier:, user: current_user) %>
+<% end %>

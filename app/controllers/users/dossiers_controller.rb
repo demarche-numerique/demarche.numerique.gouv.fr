@@ -14,7 +14,7 @@ module Users
     layout 'procedure_context', only: [:identite, :update_identite, :siret, :update_siret]
 
     ACTIONS_ALLOWED_TO_ANY_USER = [:index, :new, :deleted_dossiers, :trash, :transfer_requests, :personnalisation, :update_personnalisation]
-    ACTIONS_ALLOWED_TO_OWNER_OR_INVITE = [:show, :destroy, :demande, :messagerie, :brouillon, :modifier, :update, :create_commentaire, :attestation_depot, :justificatif_motivation, :restore, :champ, :check_completude, :notify_owner_for_changes, :revert_prefill]
+    ACTIONS_ALLOWED_TO_OWNER_OR_INVITE = [:show, :actions_panel, :destroy, :demande, :messagerie, :brouillon, :modifier, :update, :create_commentaire, :attestation_depot, :justificatif_motivation, :restore, :champ, :check_completude, :notify_owner_for_changes, :revert_prefill]
     TRASH_ACTIONS = [:show_in_trash, :show_deleted]
     ITEMS_PER_PAGE = 25
     SIMPLE_LIST_THRESHOLD = 5
@@ -29,7 +29,7 @@ module Users
     before_action :ensure_dossier_can_be_filled, only: [:brouillon, :modifier, :submit_brouillon, :submit_en_construction, :update]
     before_action :ensure_dossier_can_be_viewed, only: [:show]
     before_action :ensure_pro_connect_for_procedure, only: [:brouillon, :modifier, :submit_brouillon, :submit_en_construction, :update]
-    before_action -> { ensure_france_connect_plus_for(dossier) }, except: ACTIONS_ALLOWED_TO_ANY_USER + TRASH_ACTIONS
+    before_action -> { ensure_france_connect_plus_for(dossier) }, except: ACTIONS_ALLOWED_TO_ANY_USER + TRASH_ACTIONS + [:actions_panel]
     before_action :ensure_editing_brouillon, only: [:brouillon]
     before_action :ensure_brouillon_identity_complete, only: [:brouillon, :submit_brouillon]
     before_action :forbid_closed_submission!, only: [:submit_brouillon]
@@ -512,6 +512,10 @@ module Users
 
     def transferer
       @transfer = DossierTransfer.new(dossiers: [dossier])
+    end
+
+    def actions_panel
+      render layout: false, locals: { dossier: }
     end
 
     def restore
