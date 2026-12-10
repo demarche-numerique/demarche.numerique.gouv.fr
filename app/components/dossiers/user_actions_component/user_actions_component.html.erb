@@ -26,11 +26,6 @@
         <% case action %>
         <% when :edit %>
           <%= link_to t('views.users.dossiers.dossier_action.edit_dossier'), modifier_dossier_path(dossier), class: 'fr-btn fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-draft-line', data: { turbo_frame: '_top' } %>
-        <% when :new_dossier %>
-          <%= link_to commencer_path(dossier.procedure.path), class: 'fr-btn fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-file-add-line', data: { turbo_frame: '_top' } do %>
-            <%= t('views.users.dossiers.dossier_action.start_other_dossier') %>
-            <span class="fr-sr-only"><%= dossier.procedure.libelle %></span>
-          <% end %>
         <% when :duplicate %>
           <%= button_to t('views.users.dossiers.dossier_action.clone'), clone_dossier_path(dossier), method: :post, class: 'fr-btn fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-file-copy-line', form: { data: { turbo: true, turbo_frame: '_top' } } %>
         <% when :transfer %>

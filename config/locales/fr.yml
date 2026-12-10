@@ -652,7 +652,6 @@ fr:
           deleted_by_automatic: Mis à la corbeille automatiquement le %{date} car le délai maximal de conservation a été atteint
         dossier_action:
           edit_dossier: "Modifier le dossier"
-          start_other_dossier: "Commencer un nouveau dossier"
           clone: "Dupliquer le dossier"
           delete_dossier: "Mettre à la corbeille"
           delete_dossier_confirm: "Voulez-vous vraiment mettre à la corbeille ce dossier ?"

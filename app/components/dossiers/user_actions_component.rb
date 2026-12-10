@@ -6,7 +6,7 @@ class Dossiers::UserActionsComponent < ApplicationComponent
     @user = user
   end
 
-  GROUPS = [[:edit], [:new_dossier, :duplicate], [:transfer], [:destroy]].freeze
+  GROUPS = [[:edit], [:duplicate, :transfer], [:destroy]].freeze
 
   def render? = groups.any?
 
@@ -18,9 +18,7 @@ class Dossiers::UserActionsComponent < ApplicationComponent
 
   def edit? = dossier.en_construction? && !dossier.read_only?
 
-  def new_dossier? = dossier.procedure.accepts_new_dossiers? || dossier.procedure.replaced_by_procedure?
-
-  def duplicate? = owner? && new_dossier?
+  def duplicate? = owner? && accepts_new_dossiers?
 
   def transfer? = owner?
 
@@ -31,6 +29,8 @@ class Dossiers::UserActionsComponent < ApplicationComponent
   attr_reader :dossier, :user
 
   def owner? = user.owns?(dossier)
+
+  def accepts_new_dossiers? = dossier.procedure.accepts_new_dossiers? || dossier.procedure.replaced_by_procedure?
 
   def destroy_confirmation
     if dossier.transfer.present?
