@@ -24,15 +24,5 @@
 <% end %>
 
 <%= render Dsfr::NoticeComponent.new(closable: true, data_attributes: { "data-notice-name" => "switch-domain" }) do |c| %>
-  <% c.with_title do %>
-    <%= t(".message_new_domain") %>
-    <%= helpers.link_to "demarche.numerique.gouv.fr", new_host_url %>.
-    <% if manual_switch? %>
-      <%= t(".follow_link") %>
-    <% elsif auto_switch? %>
-      <span id="banner_auto_switch_error" class="hidden">
-        <%= t(".detected_error") %>
-      </span>
-    <% end %>
-  <% end %>
+  <% c.with_title_content(notice_title) %>
 <% end %>
