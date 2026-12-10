@@ -1,0 +1,31 @@
+<div class="fr-container fr-mt-6w fr-mb-15w">
+  <%= back_link %>
+
+  <h3 class="fr-my-3w">
+    <%= title %>
+  </h3>
+
+  <% if header? %>
+    <%= header %>
+  <% end %>
+
+  <% if show_stepper? %>
+    <div class="fr-stepper">
+      <h2 class="fr-stepper__title"><%= step_title %></h2>
+      <span class="fr-stepper__state"><%= step_state %></span>
+
+      <div
+        class="fr-stepper__steps"
+        data-fr-current-step="<%= current_step %>"
+        data-fr-steps="<%= step_count %>"
+      ></div>
+
+      <p class="fr-stepper__details">
+        <span class="fr-text--bold">Étape suivante :</span>
+        <%= next_step_title %>
+      </p>
+    </div>
+  <% end %>
+
+  <%= render step_component %>
+</div>
