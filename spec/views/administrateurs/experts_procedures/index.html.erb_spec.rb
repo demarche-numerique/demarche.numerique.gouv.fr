@@ -17,7 +17,7 @@ describe 'administrateurs/experts_procedures/index', type: :view do
     subject
 
     expect(rendered).to have_css('h1', text: 'Avis externes')
-    expect(rendered).to have_text('Pendant l’instruction d’un dossier, les instructeurs peuvent demander leur avis à un ou plusieurs experts.')
+    expect(rendered).to have_text('Pendant l’instruction d’un dossier, les instructeurs peuvent demander leur avis à un ou plusieurs experts.', normalize_ws: true)
     expect(rendered).to have_link('Comment gérer les avis externes', href: DOC_AVIS_EXPERTS_URL)
     expect(rendered).to have_text('Autoriser les instructeurs à solliciter des experts')
   end
@@ -39,7 +39,7 @@ describe 'administrateurs/experts_procedures/index', type: :view do
     it 'lists the experts without the invitation form nor the admin columns' do
       subject
 
-      expect(rendered).not_to have_text('Entrez les adresses électroniques des experts que vous souhaitez ajouter à la liste prédéfinie')
+      expect(rendered).not_to have_text('Entrez les adresses électroniques des experts que vous souhaitez ajouter à la liste prédéfinie', normalize_ws: true)
       expect(rendered).to have_css('th', text: 'Liste des experts')
       expect(rendered).to have_css('th', text: 'Nombre d’avis')
       expect(rendered).not_to have_css('th', text: 'Notifier des décisions sur les dossiers')
@@ -56,7 +56,7 @@ describe 'administrateurs/experts_procedures/index', type: :view do
     it 'renders the invitation form and the admin columns' do
       subject
 
-      expect(rendered).to have_text('Entrez les adresses électroniques des experts que vous souhaitez ajouter à la liste prédéfinie')
+      expect(rendered).to have_text('Entrez les adresses électroniques des experts que vous souhaitez ajouter à la liste prédéfinie', normalize_ws: true)
       expect(rendered).to have_button('Ajouter à la liste', disabled: true)
       expect(rendered).to have_css('th', text: 'Notifier des décisions sur les dossiers')
       expect(rendered).to have_css('th', text: 'Action')
@@ -74,7 +74,7 @@ describe 'administrateurs/experts_procedures/index', type: :view do
 
       expect(rendered).not_to have_css('table')
       expect(rendered).to have_css('h2', text: 'Aucun expert sollicité pour le moment.')
-      expect(rendered).to have_text('Les instructeurs de cette démarche n’ont pas encore fait appel aux experts.')
+      expect(rendered).to have_text('Les instructeurs de cette démarche n’ont pas encore fait appel aux experts.', normalize_ws: true)
     end
   end
 end
