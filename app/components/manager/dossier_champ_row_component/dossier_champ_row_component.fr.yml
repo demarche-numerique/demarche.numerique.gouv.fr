@@ -1,2 +1,6 @@
 fr:
   group_header: "Bloc #%{index} « %{libelle} »"
+  status:
+    hidden: masqué, conditionnel
+    empty: vide
+    filled: rempli

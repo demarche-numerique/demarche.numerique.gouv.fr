@@ -21,11 +21,11 @@ class Manager::DossierChampRowComponent < ApplicationComponent
 
   def status
     if !row.visible? && row.conditional?
-      "masqué, conditionnel"
+      t('.status.hidden')
     elsif row.blank? && !row.piece_justificative_file.attached?
-      "vide"
+      t('.status.empty')
     else
-      "rempli"
+      t('.status.filled')
     end
   end
 
