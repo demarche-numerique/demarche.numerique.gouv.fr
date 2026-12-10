@@ -42,6 +42,22 @@ describe BatchOperationProcessOneJob, type: :job do
       end
     end
 
+    context 'when operation is "update_labels"' do
+      let(:procedure) { procedures.individual }
+      let(:dossier) { create(:dossier, :en_construction, procedure:) }
+      let(:a_signer) { create(:label, procedure:, name: 'A signer') }
+      let(:batch_operation) do
+        BatchOperation.safe_create!(operation: :update_labels, instructeur: instructeurs.default, dossier_ids: [dossier.id], label_ids_to_add: [a_signer.id], label_ids_to_remove: [])
+      end
+
+      it 'adds the label to the dossier in the batch' do
+        BatchOperationProcessOneJob.new(batch_operation, dossier).perform_now
+
+        expect(dossier.labels).to contain_exactly(a_signer)
+        expect(batch_operation.dossier_operations.success.pluck(:dossier_id)).to eq([dossier.id])
+      end
+    end
+
     context 'when operation is "desarchiver"' do
       let(:batch_operation) do
         create(:batch_operation, :desarchiver,

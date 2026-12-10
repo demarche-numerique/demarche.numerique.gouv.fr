@@ -4,7 +4,7 @@
       = render Dsfr::AlertComponent.new(title: t(".title.finish"), state: (@batch.errors? ? :warning : :success),heading_level: 'h2', extra_class_names: 'fr-my-2w', closable: @batch.errors?, data: @batch.errors? ? { controller: "element-remove" } : { controller: "auto-remove", auto_remove_delay_value: 5000 }) do |c|
         - c.with_body do
           %p
-            = t(".#{batch.operation}.finish.text_success", count: @batch.total_count, success_count: @batch.success_count)
+            = text_success(:finish)
 
           - if @batch.error_messages.present?
             - @batch.error_messages.each do |message|
@@ -14,7 +14,7 @@
     - else
       = render Dsfr::AlertComponent.new(title: t(".title.in_progress"), state: :info, heading_level: 'h2', extra_class_names: 'fr-my-2w') do |c|
         - c.with_body do
-          %p= t(".#{batch.operation}.in_progress.text_success", count: @batch.total_count, success_count: @batch.success_count)
+          %p= text_success(:in_progress)
 
           %p.fr-mt-2w.fr-text--sm
             = t('.context', mail: @batch.instructeur.email, time_ago: time_ago_in_words(@batch.created_at))

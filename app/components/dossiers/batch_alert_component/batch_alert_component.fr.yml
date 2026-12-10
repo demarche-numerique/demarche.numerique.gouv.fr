@@ -134,6 +134,47 @@ fr:
       text_success:
         one: "1 dossier est en cours de restauration et de conservation pour 1 mois supplémentaire"
         other: "%{success_count}/%{count} dossiers sont en cours de restauration et de conservation pour 1 mois supplémentaire"
+  update_labels:
+    added_one:
+      finish:
+        text_success:
+          one: "Un label a été ajouté sur 1 dossier"
+          other: "Un label a été ajouté sur %{success_count}/%{count} dossiers"
+        text_none: "Le label n’a pas pu être ajouté sur le dossier"
+      in_progress:
+        text_success:
+          one: "Un label est en cours d’ajout sur 1 dossier"
+          other: "Un label est en cours d’ajout sur %{success_count}/%{count} dossiers"
+    added_many:
+      finish:
+        text_success:
+          one: "Des labels ont été ajoutés sur 1 dossier"
+          other: "Des labels ont été ajoutés sur %{success_count}/%{count} dossiers"
+        text_none: "Les labels n’ont pas pu être ajoutés sur le dossier"
+      in_progress:
+        text_success:
+          one: "Des labels sont en cours d’ajout sur 1 dossier"
+          other: "Des labels sont en cours d’ajout sur %{success_count}/%{count} dossiers"
+    removed_one:
+      finish:
+        text_success:
+          one: "Un label a été retiré sur 1 dossier"
+          other: "Un label a été retiré sur %{success_count}/%{count} dossiers"
+        text_none: "Le label n’a pas pu être retiré du dossier"
+      in_progress:
+        text_success:
+          one: "Un label est en cours de retrait sur 1 dossier"
+          other: "Un label est en cours de retrait sur %{success_count}/%{count} dossiers"
+    removed_many:
+      finish:
+        text_success:
+          one: "Des labels ont été retirés sur 1 dossier"
+          other: "Des labels ont été retirés sur %{success_count}/%{count} dossiers"
+        text_none: "Les labels n’ont pas pu être retirés du dossier"
+      in_progress:
+        text_success:
+          one: "Des labels sont en cours de retrait sur 1 dossier"
+          other: "Des labels sont en cours de retrait sur %{success_count}/%{count} dossiers"
   title:
     finish: L’action de masse est terminée
     in_progress: Une action de masse est en cours

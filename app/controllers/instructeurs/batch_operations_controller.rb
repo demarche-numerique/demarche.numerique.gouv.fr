@@ -4,6 +4,11 @@ module Instructeurs
   class BatchOperationsController < InstructeurController
     include InstructeurProcedureConcern
 
+    CREATE_OPERATIONS = %w[
+      accepter refuser classer_sans_suite archiver desarchiver follow passer_en_instruction
+      repousser_expiration repasser_en_construction restaurer unfollow supprimer restaurer_repousser_expiration
+    ].freeze
+
     before_action :set_procedure
     before_action :ensure_ownership!
 
@@ -17,7 +22,7 @@ module Instructeurs
       end
 
       begin
-        batch = BatchOperation.safe_create!(batch_operation_params)
+        batch = BatchOperation.safe_create!(batch_operation_params) if operation.in?(CREATE_OPERATIONS)
         flash[:alert] = "Le traitement de masse n’a pas été lancé. Vérifiez que l’action demandée est possible pour les dossiers sélectionnés" if batch.blank?
         if batch.present? && operation == BatchOperation.operations.fetch(:archiver) && params[:dismiss_archive_warning] == '1'
           find_or_create_instructeur_procedure(@procedure).update!(archive_warning_dismissed: true)

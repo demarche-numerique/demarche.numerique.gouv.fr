@@ -134,6 +134,47 @@ en:
       text_success:
         one: "1 is being restored and kept for an additional month"
         other: "%{success_count}/%{count} files are being restored and kept for an additional month"
+  update_labels:
+    added_one:
+      finish:
+        text_success:
+          one: "A label was added to 1 application"
+          other: "A label was added to %{success_count}/%{count} applications"
+        text_none: "The label could not be added to the application"
+      in_progress:
+        text_success:
+          one: "A label is being added to 1 application"
+          other: "A label is being added to %{success_count}/%{count} applications"
+    added_many:
+      finish:
+        text_success:
+          one: "Labels were added to 1 application"
+          other: "Labels were added to %{success_count}/%{count} applications"
+        text_none: "The labels could not be added to the application"
+      in_progress:
+        text_success:
+          one: "Labels are being added to 1 application"
+          other: "Labels are being added to %{success_count}/%{count} applications"
+    removed_one:
+      finish:
+        text_success:
+          one: "A label was removed from 1 application"
+          other: "A label was removed from %{success_count}/%{count} applications"
+        text_none: "The label could not be removed from the application"
+      in_progress:
+        text_success:
+          one: "A label is being removed from 1 application"
+          other: "A label is being removed from %{success_count}/%{count} applications"
+    removed_many:
+      finish:
+        text_success:
+          one: "Labels were removed from 1 application"
+          other: "Labels were removed from %{success_count}/%{count} applications"
+        text_none: "The labels could not be removed from the application"
+      in_progress:
+        text_success:
+          one: "Labels are being removed from 1 application"
+          other: "Labels are being removed from %{success_count}/%{count} applications"
   title:
     finish: The bulk action is finished
     in_progress:  A bulk action is processing

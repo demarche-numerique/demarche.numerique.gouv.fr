@@ -98,6 +98,18 @@ describe Instructeurs::BatchOperationsController, type: :controller do
       end
     end
 
+    %w[update_labels create_avis create_commentaire unknown].each do |operation|
+      context "when the operation is #{operation}" do
+        let(:dossier) { create(:dossier, :en_instruction, :with_individual, procedure:) }
+        let(:params) { super().deep_merge(batch_operation: { operation: }) }
+
+        it 'creates no batch and sets the failure alert' do
+          expect { subject }.not_to change { BatchOperation.where(instructeur:).count }
+          expect(flash.alert).to eq("Le traitement de masse n’a pas été lancé. Vérifiez que l’action demandée est possible pour les dossiers sélectionnés")
+        end
+      end
+    end
+
     context 'with an empty justificatif' do
       let(:dossier) { create(:dossier, :en_instruction, :with_individual, procedure: procedure) }
       let(:params) do

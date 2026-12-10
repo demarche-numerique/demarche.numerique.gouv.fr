@@ -384,6 +384,39 @@ describe BatchOperation, type: :model do
     end
   end
 
+  describe 'update_labels' do
+    let(:procedure) { procedures.individual }
+    let(:instructeur) { instructeurs.default }
+    let(:dossier) { dossiers.en_construction }
+    let(:urgent) { create(:label, procedure:, name: 'Urgent') }
+    let(:a_signer) { create(:label, procedure:, name: 'A signer') }
+    let(:foreign_label) { create(:label, procedure: create(:procedure)) }
+
+    it 'adds and removes the labels on the dossier' do
+      dossier.add_label(urgent)
+      batch = build(:batch_operation, operation: :update_labels, instructeur:, label_ids_to_add: [a_signer.id], label_ids_to_remove: [urgent.id])
+      batch.process_one(dossier)
+      expect(dossier.labels.reload).to contain_exactly(a_signer)
+    end
+
+    it 'leaves a dossier that already has the label untouched' do
+      dossier.add_label(a_signer)
+      batch = build(:batch_operation, operation: :update_labels, instructeur:, label_ids_to_add: [a_signer.id])
+      expect { batch.process_one(dossier) }.not_to change { dossier.dossier_labels.count }
+    end
+
+    it 'ignores a label of another procedure and a deleted label' do
+      batch = build(:batch_operation, operation: :update_labels, instructeur:, label_ids_to_add: [foreign_label.id, 0])
+      expect { batch.process_one(dossier) }.not_to change { dossier.dossier_labels.count }
+    end
+
+    it 'keeps trashed dossiers out of the safe scope' do
+      trashed = create(:dossier, :accepte, procedure:, hidden_by_administration_at: 1.day.ago)
+      batch = build(:batch_operation, operation: :update_labels, instructeur:)
+      expect(batch.dossiers_safe_scope([dossier.id, trashed.id])).to contain_exactly(dossier)
+    end
+  end
+
   describe 'stale' do
     let(:finished_at) { 6.hours.ago }
     let(:staled_batch_operation) { create(:batch_operation, operation: :archiver, finished_at: 2.days.ago, updated_at: 2.days.ago) }
