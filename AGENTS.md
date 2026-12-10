@@ -107,7 +107,7 @@ Production row counts, from the cleaned production dump of **2026-09-07** (updat
 ## Security
 
 - Brakeman runs in CI, and the codebase handles sensitive government data throughout.
-- Identity documents (`Champs::TitreIdentiteChamp`) are watermarked on upload for privacy; image processing goes through `BlobProcessorConcern` (libvips via `ruby-vips`).
+- Identity documents (a `Champs::PieceJustificativeChamp` whose type de champ has `nature: titre_identite`) are watermarked on upload for privacy; image processing goes through `BlobProcessorConcern` (libvips via `ruby-vips`).
 - AGPL license — every dependency and contribution must be compatible with it.
 
 <!--
