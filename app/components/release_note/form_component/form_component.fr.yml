@@ -1,4 +1,9 @@
 ---
 fr:
   delete: Supprimer cette note
+  delete_confirm: Supprimer cette note ?
+  draft: Brouillon
   new: Ajouter une note
+  publish: Publier
+  published: Publié
+  submit: Valider

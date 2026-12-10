@@ -1,4 +1,9 @@
 ---
 en:
   delete: Delete this note
+  delete_confirm: Delete this note?
+  draft: Draft
   new: New note
+  publish: Publish
+  published: Published
+  submit: Submit
