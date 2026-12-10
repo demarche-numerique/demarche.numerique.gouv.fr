@@ -30,7 +30,7 @@ describe ReleaseNote::FormComponent, type: :component do
 
       expect(page).to have_link('Ajouter une note', href: "/super_admins/release_notes/new?date=#{release_note.released_on}")
       expect(page).to have_button('Supprimer cette note')
-      expect(page).to have_css('button[data-turbo-confirm="Supprimer cette note ?"]')
+      expect(page).to have_css("button[data-turbo-confirm='Supprimer cette note\u00A0?']")
     end
   end
 

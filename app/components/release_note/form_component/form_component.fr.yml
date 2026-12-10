@@ -1,7 +1,7 @@
 ---
 fr:
   delete: Supprimer cette note
-  delete_confirm: Supprimer cette note ?
+  delete_confirm: "Supprimer cette note\u00A0?"
   draft: Brouillon
   new: Ajouter une note
   publish: Publier
