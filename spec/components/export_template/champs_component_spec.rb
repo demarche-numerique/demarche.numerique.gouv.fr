@@ -24,6 +24,20 @@ describe ExportTemplate::ChampsComponent, type: :component do
     expect(page).to have_unchecked_field "(Bloc répétable Amis) – Prénom"
   end
 
+  it 'renders the legend, the content and a select-all checkbox' do
+    render_inline(component.with_content('Une notice'))
+
+    expect(page).to have_css('fieldset#champs-publics-fieldset[data-controller="checkbox-select-all"] > legend', text: 'Champs publics')
+    expect(page).to have_text('Une notice')
+    expect(page).to have_unchecked_field('Tout sélectionner', id: 'champs-publics-select-all')
+  end
+
+  it 'groups the columns of a champ exported in several columns' do
+    expect(page).to have_css('.fieldset-bordered .fr-checkbox-group', minimum: 2)
+    expect(page).to have_css('.fr-px-4w > .fr-checkbox-group', text: 'Ca va ?')
+    expect(page).to have_no_css('.fieldset-bordered', text: 'Ca va ?')
+  end
+
   context 'with header sections' do
     let(:public_type_de_champs) do
       [
@@ -40,6 +54,11 @@ describe ExportTemplate::ChampsComponent, type: :component do
       sections = component.sections.map { [it[:libelle], it[:columns].flatten.map(&:libelle)] }
 
       expect(sections).to eq([['Première partie', ['a', 'b']], ['Seconde partie', ['c']]])
+    end
+
+    it 'renders a heading per section, spaced from the previous one' do
+      expect(page).to have_css('div.fr-text--bold[class="fr-fieldset__element fr-text--bold fr-px-4w"]', exact_text: 'Première partie')
+      expect(page).to have_css('div.fr-text--bold.fr-pt-1w', exact_text: 'Seconde partie')
     end
   end
 
