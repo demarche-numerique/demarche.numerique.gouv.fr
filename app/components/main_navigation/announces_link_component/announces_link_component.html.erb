@@ -1,0 +1,7 @@
+<li class="fr-nav__item fr-nav__notifiable">
+  <%= link_to t('.news'), release_notes_path, class: "fr-nav__link", 'aria-current': current_page?(release_notes_path) ? 'page' : nil %>
+
+  <% if something_new? %>
+    <span class="notifications" aria-label="<%= t('.something_new') %>"></span>
+  <% end %>
+</li>
