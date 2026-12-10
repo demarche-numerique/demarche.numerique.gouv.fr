@@ -75,6 +75,22 @@ suite('TypesDeChampPositionsController', () => {
     expect(positions()).toEqual(['b:1', 'b2:1', 'c:2']);
   });
 
+  test('marks the first and the last card of each list', async () => {
+    root.querySelector('#bloc > li[data-libelle="b2"]')!.remove();
+    root
+      .querySelector('#root > li[data-libelle="c"]')!
+      .insertAdjacentHTML('afterend', card('d', 1));
+    await renumbered();
+
+    const ends = Array.from(
+      root.querySelectorAll<HTMLElement>('li.type-de-champ')
+    ).map(
+      (li) =>
+        `${li.dataset.libelle}:${['first', 'last'].filter((name) => li.classList.contains(name)).join(' ')}`
+    );
+    expect(ends).toEqual(['a:first', 'b:', 'b1:first last', 'c:', 'd:last']);
+  });
+
   test('renumbers the cards after a move', async () => {
     const list = root.querySelector('#root')!;
     const [a, b] = list.querySelectorAll(':scope > li.type-de-champ');
