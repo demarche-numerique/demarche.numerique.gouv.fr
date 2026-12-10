@@ -20,7 +20,7 @@
     <thead>
       <tr>
         <td class="cell-group-header" colspan="3">
-          Bloc #<%= group_row.index %> “<%= row.libelle %>”
+          <%= t(".group_header", index: group_row.index, libelle: row.libelle) %>
         </td>
       </tr>
     </thead>
