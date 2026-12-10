@@ -1,0 +1,27 @@
+<%= content_tag(@wrapper, wrapper_options) do %>
+  <button
+    <%= tag.attributes(class: button_class_names, id: button_id, disabled: disabled?, data:, aria: { expanded: 'false', haspopup: menu? ? 'menu' : nil, controls: menu_id }) %>
+    title="<%= title %>"
+  >
+    <%= button_inner_html %>
+    <span class="fr-ml-2v" aria-hidden="true"></span>
+  </button>
+
+  <div
+    <%= tag.attributes(data: { menu_button_target: 'menu' }, id: menu_id, aria: { labelledby: button_id }, role: menu_role, tabindex: -1, class: menu_class_names) %>
+  >
+    <%= menu_header_html %>
+
+    <% if items? %>
+      <ul class="dropdown-items" <%= tag.attributes(role: menu? ? 'none' : nil) %>>
+        <% items.each do |dropdown_item| %>
+          <%= dropdown_item %>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <% forms.each do |form| %>
+      <%= form %>
+    <% end %>
+  </div>
+<% end %>
