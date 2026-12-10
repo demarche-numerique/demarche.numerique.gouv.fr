@@ -13,7 +13,7 @@ RSpec.describe PasswordComplexityComponent, type: :component do
       expect(page).not_to have_css('.password-complexity[class*="complexity-"]')
       expect(page).to have_css('#password_hint.fr-alert.fr-alert--sm.fr-alert--info')
       expect(page).to have_css('#password_hint h3.fr-alert__title[aria-live="polite"][aria-atomic="true"]', text: 'Inscrivez un mot de passe.')
-      expect(page).to have_css('#password_hint p', text: 'éviter d’utiliser des suites')
+      expect(page).to have_css('#password_hint p', text: 'évitez d’utiliser des suites')
     end
   end
 
