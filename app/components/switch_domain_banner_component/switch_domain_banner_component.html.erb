@@ -36,13 +36,3 @@
     <% end %>
   <% end %>
 <% end %>
-
-<% if user && !user.preferred_domain_demarche_numerique_gouv_fr? && requested_from_new_domain? %>
-  <%= form_tag(helpers.preferred_domain_path, method: :patch, name: "update-preferred-domain") do %>
-    <script>
-      document.addEventListener('noticeClosed', function(e) {
-        document.forms['update-preferred-domain'].submit();
-      });
-    </script>
-  <% end %>
-<% end %>
