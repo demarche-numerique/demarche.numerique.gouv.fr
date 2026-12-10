@@ -166,6 +166,16 @@ class UserMailer < ApplicationMailer
     mail(to: migration.source_email, subject: @subject)
   end
 
+  def pro_connect_migration_completed(migration)
+    use_recipient_locale(migration.source_email)
+    @migration = migration
+    origin = migration.parent || migration
+    @migrated_emails = [origin, *origin.children.granted.includes(:target_user).order(:updated_at)].filter_map { it.target_user&.email }
+    @subject = default_i18n_subject(source_email: migration.source_email)
+
+    mail(to: migration.source_email, subject: @subject)
+  end
+
   def self.critical_email?(action_name)
     [
       'france_connect_merge_confirmation',
@@ -178,6 +188,7 @@ class UserMailer < ApplicationMailer
       "reset_password_via_pro_connect",
       "password_changed",
       "pro_connect_migration_code",
+      "pro_connect_migration_completed",
     ].include?(action_name)
   end
 end

@@ -17,12 +17,27 @@
         <p class="fr-mb-1w">
           <%= t('.pro_connect_only_with_address_html', email: current_user.email, source_email: @migration.source_email) %>
         </p>
-        <% if @migration.granted? %>
+        <% if @migration.parent %>
           <p><strong><%= t('.others_must_migrate') %></strong></p>
           <% if @migration.account_has_api_tokens? %>
             <p class="fr-mt-1w">
-              <%= t('.ask_first_migrant_html', email: @migration.user.email) %>
+              <%= t('.ask_first_migrant_html', email: @migration.parent.target_user.email) %>
               <%= link_to t('.api_tokens_doc'), API_TOKENS_DOC_URL, **external_link_attributes(t('.api_tokens_doc')) %>
+            </p>
+          <% end %>
+        <% elsif @migration.granted? %>
+          <p><%= t('.copied', source_email: @migration.source_email) %></p>
+          <p class="fr-mt-1w">
+            <%= t('.copied_notifications_html', source_email: @migration.source_email, email: current_user.email) %>
+          </p>
+          <% if @migration.user.dossiers.visible_by_user.exists? %>
+            <p class="fr-mt-1w">
+              <%= t('.copied_dossiers_html', source_email: @migration.source_email, contact_link: mail_to(Current.contact_email)) %>
+            </p>
+          <% end %>
+          <% if !@migration.shared? %>
+            <p class="fr-mt-1w">
+              <%= t('.closed_html', source_email: @migration.source_email) %>
             </p>
           <% end %>
         <% elsif @migration.shared? %>
@@ -45,7 +60,11 @@
     <%= render Dsfr::AlertComponent.new(state: :warning, with_prefix: false, extra_class_names: 'fr-mb-4w') do |c| %>
       <% c.with_body do %>
         <p class="fr-mb-1w">
-          <%= t('.only_holder_html', email: current_user.email) %>
+          <% if @migration.granted? %>
+            <%= t('.copied_entry_html', source_email: @migration.source_email) %>
+          <% else %>
+            <%= t('.only_holder_html', email: current_user.email) %>
+          <% end %>
         </p>
 
         <p><strong><%= t('.others_must_migrate') %></strong></p>

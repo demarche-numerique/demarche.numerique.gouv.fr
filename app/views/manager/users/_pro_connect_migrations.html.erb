@@ -10,7 +10,13 @@
           <li>
             <%= link_to migration.source_email, manager_pro_connect_migration_path(migration) %>
 
-            <% if migration.target_user_id != user.id %>
+            <% if migration.granted? && migration.parent_id.nil? && migration.user_id == user.id %>
+              <% if migration.shared? %>
+                <%= t('.copied_open', email: migration.target_user&.email) %>
+              <% else %>
+                <%= t('.copied_closed', email: migration.target_user&.email) %>
+              <% end %>
+            <% elsif migration.target_user_id != user.id %>
               <%= t('.taken') %>
             <% elsif migration.granted? %>
               <%= t('.granted') %>
