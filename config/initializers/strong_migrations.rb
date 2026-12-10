@@ -8,6 +8,11 @@ StrongMigrations.start_after = 20220315125851
 StrongMigrations.lock_timeout = 10.seconds
 StrongMigrations.statement_timeout = 1.hour
 
+# Losing the race for a lock used to fail the whole deploy. Replaying the DDL
+# transaction turns transient contention into a slower migration instead.
+StrongMigrations.lock_timeout_retries = 30
+StrongMigrations.lock_timeout_retry_delay = 5
+
 # Analyze tables after indexes are added
 # Outdated statistics can sometimes hurt performance
 StrongMigrations.auto_analyze = true
