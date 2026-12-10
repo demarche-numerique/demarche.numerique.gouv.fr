@@ -69,7 +69,7 @@ module CsvParsingConcern
     file.tempfile&.rewind
   end
 
-  def parse_csv(file, strict: false, strings_as_keys: true, keep_original_headers: false, convert_values_to_numeric: false)
+  def parse_csv(file, strict: false, strings_as_keys: true, keep_original_headers: false, convert_values_to_numeric: false, remove_empty_values: true)
     raw_content = file.read
     raise InvalidCsv.new(:empty) if raw_content.empty?
 
@@ -84,6 +84,7 @@ module CsvParsingConcern
         strings_as_keys:,
         keep_original_headers:,
         convert_values_to_numeric:,
+        remove_empty_values:,
         # smarter_csv 1.17.x's accelerated C parser crashes with a SIGILL
         # ([BUG] Illegal instruction in new_parse_context_c) on x86_64 under
         # certain heap states. Use the pure-Ruby parser to avoid the native crash.

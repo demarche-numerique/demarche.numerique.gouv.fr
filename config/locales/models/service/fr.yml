@@ -53,6 +53,12 @@ fr:
               format: ""
             email:
               format: "%{message}"
+        contact_information:
+          attributes:
+            email:
+              blank: doit être renseignée si aucun lien de contact n’est fourni
+            contact_link:
+              blank: doit être renseigné si aucune adresse électronique n’est fournie
 
 
   type_organisme:

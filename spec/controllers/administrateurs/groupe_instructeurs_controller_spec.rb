@@ -1027,6 +1027,15 @@ describe Administrateurs::GroupeInstructeursController, type: :controller do
       expect(subject.header["Content-Disposition"]).to include("#{procedure.id}-contact-informations-#{Date.today}.csv")
     end
 
+    it 'exports the contact link' do
+      contact_info_2.update!(email: nil, contact_link: 'https://example.gouv.fr/contact')
+
+      csv = CSV.parse(subject.stream.body, headers: true)
+      row = csv.find { |r| r['Groupe'] == gi_1_2.label }
+      expect(row['Adresse_electronique_de_contact']).to be_nil
+      expect(row['Lien_de_contact']).to eq('https://example.gouv.fr/contact')
+    end
+
     it 'preserves newlines in CSV fields' do
       csv = CSV.parse(subject.stream.body, headers: true)
       row = csv.find { |r| r['Groupe'] == gi_1_1.label }
@@ -1039,7 +1048,7 @@ describe Administrateurs::GroupeInstructeursController, type: :controller do
 
       it 'includes the group with empty contact fields' do
         expect(subject.status).to eq(200)
-        expect(subject.stream.body).to include(gi_1_2.label)
+        expect(subject.stream.body).to include("#{gi_1_2.label},,,,,,\n")
       end
     end
   end
@@ -1077,6 +1086,28 @@ describe Administrateurs::GroupeInstructeursController, type: :controller do
           existing_contact.reload
           expect(existing_contact.nom).to eq('Service Test')
         end
+
+        it 'keeps its contact link when the file has no column for it' do
+          existing_contact.update!(contact_link: 'https://example.gouv.fr/contact')
+
+          subject
+
+          expect(existing_contact.reload.contact_link).to eq('https://example.gouv.fr/contact')
+        end
+      end
+    end
+
+    context 'when a group has a contact link in place of the email' do
+      let(:csv_file) { fixture_file_upload('spec/fixtures/files/import-contact-informations-link.csv', 'text/csv') }
+
+      before { gi_1_1.update!(label: 'premier groupe') }
+
+      it 'creates the contact information with the link' do
+        subject
+
+        expect(flash[:alert]).to be_nil
+        expect(gi_1_1.reload.contact_information.email).to be_nil
+        expect(gi_1_1.contact_information.contact_link).to eq('https://example.gouv.fr/contact')
       end
     end
 
