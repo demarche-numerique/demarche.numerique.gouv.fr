@@ -9,6 +9,7 @@ RSpec.describe StepperBaseComponent, type: :component do
 
   let(:stepper_class) do
     Class.new(described_class) do
+      self.virtual_path = "test_stepper_component"
       attr_accessor :stepper_visible
 
       def back_link = helpers.link_to("Retour", "/retour")
@@ -53,6 +54,15 @@ RSpec.describe StepperBaseComponent, type: :component do
 
     it 'renders the header after the title' do
       expect(page.at_css('.fr-container').text).to match(/Titre du stepper\s+En-tête/)
+    end
+  end
+
+  context 'in English' do
+    around { |example| I18n.with_locale(:en) { example.run } }
+
+    it 'translates the step state and the next step label' do
+      expect(page.at_css('.fr-stepper__state').text).to eq('Step 2 of 3')
+      expect(page.at_css('.fr-stepper__details').text.squish).to eq('Next step: Étape d’après')
     end
   end
 
