@@ -80,7 +80,7 @@ class Users::SessionsController < Devise::SessionsController
       current_user.update(loged_in_with_france_connect: nil)
       current_user&.instructeur&.update(pro_connect_id_token: nil)
 
-      sign_out :user
+      sign_out
 
       delete_pro_connect_session_info_cookie
 
