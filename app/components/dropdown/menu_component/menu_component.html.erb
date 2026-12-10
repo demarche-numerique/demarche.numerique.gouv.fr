@@ -10,8 +10,6 @@
   <div
     <%= tag.attributes(data: { menu_button_target: 'menu' }, id: menu_id, aria: { labelledby: button_id }, role: menu_role, tabindex: -1, class: menu_class_names) %>
   >
-    <%= menu_header_html %>
-
     <% if items? %>
       <ul class="dropdown-items" <%= tag.attributes(role: menu? ? 'none' : nil) %>>
         <% items.each do |dropdown_item| %>
