@@ -5,9 +5,9 @@ en:
   intro_revision_draft_html: This page allows you to <b>test</b> a new version of the procedure
   body_general_html: |
     and this page is reserved for the administration in charge of its deployment.
-    If you start or submit a file, it may be <b>deleted at any time</b> without notice, even if it is accepted later.
+    If you start or submit an application, it may be <b>deleted at any time</b> without notice, even after it has been approved.
   body_user: |
     If this link was shared with you, please contact the service in charge of this procedure
     to obtain the public link for the procedure in order to submit your application.
-  body_admin_procedure_brouillon: Do not share this link with your users. When you publish the procedure, you will access the public link for the procedure to be shared.
-  body_admin_revision_draft: Do not share this link with your users, but rather the public link for the procedure displayed in your administrator dashboard.
+  body_admin_procedure_brouillon: Do not share this link with your applicants. When you publish the procedure, you will access the public link for the procedure to be shared.
+  body_admin_revision_draft: Do not share this link with your applicants, but rather the public link for the procedure displayed in your administrator dashboard.
