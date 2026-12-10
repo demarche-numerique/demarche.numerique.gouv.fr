@@ -662,7 +662,7 @@ fr:
           restore: "Restaurer"
           restore_and_extend_conservation_html: 'Restaurer et étendre la conservation <span class="fr-sr-only">du dossier numéro %{id}</span> (%{duree_conservation_dossiers_dans_ds} mois)'
           actions: "Actions"
-          other_actions: "Autres actions"
+          of_dossier: "du dossier n° %{number}"
         trash:
           title: "Corbeille"
           back_to_list: "Mes dossiers"

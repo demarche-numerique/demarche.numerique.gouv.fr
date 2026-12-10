@@ -679,7 +679,7 @@ en:
           restore: "Restore"
           restore_and_extend_conservation_html: 'Restore and extend conservation <span class="fr-sr-only">of file number %{id}</span> (%{duree_conservation_dossiers_dans_ds} month)'
           actions: "Actions"
-          other_actions: "Other actions"
+          of_dossier: "for application no. %{number}"
         personnalisation:
           title: Customize the dossier list
           back: My dossiers

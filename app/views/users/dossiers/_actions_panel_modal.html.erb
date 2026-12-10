@@ -1,0 +1,32 @@
+<dialog
+  id="dossier-actions-modal"
+  class="fr-modal user-actions-panel"
+  aria-labelledby="dossier-actions-modal-title"
+>
+  <div class="fr-container fr-container--fluid fr-container-md">
+    <div class="fr-grid-row fr-grid-row--center">
+      <div class="fr-col-12 fr-col-md-4 user-actions-panel__content">
+        <div class="fr-modal__body">
+          <div class="fr-modal__header">
+            <button
+              type="button"
+              class="fr-btn--close fr-btn"
+              aria-controls="dossier-actions-modal"
+              title="<%= t('utils.modal_close') %>"
+            >
+              <%= t('utils.modal_close') %>
+            </button>
+          </div>
+
+          <div class="fr-modal__content">
+            <%= turbo_frame_tag 'dossier-actions-frame', data: { lazy_modal_target: 'frame' } do %>
+              <h2 id="dossier-actions-modal-title" class="fr-sr-only">
+                <%= t('views.users.dossiers.dossier_action.actions') %>
+              </h2>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>

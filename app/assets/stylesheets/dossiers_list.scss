@@ -261,6 +261,11 @@
   .fr-badges-group {
     min-width: 0;
   }
+
+  .fr-btn {
+    flex-shrink: 0;
+    margin-top: -0.375rem;
+  }
 }
 
 .dossier-card-procedure {
@@ -272,4 +277,40 @@
 .dossier-card-meta,
 .dossier-card-title--static {
   color: var(--text-mention-grey);
+}
+
+.user-actions-panel {
+  &__reminder {
+    color: var(--text-mention-grey);
+  }
+
+  &__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+
+    li {
+      padding: 0;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .user-actions-panel__content {
+      position: fixed;
+      inset: 0 0 0 auto;
+      width: 420px;
+      max-width: 90vw;
+      height: 100vh;
+    }
+
+    .fr-modal__body {
+      height: 100vh;
+      max-height: 100vh;
+      overflow-y: auto;
+      border-radius: 0;
+    }
+  }
 }

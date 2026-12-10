@@ -13,6 +13,27 @@
       <li><%= badge %></li>
     <% end %>
   </ul>
+
+  <% if local_assigns[:with_actions] && Dossiers::UserActionsComponent.new(dossier:, user: current_user).render? %>
+    <button
+      type="button"
+      class="
+        fr-btn fr-btn--sm fr-btn--tertiary-no-outline fr-btn--icon-right
+        fr-icon-more-2-fill
+      "
+      aria-controls="dossier-actions-modal"
+      aria-haspopup="dialog"
+      data-fr-opened="false"
+      data-action="lazy-modal#load"
+      src="<%= actions_panel_dossier_path(dossier) %>"
+    >
+      <%= t('views.users.dossiers.dossier_action.actions') %>
+
+      <span class="fr-sr-only">
+        <%= t('views.users.dossiers.dossier_action.of_dossier', number: dossier.id) %>
+      </span>
+    </button>
+  <% end %>
 </div>
 
 <% title_linkable = local_assigns.fetch(:linkable, true) && !dossier.brouillon? %>

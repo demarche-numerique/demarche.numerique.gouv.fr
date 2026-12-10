@@ -71,8 +71,9 @@ describe 'users/dossiers/index', type: :view do
   context 'avec un dossier traité' do
     let(:user_dossiers) { [dossier_termine] }
 
-    it 'affiche le bouton Mettre à la corbeille' do
-      expect(rendered).to have_text('Mettre à la corbeille')
+    it 'affiche le bouton Actions qui ouvre le panneau du dossier' do
+      expect(rendered).to have_css("button[aria-controls='dossier-actions-modal'][src='#{actions_panel_dossier_path(dossier_termine)}']", text: 'Actions')
+      expect(rendered).to have_css('dialog#dossier-actions-modal')
     end
   end
 end

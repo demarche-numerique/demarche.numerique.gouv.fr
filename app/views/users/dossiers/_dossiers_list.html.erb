@@ -4,6 +4,7 @@
       <%= render partial: 'dossier_card_content', locals: {
         dossier: dossier,
         linkable: @statut != "dossiers-supprimes",
+        with_actions: @statut != "dossiers-supprimes",
         personnalisation: @personnalisations_by_procedure_id&.[](dossier.procedure.id),
         champs_by_stable_id: @champs_by_dossier_id&.[](dossier.id) || {},
         champs_hidden: @france_connect_plus_hidden_dossier_ids&.include?(dossier.id)
@@ -68,10 +69,14 @@
         <%= render 'message_notice', dossier: %>
       <% end %>
 
-      <% if @statut != "dossiers-supprimes" %>
-        <div class="flex justify-end no-flex-xs fr-mt-1w">
-          <%= render partial: 'dossier_actions', locals: { dossier: dossier } %>
-        </div>
+      <% if @statut != "dossiers-supprimes" && dossier.brouillon? && !dossier.read_only? %>
+        <%= link_to url_for_dossier(dossier), class: 'fr-btn fr-btn--sm fr-btn--icon-left fr-icon-draft-line' do %>
+          <%= t('views.users.dossiers.dossier_action.edit_draft') %>
+
+          <span class="fr-sr-only">
+            <%= t('views.users.dossiers.dossier_action.of_dossier', number: dossier.id) %>
+          </span>
+        <% end %>
       <% end %>
 
       <% if @statut == "dossiers-supprimes" && dossier.en_construction? %>
