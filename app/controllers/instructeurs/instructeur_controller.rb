@@ -4,6 +4,7 @@ module Instructeurs
   class InstructeurController < ApplicationController
     before_action :authenticate_instructeur!
     before_action :ensure_pro_connect_if_required!
+    after_action :count_seen_dossier
 
     def nav_bar_profile
       :instructeur
@@ -41,6 +42,10 @@ module Instructeurs
 
     def procedure_ids_of(dossiers)
       dossiers.joins(:revision).pluck(ProcedureRevision.arel_table[:procedure_id])
+    end
+
+    def count_seen_dossier
+      Current.user_session.count_seen_dossiers!([@dossier.id]) if @dossier
     end
 
     def instructeur_as_manager?

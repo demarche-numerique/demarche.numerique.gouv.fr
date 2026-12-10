@@ -295,6 +295,10 @@ describe Instructeurs::ProceduresController, type: :controller do
         expect(response).to have_http_status(:ok)
         expect(response.body).to include('aria-expanded="true"')
       end
+
+      it "counts the dossiers it names among those the session has seen" do
+        expect(instructeur.user.user_sessions.sole.seen_dossiers_count).to eq(1)
+      end
     end
   end
 
@@ -431,6 +435,18 @@ describe Instructeurs::ProceduresController, type: :controller do
         it do
           expect(response).to have_http_status(:ok)
           expect(assigns(:procedure)).to eq(procedure)
+        end
+      end
+
+      context "with dossiers listed" do
+        before do
+          create_list(:dossier, 2, :en_construction, procedure:)
+          create(:dossier, :accepte, procedure:)
+          subject
+        end
+
+        it "counts the rows of the page among the dossiers the session has seen" do
+          expect(instructeur.user.user_sessions.sole.seen_dossiers_count).to eq(2)
         end
       end
 
