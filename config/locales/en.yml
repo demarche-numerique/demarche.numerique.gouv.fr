@@ -669,7 +669,6 @@ en:
           revoke: "Cancel this offer"
         dossier_action:
           edit_dossier: "Edit the application"
-          start_other_dossier: "Start a new application"
           clone: "Duplicate the application"
           delete_dossier: "Move application to trash"
           delete_dossier_confirm: "Do you really want to move this application to the trash?"
