@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
 class ChampData < ApplicationRecord
-  # Shadow column of the champs.id int4 -> bigint migration: a trigger fills it,
-  # and partial_inserts is false, so Active Record must never write it itself.
-  self.ignored_columns += [:new_id]
+  # Rollback column left by the champs.id int4 -> bigint swap: a trigger fills
+  # it, and it gets dropped once the swap is settled, so no running process must
+  # ever name it in a query.
+  self.ignored_columns += [:id_int4]
 
   include ChampConditionalConcern
   include ChampValidateConcern
