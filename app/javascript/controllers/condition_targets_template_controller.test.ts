@@ -103,6 +103,34 @@ suite('ConditionTargetsTemplateController', () => {
     expect(select().selectedIndex).toEqual(0);
   });
 
+  test('offers each column of a champ in column mode, the template listing it once per column', async () => {
+    const column = (stableId: number, columnId: string) =>
+      `{"term":"Logic::ChampColumnValue","stable_id":${stableId},"column_id":"type_de_champ/${stableId}${columnId}"}`;
+    const columnEntry = (stableId: number, columnId: string, label: string) =>
+      `<option value='${column(stableId, columnId)}' data-stable-id="${stableId}">${label}</option>`;
+    const columns =
+      section(1, 'Part') +
+      columnEntry(2, '-$.department_code', 'Address – Département') +
+      columnEntry(2, '-$.region_code', 'Address – Région') +
+      other(3) +
+      columnEntry(4, '', 'Q4');
+
+    await mount(template('v1', columns) + row(4));
+    select().dispatchEvent(new Event('mousedown'));
+    expect(options()).toEqual([
+      'Sélectionner',
+      '-Part',
+      'Address – Département',
+      'Address – Région'
+    ]);
+
+    // the champ cited sits after the ones above: none of its columns offered
+    root.innerHTML = template('v1', columns) + row(2);
+    await nextFrame();
+    select().dispatchEvent(new Event('mousedown'));
+    expect(options()).toEqual(['Sélectionner']);
+  });
+
   test('fills the list in again once a stream brought it back to its chosen target', async () => {
     await mount(template('v1', FORM) + row(8, 5));
     select().dispatchEvent(new Event('mousedown'));

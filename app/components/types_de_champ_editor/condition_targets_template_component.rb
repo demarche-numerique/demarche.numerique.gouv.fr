@@ -5,9 +5,10 @@
 # list of targets of a condition row from it, which the row renders with its
 # chosen target only (Conditions::ChampsConditionsComponent). Each champ tells
 # its repetition, so that the controller picks the ones above a champ, and the
-# header sections tell where the groups of targets start. Once a stream brought
-# it again, the condition-targets-libelles controller copies its libelles into
-# the lists of the page.
+# header sections tell where the groups of targets start. In column mode, a
+# champ comes once per column a condition may cite. Once a stream brought it
+# again, the condition-targets-libelles controller copies its libelles into the
+# lists of the page.
 class TypesDeChampEditor::ConditionTargetsTemplateComponent < ApplicationComponent
   include Logic
 
@@ -30,14 +31,26 @@ class TypesDeChampEditor::ConditionTargetsTemplateComponent < ApplicationCompone
   private
 
   def entries
-    @entries ||= @revision.public_flat_type_de_champs.map do |tdc|
-      Entry.new(
+    @entries ||= @revision.public_flat_type_de_champs.flat_map do |tdc|
+      entry = Entry.new(
         stable_id: tdc.stable_id,
         repetition: tdc.enclosing_repetition&.stable_id,
         libelle: tdc.libelle,
-        target: (champ_value(tdc.stable_id).to_json if tdc.conditionable?),
+        target: nil,
         section: Conditions::ConditionsComponent.top_section?(tdc)
       )
+      targets = targets(tdc)
+
+      targets.empty? ? [entry] : targets.map { |libelle, target| entry.with(libelle:, target: target.to_json) }
+    end
+  end
+
+  # [libelle, target] for each target it offers, the way the condition rows read the mode
+  def targets(tdc)
+    if @revision.procedure.champ_value_in_condition?
+      tdc.conditionable? ? [[tdc.libelle, champ_value(tdc.stable_id)]] : []
+    else
+      Conditions::ConditionsComponent.target_columns(tdc, procedure_id: @revision.procedure_id).map { [it.label, champ_column_value(it)] }
     end
   end
 

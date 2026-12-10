@@ -6,9 +6,10 @@ describe TypesDeChampEditor::ConditionTargetsTemplateComponent, type: :component
   let(:procedure) do
     create(:procedure, public_type_de_champs: [
       { type: :header_section, level: 1, libelle: 'Partie' },
-      { type: :yes_no, libelle: 'a' },
+      { type: :yes_no, libelle: 'a', stable_id: 1001 },
       { type: :header_section, level: 2, libelle: 'Sous-partie' },
-      { type: :text, libelle: 't' },
+      # a condition on the value of a champ: champ_value mode
+      { type: :text, libelle: 't', condition: ds_eq(champ_value(1001), constant(true)) },
       { type: :repetition, libelle: 'r', children: [{ type: :header_section, level: 1, libelle: 'Partie répétée' }, { type: :yes_no, libelle: 'ra' }] },
     ], private_type_de_champs: [{ type: :yes_no, libelle: 'annotation' }])
   end
@@ -51,5 +52,44 @@ describe TypesDeChampEditor::ConditionTargetsTemplateComponent, type: :component
     procedure.draft_revision.find_and_ensure_exclusive_use(stable_id('a')).update!(libelle: 'a renamed')
     render_template
     expect(page.find('#condition-targets-template', visible: :all)['data-version']).not_to eq(version)
+  end
+
+  context 'in column mode, no condition citing the value of a champ' do
+    let(:procedure) do
+      create(:procedure, public_type_de_champs: [
+        { type: :header_section, level: 1, libelle: 'Partie' },
+        { type: :yes_no, libelle: 'a' },
+        { type: :address, libelle: 'adresse' },
+        { type: :text, libelle: 't' },
+        { type: :repetition, libelle: 'r', children: [{ type: :header_section, level: 1, libelle: 'Partie répétée' }, { type: :integer_number, libelle: 'n' }] },
+      ])
+    end
+
+    def target(libelle, column_id = "type_de_champ/#{stable_id(libelle)}") = Logic::ChampColumnValue.new(stable_id(libelle), column_id).to_json
+
+    it 'gives each column a condition may cite its own entry, next to the ones of its champ' do
+      adresse = "type_de_champ/#{stable_id('adresse')}"
+
+      expect(options.map { [it['data-stable-id'].to_i, it['value'], it.text(:all), it.disabled?, it['data-section'], it['data-repetition']] }).to eq([
+        [stable_id('Partie'), nil, 'Partie', true, 'true', nil],
+        [stable_id('a'), target('a'), 'a', false, nil, nil],
+        [stable_id('adresse'), target('adresse', "#{adresse}-$.department_code"), 'adresse – Département', false, nil, nil],
+        [stable_id('adresse'), target('adresse', "#{adresse}-$.region_code"), 'adresse – Région', false, nil, nil],
+        [stable_id('t'), nil, '', true, nil, nil],
+        [stable_id('r'), nil, '', true, nil, nil],
+        [stable_id('Partie répétée'), nil, 'Partie répétée', true, 'true', stable_id('r').to_s],
+        [stable_id('n'), target('n'), 'n', false, nil, stable_id('r').to_s],
+      ])
+    end
+
+    it 'carries a version that changes with the columns' do
+      version = template['data-version']
+
+      revision = procedure.draft_revision
+      text = revision.find_and_ensure_exclusive_use(stable_id('t'))
+      revision.update_type_de_champ(text.becomes_type('integer_number'), type_champ: 'integer_number')
+      render_template
+      expect(page.find('#condition-targets-template', visible: :all)['data-version']).not_to eq(version)
+    end
   end
 end

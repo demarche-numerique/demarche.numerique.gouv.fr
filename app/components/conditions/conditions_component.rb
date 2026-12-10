@@ -7,10 +7,19 @@ class Conditions::ConditionsComponent < ApplicationComponent
   # annotations or of a repetition
   def self.top_section?(tdc) = tdc.header_section? && !tdc.parent&.header_section?
 
-  # A champ is a source as soon as it is conditionable, but for the columns:
-  # building them for every champ above every card is what costs.
+  SUPPORTED_TYPES = [:integer, :decimal, :enum, :enums, :boolean].freeze
+
+  # In column mode, the columns of a champ a row may compare
+  def self.target_columns(tdc, procedure_id:)
+    return [] if tdc.repetition?
+
+    tdc.columns(procedure_id:).filter { it.filterable && it.type.in?(SUPPORTED_TYPES) }
+  end
+
+  # Whether a champ above may be cited, the first one found telling: building
+  # the columns of every champ above every card is what costs.
   def render?
-    @condition.present? || (column_mode? ? sources_by_visibility.values.any?(&:present?) : @source_tdcs.any?(&:conditionable?))
+    @condition.present? || @source_tdcs.any? { column_mode? ? target_columns(it).present? : it.conditionable? }
   end
 
   private
@@ -132,14 +141,11 @@ class Conditions::ConditionsComponent < ApplicationComponent
 
   def to_sources(tdcs) = column_mode? ? to_champ_column_values(tdcs) : to_champ_values(tdcs)
 
-  SUPPORTED_TYPES = [:integer, :decimal, :enum, :enums, :boolean].freeze
+  def target_columns(tdc) = self.class.target_columns(tdc, procedure_id: @procedure.id)
 
   def to_champ_column_values(tdcs)
     tdcs
-      .reject(&:repetition?)
-      .flat_map { it.columns(procedure_id: @procedure.id) }
-      .filter(&:filterable)
-      .filter { it.type.in?(SUPPORTED_TYPES) }
+      .flat_map { target_columns(it) }
       .map { |column| [column.label, champ_column_value(column)] }
   end
 

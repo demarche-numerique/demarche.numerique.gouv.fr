@@ -40,6 +40,20 @@ describe Conditions::ChampsConditionsComponent, type: :component do
       end
     end
 
+    context 'in column mode, when the upper tdc offers columns without being conditionable' do
+      let(:upper_tdcs) { [create(:type_de_champ_linked_drop_down_list)] }
+      let(:column_mode) { true }
+
+      it { expect(page).to have_text('Logique conditionnelle') }
+    end
+
+    context 'in column mode, when the upper tdcs offer no column a condition may cite' do
+      let(:upper_tdcs) { [build(:type_de_champ_text), build(:type_de_champ_date)] }
+      let(:column_mode) { true }
+
+      it { expect(page).not_to have_text('Logique conditionnelle') }
+    end
+
     context 'when the upper tdc is a pre_rempli' do
       let(:upper_tdcs) { [create(:type_de_champ_pre_rempli, drop_down_options: ['a', 'b'])] }
 
@@ -302,6 +316,33 @@ describe Conditions::ChampsConditionsComponent, type: :component do
           it 'renders every target' do
             expect(page.all("#{select} > option").map(&:text)).to eq(['Sélectionner', 'Partie', 'a', 'b'])
             expect(page).to have_no_selector("#{select}[data-controller]")
+          end
+        end
+
+        context 'in column mode' do
+          let(:procedure) do
+            create(:procedure, public_type_de_champs: [
+              { type: :header_section, level: 1, libelle: 'Partie' },
+              { type: :yes_no, libelle: 'a' },
+              { type: :address, libelle: 'adresse' },
+            ])
+          end
+          let(:column_mode) { true }
+          let(:adresse) { upper_tdcs.last }
+          let(:condition) { ds_eq(champ_column_value(adresse.columns(procedure_id: procedure.id).find { it.label.end_with?('Région') }), constant('53')) }
+
+          it 'renders the chosen column only, named from the champ it belongs to' do
+            expect(page.all("#{select} > option").map(&:text)).to eq(['Sélectionner', 'adresse – Région'])
+            expect(page).to have_selector("#{select}[data-controller='condition-targets-template']:not(.alert) > option[selected]", text: 'adresse – Région')
+          end
+
+          context 'when the champ no longer offers the column' do
+            let(:condition) { ds_eq(Logic::ChampColumnValue.new(adresse.stable_id, "type_de_champ/#{adresse.stable_id}-$.unknown"), constant('53')) }
+
+            it 'leaves « Sélectionner » chosen and flags it' do
+              expect(page.all("#{select} > option").map(&:text)).to eq(['Sélectionner'])
+              expect(page).to have_selector("#{select}.alert > option[selected]", text: 'Sélectionner')
+            end
           end
         end
       end
