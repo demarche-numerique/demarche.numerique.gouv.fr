@@ -34,7 +34,10 @@ require 'oaken/rspec_setup'
 # seeded world comes back when the group's transaction rolls back. List
 # dependents before their parents (e.g. `empty_seeds Dossier, Procedure` —
 # procedures restrict deletion while dossiers exist). Seed accessors for the
-# wiped models (dossiers.en_construction, …) must not be used in the group.
+# wiped models (dossiers.en_construction, …) must not be used in the group;
+# after `empty_seeds Procedure`, that includes any dossier built without a
+# procedure (`create(:dossier)`, `create(:avis)`…), which defaults to
+# procedures.blank_entreprise or procedures.blank_individual.
 module EmptySeeds
   def empty_seeds(*models)
     # unscoped: the wipe must also remove rows hidden by default scopes (discarded procedures)
