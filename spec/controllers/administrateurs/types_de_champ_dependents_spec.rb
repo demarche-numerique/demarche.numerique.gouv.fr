@@ -113,13 +113,29 @@ describe Administrateurs::TypesDeChampController, type: :controller do
       expect(rendered).to contain_exactly('intermédiaire', 'citant', 'contradictoire', 'enfant')
     end
 
-    it 'renders every card below once the conditions no longer cite a champ (column mode)' do
-      [1004, 1005, 1006, 1010].each { procedure.draft_revision.type_de_champ(it).update!(condition: nil) }
-      procedure.draft_revision.type_de_champ(1006).update!(condition: greater_than_eq(champ_value(1003), constant(1)))
+    # what a card shows changes all over the form: the champs it may cite, and
+    # the targets of its rows
+    describe 'removing the last condition citing the value of a champ' do
+      render_views
 
-      delete :destroy, params: { procedure_id: procedure.id, stable_id: 1006 }, format: :turbo_stream
+      before do
+        [1004, 1005, 1006, 1010].each { procedure.draft_revision.type_de_champ(it).update!(condition: nil) }
+        procedure.draft_revision.type_de_champ(1006).update!(condition: greater_than_eq(champ_value(1003), constant(1)))
 
-      expect(rendered).to eq(['autre', 'sous titre', 'répétition', 'fin'])
+        delete :destroy, params: { procedure_id: procedure.id, stable_id: 1006 }, format: :turbo_stream
+      end
+
+      it 'renders every card of its side of the form' do
+        expect(rendered).to contain_exactly('texte', 'titre', 'cible', 'intermédiaire', 'citant', 'autre', 'sous titre', 'répétition', 'enfant', 'enfant libre', 'fin')
+      end
+
+      it 'renders them, and the list of targets, in column mode' do
+        template = Nokogiri::HTML(response.parsed_body).at_css("turbo-stream[target='#{TypesDeChampEditor::ConditionTargetsTemplateComponent::ID}'] template")
+        targets = Nokogiri::HTML.fragment(template.inner_html).css('option[value]').map { JSON.parse(it['value']) }
+
+        expect(targets.map { it['term'] }.uniq).to eq(['Logic::ChampColumnValue'])
+        expect(targets).to include(Logic::ChampColumnValue.new(1003, 'type_de_champ/1003').to_h)
+      end
     end
   end
 
@@ -175,6 +191,100 @@ describe Administrateurs::TypesDeChampController, type: :controller do
 
         expect(rendered).to eq(['enfant texte', 'enfant citable'])
       end
+    end
+  end
+
+  describe 'in column mode, the conditions citing the columns of a champ' do
+    def column(stable_id) = Logic::ChampColumnValue.new(stable_id, "type_de_champ/#{stable_id}")
+
+    let(:procedure) do
+      create(:procedure, public_type_de_champs: [
+        { type: :text, libelle: 'texte', stable_id: 2001 },
+        { type: :header_section, level: 1, libelle: 'titre', stable_id: 2002 },
+        { type: :drop_down_list, libelle: 'liste', stable_id: 2003, options: ['a', 'b'] },
+        { type: :yes_no, libelle: 'intermédiaire', stable_id: 2004, condition: ds_eq(column(2003), constant('a')) },
+        { type: :text, libelle: 'citant', stable_id: 2005, condition: ds_eq(column(2004), constant(true)) },
+        { type: :integer_number, libelle: 'autre', stable_id: 2006 },
+        { type: :text, libelle: 'fin', stable_id: 2007 },
+      ])
+    end
+
+    def destroy(stable_id) = delete :destroy, params: { procedure_id: procedure.id, stable_id: }, format: :turbo_stream
+
+    def create_at_the_top(type_champ) = post :create, params: { procedure_id: procedure.id, type_de_champ: { type_champ:, libelle: 'nouveau' } }, format: :turbo_stream
+
+    it 'is the mode of the draft' do
+      expect(procedure.draft_revision.champ_value_in_condition?).to be(false)
+    end
+
+    it 'renders a champ alone when its description changes' do
+      update(2006, description: 'une description')
+
+      expect(rendered).to eq(['autre'])
+    end
+
+    it 'renders a cited champ alone when renamed, its citers naming it in no error' do
+      update(2003, libelle: 'liste renommée')
+
+      expect(rendered).to eq(['liste renommée'])
+    end
+
+    it 'renders the cards citing a list once it gets an option, and the ones citing those' do
+      update(2003, drop_down_options_from_text: "a\nb\nc")
+
+      expect(rendered).to eq(['liste', 'intermédiaire', 'citant'])
+    end
+
+    # a linked list may not be cited by the value of a champ, its columns may
+    it 'renders the cards below with nothing else to cite once a champ offers columns' do
+      update(2001, type_champ: 'linked_drop_down_list')
+
+      expect(rendered).to eq(['texte', 'titre', 'liste'])
+    end
+
+    it 'renders the cards below with nothing else to cite once a champ offering columns is created or removed at the top' do
+      create_at_the_top('integer_number')
+      expect(rendered).to eq(['texte', 'titre', 'liste'])
+
+      destroy(procedure.draft_revision.reload.type_de_champs.find { it.libelle == 'nouveau' }.stable_id)
+      expect(rendered).to eq(['texte', 'titre', 'liste'])
+    end
+
+    it 'renders the cards citing a removed champ, and the ones citing those' do
+      destroy(2003)
+
+      expect(rendered).to eq(['intermédiaire', 'citant'])
+    end
+
+    context 'when the routing rules cite the value of a champ' do
+      before { procedure.defaut_groupe_instructeur.update!(routing_rule: ds_eq(champ_value(2003), constant('a'))) }
+
+      it 'reads the mode the conditions of the editor are rendered in' do
+        expect(Procedure.find(procedure.id).champ_value_in_condition?).to be(true)
+
+        update(2001, type_champ: 'linked_drop_down_list')
+
+        # nothing above the cards below may be cited by its value, nor is it
+        expect(rendered).to eq(['texte'])
+      end
+    end
+  end
+
+  describe 'in column mode, removing the one champ offering columns the cards below may cite' do
+    let(:procedure) do
+      create(:procedure, public_type_de_champs: [
+        { type: :header_section, level: 1, libelle: 'titre', stable_id: 1001 },
+        { type: :yes_no, libelle: 'oui non', stable_id: 1002 },
+        { type: :text, libelle: 'texte', stable_id: 1003 },
+        { type: :integer_number, libelle: 'citable', stable_id: 1004 },
+        { type: :text, libelle: 'cite citable', stable_id: 1005, condition: greater_than_eq(Logic::ChampColumnValue.new(1004, 'type_de_champ/1004'), constant(1)) },
+      ])
+    end
+
+    it 'renders the cards losing « Logique conditionnelle », down to the next one offering columns' do
+      delete :destroy, params: { procedure_id: procedure.id, stable_id: 1002 }, format: :turbo_stream
+
+      expect(rendered).to eq(['texte', 'citable'])
     end
   end
 

@@ -10,19 +10,22 @@
 #   in its block (HeaderSectionComponent);
 # - its condition: the champs it cites, and the ones their own conditions cite
 #   in turn (Logic::Solver): label, operators and values of a row, errors;
-# - whether it offers a condition at all: a champ it may cite above it;
+# - whether it offers a condition at all: a champ it may cite above it, one it
+#   may cite by its value or one offering columns, as the mode goes;
 # - the referentiel prefilling it, or the champs it prefills;
 # - for a date, whether another one prefills from FranceConnect.
 #
 # The list of targets of a row lists every champ above it, but on the public
-# side in champ_value mode, where the editor fills it in from one template
+# side, where the editor fills it in from one template
 # (Conditions::ChampsConditionsComponent): anywhere else, a change shows on
-# every card below, which are all rendered again.
+# every card below, which are all rendered again. So it does once the mode
+# changes, on every card of the side.
 module Administrateurs::TypesDeChampDependents
   extend ActiveSupport::Concern
 
   # What the cards of the others show of a type de champ, read before an edit.
   # attributes: all but its wording, which the others show its libelle only of.
+  # source: whether it may be cited, in the mode of the moment.
   # source_above: whether a champ above it may be cited, read while it still
   # has its place in the draft (once removed, it finds none).
   Shown = Data.define(:libelle, :attributes, :header_section, :source, :source_above, :prefilled_stable_ids, :prefilled_by_stable_id, :france_connect, :champ_value_mode)
@@ -32,30 +35,39 @@ module Administrateurs::TypesDeChampDependents
   private
 
   def shown(type_de_champ)
+    champ_value_mode = champ_value_mode?
+
     Shown.new(
       libelle: type_de_champ.libelle,
       attributes: type_de_champ.attributes.except('id', 'created_at', 'updated_at', *WORDING).deep_dup,
       header_section: type_de_champ.header_section?,
-      source: type_de_champ.conditionable?,
-      source_above: type_de_champ.condition_source_type_de_champs.any?(&:conditionable?),
+      source: source?(type_de_champ, champ_value_mode),
+      source_above: type_de_champ.condition_source_type_de_champs.any? { source?(it, champ_value_mode) },
       prefilled_stable_ids: type_de_champ.referentiel? ? type_de_champ.referentiel_mapping_prefillable_stable_ids.map(&:to_i) : [],
       prefilled_by_stable_id: type_de_champ.prefilled_by_type_de_champ&.stable_id,
       france_connect: type_de_champ.date? && type_de_champ.prefill_with_france_connect_information?,
-      champ_value_mode: champ_value_mode?
+      champ_value_mode:
     )
   end
 
-  # Champ_value mode for sure, from the conditions of the draft: the routing
-  # rules may set it as well (Procedure#champ_value_in_condition?, which
-  # remembers its answer from before the edit), every card below then being
-  # rendered again.
-  def champ_value_mode? = draft.champ_value_in_condition?
+  # As the conditions are rendered (Procedure#champ_value_in_condition?), read
+  # anew: the procedure remembers its first answer.
+  def champ_value_mode? = draft.champ_value_in_condition? || @procedure.champ_value_in_routing_rule?
+
+  def source?(type_de_champ, champ_value_mode)
+    if champ_value_mode
+      type_de_champ.conditionable?
+    else
+      Conditions::ConditionsComponent.target_columns(type_de_champ, procedure_id: @procedure.id).present?
+    end
+  end
 
   # the ones below a created type de champ that show it
   def created_dependents(type_de_champ)
     following = siblings_starting_at(type_de_champ, 1)
+    return following if !rows_from_template?(type_de_champ)
+
     after = shown(type_de_champ)
-    return following if !rows_from_template?(type_de_champ, after)
 
     dependents(type_de_champ, nil, after, following:)
   end
@@ -64,7 +76,7 @@ module Administrateurs::TypesDeChampDependents
   def updated_cards(type_de_champ, before)
     after = shown(type_de_champ)
     following = siblings_starting_at(type_de_champ, 1)
-    return [type_de_champ, *following] if !rows_from_template?(type_de_champ, before, after)
+    return [type_de_champ, *following] if !rows_from_template?(type_de_champ) || before.champ_value_mode != after.champ_value_mode
     return [type_de_champ, *reworded_dependents(type_de_champ, before)] if before.attributes == after.attributes
 
     [type_de_champ, *dependents(type_de_champ, before, after, following:)]
@@ -72,16 +84,14 @@ module Administrateurs::TypesDeChampDependents
 
   # the ones that showed a removed type de champ, given the ones that followed it
   def removed_dependents(type_de_champ, before, following)
-    return draft.type_de_champs.filter { it.private? == type_de_champ.private? } if before.france_connect
-    return following if !rows_from_template?(type_de_champ, before, before.with(champ_value_mode: champ_value_mode?))
+    return draft.type_de_champs.filter { it.private? == type_de_champ.private? } if before.france_connect || before.champ_value_mode != champ_value_mode?
+    return following if !rows_from_template?(type_de_champ)
 
     dependents(type_de_champ, before, nil, following:)
   end
 
-  def rows_from_template?(type_de_champ, *shown)
-    type_de_champ.public? &&
-      shown.all?(&:champ_value_mode) &&
-      !@procedure.feature_enabled?(:annotation_condition_champs_public)
+  def rows_from_template?(type_de_champ)
+    type_de_champ.public? && !@procedure.feature_enabled?(:annotation_condition_champs_public)
   end
 
   def dependents(type_de_champ, before, after, following:)
@@ -115,15 +125,15 @@ module Administrateurs::TypesDeChampDependents
   def cards_without_source(shown, following)
     return [] if shown.source_above
 
-    without_source_from(following)
+    without_source_from(following, shown.champ_value_mode)
   end
 
-  def without_source_from(type_de_champs)
+  def without_source_from(type_de_champs, champ_value_mode)
     cards = []
     type_de_champs.each do |tdc|
       cards << tdc if tdc.condition.nil?
-      cards += without_source_from(tdc.flat_children) if tdc.repetition?
-      break if tdc.conditionable?
+      cards += without_source_from(tdc.flat_children, champ_value_mode) if tdc.repetition?
+      break if source?(tdc, champ_value_mode)
     end
     cards
   end

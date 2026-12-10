@@ -617,6 +617,13 @@ class Procedure < ApplicationRecord
       champ_value_in_routing_rule?
   end
 
+  def champ_value_in_routing_rule?
+    groupe_instructeurs
+      .filter_map(&:routing_rule)
+      .flat_map(&:terms)
+      .any? { _1.is_a?(Logic::ChampValue) }
+  end
+
   def dossiers_submitted_to_administration_count
     dossiers.submitted_to_administration.count + deleted_dossiers.submitted_to_administration.count
   end
@@ -799,13 +806,6 @@ class Procedure < ApplicationRecord
   end
 
   private
-
-  def champ_value_in_routing_rule?
-    groupe_instructeurs
-      .filter_map(&:routing_rule)
-      .flat_map(&:terms)
-      .any? { _1.is_a?(Logic::ChampValue) }
-  end
 
   def enable_pro_connect_for_moral_procedure
     self.pro_connect_for_moral_procedure = true if !for_individual?

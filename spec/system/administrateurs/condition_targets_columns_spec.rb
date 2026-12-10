@@ -86,4 +86,24 @@ describe 'As an administrateur, the targets of a condition in column mode', js: 
     wait_until { browser_options('dernier') == server_options('dernier') }
     expect(browser_options('dernier').map(&:first).first(3)).to eq(['Sélectionner', 'représentant', 'situation'])
   end
+
+  # The streams render again the cards citing the champ only: the list of
+  # « dernier », which cites none of them, fills itself in again as it is used.
+  scenario 'a list already filled in offers the columns of the champs created and removed since' do
+    card = -> (type_de_champ) { find_by_id(ActionView::RecordIdentifier.dom_id(type_de_champ, :type_de_champ_editor)) }
+    browser_options('dernier')
+
+    within(card.(tdc('nom'))) { within(find('.type-de-champ-add-button.root')) { add_champ } }
+    wait_until { revision.reload.type_de_champs.count == 10 }
+    created = revision.type_de_champs.max_by(&:id)
+    select_type_de_champ('Nombre', from: ActionView::RecordIdentifier.dom_id(created, :type_champ))
+    wait_until { TypeDeChamp.find(created.id).integer_number? }
+    wait_until { browser_options('dernier') == server_options('dernier') }
+    expect(browser_options('dernier').map(&:last)).to include(Logic::ChampColumnValue.new(created.stable_id, "type_de_champ/#{created.stable_id}").to_json)
+
+    within(card.(tdc('représentant'))) { accept_alert { click_on 'Supprimer' } }
+    wait_until { tdc('représentant').nil? }
+    wait_until { browser_options('dernier') == server_options('dernier') }
+    expect(browser_options('dernier').map(&:first)).not_to include('représentant')
+  end
 end
