@@ -54,10 +54,13 @@ class Etablissement < ApplicationRecord
     '93', # Fondation (0 / 861)
   ].freeze
 
-  enum :entreprise_etat_administratif, {
+  ETATS_ADMINISTRATIFS = {
     actif: "actif",
     fermé: "fermé",
-  }, prefix: true
+  }.freeze
+
+  enum :entreprise_etat_administratif, ETATS_ADMINISTRATIFS, prefix: true
+  enum :etat_administratif, ETATS_ADMINISTRATIFS, prefix: true
 
   after_commit -> { dossier&.index_search_terms_later }
 
@@ -73,6 +76,8 @@ class Etablissement < ApplicationRecord
     "entreprise_date_creation" => { type: :date, filterable: false },
     "libelle_naf" => { type: :text },
     "libelle_naf_2025" => { type: :text },
+    "etat_administratif" => { type: :text },
+    "date_fermeture" => { type: :date, filterable: false },
   }.freeze
 
   EXPORTABLE_ETABLISSEMENT_COLUMNS = {
@@ -179,6 +184,8 @@ class Etablissement < ApplicationRecord
       ['Association date de création', :association_date_creation],
       ['Association date de déclaration', :association_date_declaration],
       ['Association date de publication', :association_date_publication],
+      ['Établissement état administratif', :etat_administratif],
+      ['Établissement date de fermeture', :date_fermeture],
     ]
   end
 
@@ -197,6 +204,14 @@ class Etablissement < ApplicationRecord
       complement_adresse,
       "#{code_postal} #{localite}",
     ].compact_blank.join(', ').squeeze(' ')
+  end
+
+  # Etablissements fetched before the etablissement state was stored only know the entreprise one.
+  # A closed entreprise wins over an etablissement Sirene still lists as active.
+  def etat_administratif_or_entreprise
+    return entreprise_etat_administratif if entreprise_etat_administratif_fermé?
+
+    etat_administratif || entreprise_etat_administratif
   end
 
   def association?

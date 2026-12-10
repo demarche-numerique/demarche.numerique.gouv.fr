@@ -297,6 +297,8 @@ describe ProcedureExportService do
             "Association date de création",
             "Association date de déclaration",
             "Association date de publication",
+            "Établissement état administratif",
+            "Établissement date de fermeture",
             "À archiver",
             "État du dossier",
             "Dernière mise à jour le",
@@ -364,6 +366,8 @@ describe ProcedureExportService do
           "Association date de création",
           "Association date de déclaration",
           "Association date de publication",
+          "Établissement état administratif",
+          "Établissement date de fermeture",
         ])
 
         expect(etablissements_sheet.data.size).to eq(2)
