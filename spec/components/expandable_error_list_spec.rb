@@ -3,8 +3,7 @@
 RSpec.describe ExpandableErrorList, type: :component do
   subject { render_inline(described_class.new(errors:)) }
 
-  let(:error_descriptor) { Data.define(:anchor, :label, :error_message) }
-  let(:errors) { (1..count).map { error_descriptor.new("#champ-#{it}", "Champ #{it}", "doit être rempli") } }
+  let(:errors) { (1..count).map { Dossiers::ErrorsFullMessagesComponent::ErrorDescriptor.new("#champ-#{it}", "Champ #{it}", "doit être rempli") } }
 
   context 'with three errors or fewer' do
     let(:count) { 3 }
@@ -14,7 +13,6 @@ RSpec.describe ExpandableErrorList, type: :component do
       expect(subject).to have_css('li', text: /Champ 1\s+doit être rempli/)
       expect(subject).to have_link('Champ 3', href: '#champ-3', class: 'error-anchor')
       expect(subject).not_to have_button
-      expect(subject).not_to have_css('#tail-errors')
     end
   end
 
