@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_170200) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_120100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_buffercache"
   enable_extension "pg_catalog.plpgsql"
@@ -257,7 +257,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_170200) do
     t.datetime "updated_at", null: false
   end
 
-  create_table "champs", id: :serial, force: :cascade do |t|
+  create_table "champs", force: :cascade do |t|
     t.string "checkpoint"
     t.datetime "created_at", precision: nil
     t.jsonb "data"
@@ -267,7 +267,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_170200) do
     t.string "external_id"
     t.string "external_state"
     t.string "fetch_external_data_exceptions", array: true
-    t.bigint "new_id", null: false
+    t.integer "id_int4"
     t.boolean "prefilled"
     t.jsonb "prefilled_original_value"
     t.boolean "private", default: false, null: false
@@ -286,13 +286,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_170200) do
     t.index ["dossier_id"], name: "index_champs_on_dossier_id"
     t.index ["etablissement_id"], name: "index_champs_on_etablissement_id"
     t.index ["id"], name: "index_champs_on_degraded_external_state", where: "((external_state)::text = 'degraded'::text)"
-    t.index ["id"], name: "index_champs_on_id_int4_for_rollback", unique: true
-    t.index ["new_id"], name: "index_champs_on_degraded_external_state_new", where: "((external_state)::text = 'degraded'::text)"
-    t.index ["new_id"], name: "index_champs_on_new_id", unique: true
+    t.index ["id_int4"], name: "index_champs_on_id_int4_for_rollback", unique: true
     t.index ["row_id"], name: "index_champs_on_row_id"
     t.index ["stable_id", "dossier_id"], name: "index_champs_on_stable_id_and_dossier_id"
     t.index ["type"], name: "index_champs_on_type"
-    t.check_constraint "new_id IS NOT NULL AND new_id = id", name: "champs_new_id_matches_id"
+    t.check_constraint "id IS NOT NULL AND id = id_int4", name: "champs_id_int4_matches_id"
   end
 
   create_table "closed_mails", id: :serial, force: :cascade do |t|
