@@ -10,7 +10,7 @@ RSpec.describe Dossiers::UserActionsComponent, type: :component do
     let(:dossier) { dossiers.en_construction }
 
     it 'offers every action to the owner' do
-      expect(component).to have_attributes(edit?: true, new_dossier?: true, duplicate?: true, transfer?: true, destroy?: true)
+      expect(component).to have_attributes(edit?: true, duplicate?: true, transfer?: true, destroy?: true)
     end
 
     it 'renders the actions' do
@@ -18,7 +18,7 @@ RSpec.describe Dossiers::UserActionsComponent, type: :component do
 
       expect(html).to have_css('h2', text: "Actions sur le dossier n° #{dossier.id}")
       expect(html).to have_link('Modifier le dossier', href: modifier_dossier_path(dossier))
-      expect(html).to have_link('Commencer un nouveau dossier', href: commencer_path(dossier.procedure.path))
+      expect(html).not_to have_link('Commencer un nouveau dossier')
       expect(html).to have_css("form[action='#{clone_dossier_path(dossier)}'] button", text: 'Dupliquer le dossier')
       expect(html).to have_link('Transférer le dossier', href: transferer_dossier_path(dossier))
       expect(html).to have_css("form[action='#{dossier_path(dossier)}'] button", text: 'Mettre à la corbeille')
@@ -30,7 +30,7 @@ RSpec.describe Dossiers::UserActionsComponent, type: :component do
       before { create(:invite, dossier:, user:) }
 
       it 'keeps the owner-only actions hidden' do
-        expect(component).to have_attributes(edit?: true, new_dossier?: true, duplicate?: false, transfer?: false, destroy?: true)
+        expect(component).to have_attributes(edit?: true, duplicate?: false, transfer?: false, destroy?: true)
       end
     end
   end
@@ -51,7 +51,7 @@ RSpec.describe Dossiers::UserActionsComponent, type: :component do
     end
 
     it 'drops the empty groups' do
-      expect(component.groups).to eq([[:new_dossier, :duplicate], [:transfer]])
+      expect(component.groups).to eq([[:duplicate, :transfer]])
     end
   end
 
@@ -66,12 +66,12 @@ RSpec.describe Dossiers::UserActionsComponent, type: :component do
   context 'when the procedure is closed' do
     let(:dossier) { create(:dossier, :en_construction, procedure: procedures.close) }
 
-    it { expect(component).to have_attributes(new_dossier?: false, duplicate?: false) }
+    it { expect(component.duplicate?).to be(false) }
   end
 
   context 'when the procedure is closed and replaced' do
     let(:dossier) { create(:dossier, :en_construction, procedure: create(:procedure, :closed, replaced_by_procedure: procedures.individual)) }
 
-    it { expect(component).to have_attributes(new_dossier?: true, duplicate?: true) }
+    it { expect(component.duplicate?).to be(true) }
   end
 end
