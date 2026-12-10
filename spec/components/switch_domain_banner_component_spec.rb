@@ -5,7 +5,6 @@ require "rails_helper"
 RSpec.describe SwitchDomainBannerComponent, type: :component do
   let(:app_host_legacy) { "demarches-simplifiees.fr" }
   let(:app_host) { "demarche.numerique.gouv.fr" }
-  let(:request_host) { app_host }
 
   let(:user) { users.usager }
   let(:request_host) { app_host_legacy }

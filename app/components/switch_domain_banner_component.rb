@@ -32,17 +32,16 @@ class SwitchDomainBannerComponent < ApplicationComponent
     helpers.url_for(url_options)
   end
 
-  # JS string literal for the inline <script>: json_escape turns <, > and & into
-  # \uXXXX, so the stored location cannot close the script tag.
+  # json_escape: the stored location must not close the inline </script>
   def new_host_url_js
     ERB::Util.json_escape(new_host_url.to_json).html_safe # rubocop:disable Rails/OutputSafety
   end
 
+  private
+
   def requested_from_new_domain?
     Current.host == ApplicationHelper::APP_HOST
   end
-
-  private
 
   def url_options
     { params: request.query_parameters.except(:switch_domain) }.merge(host: ApplicationHelper::APP_HOST)
