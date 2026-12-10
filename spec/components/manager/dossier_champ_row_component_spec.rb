@@ -28,11 +28,11 @@ RSpec.describe Manager::DossierChampRowComponent, type: :component do
       '<tr><td class="cell-data">Enfants</td>' \
       '<td class="cell-data">Bloc répétable</td>' \
       '<td class="cell-data">🟢 rempli</td>' \
-      '<thead><tr><td class="cell-group-header" colspan="3">Bloc #1 “Enfants”</td></tr></thead>' \
+      '<thead><tr><td class="cell-group-header" colspan="3">Bloc #1 « Enfants »</td></tr></thead>' \
       '<tr><td class="cell-data fr-pl-16v">Prénom</td>' \
       '<td class="cell-data">Texte court</td>' \
       '<td class="cell-data">🟢 rempli</td></tr>' \
-      '<thead><tr><td class="cell-group-header" colspan="3">Bloc #2 “Enfants”</td></tr></thead>' \
+      '<thead><tr><td class="cell-group-header" colspan="3">Bloc #2 « Enfants »</td></tr></thead>' \
       '<tr><td class="cell-data fr-pl-16v">Prénom</td>' \
       '<td class="cell-data">Texte court</td>' \
       '<td class="cell-data">🟢 rempli</td></tr></tr>'

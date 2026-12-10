@@ -1,2 +1,2 @@
 fr:
-  group_header: "Bloc #%{index} “%{libelle}”"
+  group_header: "Bloc #%{index} « %{libelle} »"
