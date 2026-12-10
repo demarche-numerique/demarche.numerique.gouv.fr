@@ -31,6 +31,27 @@ RSpec.describe Dropdown::MenuComponent, type: :component do
     end
   end
 
+  context 'with wrapper, button and menu options' do
+    subject do
+      render_inline(described_class.new(
+        wrapper: :li,
+        wrapper_options: { class: 'extra', data: { controller: 'other' } },
+        button_options: { class: 'fr-btn--sm', disabled: true, title: 'Export', data: { turbo: 'false' } },
+        menu_options: { id: 'my-menu', class: 'wide' }
+      )) do |menu|
+        menu.with_button_inner_html { 'Actions' }
+        menu.with_item { 'Item' }
+      end
+    end
+
+    it 'renders the wrapper, the button and the menu with their options' do
+      expect(subject).to have_selector('li.dropdown.extra[data-controller="menu-button other"]')
+      expect(subject).to have_selector('button#my-menu_button.fr-btn.dropdown-button.fr-btn--sm[disabled][title="Export"][data-menu-button-target="button"][data-turbo="false"]', text: 'Actions')
+      expect(subject).to have_selector('button > span.fr-ml-2v[aria-hidden="true"]', visible: :all)
+      expect(subject).to have_selector('div#my-menu.dropdown-content.wide[data-menu-button-target="menu"][aria-labelledby="my-menu_button"][tabindex="-1"] > ul.dropdown-items > li', text: 'Item')
+    end
+  end
+
   context 'with an explicit region role' do
     let(:role) { :region }
 
