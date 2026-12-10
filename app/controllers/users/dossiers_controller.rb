@@ -14,7 +14,7 @@ module Users
     layout 'procedure_context', only: [:identite, :update_identite, :siret, :update_siret]
 
     ACTIONS_ALLOWED_TO_ANY_USER = [:index, :new, :deleted_dossiers, :trash, :transfer_requests, :personnalisation, :update_personnalisation]
-    ACTIONS_ALLOWED_TO_OWNER_OR_INVITE = [:show, :destroy, :demande, :messagerie, :brouillon, :modifier, :update, :create_commentaire, :attestation_depot, :justificatif_motivation, :restore, :champ, :check_completude, :notify_owner_for_changes, :revert_prefill]
+    ACTIONS_ALLOWED_TO_OWNER_OR_INVITE = [:show, :actions_panel, :destroy, :demande, :messagerie, :brouillon, :modifier, :update, :create_commentaire, :attestation_depot, :justificatif_motivation, :restore, :champ, :check_completude, :notify_owner_for_changes, :revert_prefill]
     TRASH_ACTIONS = [:show_in_trash, :show_deleted]
     ITEMS_PER_PAGE = 25
     SIMPLE_LIST_THRESHOLD = 5
@@ -512,6 +512,10 @@ module Users
 
     def transferer
       @transfer = DossierTransfer.new(dossiers: [dossier])
+    end
+
+    def actions_panel
+      render layout: false, locals: { dossier: }
     end
 
     def restore

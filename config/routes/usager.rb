@@ -78,6 +78,7 @@ scope module: 'users', defaults: { nav_bar_profile: :user } do
       get 'attestation'
       get 'justificatif_motivation'
       get 'transferer', to: 'dossiers#transferer'
+      get 'actions', to: 'dossiers#actions_panel', as: :actions_panel
       post 'transferer', to: 'transfers#create', as: :transfer
       get 'attestation_depot', format: :pdf
       get 'papertrail', to: 'dossiers#attestation_depot', format: :pdf

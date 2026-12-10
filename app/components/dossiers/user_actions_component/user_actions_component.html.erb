@@ -1,0 +1,44 @@
+<h2
+  id="dossier-actions-modal-title"
+  class="fr-modal__title fr-icon-arrow-right-line fr-mb-1v"
+>
+  <%= t('.title') %>
+  <span class="fr-sr-only"><%= t('.of_dossier', number: dossier.id) %></span>
+</h2>
+
+<p class="user-actions-panel__reminder fr-mb-3w">
+  <strong>
+    <%= safe_join([t('views.users.dossiers.dossiers_list.dossier_number_html', number: helpers.number_with_html_delimiter(dossier.id)), helpers.demandeur_dossier(dossier)].compact, ' - ') %>
+  </strong>
+
+  <br>
+  <%= dossier.procedure.libelle %>
+</p>
+
+<% groups.each_with_index do |group, index| %>
+  <% if index.positive? %>
+    <hr class="fr-hr fr-mt-1w fr-pb-1w">
+  <% end %>
+
+  <ul class="user-actions-panel__list">
+    <% group.each do |action| %>
+      <li>
+        <% case action %>
+        <% when :edit %>
+          <%= link_to t('views.users.dossiers.dossier_action.edit_dossier'), modifier_dossier_path(dossier), class: 'fr-btn fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-draft-line', data: { turbo_frame: '_top' } %>
+        <% when :new_dossier %>
+          <%= link_to commencer_path(dossier.procedure.path), class: 'fr-btn fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-file-add-line', data: { turbo_frame: '_top' } do %>
+            <%= t('views.users.dossiers.dossier_action.start_other_dossier') %>
+            <span class="fr-sr-only"><%= dossier.procedure.libelle %></span>
+          <% end %>
+        <% when :duplicate %>
+          <%= button_to t('views.users.dossiers.dossier_action.clone'), clone_dossier_path(dossier), method: :post, class: 'fr-btn fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-file-copy-line', form: { data: { turbo: true, turbo_frame: '_top' } } %>
+        <% when :transfer %>
+          <%= link_to t('views.users.dossiers.dossier_action.transfer_dossier'), transferer_dossier_path(dossier), class: 'fr-btn fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-user-shared-line', data: { turbo_frame: '_top' } %>
+        <% when :destroy %>
+          <%= button_to t('views.users.dossiers.dossier_action.delete_dossier'), dossier_path(dossier), method: :delete, class: 'fr-btn fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-delete-line', form: { data: { turbo: true, turbo_frame: '_top', turbo_confirm: destroy_confirmation } } %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
