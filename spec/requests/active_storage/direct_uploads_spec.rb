@@ -26,6 +26,26 @@ describe "ActiveStorage direct uploads", type: :request do
     it "creates the blob on the amazon service" do
       expect(created_blob.service_name).to eq("amazon")
     end
+
+    it "stores the blob under a regular key" do
+      expect(created_blob.key).not_to start_with("tmp/")
+    end
+
+    context "when the upload is transient" do
+      let(:url) { rails_direct_uploads_path(procedure_id: procedure.id, transient: true) }
+
+      it "stores the blob under tmp/" do
+        expect(created_blob.key).to match(%r{\Atmp/\d{4}/\d{2}/\d{2}/\w{2}/\w+\z})
+      end
+    end
+  end
+
+  context "with a transient upload on a procedure without s3_storage" do
+    let(:url) { rails_direct_uploads_path(procedure_id: procedure.id, transient: true) }
+
+    it "stores the blob under a regular key" do
+      expect(created_blob.key).not_to start_with("tmp/")
+    end
   end
 
   context "without procedure scoping" do
