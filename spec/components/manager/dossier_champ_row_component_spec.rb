@@ -4,13 +4,13 @@ RSpec.describe Manager::DossierChampRowComponent, type: :component do
   include Logic
 
   let(:procedure) do
-    create(:procedure, :published, public_type_de_champs: [
+    create(:procedure, public_type_de_champs: [
       { type: :text, libelle: 'Nom', mandatory: true },
       { type: :text, libelle: 'Surnom', mandatory: false, condition: ds_eq(constant(true), constant(false)) },
       { type: :repetition, libelle: 'Enfants', mandatory: false, children: [{ type: :text, libelle: 'Prénom', mandatory: false }] },
     ])
   end
-  let(:dossier) { create(:dossier, :en_construction, :with_populated_champs, procedure:) }
+  let(:dossier) { create(:dossier, :with_populated_champs, procedure:) }
 
   subject(:html) do
     render_inline(described_class.with_collection(dossier.public_root_champs))
