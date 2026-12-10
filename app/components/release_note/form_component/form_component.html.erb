@@ -1,0 +1,117 @@
+<%= form_for [:super_admins, release_note] do |f| %>
+  <fieldset
+    class="fr-fieldset"
+    id="release_notes_fieldset"
+    data-controller="trix"
+  >
+    <div class="fr-fieldset__element">
+      <%= render Dsfr::InputComponent.new(form: f, attribute: :released_on, input_type: :date_field) do |c| %>
+        <% c.with_label { ReleaseNote.human_attribute_name(:released_on) } %>
+      <% end %>
+    </div>
+
+    <div class="fr-fieldset__element">
+      <div class="fr-toggle">
+        <%= f.check_box :published, class: "fr-toggle__input", id: dom_id(release_note, :published) %>
+
+        <label
+          class="fr-toggle__label"
+          for="<%= dom_id(release_note, :published) %>"
+          data-fr-checked-label="Publié"
+          data-fr-unchecked-label="Brouillon"
+        >
+          Publier
+        </label>
+      </div>
+    </div>
+
+    <div class="fr-fieldset__element">
+      <fieldset
+        class="<%= categories_fieldset_class %>"
+        aria-labelledby="<%= token_list(dom_id(release_note, "category_legend"), categories_errors_describedby_id) %>"
+        role="<%= categories_error? ? "group" : nil %>"
+      >
+        <legend
+          class="fr-fieldset__legend fr-fieldset__legend--regular"
+          id="<%= dom_id(release_note, :category_legend) %>"
+        >
+          <%= ReleaseNote.human_attribute_name(:categories) %>
+          <%= render EditableChamp::AsteriskMandatoryComponent.new %>
+        </legend>
+
+        <% ReleaseNote::CATEGORIES.each do |category| %>
+          <div class="fr-fieldset__element fr-fieldset__element--inline">
+            <div class="fr-checkbox-group">
+              <%= f.check_box :categories, { multiple: true, include_hidden: false, id: dom_id(release_note, "category_#{category}"), "aria-describedby" => "#{dom_id(release_note, "category_#{category}_messages")}" }, category, nil %>
+
+              <label
+                class="fr-label"
+                for="<%= dom_id(release_note, "category_#{category}") %>"
+              >
+                <%= category.humanize %>
+              </label>
+            </div>
+          </div>
+        <% end %>
+
+        <% if categories_error? %>
+          <div
+            class="fr-messages-group"
+            id="checkboxes-error-messages"
+            aria-live="assertive"
+          >
+            <% if categories_full_messages_errors.one? %>
+              <p
+                class="fr-message fr-message--error"
+                id="<%= categories_errors_describedby_id %>"
+              >
+                <%= categories_full_messages_errors.first %>
+              </p>
+            <% else %>
+              <div
+                class="fr-error-text"
+                id="<%= categories_errors_describedby_id %>"
+              >
+                <ul class="list-style-type-none fr-pl-0">
+                  <% categories_full_messages_errors.map do |error_message| %>
+                    <li><%= error_message %></li>
+                  <% end %>
+                </ul>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </fieldset>
+    </div>
+
+    <div class="fr-fieldset__element">
+      <div class="fr-input-group">
+        <%= render Dsfr::InputComponent.new(form: f, attribute: :body, input_type: :rich_text_area) %>
+      </div>
+    </div>
+
+    <div class="fr-fieldset__element">
+      <ul class="fr-btns-group fr-btns-group--inline fr-btns-group--icon-left">
+        <li><%= f.button "Valider", class: "fr-btn fr-icon-check-line" %></li>
+
+        <% if release_note.persisted? %>
+          <li>
+            <%= link_to t(".new"), new_super_admins_release_note_path(date: release_note.released_on), class: "fr-btn fr-btn--secondary fr-icon-add-line" %>
+          </li>
+        <% end %>
+
+        <% if release_note.persisted? %>
+          <li>
+            <%= render NestedForms::OwnedButtonComponent.new(formaction: super_admins_release_note_path(release_note), http_method: :delete, opt: { class: "fr-btn fr-btn--secondary fr-icon-delete-line", data: { turbo_confirm: "Supprimer cette note ?" } }) do %>
+              <%= t('.delete') %>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  </fieldset>
+<% end %>
+
+<% if release_note.persisted? %>
+  <%= render NestedForms::FormOwnerComponent.new %>
+<% end %>
