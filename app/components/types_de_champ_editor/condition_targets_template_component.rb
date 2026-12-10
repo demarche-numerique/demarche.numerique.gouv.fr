@@ -5,7 +5,9 @@
 # list of targets of a condition row from it, which the row renders with its
 # chosen target only (Conditions::ChampsConditionsComponent). Each champ tells
 # its repetition, so that the controller picks the ones above a champ, and the
-# header sections tell where the groups of targets start.
+# header sections tell where the groups of targets start. Once a stream brought
+# it again, the condition-targets-libelles controller copies its libelles into
+# the lists of the page.
 class TypesDeChampEditor::ConditionTargetsTemplateComponent < ApplicationComponent
   include Logic
 
@@ -42,6 +44,6 @@ class TypesDeChampEditor::ConditionTargetsTemplateComponent < ApplicationCompone
   # Changes with what the list holds: a row filled in from a former list fills
   # itself in again.
   def version
-    Digest::SHA256.hexdigest(entries.map(&:to_h).to_json).first(12)
+    @version ||= Digest::SHA256.hexdigest(entries.map(&:to_h).to_json).first(12)
   end
 end
