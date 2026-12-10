@@ -1,17 +1,17 @@
-<% content_for(:title, "Experts") %>
+<% content_for(:title, t('.page_title')) %>
 <% render_procedure_sticky_title(@procedure) %>
 
-<%= render partial: 'shared/breadcrumbs_section', locals: { steps: [[admin_procedures_back_label(@procedure), admin_procedures_back_path(@procedure)], [@procedure.libelle.truncate_words(10), admin_procedure_path(@procedure)], ['Avis externes']] } %>
+<%= render partial: 'shared/breadcrumbs_section', locals: { steps: [[admin_procedures_back_label(@procedure), admin_procedures_back_path(@procedure)], [@procedure.libelle.truncate_words(10), admin_procedure_path(@procedure)], [t('.title')]] } %>
 
 <div class="fr-container">
-  <h1>Avis externes</h1>
+  <h1><%= t('.title') %></h1>
 
   <%= render Dsfr::CalloutComponent.new(title: nil) do |c| %>
     <% c.with_body do %>
-      Pendant l’instruction d’un dossier, les instructeurs peuvent demander leur
-      avis à un ou plusieurs experts.
+      <%= t('.description') %>
+
       <p>
-        <%= link_to('Comment gérer les avis externes', DOC_AVIS_EXPERTS_URL, **external_link_attributes(t('.experts_doc.title'))) %>
+        <%= link_to(t('.experts_doc.link'), DOC_AVIS_EXPERTS_URL, **external_link_attributes(t('.experts_doc.title'))) %>
       </p>
     <% end %>
   <% end %>
@@ -43,23 +43,20 @@
 
   <% if @procedure.experts_require_administrateur_invitation? %>
     <div class="card">
-      <%= render Procedure::InvitationWithTypoComponent.new(maybe_typos: @maybe_typos, url: admin_procedure_experts_path(@procedure), title: "Avant d’ajouter l’adresse électronique à la liste d’expert prédéfinie, veuillez confirmer") %>
+      <%= render Procedure::InvitationWithTypoComponent.new(maybe_typos: @maybe_typos, url: admin_procedure_experts_path(@procedure), title: t('.invitation_typo_title')) %>
 
       <%= form_for :experts_procedure, url: admin_procedure_experts_path(@procedure), html: { class: 'form', data: { controller: 'enable-submit-if-filled' } } do |f| %>
         <div
           class="instructeur-wrapper"
           data-action="change->enable-submit-if-filled#fill input->enable-submit-if-filled#fill"
         >
-          <p id="experts-emails">
-            Entrez les adresses électroniques des experts que vous souhaitez
-            ajouter à la liste prédéfinie
-          </p>
+          <p id="experts-emails"><%= t('.emails_hint') %></p>
 
           <react-fragment>
-            <%= render ReactComponent.new "ComboBox/MultiComboBox", id: 'emails', name: 'emails[]', allows_custom_value: true, 'aria-label': 'Emails', 'aria-describedby': 'experts-emails', data: { 'enable-submit-if-filled-target': 'input' } %>
+            <%= render ReactComponent.new "ComboBox/MultiComboBox", id: 'emails', name: 'emails[]', allows_custom_value: true, 'aria-label': t('.emails_label'), 'aria-describedby': 'experts-emails', data: { 'enable-submit-if-filled-target': 'input' } %>
           </react-fragment>
 
-          <%= f.submit 'Ajouter à la liste', class: 'fr-btn', disabled: true, data: { 'enable-submit-if-filled-target': 'submit' } %>
+          <%= f.submit t('.add_to_list'), class: 'fr-btn', disabled: true, data: { 'enable-submit-if-filled-target': 'submit' } %>
         </div>
       <% end %>
     </div>
@@ -70,12 +67,12 @@
       <table>
         <thead>
           <tr>
-            <th>Liste des experts</th>
-            <th>Nombre d’avis</th>
+            <th><%= t('.table.experts') %></th>
+            <th><%= t('.table.avis_count') %></th>
 
             <% if @procedure.experts_require_administrateur_invitation %>
-              <th>Notifier des décisions sur les dossiers</th>
-              <th>Action</th>
+              <th><%= t('.table.notify_decisions') %></th>
+              <th><%= t('.table.action') %></th>
             <% end %>
           </tr>
         </thead>
@@ -95,11 +92,11 @@
               <% if @procedure.experts_require_administrateur_invitation %>
                 <td class="fr-cell--center">
                   <%= form_for expert_procedure, url: admin_procedure_expert_path(id: expert_procedure), method: :put, data: { controller: 'autosubmit', turbo: 'true' } do |f| %>
-                    <%= render Dsfr::ToggleComponent.new(form: f, title: "Notifier", target: :allow_decision_access) %>
+                    <%= render Dsfr::ToggleComponent.new(form: f, title: t('.notify'), target: :allow_decision_access) %>
                   <% end %>
                 </td>
                 <td class="actions">
-                  <%= button_to 'Retirer', admin_procedure_expert_path(id: expert_procedure, procedure: @procedure), method: :delete, data: { turbo_confirm: "Êtes-vous sûr de vouloir révoquer l’expert « #{expert_procedure.expert.email} » de la démarche #{expert_procedure.procedure.libelle} ? Les instructeurs ne pourront plus lui demander d’avis" }, form: { data: { turbo: true } }, class: 'fr-btn fr-btn--secondary' %>
+                  <%= button_to t('.remove'), admin_procedure_expert_path(id: expert_procedure, procedure: @procedure), method: :delete, data: { turbo_confirm: t('.remove_confirm', email: expert_procedure.expert.email, procedure: expert_procedure.procedure.libelle) }, form: { data: { turbo: true } }, class: 'fr-btn fr-btn--secondary' %>
                 </td>
               <% end %>
             </tr>
@@ -109,12 +106,9 @@
     </div>
   <% else %>
     <div class="blank-tab">
-      <h2 class="empty-text">Aucun expert sollicité pour le moment.</h2>
+      <h2 class="empty-text"><%= t('.empty.title') %></h2>
 
-      <p class="empty-text-details">
-        Les instructeurs de cette démarche n’ont pas encore fait appel aux
-        experts.
-      </p>
+      <p class="empty-text-details"><%= t('.empty.details') %></p>
     </div>
   <% end %>
 </div>
