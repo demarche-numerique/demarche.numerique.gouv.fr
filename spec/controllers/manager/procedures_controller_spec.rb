@@ -164,6 +164,15 @@ describe Manager::ProceduresController, type: :controller do
       # Une ligne du tableau Administrate porte un unique data-url vers la ressource.
       it { expect(response.body.scan(%r{data-url=/manager/procedures/#{procedure.id}\b}).size).to eq(1) }
     end
+
+    context 'pagination' do
+      before { get :index, params: { per_page: 1 } }
+
+      it 'links to the next page with the counted paginator' do
+        expect(response.body).to have_link('Suivant', href: manager_procedures_path(per_page: 1, _page: 2))
+        expect(response.body).to have_link('Dernier')
+      end
+    end
   end
 
   describe '#change_piece_justificative_template' do
