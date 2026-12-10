@@ -604,7 +604,7 @@ fr:
             from_created_at_date_tag: "Créé depuis le %{date}"
             from_depose_at_date_tag: "Déposé depuis le %{date}"
         dossiers_list:
-          n_dossier: "dossier n°"
+          dossier_number_html: "Dossier n° %{number}"
           expiration_badge:
             zero: "Expire aujourd’hui"
             one: "Expire demain"

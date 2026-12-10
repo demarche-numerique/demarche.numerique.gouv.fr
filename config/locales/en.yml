@@ -596,7 +596,7 @@ en:
             from_created_at_date_tag: "Created since %{date}"
             from_depose_at_date_tag: "Submitted since %{date}"
         dossiers_list:
-          n_dossier: "File no."
+          dossier_number_html: "Application no. %{number}"
           expiration_badge:
             zero: "Expires today"
             one: "Expires tomorrow"

@@ -31,11 +31,12 @@ describe 'users/dossiers/index', type: :view do
   it 'affiche les informations des dossiers' do
     expect(rendered).to have_text(dossier_brouillon.id.to_s)
     expect(rendered).to have_text(dossier_brouillon.procedure.libelle)
-    expect(rendered).to have_link(dossier_brouillon.procedure.libelle, href: brouillon_dossier_path(dossier_brouillon))
+    expect(rendered).not_to have_link("Dossier n° #{dossier_brouillon.id}")
+    expect(rendered).to have_link('Continuer à remplir', href: brouillon_dossier_path(dossier_brouillon))
 
     expect(rendered).to have_text(dossier_en_construction.id.to_s)
     expect(rendered).to have_text(dossier_en_construction.procedure.libelle)
-    expect(rendered).to have_link(dossier_en_construction.procedure.libelle, href: dossier_path(dossier_en_construction))
+    expect(rendered).to have_link("Dossier n° #{dossier_en_construction.id}", href: dossier_path(dossier_en_construction))
   end
 
   it 'affiche le titre Mes dossiers' do
@@ -64,6 +65,16 @@ describe 'users/dossiers/index', type: :view do
 
     it 'affiche un message' do
       expect(rendered).to have_text('Aucun dossier')
+    end
+  end
+
+  context 'avec un brouillon sur une démarche close' do
+    let(:dossier_brouillon_close) { create(:dossier, state: Dossier.states.fetch(:brouillon), user: user, procedure: create(:procedure, :closed)) }
+    let(:user_dossiers) { [dossier_brouillon_close] }
+
+    it 'garde le titre en lien vers le brouillon, faute de bouton Continuer à remplir' do
+      expect(rendered).not_to have_link('Continuer à remplir')
+      expect(rendered).to have_link("Dossier n° #{dossier_brouillon_close.id}", href: brouillon_dossier_path(dossier_brouillon_close))
     end
   end
 

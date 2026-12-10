@@ -278,7 +278,7 @@ describe 'Invitations' do
           find('.fr-search-bar .fr-btn').click
         end
         expect(current_path).to eq(dossiers_path)
-        expect(page).to have_link(dossier.procedure.libelle)
+        expect(page).to have_link(href: %r{/dossiers/#{dossier.id}\b})
       end
 
       it "can search something inside the dossier and it displays the dossier" do
@@ -287,7 +287,7 @@ describe 'Invitations' do
           find('.fr-search-bar .fr-btn').click
         end
         expect(current_path).to eq(dossiers_path)
-        expect(page).to have_link(dossier.procedure.libelle)
+        expect(page).to have_link(href: %r{/dossiers/#{dossier_2.id}\b})
       end
     end
   end
@@ -302,13 +302,13 @@ describe 'Invitations' do
 
   def navigate_to_brouillon(dossier)
     expect(page).to have_current_path(dossiers_path)
-    click_link(dossier.procedure.libelle, match: :first)
+    click_link(href: brouillon_dossier_path(dossier), match: :first)
     expect(page).to have_current_path(brouillon_dossier_path(dossier))
   end
 
   def navigate_to_dossier(dossier)
     expect(page).to have_current_path(dossiers_path)
-    click_link(dossier.procedure.libelle, match: :first)
+    click_link(href: dossier_path(dossier), match: :first)
     expect(page).to have_current_path(dossier_path(dossier))
   end
 
