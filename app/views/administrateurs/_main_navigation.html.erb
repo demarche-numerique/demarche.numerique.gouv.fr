@@ -6,25 +6,25 @@
 >
   <ul class="fr-nav__list">
     <li class="fr-nav__item">
-      <%= link_to t('.procedures'), admin_procedures_path, class:'fr-nav__link', 'aria-current': current_page?(controller: 'administrateurs/procedures', action: :index) ? 'true' : nil %>
+      <%= link_to t('.procedures'), admin_procedures_path, class: 'fr-nav__link', 'aria-current': current_page?(controller: 'administrateurs/procedures', action: :index) ? 'true' : nil %>
     </li>
 
     <% if Rails.application.config.ds_zonage_enabled %>
       <li class="fr-nav__item">
-        <%= link_to t('.procedures_directory'), all_admin_procedures_path(zone_ids: :admin_default), class:'fr-nav__link', 'aria-current': current_page?(all_admin_procedures_path) ? 'page' : nil %>
+        <%= link_to t('.procedures_directory'), all_admin_procedures_path(zone_ids: :admin_default), class: 'fr-nav__link', 'aria-current': current_page?(all_admin_procedures_path) ? 'page' : nil %>
       </li>
     <% end %>
 
     <% if current_administrateur.groupe_gestionnaire_id %>
       <li class="fr-nav__item">
-        <%= link_to t('.administrator_group'), admin_groupe_gestionnaire_path, class:'fr-nav__link', 'aria-current': current_page?(admin_groupe_gestionnaire_path) ? 'page' : nil %>
+        <%= link_to t('.administrator_group'), admin_groupe_gestionnaire_path, class: 'fr-nav__link', 'aria-current': current_page?(admin_groupe_gestionnaire_path) ? 'page' : nil %>
       </li>
     <% end %>
 
     <%= render MainNavigation::AnnouncesLinkComponent.new %>
 
     <li class="fr-nav__item">
-      <%= link_to t("links.main_navigation.doc.label"), ADMINISTRATEUR_TUTORIAL_URL, class: "fr-nav__link", **external_link_attributes(t("links.main_navigation.doc.admin_title")) %>
+      <%= link_to t('links.main_navigation.doc.label'), ADMINISTRATEUR_TUTORIAL_URL, class: 'fr-nav__link', **external_link_attributes(t('links.main_navigation.doc.admin_title')) %>
     </li>
   </ul>
 </nav>

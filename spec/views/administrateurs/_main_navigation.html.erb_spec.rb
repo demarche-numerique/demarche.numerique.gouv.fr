@@ -15,19 +15,19 @@ describe 'administrateurs/_main_navigation', type: :view do
   it 'lists the admin links in order and marks the procedures list as current' do
     is_expected.to have_css('nav#header-navigation.fr-nav[role="navigation"][aria-label="Menu principal"] ul.fr-nav__list')
     expect(Capybara.string(subject).all('a.fr-nav__link').map(&:text)).to eq(['Mes démarches', 'Annuaire des démarches', 'Documentation'])
-    is_expected.to have_link('Mes démarches', href: admin_procedures_path)
-    is_expected.to have_css('a[aria-current="true"]', text: 'Mes démarches')
+    is_expected.to have_css("a[href='#{admin_procedures_path}'][aria-current='true']", text: 'Mes démarches')
     is_expected.to have_link('Annuaire des démarches', href: all_admin_procedures_path(zone_ids: :admin_default))
     is_expected.not_to have_css('a[aria-current]', text: 'Annuaire des démarches')
     is_expected.to have_link('Documentation', href: ADMINISTRATEUR_TUTORIAL_URL)
-    is_expected.not_to have_link('Mon groupe gestionnaire')
   end
 
   context 'on the procedures directory' do
     let(:path) { all_admin_procedures_path }
 
-    it { is_expected.to have_css('a[aria-current="page"]', text: 'Annuaire des démarches') }
-    it { is_expected.not_to have_css('a[aria-current]', text: 'Mes démarches') }
+    it 'marks only the directory as current' do
+      is_expected.to have_css('a[aria-current="page"]', text: 'Annuaire des démarches')
+      is_expected.not_to have_css('a[aria-current]', text: 'Mes démarches')
+    end
   end
 
   context 'without zonage' do
