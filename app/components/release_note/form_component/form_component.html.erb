@@ -98,9 +98,6 @@
           <li>
             <%= link_to t(".new"), new_super_admins_release_note_path(date: release_note.released_on), class: "fr-btn fr-btn--secondary fr-icon-add-line" %>
           </li>
-        <% end %>
-
-        <% if release_note.persisted? %>
           <li>
             <%= render NestedForms::OwnedButtonComponent.new(formaction: super_admins_release_note_path(release_note), http_method: :delete, opt: { class: "fr-btn fr-btn--secondary fr-icon-delete-line", data: { turbo_confirm: "Supprimer cette note ?" } }) do %>
               <%= t('.delete') %>
