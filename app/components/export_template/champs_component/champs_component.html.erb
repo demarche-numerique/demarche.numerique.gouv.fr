@@ -1,0 +1,50 @@
+<fieldset
+  class="fr-fieldset"
+  id="<%= component_prefix %>-fieldset"
+  data-controller="checkbox-select-all"
+>
+  <legend class="fr-fieldset__legend--regular fr-fieldset__legend fr-h5 fr-pb-0">
+    <%= title %>
+  </legend>
+
+  <%= content %>
+
+  <div class="checkbox-group-bordered fr-mx-1w fr-mb-2w">
+    <div class="fr-fieldset__element fr-background-contrast--grey fr-py-2w fr-px-4w">
+      <div class="fr-checkbox-group">
+        <%= check_box_tag "#{component_prefix}-select-all", "select-all", false, data: { "checkbox-select-all-target": 'checkboxAll' } %>
+        <%= label_tag "#{component_prefix}-select-all", "Tout sélectionner" %>
+      </div>
+    </div>
+
+    <% sections.each.with_index do |section, idx| %>
+      <% if section[:libelle] %>
+        <%= tag.div section[:libelle], class: class_names("fr-fieldset__element fr-text--bold fr-px-4w", "fr-pt-1w": idx > 0) %>
+      <% end %>
+
+      <% section[:columns].each do |grouped_columns| %>
+        <% if grouped_columns.many? %>
+          <div class="fr-fieldset__element">
+            <div class="fieldset-bordered fr-ml-3v">
+              <% grouped_columns.each do |exported_column| %>
+                <div class="fr-fieldset__element fr-px-3v">
+                  <div class="fr-checkbox-group">
+                    <%= render ExportTemplate::CheckboxComponent.new(export_template:, exported_column:) %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% else %>
+          <% grouped_columns.each do |exported_column| %>
+            <div class="fr-fieldset__element fr-px-4w">
+              <div class="fr-checkbox-group">
+                <%= render ExportTemplate::CheckboxComponent.new(export_template:, exported_column:) %>
+              </div>
+            </div>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+</fieldset>
