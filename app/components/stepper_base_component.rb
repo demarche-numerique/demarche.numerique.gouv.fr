@@ -34,7 +34,7 @@ class StepperBaseComponent < ViewComponent::Base
   end
 
   def step_state
-    "Étape #{current_step} sur #{step_count}"
+    t(".step_state", current_step:, step_count:)
   end
 
   def show_stepper?
