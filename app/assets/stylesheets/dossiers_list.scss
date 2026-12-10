@@ -245,3 +245,31 @@
   padding: 1rem;
   border-radius: 0.25rem;
 }
+
+.card-title .dossier-card-link {
+  color: var(--text-action-high-blue-france);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.dossier-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+
+  .fr-badges-group {
+    min-width: 0;
+  }
+}
+
+.dossier-card-procedure {
+  @media (min-width: 48em) {
+    max-width: 75%;
+  }
+}
+
+.dossier-card-meta,
+.dossier-card-title--static {
+  color: var(--text-mention-grey);
+}

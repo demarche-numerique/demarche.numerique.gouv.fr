@@ -1,122 +1,86 @@
-<div class="flex justify-between">
-  <div>
-    <h2 class="card-title">
-      <% if local_assigns.fetch(:linkable, true) %>
-        <%= link_to(url_for_dossier(dossier)) do %>
-          <%= dossier.procedure.libelle %>
+<% badges = [
+  status_badge_user(dossier),
+  (pending_correction_badge(:for_user, reason: dossier.pending_correction_reason) if dossier.pending_correction?),
+  (pending_response_badge(:for_user) if dossier.pending_response?),
+  (new_message_badge if show_new_message_notification?(dossier)),
+  expiration_badge(dossier),
+  (partage_badge if shared_with_me?(dossier))
+].compact %>
 
-          <span class="fr-sr-only">
-            <%= t('views.users.dossiers.dossiers_list.n_dossier') %>
-            <%= number_with_html_delimiter(dossier.id) %>
-          </span>
-        <% end %>
-      <% else %>
-        <%= dossier.procedure.libelle %>
-      <% end %>
-    </h2>
+<div class="dossier-card-header">
+  <ul class="fr-badges-group">
+    <% badges.each do |badge| %>
+      <li><%= badge %></li>
+    <% end %>
+  </ul>
+</div>
 
-    <div class="badge_info fr-mb-1w fr-hidden-md">
-      <p class="fr-mb-0">
-        <%= t('views.users.dossiers.dossiers_list.n_dossier') %>
-        <%= number_with_html_delimiter(dossier.id) %>
-      </p>
+<% title_linkable = local_assigns.fetch(:linkable, true) && !dossier.brouillon? %>
 
-      <div class="flex column align-start flex-gap-1">
-        <%= status_badge_user(dossier) %>
+<h2 class="<%= class_names('card-title fr-mb-0', 'dossier-card-title--static': !title_linkable) %>">
+  <% if title_linkable %>
+    <%= link_to(url_for_dossier(dossier), class: 'dossier-card-link') do %>
+      <%= t('views.users.dossiers.dossiers_list.dossier_number_html', number: number_with_html_delimiter(dossier.id)) %>
 
-        <% if dossier.pending_correction? %>
-          <%= pending_correction_badge(:for_user, reason: dossier.pending_correction_reason) %>
-        <% end %>
+      <span class="fr-sr-only">, <%= dossier.procedure.libelle %></span>
+    <% end %>
+  <% else %>
+    <%= t('views.users.dossiers.dossiers_list.dossier_number_html', number: number_with_html_delimiter(dossier.id)) %>
+  <% end %>
+</h2>
 
-        <% if dossier.pending_response? %>
-          <%= pending_response_badge(:for_user) %>
-        <% end %>
+<p class="dossier-card-procedure fr-text--bold fr-mt-1v fr-mb-1w">
+  <%= dossier.procedure.libelle %>
+</p>
 
-        <% if show_new_message_notification?(dossier) %>
-          <%= new_message_badge %>
-        <% end %>
+<div class="dossier-card-meta">
+  <p class="fr-icon--sm fr-icon-user-line">
+    <span class="fr-sr-only">
+      <%= t('views.shared.dossiers.demande.requester_identity') %>
+    </span>
 
-        <%= expiration_badge(dossier) %>
+    <%= demandeur_dossier(dossier) %>
+  </p>
 
-        <%= partage_badge if shared_with_me?(dossier) %>
-      </div>
-    </div>
-
-    <p class="fr-icon--sm fr-icon-user-line">
-      <span class="fr-sr-only">
-        <%= t('views.shared.dossiers.demande.requester_identity') %>
-      </span>
-
-      <%= demandeur_dossier(dossier) %>
+  <% if dossier.hidden_by_expired? %>
+    <p class="fr-icon--sm fr-icon-delete-line">
+      <%= t('views.users.dossiers.dossiers_list.deleted_by_automatic', date: l(dossier.hidden_by_expired_at.to_date, format: :long)) %>
     </p>
-
-    <% if dossier.hidden_by_expired? %>
-      <p class="fr-icon--sm fr-icon-delete-line">
-        <%= t('views.users.dossiers.dossiers_list.deleted_by_automatic', date: l(dossier.hidden_by_expired_at.to_date, format: :long)) %>
-      </p>
-    <% elsif dossier.hidden_by_user? %>
-      <p class="fr-icon--sm fr-icon-delete-line">
-        <%= t('views.users.dossiers.dossiers_list.deleted_by_user', date: l(dossier.hidden_by_user_at.to_date, format: :long)) %>
-      </p>
-    <% else %>
-      <p class="fr-icon--sm fr-icon-calendar-line">
-        <% if dossier.depose_at.present? %>
-          <span>
-            <%= t('views.users.dossiers.dossiers_list.depose_at', date: l(dossier.depose_at.to_date, format: :long)) %>
-          </span>
-        <% else %>
-          <span>
-            <%= safe_join([
+  <% elsif dossier.hidden_by_user? %>
+    <p class="fr-icon--sm fr-icon-delete-line">
+      <%= t('views.users.dossiers.dossiers_list.deleted_by_user', date: l(dossier.hidden_by_user_at.to_date, format: :long)) %>
+    </p>
+  <% else %>
+    <p class="fr-icon--sm fr-icon-calendar-line">
+      <% if dossier.depose_at.present? %>
+        <span>
+          <%= t('views.users.dossiers.dossiers_list.depose_at', date: l(dossier.depose_at.to_date, format: :long)) %>
+        </span>
+      <% else %>
+        <span>
+          <%= safe_join([
               t('views.users.dossiers.dossiers_list.created_at', date: l(dossier.created_at.to_date, format: :long)),
               (t('views.users.dossiers.dossiers_list.updated_at', date: l(dossier.updated_at, format: :long_with_time)) if dossier.created_at != dossier.updated_at)
             ].compact, ', ') %>
-          </span>
-        <% end %>
-      </p>
-      <% if dossier.invites.present? %>
-        <p class="fr-icon--sm fr-icon-group-line">
-          <%= t('views.users.dossiers.dossiers_list.shared_with', owner: dossier.user_email_for(:display)) %>
-          <%= dossier.invites.map(&:email).join(', ') %>
-        </p>
+        </span>
       <% end %>
-    <% end %>
-
-    <% if local_assigns[:personnalisation].present? && local_assigns[:champs_hidden] %>
-      <p class="fr-icon--sm fr-icon-lock-line">
-        <%= t('views.users.dossiers.dossiers_list.france_connect_plus_hidden') %>
+    </p>
+    <% if dossier.invites.present? %>
+      <p class="fr-icon--sm fr-icon-group-line">
+        <%= t('views.users.dossiers.dossiers_list.shared_with', owner: dossier.user_email_for(:display)) %>
+        <%= dossier.invites.map(&:email).join(', ') %>
       </p>
-    <% elsif local_assigns[:personnalisation].present? %>
-      <%= render Users::DossierCardChampsComponent.new(
+    <% end %>
+  <% end %>
+
+  <% if local_assigns[:personnalisation].present? && local_assigns[:champs_hidden] %>
+    <p class="fr-icon--sm fr-icon-lock-line">
+      <%= t('views.users.dossiers.dossiers_list.france_connect_plus_hidden') %>
+    </p>
+  <% elsif local_assigns[:personnalisation].present? %>
+    <%= render Users::DossierCardChampsComponent.new(
         columns: personnalisation.displayed_columns,
         champs_by_stable_id: local_assigns[:champs_by_stable_id] || {}
       ) %>
-    <% end %>
-  </div>
-
-  <div class="badge_info text-right fr-hidden unhidden-md">
-    <p class="fr-mb-0">
-      <%= t('views.users.dossiers.dossiers_list.n_dossier') %>
-      <%= number_with_html_delimiter(dossier.id) %>
-    </p>
-
-    <div class="flex column align-end flex-gap-1">
-      <%= status_badge_user(dossier) %>
-
-      <% if dossier.pending_correction? %>
-        <%= pending_correction_badge(:for_user, reason: dossier.pending_correction_reason) %>
-      <% end %>
-
-      <% if dossier.pending_response? %>
-        <%= pending_response_badge(:for_user) %>
-      <% end %>
-
-      <% if show_new_message_notification?(dossier) %>
-        <%= new_message_badge %>
-      <% end %>
-
-      <%= expiration_badge(dossier) %>
-
-      <%= partage_badge if shared_with_me?(dossier) %>
-    </div>
-  </div>
+  <% end %>
 </div>

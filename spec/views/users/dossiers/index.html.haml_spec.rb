@@ -31,11 +31,12 @@ describe 'users/dossiers/index', type: :view do
   it 'affiche les informations des dossiers' do
     expect(rendered).to have_text(dossier_brouillon.id.to_s)
     expect(rendered).to have_text(dossier_brouillon.procedure.libelle)
-    expect(rendered).to have_link(dossier_brouillon.procedure.libelle, href: brouillon_dossier_path(dossier_brouillon))
+    expect(rendered).not_to have_link("Dossier n° #{dossier_brouillon.id}")
+    expect(rendered).to have_link('Continuer à remplir', href: brouillon_dossier_path(dossier_brouillon))
 
     expect(rendered).to have_text(dossier_en_construction.id.to_s)
     expect(rendered).to have_text(dossier_en_construction.procedure.libelle)
-    expect(rendered).to have_link(dossier_en_construction.procedure.libelle, href: dossier_path(dossier_en_construction))
+    expect(rendered).to have_link("Dossier n° #{dossier_en_construction.id}", href: dossier_path(dossier_en_construction))
   end
 
   it 'affiche le titre Mes dossiers' do
