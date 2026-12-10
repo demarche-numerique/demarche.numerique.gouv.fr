@@ -62,7 +62,7 @@ describe 'administrateurs/experts_procedures/index', type: :view do
       expect(rendered).to have_css('th', text: 'Action')
       expect(rendered).to have_css('tbody input[type=checkbox]', count: 2)
       expect(rendered).to have_button('Retirer', count: 2)
-      expect(rendered).to have_css("[data-turbo-confirm*='expert@exemple.fr']")
+      expect(rendered).to have_css("[data-turbo-confirm*='expert@exemple.fr'][data-turbo-confirm$='ne pourront plus lui demander d’avis.']")
     end
   end
 
