@@ -75,9 +75,6 @@
 
             <% if @procedure.experts_require_administrateur_invitation %>
               <th>Notifier des décisions sur les dossiers</th>
-            <% end %>
-
-            <% if @procedure.experts_require_administrateur_invitation %>
               <th>Action</th>
             <% end %>
           </tr>
@@ -101,9 +98,6 @@
                     <%= render Dsfr::ToggleComponent.new(form: f, title: "Notifier", target: :allow_decision_access) %>
                   <% end %>
                 </td>
-              <% end %>
-
-              <% if @procedure.experts_require_administrateur_invitation %>
                 <td class="actions">
                   <%= button_to 'Retirer', admin_procedure_expert_path(id: expert_procedure, procedure: @procedure), method: :delete, data: { turbo_confirm: "Êtes-vous sûr de vouloir révoquer l’expert « #{expert_procedure.expert.email} » de la démarche #{expert_procedure.procedure.libelle} ? Les instructeurs ne pourront plus lui demander d’avis" }, form: { data: { turbo: true } }, class: 'fr-btn fr-btn--secondary' %>
                 </td>
