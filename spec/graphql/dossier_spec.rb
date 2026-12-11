@@ -493,6 +493,22 @@ RSpec.describe Types::DossierType, type: :graphql do
     }
   end
 
+  describe 'dossier messages read status' do
+    let(:dossier) { dossiers.en_construction }
+    let(:query) { DOSSIER_WITH_MESSAGES_READ_STATUS_QUERY }
+    let(:variables) { { number: dossier.id } }
+
+    it 'exposes seenByRecipientAt, null until the recipient has seen the message' do
+      expect(data[:dossier][:messages].map { it[:seenByRecipientAt] }).to all(be_nil)
+
+      Commentaire.mark_usager_messages_as_seen(dossier)
+      messages = API::V2::Schema.execute(query, variables: variables, context: context)['data'].deep_symbolize_keys[:dossier][:messages]
+
+      expect(messages.find { it[:body].start_with?('Bonjour, le projet') }[:seenByRecipientAt]).not_to be_nil
+      expect(messages.find { it[:body].start_with?('Bonjour, pouvez-vous') }[:seenByRecipientAt]).to be_nil
+    end
+  end
+
   describe 'dossier with pending correction' do
     let(:dossier) { create(:dossier, :en_construction) }
     let!(:correction) { create(:dossier_correction, dossier:) }
@@ -1236,6 +1252,17 @@ RSpec.describe Types::DossierType, type: :graphql do
         attachments {
           filename
         }
+      }
+    }
+  }
+  GRAPHQL
+
+  DOSSIER_WITH_MESSAGES_READ_STATUS_QUERY = <<-GRAPHQL
+  query($number: Int!) {
+    dossier(number: $number) {
+      messages {
+        body
+        seenByRecipientAt
       }
     }
   }
