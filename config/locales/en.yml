@@ -946,16 +946,15 @@ en:
   time:
     formats:
       api: "%B %d, %Y %H:%M"
+      api_datetime: "%d %B %Y %H:%M"
       default: "%d %B %Y %R"
       long_with_time: "%d %B %Y at %H:%M"
-      long_with_time_and_timezone: "%d %B %Y at %H:%M (%Z)"
+      short: "%d %b %Y at %H:%M"
       short_with_time: "%d %b %Y at %H:%M"
       long_with_time_and_day: "%A %-d %B at %Hh%M"
-      deadline: "%-d %B %Y at %-I:%M %p (Paris time)"
-      deadline_time: "at %-I:%M %p (Paris time)"
+      deadline_time: "at %H:%M"
+    paris_time: "(Paris time)"
   datetime:
-    formats:
-      long: "%d %B %Y at %H:%M"
     distance_in_words:
       short:
         less_than_x_minutes:
@@ -991,6 +990,7 @@ en:
       long: "%d %B %Y"
       short: "%d %b %Y"
       dashed: "%Y-%m-%d"
+      api_month_year: "%B %Y"
       month_year: "%B %Y"
       day_month_short: "%d %b"
   dates:
@@ -1051,8 +1051,11 @@ en:
     procedures:
       created_at: created at
       published_at: published at
-      updated_at_today: updated at
       updated_at: updated at
+      procedures_list:
+        actions: Actions
+        number_html: "No. %{number}"
+        delete_confirm: "Do you really want to delete the procedure?\nDeletion is permanent and applies to any other administrators of this procedure."
       closed_at: closed at
       auto_archive_on: will close at
   champs:

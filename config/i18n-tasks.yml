@@ -100,8 +100,8 @@ ignore_missing:
   # each subclass's sidecar (champs_conditions, ineligibilite_rules, routing_rules).
   - 'conditions.conditions_component.*'
   # French long date formats are lambdas in config/locales/time_format.fr.rb.
-  - 'date.formats.long'
-  - 'time.formats.{long_with_time,long_with_time_and_day}'
+  - 'date.formats.{long,month_year}'
+  - 'time.formats.{default,long_with_time,long_with_time_and_day}'
 
 ## Consider these keys used:
 ignore_unused:
@@ -173,7 +173,6 @@ ignore_unused:
   - 'views.pagination.*'
   - 'time.formats.*'
   - 'date.formats.*'
-  - 'datetime.formats.*'
   - 'instructeurs.dossiers.filterable_state.*'
   - 'views.prefill_descriptions.edit.possible_values.*'
   - 'helpers.page_entries_info.*'
@@ -191,7 +190,6 @@ ignore_unused:
   - 'utils.string'
   - 'views.shared.avis.avis_non_rendu'
   - 'views.shared.avis.en_attente'
-  - 'views.shared.actions.edit'
   - 'insee_down'
   - 'clipboard.copy_procedure_link'
   - 'links.main_navigation.doc.expert_title'

@@ -34,7 +34,7 @@ RSpec.describe Attachment::GalleryItemComponent, type: :component do
     it "displays when gallery item has been added" do
       expect(subject).to have_text('Ajoutée le')
       expect(subject).not_to have_css('.highlighted')
-      expect(subject).to have_text(component.helpers.try_format_datetime(attachment.record.created_at, format: :veryshort))
+      expect(subject).to have_text(I18n.l(attachment.record.created_at, format: :short_with_time))
     end
 
     context "when gallery item has been updated" do
@@ -66,7 +66,7 @@ RSpec.describe Attachment::GalleryItemComponent, type: :component do
     it "displays when gallery item has been added" do
       expect(subject).to have_text('Ajoutée le')
       expect(subject).not_to have_css('.highlighted')
-      expect(subject).to have_text(component.helpers.try_format_datetime(attachment.record.created_at, format: :veryshort))
+      expect(subject).to have_text(I18n.l(attachment.record.created_at, format: :short_with_time))
     end
   end
 

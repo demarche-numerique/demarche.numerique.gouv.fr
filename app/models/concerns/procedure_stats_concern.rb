@@ -15,10 +15,11 @@ module ProcedureStatsConcern
     end
   end
 
-  def stats_usual_traitement_time_by_month_in_days
-    stats_cache_fetch("#{cache_key_with_version}/stats_usual_traitement_time_by_month_in_days/#{I18n.locale}") do
+  # Cached by month, labelled after the fetch: the public stats API keeps its own frozen labels.
+  def stats_usual_traitement_time_by_month_in_days(format: :month_year)
+    stats_cache_fetch("#{cache_key_with_version}/stats_usual_traitement_time_by_month_in_days") do
       usual_traitement_time_by_month_in_days
-    end
+    end&.transform_keys { I18n.l(it, format:) }
   end
 
   # On very large procedures the stats query can hit the statement timeout; these
@@ -79,7 +80,7 @@ module ProcedureStatsConcern
         seconds = winsorized_mean(traitement_times_for_month).ceil
         seconds == 0 ? nil : convert_seconds_in_days(seconds)
       end
-      .transform_keys { |month| pretty_month(month) }
+      .transform_keys(&:to_date)
   end
 
   # The winsorized mean is a useful estimator because by retaining the outliers without taking them too literally, it is less sensitive to observations at the extremes than the straightforward mean, and will still generate a reasonable estimate of central tendency or mean for almost all statistical models. In this regard it is referred to as a robust estimator.
@@ -144,10 +145,6 @@ module ProcedureStatsConcern
     return 0.0 if total.zero?
 
     (100 * value / total.to_f).round(1)
-  end
-
-  def pretty_month(month)
-    I18n.l(month.to_date, format: :month_year)
   end
 
   def pretty_week(week)

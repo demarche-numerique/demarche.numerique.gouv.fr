@@ -98,6 +98,10 @@ module ApplicationHelper
     date.present? ? I18n.l(date.to_date, format: :long) : ''
   end
 
+  def format_deadline(time, format: :long_with_time)
+    "#{l(time.in_time_zone, format:)} #{t('time.paris_time')}"
+  end
+
   def try_format_datetime(datetime, format: nil)
     datetime.present? ? I18n.l(datetime, format:) : ''
   end

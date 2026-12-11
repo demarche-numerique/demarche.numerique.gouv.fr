@@ -20,7 +20,7 @@ RSpec.describe API::Public::V1::StatsController, type: :controller do
           processed: procedure.stats_termines_states.as_json,
           processed_by_week: procedure.stats_termines_by_week.as_json,
           processing_time: procedure.stats_usual_traitement_time.as_json,
-          processing_time_by_month: procedure.stats_usual_traitement_time_by_month_in_days.as_json,
+          processing_time_by_month: procedure.stats_usual_traitement_time_by_month_in_days(format: :api_month_year).as_json,
         }.with_indifferent_access)
       }
     end

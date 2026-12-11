@@ -21,6 +21,12 @@ describe 'users/dossiers/attestation_depot', type: :view do
     expect(rendered).to have_css('.attestation-depot-title')
   end
 
+  it 'writes the submission date in the long format' do
+    dossier.update_columns(depose_at: Time.zone.local(2026, 10, 1, 9))
+    render
+    expect(rendered).to have_text('1er octobre 2026', count: 2)
+  end
+
   it 'affiche le libellé de la procédure' do
     render
     expect(rendered).to have_text('Ma procédure de test')
