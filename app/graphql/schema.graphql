@@ -5988,7 +5988,7 @@ enum TypeDeChamp {
   email
 
   """
-  Translation missing: fr.activerecord.attributes.type_de_champ.type_champs.engagement_juridique
+  Engagement juridique (Chorus)
   """
   engagement_juridique
 
