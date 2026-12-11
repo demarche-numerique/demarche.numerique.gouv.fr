@@ -362,6 +362,10 @@ class API::V2::StoredQuery
     organisme
     typeOrganisme
     departement
+    etablissementAdresse
+    etablissementCodeInseeCommune
+    etablissementLatitude
+    etablissementLongitude
   }
 
   fragment GroupeInstructeurFragment on GroupeInstructeur {
@@ -475,6 +479,7 @@ class API::V2::StoredQuery
     dateDepublication
     dateFermeture
     dossiersCount
+    jdmaId
     logo {
       ...FileFragment
     }
@@ -548,6 +553,7 @@ class API::V2::StoredQuery
     label
     description
     required
+    conditional
     ... on DropDownListChampDescriptor {
       options
       otherOption
