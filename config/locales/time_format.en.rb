@@ -11,7 +11,6 @@
             "%-d %b %Y %H:%M"
           end
         },
-        :message_date => lambda { |time, _| "%B #{time.day.ordinalize} at %H:%M" },
       },
     },
 

@@ -1,17 +1,29 @@
 # frozen_string_literal: true
 
 describe 'date formats' do
-  let(:time) { Time.zone.local(2026, 12, 1, 14, 5) }
+  let(:first) { Time.zone.local(2025, 10, 1, 19, 3) }
+  let(:second) { Time.zone.local(2025, 10, 2, 19, 3) }
 
-  it 'renders the long and short formats in French' do
-    expect(I18n.l(time.to_date, format: :long)).to eq('01 décembre 2026')
-    expect(I18n.l(time, format: :long_with_time)).to eq('01 décembre 2026 à 14:05')
-    expect(I18n.l(time, format: :long_with_time_and_day)).to eq('mardi 1 décembre 2026 à 14:05')
-    expect(I18n.l(time.to_date, format: :short)).to eq('01/12/2026')
-    expect(I18n.l(time, format: :short_with_time)).to eq('01/12/2026 14:05')
+  it 'writes the day without a leading zero and the first of the month as "1er" in the French long formats' do
+    expect(I18n.l(first.to_date, format: :long)).to eq('1er octobre 2025')
+    expect(I18n.l(first.to_date)).to eq('1er octobre 2025')
+    expect(I18n.l(first, format: :long_with_time)).to eq('1er octobre 2025 à 19:03')
+    expect(I18n.l(first, format: :long)).to eq('1er octobre 2025 à 19:03')
+    expect(I18n.l(first, format: :long_with_time_and_day)).to eq('mercredi 1er octobre 2025 à 19:03')
+
+    expect(I18n.l(second.to_date, format: :long)).to eq('2 octobre 2025')
+    expect(I18n.l(second, format: :long_with_time)).to eq('2 octobre 2025 à 19:03')
+    expect(I18n.l(second, format: :long_with_time_and_day)).to eq('jeudi 2 octobre 2025 à 19:03')
   end
 
-  it 'renders the rails-i18n long time format as L2' do
-    expect(I18n.l(time, format: :long)).to eq(I18n.l(time, format: :long_with_time))
+  it 'keeps the French short formats' do
+    expect(I18n.l(first.to_date, format: :short)).to eq('01/10/2025')
+    expect(I18n.l(first, format: :short_with_time)).to eq('01/10/2025 19:03')
+    expect(I18n.l(second.to_date, format: :short)).to eq('02/10/2025')
+  end
+
+  it 'keeps the frozen API format' do
+    expect(I18n.l(first.to_date, format: :api)).to eq('01 octobre 2025')
+    I18n.with_locale(:en) { expect(I18n.l(first.to_date, format: :api)).to eq('01 October 2025') }
   end
 end
