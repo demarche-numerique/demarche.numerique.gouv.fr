@@ -42,11 +42,16 @@ class ContactForm < ApplicationRecord
   VALID_PUBLIC_TYPES = [TYPE_INFO, TYPE_PERDU, TYPE_INSTRUCTION, TYPE_AMELIORATION, TYPE_AUTRE].freeze
   VALID_ADMIN_TYPES = [ADMIN_TYPE_RDV, ADMIN_TYPE_QUESTION, ADMIN_TYPE_SOUCIS, ADMIN_TYPE_PRODUIT, ADMIN_TYPE_DEMANDE_COMPTE, ADMIN_TYPE_AUTRE].freeze
 
+  # Still offered as an option, but only ever sent to the dossier messaging
+  validates :question_type, exclusion: { in: [TYPE_INSTRUCTION] }
+
+  SELECTABLE_APPLICATIONS_LIMIT = 100
+
   def self.default_options
     [
       [I18n.t(:question, scope: [:contact, :index, TYPE_INFO]), TYPE_INFO, I18n.t("links.common.faq.contacter_service_en_charge_url")],
       [I18n.t(:question, scope: [:contact, :index, TYPE_PERDU]), TYPE_PERDU, LISTE_DES_DEMARCHES_URL],
-      [I18n.t(:question, scope: [:contact, :index, TYPE_INSTRUCTION]), TYPE_INSTRUCTION, I18n.t("links.common.faq.ou_en_est_mon_dossier_url")],
+      [I18n.t(:question, scope: [:contact, :index, TYPE_INSTRUCTION]), TYPE_INSTRUCTION, Rails.application.routes.url_helpers.dossiers_path],
       [I18n.t(:question, scope: [:contact, :index, TYPE_AMELIORATION]), TYPE_AMELIORATION, FEATURE_UPVOTE_URL],
       [I18n.t(:question, scope: [:contact, :index, TYPE_AUTRE]), TYPE_AUTRE],
     ]
@@ -73,6 +78,17 @@ class ContactForm < ApplicationRecord
   end
 
   def require_email? = user.blank?
+
+  def selectable_applications
+    return [] if user.nil?
+
+    @selectable_applications ||= begin
+      scope = user.dossiers.visible_by_user.includes(procedure: :service, groupe_instructeur: :contact_information)
+      dossiers = scope.order(updated_at: :desc).limit(SELECTABLE_APPLICATIONS_LIMIT).to_a
+      prefilled = scope.find_by(id: dossier_id) if dossier_id.present? && dossiers.none? { it.id == dossier_id }
+      [prefilled, *dossiers].compact
+    end
+  end
 
   private
 

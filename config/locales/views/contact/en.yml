@@ -7,20 +7,35 @@ en:
         phone: Professional phone number (direct line)
         subject: Subject
         text: Message
-        dossier_id: File number
+        dossier_id: Application number
         hints:
           email: 'Example: address@mail.com'
     errors:
       models:
         contact_form:
           invalid_email_format: 'is not valid'
+          attributes:
+            question_type:
+              format: '%{message}'
+              inclusion: Choose the topic of your question in the list.
+              exclusion: Your question was not sent. For a question about the review of your application, choose one of your applications whose messaging is available.
   contact:
     form:
       your_question: Your question
       our_answer: Our answer
       notice_pj_product: A screenshot can help us identify the element to improve.
       notice_pj_other: A screenshot can help us identify the issue.
+      submit_disabled: The ‘%{button}’ button is disabled. Use your application’s messaging to ask your question.
       notice_upload_group: 'Maximum size allowed: 200 MB. Supported formats: jpg, png, pdf.'
+      submit_disabled_messagerie_unavailable: The ‘%{button}’ button is disabled because the messaging of this application is not available.
+    application_select:
+      application_option: No. %{id} – %{procedure}
+      blank: Select an application
+      not_found: Can’t find your application?
+      not_found_link: Look for it in the list of my applications
+      messaging_unavailable: The messaging of this application is not available
+      contact_information: 'Contact the administration in charge of your application:'
+      contact_information_fallback: Please refer to the contact information at the bottom of your procedure’s page.
     index:
       contact: Contact %{app_name}
       intro_html:
@@ -29,18 +44,20 @@ en:
       procedure_info:
         question: I've encountered a problem while completing my application
         answer_html:
-          '<p>Are you sure that all the mandatory fields (<span class= mandatory> * </span>) are properly filled?
+          '<p>Are you sure that all the mandatory fields (<span class= mandatory> * </span>) are properly filled?</p>
           <p>If you have questions about the information requested, <a href="%{link_procedure_info}">contact the service in charge of the procedure (FAQ)</a>.</p>'
       instruction_info:
         question: I have a question about the review of my application
         answer_html:
-          '<p>If you have questions about the review of your application (response delay for example), <a href="%{link_instruction_info}">contact directly the reviewer via our mail system (FAQ)</a>.</p>
-          <p>If you are facing technical issues on the website, use the form below. We will not be able to inform you about the review of your application.</p>'
+          '<p>To contact the administration in charge of your application, or to send supporting documents, use your application’s messaging. To do so, click on your application in the dashboard, then on the ‘Messaging’ tab.</p>
+          <p>If the messaging is disabled, please refer to the contact information at the bottom of your procedure’s page.</p>
+          <p><a class="fr-btn" href="%{link_instruction_info}">Go to my applications</a></p>'
+        answer_signed_in_html: '<p>Choose your application in the list below: your message and its attachments will be sent to the messaging of this application, to the administration in charge of it.</p>'
       product:
         question: I have an idea to improve the website
         dashboard_link: Please check our enhancement dashboard
         answer_html:
-          '<p>Got an idea? %{dashboard_link} :</p>
+          '<p>Got an idea? %{dashboard_link}:</p>
           <ul><li>Vote for your priority improvements</li>
           <li>Share your own ideas</li></ul>'
       lost_user:
@@ -53,9 +70,9 @@ en:
         question: Other topic
     admin:
       admin_intro_html:
-        '<p>As an administration, you can contact us through this form. We''ll answer you as quickly as possibly by e-mail or phone.</p>
+        '<p>As an administration, you can contact us through this form. We''ll answer you as quickly as possible by e-mail or phone.</p>
         <p><strong>Caution, this form is dedicated to public bodies only.</strong>
-        It does not concern individuals, companies nor associations (except those recognised of public utility). If you belong to one of these categories, contact us <a href="%{contact_path}">here</a>.</p>'
+        It does not concern individuals, companies or associations (except those recognised of public utility). If you belong to one of these categories, contact us <a href="%{contact_path}">here</a>.</p>'
       contact_team: Contact our team
       admin_question:
         question: I have a question about %{app_name}
@@ -75,9 +92,9 @@ en:
         body: |
           Hello,
 
-          I encountered an error during autosave of my file (error code: %{error_id}).
+          I encountered an error during autosave of my application (error code: %{error_id}).
           Please describe below which field(s) were affected and any other useful information:
     create:
-      direct_message_sent: Your message has been sent to the mailbox in your file.
+      direct_message_sent: Your message has been sent to your application's messaging.
       message_sent: Your message has been sent.
       invalid_piece_jointe: 'The attachment must be a file'

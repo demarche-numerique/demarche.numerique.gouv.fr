@@ -18,14 +18,14 @@ describe ContactController, question_type: :controller do
     end
 
     describe "with dossier" do
-      let(:user) { dossier.user }
-      let(:dossier) { create(:dossier) }
+      let(:user) { users.usager }
+      let(:dossier) { dossiers.brouillon }
 
-      it 'should fill dossier_id' do
+      it 'preselects the dossier in the list of the user dossiers' do
         get :index, params: { dossier_id: dossier.id }
 
         expect(response.status).to eq(200)
-        expect(response.body).to include((dossier.id).to_s)
+        expect(response.body).to have_select('Numéro de dossier', selected: "N° #{dossier.id} – #{dossier.procedure.libelle}")
       end
 
       context 'with origin=autosave' do
@@ -96,8 +96,8 @@ describe ContactController, question_type: :controller do
         end
 
         context 'when a drafted dossier is mentionned' do
-          let(:dossier) { create(:dossier) }
-          let(:user) { dossier.user }
+          let(:dossier) { dossiers.brouillon }
+          let(:user) { users.usager }
 
           let(:params) do
             {
@@ -108,23 +108,19 @@ describe ContactController, question_type: :controller do
             }
           end
 
-          it 'creates a conversation on Crisp' do
+          it 'sends the question neither to the support nor to the dossier' do
             expect { subject }.to \
               change(Commentaire, :count).by(0).and \
-              change(ContactForm, :count).by(1)
+              change(ContactForm, :count).by(0)
 
-            contact_form = ContactForm.last
-            expect(CrispCreateConversationJob).to have_been_enqueued.with(contact_form)
-            expect(contact_form.dossier_id).to eq(dossier.id)
-
-            expect(flash[:notice]).to match('Votre message a été envoyé.')
-            expect(response).to redirect_to root_path
+            expect(flash[:alert]).to include(match('Votre question n’a pas été envoyée'))
+            expect(response).to have_http_status(:unprocessable_content)
           end
         end
 
         context 'when a submitted dossier is mentionned' do
-          let(:dossier) { create(:dossier, :en_construction) }
-          let(:user) { dossier.user }
+          let(:dossier) { dossiers.en_construction }
+          let(:user) { users.usager }
 
           let(:params) do
             {
@@ -148,14 +144,24 @@ describe ContactController, question_type: :controller do
             expect(response).to redirect_to messagerie_dossier_path(dossier)
           end
 
+          context 'without a message' do
+            let(:params) { super().merge(text: '') }
+
+            it 'posts nothing' do
+              expect { subject }.to change(Commentaire, :count).by(0).and change(ContactForm, :count).by(0)
+              expect(response).to have_http_status(:unprocessable_content)
+            end
+          end
+
           context 'on a procedure that requires FranceConnect+, from a session opened another way' do
+            let(:user) { dossier.user }
             let(:dossier) { create(:dossier, :en_construction, procedure: create(:procedure, :published, france_connect_plus_required: true)) }
 
             before { sign_in(user, login_method: :password) }
 
-            it 'sends the message to support, not to the dossier' do
-              expect { subject }.to change(Commentaire, :count).by(0).and change(ContactForm, :count).by(1)
-              expect(response).to redirect_to root_path
+            it 'sends the message neither to the support nor to the dossier' do
+              expect { subject }.to change(Commentaire, :count).by(0).and change(ContactForm, :count).by(0)
+              expect(response).to have_http_status(:unprocessable_content)
             end
           end
         end

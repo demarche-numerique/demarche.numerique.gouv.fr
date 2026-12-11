@@ -38,7 +38,7 @@ class ContactController < ApplicationController
 
       redirect_to root_path
     else
-      flash.alert = @form.errors.full_messages
+      flash.now.alert = @form.errors.full_messages
       render (@form.for_admin ? :admin : :index), status: :unprocessable_content
     end
   end
@@ -62,8 +62,9 @@ class ContactController < ApplicationController
   def direct_message?
     return false unless user_signed_in?
     return false unless contact_form_params[:question_type] == ContactForm::TYPE_INSTRUCTION
+    return false if contact_form_params[:subject].blank? || contact_form_params[:text].blank?
 
-    dossier&.messagerie_available? && !dossier.france_connect_plus_missing?(Current.user_session)
+    dossier&.messaging_open_for?(Current.user_session)
   end
 
   def dossier
@@ -104,7 +105,7 @@ class ContactController < ApplicationController
     return if piece_jointe.is_a?(ActionDispatch::Http::UploadedFile)
 
     @form = ContactForm.new(user: current_user)
-    flash.alert = t('invalid_piece_jointe', scope: "contact.create")
+    flash.now.alert = t('invalid_piece_jointe', scope: "contact.create")
     render(@form.for_admin ? :admin : :index, status: :unprocessable_content)
   end
 end
