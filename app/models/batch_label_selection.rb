@@ -3,10 +3,10 @@
 class BatchLabelSelection
   RESERVATION_LOCK = 'FOR NO KEY UPDATE OF dossiers'
 
-  def self.create_batch!(instructeur:, procedure:, dossier_ids:, checked_label_ids:, untouched_label_ids:, shown_label_ids:)
+  def self.create_batch!(instructeur:, procedure:, dossier_ids:, label_states:)
     BatchOperation.transaction do
       selection = new(instructeur:, procedure:, dossier_ids:, lock: true)
-      changes = selection.changes(checked_label_ids:, untouched_label_ids:, shown_label_ids:)
+      changes = selection.changes(label_states)
 
       if selection.dossier_ids.present? && changes.values.any?(&:present?)
         BatchOperation.safe_create!(
@@ -55,14 +55,15 @@ class BatchLabelSelection
     end
   end
 
-  def changes(checked_label_ids:, untouched_label_ids:, shown_label_ids:)
-    checked = checked_label_ids.map(&:to_i)
-    untouched = untouched_label_ids.map(&:to_i)
-    shown = @procedure.labels.where(id: shown_label_ids).ids
+  # label_states holds only the labels the instructeur toggled, as { id => '1' | '0' }:
+  # a label left out never changes, even if a colleague changed it since the menu was opened
+  def changes(label_states)
+    checked = label_states.to_h { |id, state| [id.to_i, state.to_s == '1'] }
+    ids = @procedure.labels.where(id: checked.keys).ids
 
     {
-      label_ids_to_add: (shown & checked).filter { count_for(it) < dossiers_count },
-      label_ids_to_remove: (shown - checked - untouched).filter { count_for(it) > 0 },
+      label_ids_to_add: ids.filter { checked[it] && count_for(it) < dossiers_count },
+      label_ids_to_remove: ids.filter { !checked[it] && count_for(it) > 0 },
     }
   end
 

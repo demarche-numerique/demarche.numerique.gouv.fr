@@ -29,37 +29,38 @@ describe BatchLabelSelection do
     DossierLabel.create!(dossier: d1, label: relancer)
     selection = described_class.new(instructeur:, procedure:, dossier_ids: [d1.id, d2.id])
     expect(selection.state_for(relancer)).to eq(:mixed)
-    expect(selection.changes(checked_label_ids: [relancer.id], untouched_label_ids: [urgent.id], shown_label_ids: shown))
+    expect(selection.changes(relancer.id => '1'))
       .to eq(label_ids_to_add: [relancer.id], label_ids_to_remove: [])
   end
 
   it 'derives what to add and what to remove' do
     selection = described_class.new(instructeur:, procedure:, dossier_ids: [d1.id, d2.id, d3.id])
-    expect(selection.changes(checked_label_ids: [signer.id], untouched_label_ids: [], shown_label_ids: shown))
+    expect(selection.changes(signer.id => '1', urgent.id => '0', relancer.id => '0'))
       .to match(label_ids_to_add: [signer.id], label_ids_to_remove: contain_exactly(urgent.id, relancer.id))
   end
 
   it 'accepts label ids as strings' do
     selection = described_class.new(instructeur:, procedure:, dossier_ids: [d1.id, d2.id, d3.id])
-    expect(selection.changes(checked_label_ids: [signer.id.to_s], untouched_label_ids: [], shown_label_ids: shown.map(&:to_s)))
+    expect(selection.changes(signer.id.to_s => '1', urgent.id.to_s => '0', relancer.id.to_s => '0'))
       .to match(label_ids_to_add: [signer.id], label_ids_to_remove: contain_exactly(urgent.id, relancer.id))
     pair = described_class.new(instructeur:, procedure:, dossier_ids: [d1.id, d2.id])
-    expect(pair.changes(checked_label_ids: [urgent.id.to_s], untouched_label_ids: [relancer.id.to_s], shown_label_ids: shown.map(&:to_s)))
+    expect(pair.changes(urgent.id.to_s => '1'))
       .to eq(label_ids_to_add: [], label_ids_to_remove: [])
   end
 
-  it 'changes nothing for an untouched mixed label, an already complete label or an unknown id' do
+  it 'changes nothing for an already complete label, an already absent label or an unknown id' do
     selection = described_class.new(instructeur:, procedure:, dossier_ids: [d1.id, d2.id])
-    expect(selection.changes(checked_label_ids: [urgent.id, 0], untouched_label_ids: [relancer.id], shown_label_ids: shown))
+    expect(selection.changes(urgent.id => '1', signer.id => '0', 0 => '1'))
       .to eq(label_ids_to_add: [], label_ids_to_remove: [])
   end
 
-  it 'never removes a label the menu did not show' do
-    late = create(:label, procedure:, name: 'Créé après ouverture')
-    d1.add_label(late)
+  it 'never changes a label left out, even if it changed since the menu was opened' do
+    # a colleague changes urgent (shown checked) and signer (shown unchecked) after the menu was opened
+    d2.remove_label(urgent)
+    d1.add_label(signer)
     selection = described_class.new(instructeur:, procedure:, dossier_ids: [d1.id, d2.id])
-    expect(selection.changes(checked_label_ids: [urgent.id], untouched_label_ids: [relancer.id], shown_label_ids: shown))
-      .to eq(label_ids_to_add: [], label_ids_to_remove: [])
+    expect(selection.changes(relancer.id => '1'))
+      .to eq(label_ids_to_add: [relancer.id], label_ids_to_remove: [])
   end
 
   it 'leaves out trashed dossiers and dossiers already in a batch' do
@@ -74,13 +75,13 @@ describe BatchLabelSelection do
 
     it 'leaves it out of the count and of the batch' do
       expect(described_class.new(instructeur:, procedure:, dossier_ids: [d1.id, foreign.id]).dossiers_count).to eq(1)
-      batch = described_class.create_batch!(instructeur:, procedure:, dossier_ids: [d1.id, foreign.id], checked_label_ids: [signer.id], untouched_label_ids: [], shown_label_ids: shown)
+      batch = described_class.create_batch!(instructeur:, procedure:, dossier_ids: [d1.id, foreign.id], label_states: { signer.id => '1' })
       expect(batch.dossiers).to contain_exactly(d1)
     end
   end
 
   describe '.create_batch!' do
-    let(:args) { { instructeur:, procedure:, dossier_ids: [d1.id, d2.id], checked_label_ids: [signer.id], untouched_label_ids: [], shown_label_ids: shown } }
+    let(:args) { { instructeur:, procedure:, dossier_ids: [d1.id, d2.id], label_states: { signer.id => '1', urgent.id => '0', relancer.id => '0' } } }
 
     it 'creates the batch on the reserved dossiers' do
       batch = described_class.create_batch!(**args)
@@ -90,7 +91,7 @@ describe BatchLabelSelection do
     end
 
     it 'returns nil when nothing changes' do
-      expect(described_class.create_batch!(**args, checked_label_ids: [urgent.id], untouched_label_ids: [relancer.id])).to be_nil
+      expect(described_class.create_batch!(**args, label_states: { urgent.id => '1' })).to be_nil
     end
 
     it 'returns nil once the dossiers are reserved by another batch' do
@@ -164,7 +165,7 @@ describe BatchLabelSelection, 'concurrent reservation' do
       expect(locked.pop).to be(true)
       @thread_b = thread_b = Thread.new do
         ActiveRecord::Base.connection_pool.with_connection do
-          described_class.create_batch!(instructeur:, procedure:, dossier_ids:, checked_label_ids: [label.id], untouched_label_ids: [], shown_label_ids: [label.id])
+          described_class.create_batch!(instructeur:, procedure:, dossier_ids:, label_states: { label.id => '1' })
         end
       end
 
