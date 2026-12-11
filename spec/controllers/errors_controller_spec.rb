@@ -90,14 +90,22 @@ RSpec.describe ErrorsController, type: :controller do
           get action, params: { locale: }
 
           expect(response.body).to include("<h1>#{heading}</h1>")
+          expect(response.parsed_body.css('main').size).to eq(1)
         end
       end
+    end
+
+    it 'renders show in fr' do
+      get :show, params: { status: 426, locale: :fr }
+
+      expect(response.parsed_body.css('main').size).to eq(1)
     end
 
     it 'renders show in en' do
       get :show, params: { status: 426, locale: :en }
 
       expect(response.body).to include('<h1>Upgrade Required</h1>', 'Error 426', 'What does that mean?')
+      expect(response.parsed_body.css('main').size).to eq(1)
     end
   end
 
@@ -107,6 +115,62 @@ RSpec.describe ErrorsController, type: :controller do
         get :unprocessable_entity, format: :html
 
         expect(response).to render_template('errors/unprocessable_entity')
+      end
+
+      describe 'back link' do
+        subject(:hrefs) do
+          get :unprocessable_entity, params: { locale: }, format: :html
+          response.parsed_body.css('main a[href]').map { it['href'] }
+        end
+
+        let(:locale) { :fr }
+
+        context 'with a same-origin referer' do
+          before { request.env['HTTP_REFERER'] = 'http://test.host/dossiers/123?page=2&csrf_retry=1' }
+
+          { fr: 1, en: 2 }.each do |locale, links_count|
+            context "in #{locale}" do
+              let(:locale) { locale }
+
+              it 'links back to the referer, without the csrf retry flag' do
+                expect(hrefs.count('http://test.host/dossiers/123?page=2')).to eq(links_count)
+                expect(hrefs).not_to include(a_string_starting_with('javascript:'))
+              end
+            end
+          end
+        end
+
+        context 'with a referer query that rack cannot parse as nested params' do
+          ["a#{'[b]' * 40}=1", 'a=1&a[b]=2'].each do |query|
+            context "like #{query.truncate(20)}" do
+              before { request.env['HTTP_REFERER'] = "http://test.host/dossiers/123?#{query}&csrf_retry=1" }
+
+              it 'links back to the referer, without the csrf retry flag' do
+                expect(hrefs).to include("http://test.host/dossiers/123?#{query}")
+                expect(response).to have_http_status(:unprocessable_entity)
+              end
+            end
+          end
+        end
+
+        context 'with a cross-origin referer' do
+          before { request.env['HTTP_REFERER'] = 'https://evil.example/phishing' }
+
+          it 'offers the homepage instead' do
+            expect(hrefs).not_to include('https://evil.example/phishing')
+            expect(response.parsed_body.at_css("main a[href='#{root_path}']").text).to eq('Page d’accueil')
+          end
+        end
+
+        context 'without referer, in en' do
+          let(:locale) { :en }
+
+          it 'offers the homepage instead' do
+            expect(hrefs).to include(root_path)
+            expect(response.parsed_body.at_css("main a[href='#{root_path}']").text).to eq('Homepage')
+            expect(response.parsed_body.at_css('main')).not_to have_link('the previous page')
+          end
+        end
       end
     end
 
@@ -134,6 +198,20 @@ RSpec.describe ErrorsController, type: :controller do
 
           expect(response).to have_http_status(:unprocessable_entity)
           expect(response).to render_template('errors/unprocessable_entity')
+        end
+      end
+
+      context 'with a referer query that rack cannot parse as nested params' do
+        ["a#{'[b]' * 40}=1", 'a=1&a[b]=2'].each do |query|
+          context "like #{query.truncate(20)}" do
+            before { request.env['HTTP_REFERER'] = "http://test.host/dossiers/123?#{query}" }
+
+            it 'redirects to the referer with csrf_retry flag' do
+              get :unprocessable_entity, format: :html
+
+              expect(response).to redirect_to("http://test.host/dossiers/123?#{query}&csrf_retry=1")
+            end
+          end
         end
       end
 
