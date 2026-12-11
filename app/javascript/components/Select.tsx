@@ -122,7 +122,7 @@ function Select<M extends SelectionMode = 'single'>({
         </Label>
       ) : null}
       {props.selectionMode == 'single' ? (
-        <Button id={triggerId} className="fr-select">
+        <Button id={triggerId} className="fr-select" translate="no">
           <SelectValue />
         </Button>
       ) : (
@@ -304,6 +304,7 @@ function MultipleSelectValue({
             className="fr-select"
             ref={selectButtonRef}
             aria-describedby={describedBy}
+            translate="no"
           >
             <span
               id={valueId}

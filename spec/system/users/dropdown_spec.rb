@@ -83,6 +83,67 @@ describe 'dropdown list with other option activated', js: true do
   end
 end
 
+describe 'dropdown list translated by the browser', js: true do
+  let_it_be(:procedure) do
+    options = (1..25).map { "Département #{it}" }
+    create(:procedure, :published, :for_individual, public_type_de_champs: [
+      { type: :drop_down_list, libelle: 'Département', drop_down_options: options },
+    ])
+  end
+  let(:dossier) { create(:dossier, :with_individual, user: users.usager, procedure:) }
+
+  scenario 'the usager picks an option' do
+    login_as(users.usager, scope: :user)
+    visit brouillon_dossier_path(dossier)
+    expect(page).to have_css('.fr-ds-select_single button')
+    translate_page
+
+    find('.fr-ds-select_single button.fr-select').click
+    popover = page.document.find('.select-popover')
+    popover.find('input').set('Département 12')
+    popover.find('[role="option"]', text: 'Département 12', match: :first).click
+
+    wait_until { dossier.reload.public_root_champs.first.value == 'Département 12' }
+  end
+
+  private
+
+  # Mimics Chrome's page translation: every text node outside translate="no"
+  # is swapped for <font><font>translation</font></font>, including the text
+  # rendered later, so React loses the text nodes it still holds.
+  def translate_page
+    execute_script(<<~JS)
+      (() => {
+        const translate = (root) => {
+          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+          const texts = [];
+          while (walker.nextNode()) texts.push(walker.currentNode);
+          texts.forEach((text) => {
+            const parent = text.parentElement;
+            if (!parent || !text.nodeValue.trim()) return;
+            if (parent.closest('[translate="no"], script, style, font')) return;
+            const outer = document.createElement('font');
+            const inner = document.createElement('font');
+            inner.textContent = `${text.nodeValue} (en)`;
+            outer.appendChild(inner);
+            parent.replaceChild(outer, text);
+          });
+        };
+        translate(document.body);
+        new MutationObserver((mutations) => {
+          mutations.forEach(({ addedNodes }) => addedNodes.forEach((node) => {
+            if (node.nodeType == Node.TEXT_NODE && node.parentElement) {
+              translate(node.parentElement);
+            } else if (node.nodeType == Node.ELEMENT_NODE) {
+              translate(node);
+            }
+          }));
+        }).observe(document.body, { childList: true, subtree: true });
+      })();
+    JS
+  end
+end
+
 describe 'multiple dropdown tag removal', js: true do
   let(:user) { create(:user) }
   let(:options) { (1..7).map { "Option #{_1}" } }
