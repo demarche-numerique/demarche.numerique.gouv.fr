@@ -5,9 +5,8 @@ require "rails_helper"
 RSpec.describe SwitchDomainBannerComponent, type: :component do
   let(:app_host_legacy) { "demarches-simplifiees.fr" }
   let(:app_host) { "demarche.numerique.gouv.fr" }
-  let(:request_host) { app_host }
 
-  let(:user) { create(:user) }
+  let(:user) { users.usager }
   let(:request_host) { app_host_legacy }
   let(:path) { "/" }
 
@@ -34,6 +33,28 @@ RSpec.describe SwitchDomainBannerComponent, type: :component do
 
     it "does not render the banner" do
       expect(rendered.to_html).to be_empty
+    end
+  end
+
+  context "when a signed-in user is on APP_HOST_LEGACY" do
+    it "renders a closable notice inviting to follow the link" do
+      expect(rendered).to have_css(".fr-notice.fr-notice--info[data-notice-name='switch-domain'][data-controller='dsfr-notice']")
+      expect(rendered).to have_css(".fr-notice__title", text: "demarches-simplifiees.fr s’appelle maintenant demarche.numerique.gouv.fr. Suivez ce lien pour vous connecter à la nouvelle adresse.", normalize_ws: true)
+      expect(rendered).to have_button("Masquer le message")
+      expect(rendered).not_to have_css("#banner_auto_switch_error")
+      expect(rendered).not_to have_css("script", visible: :all)
+    end
+  end
+
+  context "when a signed-out user is on APP_HOST_LEGACY" do
+    let(:user) { nil }
+
+    it "renders the auto switch script and a hidden network error" do
+      expect(rendered).to have_css("span#banner_auto_switch_error.hidden", text: "Nous avons détecté une erreur réseau", visible: :all)
+      expect(rendered).not_to have_text("Suivez ce lien")
+      expect(rendered.to_html).to include(%{const hintUrl = "http://demarche.numerique.gouv.fr/favicon.ico"})
+      expect(rendered.to_html).to include(%{window.location = "http://demarche.numerique.gouv.fr/";})
+      expect(rendered).not_to have_css("form", visible: :all)
     end
   end
 
