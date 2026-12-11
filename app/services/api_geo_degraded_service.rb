@@ -49,7 +49,6 @@ class APIGeoDegradedService
         end
 
         results.concat(matching_communes)
-        break if results.size >= 100 # perf: don't fetch all communes in many results
       end
 
       # Sort by relevance and postal code
@@ -63,7 +62,7 @@ class APIGeoDegradedService
           2 # Contient la requête
         end
 
-        [pertinence, commune[:postal_code]]
+        [pertinence, commune[:postal_code].to_s]
       end
 
       sorted_results.first(100)
@@ -79,13 +78,10 @@ class APIGeoDegradedService
           commune[:postal_code] == postal_code
         end
 
-        if matching_communes.any?
-          results.concat(matching_communes)
-          break if results.size >= 20
-        end
+        results.concat(matching_communes)
       end
 
-      results.first(20)
+      results
     end
 
     def normalize_commune_name(name)
