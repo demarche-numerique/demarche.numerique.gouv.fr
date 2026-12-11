@@ -143,15 +143,8 @@ module Instructeurs
       if dossier_ids.size > BatchOperation::BATCH_SELECTION_LIMIT
         flash.alert = labels_selection_limit_message
       else
-        label_params = params.require(:batch_operation).permit(label_ids: [], untouched_label_ids: [], shown_label_ids: [])
-        BatchLabelSelection.create_batch!(
-          instructeur: current_instructeur,
-          procedure: @procedure,
-          dossier_ids:,
-          checked_label_ids: label_params[:label_ids] || [],
-          untouched_label_ids: label_params[:untouched_label_ids] || [],
-          shown_label_ids: label_params[:shown_label_ids] || []
-        )
+        label_states = params.require(:batch_operation).permit(labels: {})[:labels].to_h
+        BatchLabelSelection.create_batch!(instructeur: current_instructeur, procedure: @procedure, dossier_ids:, label_states:)
       end
 
       redirect_back_or_to(instructeur_procedure_url(@procedure.id))
