@@ -193,7 +193,7 @@ RSpec.describe Dossiers::BatchOperationComponent, type: :component do
         let(:dossier) { create(:dossier, :accepte) }
 
         it do
-          expect(subject).to match_array(["archiver", "desarchiver", "supprimer", "repousser_expiration", "restaurer", "follow", "create_commentaire"])
+          expect(subject).to match_array(["archiver", "desarchiver", "supprimer", "repousser_expiration", "restaurer", "create_commentaire"])
         end
       end
 
@@ -201,7 +201,7 @@ RSpec.describe Dossiers::BatchOperationComponent, type: :component do
         let(:dossier) { create(:dossier, :accepte, hidden_by_administration_at: Time.zone.now) }
 
         it do
-          expect(subject).to match_array(["archiver", "desarchiver", "supprimer", "repousser_expiration", "restaurer", "follow", "create_commentaire"])
+          expect(subject).to match_array(["archiver", "desarchiver", "supprimer", "repousser_expiration", "restaurer", "create_commentaire"])
         end
       end
 
@@ -209,7 +209,7 @@ RSpec.describe Dossiers::BatchOperationComponent, type: :component do
         let(:dossier) { create(:dossier, :accepte, hidden_by_expired_at: Time.zone.now) }
 
         it do
-          expect(subject).to match_array(["archiver", "desarchiver", "supprimer", "repousser_expiration", "restaurer_repousser_expiration", "follow", "create_commentaire"])
+          expect(subject).to match_array(["archiver", "desarchiver", "supprimer", "repousser_expiration", "restaurer_repousser_expiration", "create_commentaire"])
         end
       end
 
@@ -219,7 +219,7 @@ RSpec.describe Dossiers::BatchOperationComponent, type: :component do
         before { instructeur.follow(dossier) }
 
         it do
-          expect(subject).to match_array(["archiver", "desarchiver", "repousser_expiration", "restaurer", "supprimer", "unfollow", "create_commentaire"])
+          expect(subject).to match_array(["archiver", "desarchiver", "repousser_expiration", "restaurer", "supprimer", "create_commentaire"])
         end
       end
     end
