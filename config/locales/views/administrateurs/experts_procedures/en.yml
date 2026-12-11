@@ -1,0 +1,33 @@
+en:
+  administrateurs:
+    experts_procedures:
+      index:
+        page_title: Experts
+        title: External opinions
+        description: While an application is under review, reviewers can ask one or more experts for their opinion.
+        titles:
+          allow_invite_experts: Allow reviewers to ask experts for an opinion
+          allow_expert_messaging: Allow experts to access the applicant messaging
+          manage_procedure_experts: Manage the procedure’s experts with a predefined list
+        descriptions:
+          allow_invite_experts: When this feature is enabled, reviewers can ask experts for an opinion
+          allow_expert_messaging: When this feature is enabled, experts can ask applicants for information
+          manage_procedure_experts: When this feature is enabled, reviewers can only ask the experts on your list
+        experts_doc:
+          link: How to manage external opinions
+          title: External opinions documentation
+        invitation_typo_title: Before adding the email address to the predefined list of experts, please confirm
+        emails_hint: Enter the email addresses of the experts you want to add to the predefined list
+        emails_label: Emails
+        add_to_list: Add to the list
+        table:
+          experts: Experts
+          avis_count: Number of opinions
+          notify_decisions: Notify of decisions on applications
+          action: Action
+        notify: Notify
+        remove: Remove
+        remove_confirm: Are you sure you want to revoke the expert ‘%{email}’ from the procedure %{procedure}? Reviewers will no longer be able to ask them for an opinion.
+        empty:
+          title: No expert has been asked yet.
+          details: The reviewers of this procedure have not called on any expert yet.
