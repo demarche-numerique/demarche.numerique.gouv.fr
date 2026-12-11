@@ -67,9 +67,12 @@ class ErrorsController < ApplicationController
     referer_uri = SameOriginUri.parse(request.referer, request)
     return if referer_uri.nil?
 
-    params = Rack::Utils.parse_nested_query(referer_uri.query).except('csrf_retry')
-    referer_uri.query = params.presence&.to_query
+    referer_uri.query = query_pairs_without_csrf_retry(referer_uri).join('&').presence
     referer_uri.to_s
+  end
+
+  def query_pairs_without_csrf_retry(uri)
+    uri.query.to_s.split('&').compact_blank.reject { it.split('=', 2).first == 'csrf_retry' }
   end
 
   # There's a subtle issue with using flash[:alert] here.
@@ -84,11 +87,9 @@ class ErrorsController < ApplicationController
     referer_uri = SameOriginUri.parse(request.referer, request)
     return if referer_uri.nil?
 
-    params = Rack::Utils.parse_nested_query(referer_uri.query)
-    return if params['csrf_retry'] == '1'
+    return if referer_uri.query.to_s.split('&').include?('csrf_retry=1')
 
-    params['csrf_retry'] = '1'
-    referer_uri.query = params.to_query
+    referer_uri.query = [*query_pairs_without_csrf_retry(referer_uri), 'csrf_retry=1'].join('&')
     referer_uri.to_s
   end
 end
