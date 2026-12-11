@@ -54,8 +54,8 @@ module Dsfr
 
       def fieldset_error_opts
         if dsfr_champ_container == :fieldset && errors_on_attribute?
-          labelledby = [input_label_id(@champ)]
-          labelledby << describedby_id if @champ.description.present?
+          labelledby = [champ_fieldset_legend_id(@champ)]
+          labelledby << describedby_id if describedby_present?
           labelledby << @champ.error_id(@attribute)
 
           {
@@ -126,11 +126,7 @@ module Dsfr
 
         aria_describedby = []
 
-        if object.respond_to?(:description) && object.description.present?
-          aria_describedby << describedby_id
-        elsif hintable?
-          aria_describedby << hint_id
-        end
+        aria_describedby << describedby_id if describedby_present?
 
         if errors_on_attribute?
           # A champ owns its error id; any other object relies on the component's own one.
@@ -143,7 +139,14 @@ module Dsfr
           @opts.deep_merge!('aria-invalid': true) if !react
         end
 
-        @opts.deep_merge!('aria-describedby': aria_describedby.uniq.join(' ')) if aria_describedby.present?
+        if aria_describedby.present?
+          if react
+            @opts.deep_merge!('aria-describedby': aria_describedby.uniq.join(' '))
+          else
+            # Templates often pass aria: { describedby: }: a second 'aria-describedby' key would render the attribute twice.
+            @opts[:aria] = { **@opts[:aria].to_h, describedby: token_list(@opts.dig(:aria, :describedby), aria_describedby) }
+          end
+        end
 
         if @required
           @opts[react ? :is_required : :required] = true
@@ -183,10 +186,6 @@ module Dsfr
       end
 
       def autoresize?
-        false
-      end
-
-      def hintable?
         false
       end
     end

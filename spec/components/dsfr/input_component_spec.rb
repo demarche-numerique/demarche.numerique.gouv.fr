@@ -55,6 +55,30 @@ RSpec.describe Dsfr::InputComponent, type: :component do
     end
   end
 
+  context "when the object has a description" do
+    let(:procedure) { build_stubbed(:procedure, description: "Une description") }
+    let(:html) { Nokogiri::HTML.fragment(render_with_form(attribute: :libelle)) }
+
+    it "does not describe the input with an element that is not rendered" do
+      expect(html.at_css("input")["aria-describedby"]).to be_nil
+    end
+  end
+
+  context "with a describedby slot" do
+    let(:html) do
+      cmp = nil
+      ActionView::Base.empty.form_with(model: procedure, url: "/fake") do |form|
+        cmp = described_class.new(form:, attribute: :libelle)
+      end
+      Nokogiri::HTML.fragment(render_inline(cmp) { it.with_describedby { "Une précision" } }.to_html)
+    end
+
+    it "describes the input with the slot content" do
+      describedby = html.at_css("input")["aria-describedby"]
+      expect(html.at_css("[id='#{describedby}']").text).to include("Une précision")
+    end
+  end
+
   context "with a password_field whose attribute has no dedicated aria_label translation" do
     let(:html) { render_with_form(attribute: :libelle, input_type: :password_field, required: false) }
 

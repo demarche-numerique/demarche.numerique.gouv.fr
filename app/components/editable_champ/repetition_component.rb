@@ -5,13 +5,12 @@ class EditableChamp::RepetitionComponent < EditableChamp::EditableChampBaseCompo
     :fieldset
   end
 
-  def legend_params
-    @champ.description.present? ? { describedby: dom_id(@champ, :repetition) } : {}
+  # A repetition has no ChampLabelComponent: it renders its description itself.
+  def describedby_id
+    dom_id(@champ, :repetition)
   end
 
-  def notice_params
-    @champ.description.present? ? { id: dom_id(@champ, :repetition) } : {}
-  end
+  def describedby_present? = @champ.description.present?
 
   def fieldset_aria_opts
     return super if !show_limits_description?

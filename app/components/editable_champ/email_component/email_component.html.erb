@@ -1,1 +1,1 @@
-<%= @form.email_field(:value, input_opts(id: @champ.focusable_input_id, autocomplete: @champ.dossier.for_tiers? ? "off" : "email", aria: { **labelledby_id_attr, describedby: "#{@champ.describedby_id} #{@champ.error_id(:value)}" }, required: @champ.required?)) %>
+<%= @form.email_field(:value, input_opts(id: @champ.focusable_input_id, autocomplete: @champ.dossier.for_tiers? ? "off" : "email", aria: { **labelledby_id_attr, describedby: input_describedby }, required: @champ.required?)) %>
