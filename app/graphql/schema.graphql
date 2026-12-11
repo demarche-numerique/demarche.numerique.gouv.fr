@@ -4292,6 +4292,11 @@ type Message {
   discardedAt: ISO8601DateTime
   email: String!
   id: ID!
+
+  """
+  Date de lecture du message par son destinataire. `null` tant que le destinataire ne l'a pas ouvert.
+  """
+  seenByRecipientAt: ISO8601DateTime
 }
 
 type MultipleDropDownListChamp implements Champ {
