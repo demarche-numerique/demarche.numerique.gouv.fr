@@ -64,6 +64,13 @@ module Manager
       send_data(emails.join("\n"), :filename => "brouillons-#{procedure.id}-au-#{date}.csv")
     end
 
+    def referentiel
+      @procedure = procedure
+      @revision = params[:revision] == 'draft' ? procedure.draft_revision : procedure.published_revision
+      @type_de_champ = @revision&.type_de_champ(params[:stable_id])
+      raise ActiveRecord::RecordNotFound if !@type_de_champ&.referentiel?
+    end
+
     def add_administrateur_and_instructeur_edit
       @procedure = procedure
     end
