@@ -164,6 +164,10 @@ class AttestationTemplate < ApplicationRecord
     self.json_body = JSON.parse(json)
   end
 
+  def dossier_tags
+    super + TagsSubstitutionConcern::SERVICE_CONTACT_TAGS
+  end
+
   private
 
   def render_attributes_for_v1(params, base_attributes)

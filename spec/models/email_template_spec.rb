@@ -172,6 +172,16 @@ describe EmailTemplate do
   end
 
   describe 'tags' do
+    describe 'service contact tags' do
+      let(:service) { procedure.service }
+
+      before { email_depose.body = "--adresse du service-- / --adresse électronique du service-- / --téléphone du service-- / --horaires du service--" }
+
+      it 'replaces them with the contact details of the service' do
+        expect(email_depose.body_for_dossier(dossier)).to eq("#{service.adresse} / #{service.email} / #{service.telephone} / #{service.horaires}")
+      end
+    end
+
     describe 'in initiated mail' do
       it "does not treat date de passage en instruction as a tag" do
         expect(email_depose.tags).not_to include(include({ libelle: 'date de passage en instruction' }))

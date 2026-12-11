@@ -256,7 +256,38 @@ module TagsSubstitutionConcern
     available_for_states: Dossier::SOUMIS,
   }
 
-  SHARED_TAG_IDS = (DOSSIER_TAGS + DOSSIER_TAGS_FOR_MAIL + INDIVIDUAL_TAGS + ENTREPRISE_TAGS + ROUTAGE_TAGS).map { _1[:id] }
+  SERVICE_CONTACT_TAGS = [
+    {
+      id: 'dossier_service_address',
+      libelle: 'adresse du service',
+      description: 'L’adresse postale du service qui traite le dossier',
+      lambda: -> (d) { d.service_or_contact_information&.adresse || '' },
+      available_for_states: Dossier::SOUMIS,
+    },
+    {
+      id: 'dossier_service_email',
+      libelle: 'adresse électronique du service',
+      description: 'L’adresse électronique du service qui traite le dossier',
+      lambda: -> (d) { d.service_or_contact_information&.email || '' },
+      available_for_states: Dossier::SOUMIS,
+    },
+    {
+      id: 'dossier_service_phone',
+      libelle: 'téléphone du service',
+      description: 'Le numéro de téléphone du service qui traite le dossier',
+      lambda: -> (d) { d.service_or_contact_information&.telephone || '' },
+      available_for_states: Dossier::SOUMIS,
+    },
+    {
+      id: 'dossier_service_hours',
+      libelle: 'horaires du service',
+      description: 'Les horaires du service qui traite le dossier',
+      lambda: -> (d) { d.service_or_contact_information&.horaires || '' },
+      available_for_states: Dossier::SOUMIS,
+    },
+  ]
+
+  SHARED_TAG_IDS = (DOSSIER_TAGS + DOSSIER_TAGS_FOR_MAIL + SERVICE_CONTACT_TAGS + INDIVIDUAL_TAGS + ENTREPRISE_TAGS + ROUTAGE_TAGS).map { _1[:id] }
 
   def identity_tags
     if procedure.for_individual?

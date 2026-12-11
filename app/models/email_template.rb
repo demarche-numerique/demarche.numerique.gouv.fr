@@ -120,7 +120,7 @@ class EmailTemplate < ApplicationRecord
   end
 
   def dossier_tags
-    super + TagsSubstitutionConcern::DOSSIER_TAGS_FOR_MAIL
+    super + TagsSubstitutionConcern::DOSSIER_TAGS_FOR_MAIL + TagsSubstitutionConcern::SERVICE_CONTACT_TAGS
   end
 
   private
