@@ -33,5 +33,18 @@ module Ethon
     end
 
     prepend ProxyHeaders
+
+    # Before 8.24 (curl/curl#24110), libcurl keeps the CURLOPT_RESOLVE list it was
+    # given until a transfer loads it, and curl_easy_reset does not forget it. A
+    # pooled handle that got a pin without performing (WebMock answered the
+    # request) read it on its next transfer, after its owner had freed it.
+    module ResolveReset
+      def reset
+        super
+        Curl.set_option(:resolve, nil, handle)
+      end
+    end
+
+    prepend ResolveReset
   end
 end
