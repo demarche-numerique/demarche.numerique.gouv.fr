@@ -59,6 +59,7 @@ fr:
           aeeh: "Statut allocation d’éducation de l’enfant handicapé"
           ars: "Statut allocation de rentrée scolaire"
           pre_rempli: 'Champ pré-rempli non modifiable'
+          engagement_juridique: 'Engagement juridique (Chorus)'
         default_libelle:
           annuaire_education: Établissement
           communes: Commune
