@@ -147,6 +147,8 @@ Un Chromium s'ouvre, connecté avec le persona. Le panneau en bas à droite donn
 
 Dis à l'humain qu'une fenêtre s'est ouverte et ce qu'on attend de lui, puis attends la notification de fin. Lis `tmp/recette/resultats-guide/resultats.json` et les captures, et résume : verdicts, commentaires des ❌, ce que tu en déduis pour la PR.
 
+Quand la PR touche à ce qu'entend un lecteur d'écran (région `aria-live`, annonce d'erreur ou de statut, titres, focus), le DOM ne dit pas ce qui est prononcé : `/recette-pr-a11y` joue le scénario avec VoiceOver dans une VM (`--lecteur vm`), avant et après le correctif, relève ce qu'il dit à chaque critère et le filme avec le son. Il ajoute au runner des contrôles d'accessibilité génériques (`--a11y` : DOM et annonces à chaque critère, parcours clavier en fin de recette) et rend un compte rendu adossé aux critères RGAA. Sans `--a11y`, sans `--lecteur` et sans champ `a11y` dans le scénario, la recette se joue comme avant.
+
 ## 7. Vidéo (sur demande)
 
 ```bash

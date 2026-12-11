@@ -1,0 +1,11 @@
+{
+  "name": "recette-pr-a11y-vm",
+  "private": true,
+  "type": "module",
+  "description": "Dépendances de l'écoute VoiceOver, installées dans la VM de recette (jamais sur l'hôte).",
+  "dependencies": {
+    "@guidepup/guidepup": "0.41.0",
+    "@guidepup/setup": "0.30.0",
+    "playwright": "latest"
+  }
+}

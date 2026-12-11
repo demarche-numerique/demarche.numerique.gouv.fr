@@ -29,7 +29,10 @@ const { values: opts, positionals } = parseArgs({
     voix: { type: 'string' }, // voix say (« Aurélie (Enhanced) ») ou Piper (« fr_FR-siwis-medium », « …:locuteur », chemin .onnx)
     page: { type: 'string' }, // sonde : chemin à ouvrir
     clic: { type: 'string', multiple: true }, // sonde : boutons ou liens à cliquer avant d'afficher l'arbre
-    continuer: { type: 'boolean', default: false } // auto : joue toutes les étapes malgré un échec (comparer deux versions)
+    continuer: { type: 'boolean', default: false }, // auto : joue toutes les étapes malgré un échec (comparer deux versions)
+    a11y: { type: 'boolean', default: false }, // contrôles d'accessibilité de /recette-pr-a11y à chaque critère (d'office avec --lecteur ou un scénario `a11y`)
+    'tab-max': { type: 'string', default: '60' }, // a11y : tabulations au plus par page du parcours clavier
+    lecteur: { type: 'string' } // « vm » : navigateur et VoiceOver dans la VM de /recette-pr-a11y, ce qui est dit est relevé par critère
   }
 });
 const scenarioPath = resolve(positionals[0] ?? die('usage: recette.mjs <scenario.mjs> --mode auto|guide|video|captures'));
@@ -171,7 +174,7 @@ function preparer() {
   try {
     stdout = execFileSync('bin/rails', ['runner', file], {
       cwd: worktree,
-      env: { ...process.env, DB_DATABASE: `tps_review_pr_${scenario.pr}` },
+      env: { ...process.env, DB_DATABASE: process.env.RECETTE_DB ?? `tps_review_pr_${scenario.pr}` },
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe']
     });
@@ -194,11 +197,18 @@ async function connecter(context, data) {
     await page.close();
     return;
   }
-  await page.goto('/users/sign_in');
-  await page.locator('#user_email').fill(scenario.persona);
-  await page.locator('#user_password').fill(PASSWORD);
-  await page.locator('#user_password').press('Enter');
-  await page.waitForURL((url) => !url.pathname.startsWith('/users/sign_in'));
+  // Deux essais : dans un navigateur neuf (VM tout juste démarrée), le premier envoi du formulaire part
+  // parfois avant que les scripts de la page soient branchés, et rien ne se passe.
+  for (const essai of [1, 2]) {
+    await page.goto('/users/sign_in');
+    await page.waitForLoadState('networkidle').catch(() => {});
+    await page.locator('#user_email').fill(scenario.persona);
+    await page.locator('#user_password').fill(PASSWORD);
+    await page.locator('#user_password').press('Enter');
+    const connecte = await page.waitForURL((url) => !url.pathname.startsWith('/users/sign_in'), { timeout: 60_000 }).then(() => true, () => false);
+    if (connecte) break;
+    if (essai === 2) die(`✗ connexion impossible avec ${scenario.persona} sur ${baseURL}`);
+  }
   await page.close();
 }
 
@@ -334,6 +344,11 @@ async function placer(etat, etape, ctx, apres = false) {
 const centrer = (etape, ctx, apres) => aJuger(etape, apres)?.(ctx)?.first()
   .evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }), null, { timeout: 1000 }).catch(() => {});
 
+// Les régions live de la page, hors outils de recette (aria-hidden), dans l'ordre du document.
+const regionsLive = (page) => page.evaluate(() => [...document.querySelectorAll('[role="status"], [role="alert"], [aria-live="polite"], [aria-live="assertive"]')]
+  .filter((el) => !el.closest('[aria-hidden="true"]'))
+  .map((el) => ({ nature: el.getAttribute('role') ?? `aria-live=${el.getAttribute('aria-live')}`, texte: el.textContent.trim().replace(/\s+/g, ' ') }))).catch(() => []);
+
 async function main() {
   // Garde : on ne vide que ce qui ressemble à une sortie de recette.
   if (existsSync(out) && readdirSync(out).length && !existsSync(join(out, 'resultats.json')) && !existsSync(join(out, 'preparation.rb'))) {
@@ -365,8 +380,15 @@ async function main() {
     [dire.intro, dire.ok, ...scenario.etapes.flatMap((e, i) => [dire.etape(i, e), dire.valider(e)])].forEach(synthetiser);
   }
 
+  // --lecteur vm : l'application reste ici, la VM la voit par un tunnel sous le même localhost:port.
+  const voixEcran = opts.lecteur ? await import('../recette-pr-a11y/voix.mjs') : null;
+  const lecteur = voixEcran ? await voixEcran.ouvrirLecteur({ ports: [new URL(baseURL).port, process.env.RECETTE_VITE_PORT].filter(Boolean) }) : null;
+  // Contrôles génériques d'accessibilité : DOM et annonces à chaque critère, clavier en fin de recette.
+  const a11y = (opts.a11y || scenario.a11y || lecteur) && mode !== 'sonde' ? await import('../recette-pr-a11y/controles.mjs') : null;
+  let filmDebut = null, film = null; // --lecteur vm : l'écran de la VM est filmé, chaque critère y a son repère
+  const a11yPages = [];
   // RECETTE_CDP_PORT : permet de piloter le mode guide depuis un autre process (test du runner).
-  const browser = await chromium.launch({
+  const browser = lecteur ? await chromium.connectOverCDP(lecteur.cdp) : await chromium.launch({
     headless: mode !== 'guide' || !!process.env.RECETTE_HEADLESS,
     slowMo: mode === 'guide' ? 100 : 0,
     // Native widgets ignore the context locale in headless mode: a date field shows mm/dd/yyyy.
@@ -394,6 +416,7 @@ async function main() {
   if (mode !== 'auto') await context.addInitScript(OVERLAY);
   // `script` du scénario : outil de recette injecté dans chaque page (rendre visible ce qui ne l'est pas).
   if (scenario.script) await context.addInitScript(scenario.script);
+  if (a11y) await context.addInitScript(a11y.ESPION);
   // Filmé, Playwright n'a ni pointeur ni clic visibles : un faux curseur suit la souris et un halo
   // marque chaque clic, panneau compris (les événements du shadow DOM remontent au document).
   if (filmer) await context.addInitScript(() => {
@@ -462,6 +485,17 @@ async function main() {
 
   const depart = typeof scenario.depart === 'function' ? scenario.depart(data) : scenario.depart;
   await page.goto(depart);
+  // VoiceOver démarre une fois la page ouverte et au premier plan : il lit l'application active.
+  if (lecteur && mode !== 'sonde') {
+    // Une seule fenêtre : celle de la recette doit être la fenêtre active que VoiceOver lit.
+    for (const c of browser.contexts()) if (c !== context) for (const p of c.pages()) await p.close().catch(() => {});
+    // Fenêtre assez large pour le contenu de 1280 px et le panneau ; par CDP, sans autorisation système.
+    const cdp = await context.newCDPSession(page);
+    const { windowId } = await cdp.send('Browser.getWindowForTarget');
+    await cdp.send('Browser.setWindowBounds', { windowId, bounds: { left: 30, top: 30, width: 1350, height: 960 } });
+    await page.bringToFront(); await lecteur.demarrer();
+    filmDebut = await lecteur.filmer().catch((e) => { console.warn(`vidéo de la VM impossible : ${e.message}`); return null; });
+  }
 
   if (mode === 'sonde') {
     if (opts.page) await page.goto(typeof opts.page === 'string' ? opts.page.replace(/\{(\w+)\}/g, (_, k) => data[k]) : depart);
@@ -487,7 +521,8 @@ async function main() {
   } : null;
   let onglet = 'consigne'; // onglet du panneau, revient sur la consigne à chaque critère
   function ecrireRapport() {
-    writeFileSync(join(out, 'resultats.json'), JSON.stringify({ pr: scenario.pr, titre: scenario.titre, mode, juge: mode === 'guide' ? opts.juge : 'script', resultats }, null, 2));
+    writeFileSync(join(out, 'resultats.json'), JSON.stringify({ pr: scenario.pr, titre: scenario.titre, mode, juge: mode === 'guide' ? opts.juge : 'script', ...(lecteur ? { lecteur: 'VoiceOver, Chromium, VM macOS' } : {}),
+      ...(a11y ? { a11y: { regime: scenario.a11y?.regime ?? null, pages: a11yPages } } : {}), ...(film ? { film } : {}), resultats }, null, 2));
     // Un ✅ ne sort que d'un humain ; une vérification machine est un 🤖.
     const icone = { conforme: opts.juge === 'agent' ? '🤖' : '✅', vérifié: '🤖', joué: '▶️', 'non conforme': '❌', échec: '❌' };
     const cell = (t) => String(t ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
@@ -498,7 +533,9 @@ async function main() {
         : `${resultats.filter((r) => r.verdict === 'vérifié').length}/${total} vérifiées par le script (aucun jugement humain)`), '',
       '| # | Critère d’acceptation | Attendu | Verdict |', '|---|---|---|---|',
       ...resultats.map((r) => `| ${r.etape} | ${cell(r.titre)} | ${cell(r.attendu)} | ${icone[r.verdict] ?? ''} ${cell(r.commentaire ?? r.erreur ?? '')} |`),
-      ...(resultats.length < total ? [`| | ${total - resultats.length} étape(s) non jouée(s) | | |`] : [])
+      ...(resultats.length < total ? [`| | ${total - resultats.length} étape(s) non jouée(s) | | |`] : []),
+      ...(lecteur ? ['', '#### Prononcé par VoiceOver', '', '| # | Entendu, dans l’ordre |', '|---|---|',
+        ...resultats.map((r) => `| ${r.etape} | ${cell((r.entendu ?? []).map((p) => `« ${p.texte} »`).join(' puis ') || '(rien)')} |`)] : [])
     ].join('\n') + '\n');
   }
 
@@ -509,7 +546,7 @@ async function main() {
   }
 
   for (const [i, etape] of scenario.etapes.entries()) {
-    const ctx = { page, data, outils };
+    const ctx = { page, data, outils, lecteur };
     onglet = 'consigne';
     const base = { mode, entete: `Critère ${i + 1}/${total}`, titre: etape.titre, consigne: etape.consigne, attendu: etape.attendu, action: !!etape.action, donnees, onglet };
     const cible = etape.cible?.(ctx);
@@ -522,7 +559,12 @@ async function main() {
       await cible.first().evaluate(SURLIGNER, null, { timeout: 3000 }).catch(() => {});
     }
     await placer(base, etape, ctx);
-    const resultat = { etape: i + 1, titre: etape.titre, attendu: etape.attendu };
+    // Horodaté : rattache à un critère ce qui a été dit, filmé ou enregistré pendant qu'il se jouait.
+    const resultat = { etape: i + 1, titre: etape.titre, attendu: etape.attendu, debut: new Date().toISOString() };
+    const repere = await lecteur?.repere();
+    const regionsAvant = lecteur ? await regionsLive(page) : [];
+    if (filmDebut !== null) resultat.film = Math.round(((await lecteur.maintenant()) - filmDebut) / 100) / 10; // secondes dans la vidéo
+    const focusAvant = a11y ? await a11y.debutAction(page) : null;
 
     if (mode === 'guide') {
       // Le panneau se redessine après chaque navigation via __recetteState.
@@ -594,6 +636,26 @@ async function main() {
       }
     }
 
+    if (lecteur) {
+      // Ce que VoiceOver a dit pendant le critère. Sans humain pour juger, l'écoute fait partie du verdict.
+      resultat.entendu = await lecteur.depuis(repere, { max: etape.ecoute ?? (mode === 'guide' && opts.juge !== 'agent' ? 1500 : 10000) });
+      // Ce que la page a envoyé au lecteur d'écran pendant le critère : les régions live dont le texte a changé.
+      const apres = await regionsLive(page);
+      resultat.envoye = apres.filter((r, k) => r.texte && r.texte !== regionsAvant[k]?.texte).map((r) => `${r.nature} : ${r.texte}`);
+      const defauts = voixEcran.juger(resultat.entendu, etape);
+      if (defauts.length) {
+        resultat.ecoute = defauts;
+        if (mode !== 'guide') { resultat.verdict = 'échec'; resultat.erreur = [resultat.erreur, ...defauts].filter(Boolean).join(' ; '); }
+      }
+    }
+    if (a11y) {
+      // Ce que la page a envoyé pendant le critère (régions live, focus), puis le DOM dans l'état obtenu.
+      if (!lecteur && mode !== 'guide') await pause(600);
+      const action = await a11y.finAction(page, focusAvant);
+      const etat = await a11y.controlerPage(page).catch((err) => ({ page: new URL(page.url()).pathname, erreur: err.message.split('\n')[0], constats: [] }));
+      resultat.a11y = { ...action, ...etat, constats: [...action.constats, ...etat.constats] };
+    }
+    resultat.fin = new Date().toISOString();
     // La page a pu défiler depuis (chargement, action) : la capture doit montrer ce qu'on juge.
     await centrer(etape, ctx, !!resultat.verdict);
     await afficher({ ...state, cache: true });
@@ -626,8 +688,30 @@ async function main() {
     await tenir(debut, 1500, parler(echec ? `Recette en échec au critère ${echec.etape}.` : finOk));
   }
   if (!ferme) await eteindre(page);
+  if (a11y && !ferme) {
+    // Parcours au clavier de chaque page vue pendant la recette, et des pages citées par le scénario (a11y.pages).
+    await afficher(null);
+    const vues = [...resultats.map((r) => r.a11y?.page), ...(scenario.a11y?.pages ?? []).map((p) => (typeof p === 'function' ? p(data) : p))];
+    for (const url of [...new Set(vues.filter(Boolean))]) {
+      const reponse = await page.goto(url).catch(() => null);
+      if (!reponse?.ok()) continue; // page atteinte par un envoi de formulaire : elle a été contrôlée dans son critère
+      await page.waitForLoadState('networkidle').catch(() => {});
+      const nom = `clavier-${String(a11yPages.length + 1).padStart(2, '0')}`;
+      const repere = filmDebut !== null ? Math.round(((await lecteur.maintenant()) - filmDebut) / 100) / 10 : undefined;
+      const dom = await a11y.controlerPage(page).catch(() => ({ constats: [] }));
+      const capturer = async (suffixe) => { const f = `${nom}-${suffixe}.png`; await page.screenshot({ path: join(out, f) }).catch(() => {}); return f; };
+      const clavier = await a11y.parcourirClavier(page, { max: Number(opts['tab-max']), capturer }).catch((err) => ({ arrets: [], complet: false, constats: [], erreur: err.message.split('\n')[0] }));
+      a11yPages.push({ page: url, titre: dom.titre, inventaire: dom.inventaire, film: repere, arrets: clavier.arrets.length, complet: clavier.complet, constats: [...dom.constats, ...clavier.constats] });
+      console.log(`⌨ ${url} — ${clavier.arrets.length} arrêts, ${dom.constats.length + clavier.constats.length} constat(s)`);
+    }
+  }
+  if (filmDebut !== null) {
+    const fichier = await lecteur.finFilm(join(out, `revue-a11y-pr-${scenario.pr ?? 'x'}.mp4`)).catch((e) => { console.warn(`vidéo de la VM non récupérée : ${e.message}`); return null; });
+    if (fichier) { film = { fichier, source: 'écran de la VM, sous-titres et voix de VoiceOver' }; console.log(`vidéo de la VM : ${fichier}`); }
+  }
   await context.close();
   await browser.close();
+  await lecteur?.fermer();
 
   ecrireRapport();
   if (filmer) {
