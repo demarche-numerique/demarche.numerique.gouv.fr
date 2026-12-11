@@ -1,0 +1,55 @@
+---
+en:
+  title: "Reference dataset of the field “%{libelle}”"
+  back: "Back to procedure #%{id}"
+  not_configured: No reference dataset is attached to this field yet.
+  autocomplete_not_ready: "Incomplete autocomplete: the suggestion list or its template is missing."
+  no_data_used: No data from the response is prefilled or displayed.
+  champ: Field
+  public: applicant field
+  private: internal field
+  in_repeatable_block: "in the repeatable block “%{libelle}”"
+  revision: Version
+  published: Published
+  draft: Draft
+  see_draft: See the draft
+  see_published: See the published version
+  referentiel: Reference dataset
+  referentiel_dates: "#%{id}, created on %{created_at}, updated on %{updated_at}"
+  url: Called URL
+  test_url: Test URL
+  mode: Mode
+  modes:
+    exact_match: Exact match
+    autocomplete: Autocomplete
+  suggestions: Suggestions
+  suggestions_html: List read at %{datasource}, each suggestion shown as %{template}
+  hint: Hint for the applicant
+  result_path: Result path
+  mapping:
+    one: Response data (1)
+    other: Response data (%{count})
+  jsonpath: JSON path
+  type: Type
+  usage_column: Use
+  unused:
+    one: 1 unused piece of data
+    other: "%{count} unused pieces of data"
+  usage:
+    prefills: "Prefills “%{libelle}” (#%{stable_id})"
+    proposes: "Proposes a value for the applicant field “%{libelle}” (#%{stable_id})"
+    prefills_annotation: "Prefills the internal field “%{libelle}” (#%{stable_id})"
+    target_in_repeatable_block: ", in the repeatable block “%{libelle}”"
+    display_ignored: "; the display box is ignored"
+    only_while_brouillon: ", only while the application is a draft"
+    only_while_en_construction: ", only while the application is submitted or can go back to submitted"
+    prefill_without_target: "Prefill checked without a target field: ignored"
+    prefill_missing_target: "Prefills field #%{stable_id}, missing from this version: ignored"
+    displayed:
+      usager: "Displayed to the applicant as “%{libelle}”"
+      instructeur: "Displayed to the reviewer as “%{libelle}”"
+      usager_and_instructeur: "Displayed to the applicant and the reviewer as “%{libelle}”"
+    displayed_private:
+      usager: "Displayed in the internal fields form as “%{libelle}”"
+      instructeur: "Displayed as “%{libelle}” on the printed application only"
+      usager_and_instructeur: "Displayed as “%{libelle}” in the internal fields form and on the printed application"

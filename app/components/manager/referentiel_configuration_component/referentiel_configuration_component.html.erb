@@ -1,0 +1,102 @@
+<header class="main-content__header">
+  <h1 class="main-content__page-title">
+    <%= t(".title", libelle: type_de_champ.libelle) %>
+  </h1>
+
+  <div class="buttons">
+    <%= link_to t(".back", id: procedure.id), helpers.manager_procedure_path(procedure), class: "button button--alt" %>
+  </div>
+</header>
+
+<section class="main-content__body">
+  <% if referentiel.nil? %>
+    <p class="flash-alert"><%= t(".not_configured") %></p>
+  <% else %>
+    <% if referentiel.autocomplete? && !referentiel.autocomplete_ready? %>
+      <p class="flash-alert"><%= t(".autocomplete_not_ready") %></p>
+    <% end %>
+    <% if used_rows.empty? %>
+      <p class="flash-alert"><%= t(".no_data_used") %></p>
+    <% end %>
+  <% end %>
+
+  <dl>
+    <dt class="attribute-label"><%= t(".champ") %></dt>
+
+    <dd class="attribute-data"><%= champ_description %></dd>
+
+    <dt class="attribute-label"><%= t(".revision") %></dt>
+
+    <dd class="attribute-data">
+      <%= revision.draft? ? t(".draft") : t(".published") %>
+
+      <% if other_revision_link %>
+        ·
+        <%= other_revision_link %>
+      <% end %>
+    </dd>
+
+    <% if referentiel %>
+      <dt class="attribute-label"><%= t(".referentiel") %></dt>
+      <dd class="attribute-data">
+        <%= t(".referentiel_dates", id: referentiel.id, created_at: l(referentiel.created_at, format: :long), updated_at: l(referentiel.updated_at, format: :long)) %>
+      </dd>
+      <dt class="attribute-label"><%= t(".url") %></dt>
+      <dd class="attribute-data">
+        <code><%= type_de_champ.referentiel_url_as_text %></code>
+      </dd>
+      <dt class="attribute-label"><%= t(".test_url") %></dt>
+      <dd class="attribute-data"><code><%= test_url %></code></dd>
+      <dt class="attribute-label"><%= t(".mode") %></dt>
+      <dd class="attribute-data"><%= t(".modes.#{referentiel.mode}") %></dd>
+      <% if referentiel.autocomplete? && referentiel.autocomplete_ready? %>
+        <dt class="attribute-label"><%= t(".suggestions") %></dt>
+        <dd class="attribute-data">
+          <%= t(".suggestions_html", datasource: tag.code(referentiel.datasource), template: tag.code(suggestion_template)) %>
+        </dd>
+      <% end %>
+      <% if referentiel.hint.present? %>
+        <dt class="attribute-label"><%= t(".hint") %></dt>
+        <dd class="attribute-data"><%= referentiel.hint %></dd>
+      <% end %>
+      <% if referentiel.exact_match? %>
+        <dt class="attribute-label"><%= t(".result_path") %></dt>
+        <dd class="attribute-data">
+          <code>
+            <%= referentiel.result_path.presence || type_de_champ.referentiel_mapping_result_path %>
+          </code>
+        </dd>
+      <% end %>
+    <% end %>
+  </dl>
+
+  <% if mapping_rows.any? %>
+    <h2 class="referentiel-config__title">
+      <%= t(".mapping", count: mapping_rows.size) %>
+    </h2>
+    <table class="collection-data">
+      <thead>
+        <tr>
+          <td class="cell-label"><%= t(".jsonpath") %></td>
+          <td class="cell-label"><%= t(".type") %></td>
+          <td class="cell-label"><%= t(".usage_column") %></td>
+        </tr>
+      </thead>
+
+      <tbody>
+        <%= safe_join((used_rows.presence || unused_rows).map { mapping_row(it) }) %>
+      </tbody>
+    </table>
+    <% if used_rows.any? && unused_rows.any? %>
+      <details>
+        <summary><%= t(".unused", count: unused_rows.size) %></summary>
+
+        <table class="collection-data">
+          <tbody>
+            <%= safe_join(unused_rows.map { mapping_row(it) }) %>
+          </tbody>
+        </table>
+      </details>
+    <% end %>
+  <% end %>
+</section>

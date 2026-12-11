@@ -18,6 +18,8 @@
         <%= form.file_field :piece_justificative_template %>
         <%= form.submit 'modifier' %>
       <% end %>
+    <% elsif type_de_champ.referentiel? %>
+      <%= link_to 'Configuration du référentiel', referentiel_manager_procedure_path(type_de_champ.procedure_id, stable_id: type_de_champ.stable_id) %>
     <% end %>
   </td>
 </tr>

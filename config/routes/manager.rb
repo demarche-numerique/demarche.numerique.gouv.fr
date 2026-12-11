@@ -15,6 +15,7 @@ namespace :manager do
       post :change_piece_justificative_template
       patch :update_template_status
       get :export_mail_brouillons
+      get 'referentiels/:stable_id', action: :referentiel, as: :referentiel, constraints: { stable_id: /\d+/ }
     end
 
     resources :confirmation_urls, only: :new
