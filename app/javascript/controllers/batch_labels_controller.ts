@@ -43,9 +43,12 @@ export class BatchLabelsController extends ApplicationController {
   touch(event: Event) {
     const checkbox = event.currentTarget as HTMLInputElement;
     enable(this.submitTarget);
-    checkbox
+    const state = checkbox
       .closest('.fr-checkbox-group')
-      ?.querySelector('[data-batch-labels-untouched]')
-      ?.remove();
+      ?.querySelector<HTMLInputElement>('[data-batch-labels-state]');
+    if (state) {
+      state.value = checkbox.checked ? '1' : '0';
+      state.disabled = false;
+    }
   }
 }

@@ -263,7 +263,7 @@ describe Instructeurs::BatchOperationsController, type: :controller do
         post :batch_labels_menu, params: { procedure_id: procedure.id, batch_operation: { dossier_ids: (1..501).to_a } }, format: :turbo_stream
         expect(response.body).to include('batch-labels-menu-content')
         expect(response.body).to include("limité à 500 dossiers")
-        expect(response.body).not_to include('batch_operation[label_ids][]')
+        expect(response.body).not_to include('batch_operation[labels]')
       end
 
       it 'rejects a procedure of another instructeur' do
@@ -275,10 +275,8 @@ describe Instructeurs::BatchOperationsController, type: :controller do
 
     describe '#POST create_batch_labels' do
       let(:dossier_ids) { [d1.id, d2.id] }
-      let(:label_ids) { [signer.id] }
-      let(:untouched_label_ids) { [] }
-      let(:shown_label_ids) { [urgent.id, relancer.id, signer.id] }
-      let(:params) { { procedure_id: procedure.id, batch_operation: { dossier_ids:, label_ids:, untouched_label_ids:, shown_label_ids: } } }
+      let(:labels) { { signer.id => '1', urgent.id => '0', relancer.id => '0' } }
+      let(:params) { { procedure_id: procedure.id, batch_operation: { dossier_ids:, labels: } } }
 
       subject { post :create_batch_labels, params: }
 
@@ -295,8 +293,7 @@ describe Instructeurs::BatchOperationsController, type: :controller do
       end
 
       context 'when nothing changes' do
-        let(:label_ids) { [urgent.id] }
-        let(:untouched_label_ids) { [relancer.id] }
+        let(:labels) { nil }
 
         it 'creates nothing and says nothing' do
           expect { subject }.not_to change { update_labels_batches.count }
@@ -305,22 +302,19 @@ describe Instructeurs::BatchOperationsController, type: :controller do
         end
       end
 
-      context 'with a label of another procedure' do
-        let(:label_ids) { [urgent.id, foreign_label.id] }
-        let(:untouched_label_ids) { [relancer.id] }
+      context 'when the dossiers are held by another batch' do
+        before { [d1, d2].each { it.update!(batch_operation: create(:batch_operation, operation: :follow, instructeur:)) } }
 
-        it 'ignores it' do
+        it 'creates nothing and says so' do
           expect { subject }.not_to change { update_labels_batches.count }
+          expect(flash.alert).to eq("Les labels n’ont pas été modifiés. Vérifiez que l’action demandée est possible pour les dossiers sélectionnés")
         end
       end
 
-      context 'with a label the menu did not show' do
-        let(:label_ids) { [urgent.id] }
-        let(:untouched_label_ids) { [relancer.id] }
+      context 'with a label of another procedure' do
+        let(:labels) { { urgent.id => '1', foreign_label.id => '1' } }
 
-        before { d1.add_label(create(:label, procedure:, name: 'Tardif')) }
-
-        it 'does not remove it' do
+        it 'ignores it' do
           expect { subject }.not_to change { update_labels_batches.count }
         end
       end

@@ -9,13 +9,11 @@
     <% rows.each do |row| %>
       <div class="fr-fieldset__element">
         <div class="fr-checkbox-group fr-checkbox-group--sm fr-mb-1w">
-          <%= check_box_tag 'batch_operation[label_ids][]', row[:label].id, row[:checked], id: row[:id], form: FORM_ID, data: row[:data] %>
+          <%= tag.input type: 'checkbox', id: row[:id], checked: row[:checked], data: row[:data] %>
           <%= label_tag row[:id], row[:label].name, class: row[:tag_class] %>
-          <%= hidden_field_tag 'batch_operation[shown_label_ids][]', row[:label].id, id: nil, form: FORM_ID %>
 
-          <% if row[:mixed] %>
-            <%= hidden_field_tag 'batch_operation[untouched_label_ids][]', row[:label].id, id: nil, form: FORM_ID, data: { batch_labels_untouched: true } %>
-          <% end %>
+          <%# posted only once the checkbox changes, so an untouched label is left as it is %>
+          <%= hidden_field_tag "batch_operation[labels][#{row[:label].id}]", nil, id: nil, form: FORM_ID, disabled: true, data: { batch_labels_state: true } %>
         </div>
       </div>
     <% end %>
