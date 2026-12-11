@@ -1,0 +1,6 @@
+en:
+  group_header: "Block #%{index} ‘%{libelle}’"
+  status:
+    hidden: hidden, conditional
+    empty: empty
+    filled: filled

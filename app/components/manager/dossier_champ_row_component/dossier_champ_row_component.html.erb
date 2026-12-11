@@ -1,0 +1,30 @@
+<tr>
+  <td class="<%= cell_class(cell: :label) %>">
+    <%= row.libelle %>
+
+    <% if row.mandatory? %>
+      <span class="mandatory">*</span>
+    <% end %>
+  </td>
+
+  <td class="<%= cell_class %>">
+    <%= t("activerecord.attributes.type_de_champ.type_champs.#{row.type_champ}") %>
+  </td>
+
+  <td class="<%= cell_class %>">
+    <%= icon %>
+    <%= status %>
+  </td>
+
+  <% nested_rows.each do |group_row| %>
+    <thead>
+      <tr>
+        <td class="cell-group-header" colspan="3">
+          <%= t(".group_header", index: group_row.index, libelle: row.libelle) %>
+        </td>
+      </tr>
+    </thead>
+
+    <%= render Manager::DossierChampRowComponent.with_collection(group_row.flat_children) %>
+  <% end %>
+</tr>
