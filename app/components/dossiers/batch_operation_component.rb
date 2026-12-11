@@ -30,7 +30,7 @@ class Dossiers::BatchOperationComponent < ApplicationComponent
         ]
       else
         []
-      end.append(BatchOperation.operations.fetch(:create_commentaire))
+      end.push(BatchOperation.operations.fetch(:create_commentaire), BatchOperation.operations.fetch(:update_labels))
 
     allowed_operations + follow_operations_for(dossier)
   end
@@ -41,6 +41,12 @@ class Dossiers::BatchOperationComponent < ApplicationComponent
     else
       [BatchOperation.operations.fetch(:follow)]
     end
+  end
+
+  def labels_menu?
+    return @labels_menu if defined?(@labels_menu)
+
+    @labels_menu = statut != 'supprimes' && procedure.labels.any?
   end
 
   private

@@ -13,6 +13,7 @@ export class BatchOperationController extends ApplicationController {
     'checkboxCount',
     'avisForm',
     'archiveForm',
+    'labelsForm',
     'commentaireForm',
     'commentaireTitleSingular',
     'commentaireTitlePlural',
@@ -26,6 +27,7 @@ export class BatchOperationController extends ApplicationController {
   declare readonly checkboxCountTarget: HTMLElement;
   declare readonly avisFormTarget: HTMLFormElement;
   declare readonly archiveFormTarget: HTMLFormElement;
+  declare readonly labelsFormTarget: HTMLFormElement;
   declare readonly commentaireFormTarget: HTMLFormElement;
   declare readonly commentaireTitleSingularTarget: HTMLElement;
   declare readonly commentaireTitlePluralTarget: HTMLElement;
@@ -209,6 +211,8 @@ export class BatchOperationController extends ApplicationController {
         return this.avisFormTarget;
       case 'archive':
         return this.archiveFormTarget;
+      case 'labels':
+        return this.labelsFormTarget;
       default:
         return this.commentaireFormTarget;
     }
