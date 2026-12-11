@@ -2149,8 +2149,8 @@ describe Dossier, type: :model do
         create(:dossier, :en_construction, user:, procedure: procedures.individual).hide_and_keep_track!(user, reason)
 
         # These two procedures get discarded, so they can't share procedures.individual
-        create(:dossier, user:).procedure.discard_and_keep_track!(administrateur)
-        create(:dossier, :en_construction, user: user).procedure.discard_and_keep_track!(administrateur)
+        create(:dossier, user:, procedure: create(:procedure, :published)).procedure.discard_and_keep_track!(administrateur)
+        create(:dossier, :en_construction, user:, procedure: create(:procedure, :published)).procedure.discard_and_keep_track!(administrateur)
       end
 
       travel_to(2.weeks.ago) do

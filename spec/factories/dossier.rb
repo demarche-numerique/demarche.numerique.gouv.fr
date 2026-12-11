@@ -14,11 +14,9 @@ FactoryBot.define do
       populate_champs { false }
       populate_annotations { false }
       for_individual? { false }
-      # For now a dossier must use a `create`d procedure, even if the dossier is only built (and not created).
-      # This is because saving the dossier fails when the procedure has not been saved beforehand
-      # (due to some internal ActiveRecord error).
-      # TODO: find a way to find the issue and just `build` the procedure.
-      procedure { create(:procedure, :published, :with_type_de_champ, :with_type_de_champ_private, for_individual: for_individual?) }
+      # Shared by every dossier built without a procedure: a spec that changes,
+      # discards or needs a distinct procedure passes its own.
+      procedure { for_individual? ? Oaken::Seeds.procedures.blank_individual : Oaken::Seeds.procedures.blank_entreprise }
     end
 
     after(:create) do |dossier, evaluator|
