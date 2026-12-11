@@ -19,6 +19,14 @@ describe Manager::DossiersController, type: :controller do
       get :index
       expect(response.body).to include(@dossier.procedure.libelle)
     end
+
+    it "paginates without counting the dossiers" do
+      get :index, params: { per_page: 1, _page: 2 }
+
+      pagination = Capybara.string(response.body).find('nav.pagination')
+      expect(pagination).to have_link('Précédent', href: manager_dossiers_path(per_page: 1))
+      expect(pagination).to have_link('Suivant', href: manager_dossiers_path(per_page: 1, _page: 3))
+    end
   end
 
   describe "GET #show" do
