@@ -1,4 +1,4 @@
-<%= tag.div(id: ID, hidden: true, data: { turbo_force: :server, version:, controller: 'condition-targets-libelles', condition_targets_libelles_version_value: version }) do %>
+<%= tag.div(id: ID, hidden: true, data: { turbo_force: :server, controller: 'condition-targets-libelles', condition_targets_libelles_version_value: version }) do %>
   <select disabled>
     <% entries.each do |entry| %>
       <%= tag.option(entry.text, **entry.option_options) %>

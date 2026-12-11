@@ -4,5 +4,5 @@
     = render TypesDeChampEditor::BlockComponent.new(block: @revision, type_de_champs:)
   #empty-coordinates{ hidden: type_de_champs.present? }
     = render TypesDeChampEditor::AddChampButtonComponent.new(revision: @revision, is_annotation: annotations?)
-  - unless annotations?
+  - if TypesDeChampEditor::ConditionTargetsTemplateComponent.fills_targets?(@revision.procedure, is_annotation: annotations?)
     = render TypesDeChampEditor::ConditionTargetsTemplateComponent.new(revision: @revision)

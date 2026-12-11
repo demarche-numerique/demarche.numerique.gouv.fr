@@ -5,7 +5,7 @@
 describe Administrateurs::TypesDeChampController, type: :controller do
   include Logic
 
-  let(:procedure) do
+  let_it_be(:procedure, refind: true) do
     create(:procedure,
            public_type_de_champs: [
              { type: :text, libelle: 'texte', stable_id: 1001 },
@@ -125,8 +125,8 @@ describe Administrateurs::TypesDeChampController, type: :controller do
         delete :destroy, params: { procedure_id: procedure.id, stable_id: 1006 }, format: :turbo_stream
       end
 
-      it 'renders every card of its side of the form' do
-        expect(rendered).to contain_exactly('texte', 'titre', 'cible', 'intermédiaire', 'citant', 'autre', 'sous titre', 'répétition', 'enfant', 'enfant libre', 'fin')
+      it 'renders every card of its side of the form, once' do
+        expect(rendered).to contain_exactly('texte', 'titre', 'cible', 'intermédiaire', 'citant', 'autre', 'sous titre', 'répétition', 'fin')
       end
 
       it 'renders them, and the list of targets, in column mode' do
@@ -143,7 +143,7 @@ describe Administrateurs::TypesDeChampController, type: :controller do
     def destroy(stable_id) = delete :destroy, params: { procedure_id: procedure.id, stable_id: }, format: :turbo_stream
 
     context 'at the top of the form' do
-      let(:procedure) do
+      let_it_be(:procedure, refind: true) do
         create(:procedure, public_type_de_champs: [
           { type: :header_section, level: 1, libelle: 'titre', stable_id: 1001 },
           { type: :yes_no, libelle: 'oui non', stable_id: 1002 },
@@ -171,7 +171,7 @@ describe Administrateurs::TypesDeChampController, type: :controller do
     end
 
     context 'within a repetition' do
-      let(:procedure) do
+      let_it_be(:procedure, refind: true) do
         create(:procedure, public_type_de_champs: [
           { type: :text, libelle: 'texte racine', stable_id: 1001 },
           {
@@ -197,7 +197,7 @@ describe Administrateurs::TypesDeChampController, type: :controller do
   describe 'in column mode, the conditions citing the columns of a champ' do
     def column(stable_id) = Logic::ChampColumnValue.new(stable_id, "type_de_champ/#{stable_id}")
 
-    let(:procedure) do
+    let_it_be(:procedure, refind: true) do
       create(:procedure, public_type_de_champs: [
         { type: :text, libelle: 'texte', stable_id: 2001 },
         { type: :header_section, level: 1, libelle: 'titre', stable_id: 2002 },
@@ -271,7 +271,7 @@ describe Administrateurs::TypesDeChampController, type: :controller do
   end
 
   describe 'in column mode, removing the one champ offering columns the cards below may cite' do
-    let(:procedure) do
+    let_it_be(:procedure, refind: true) do
       create(:procedure, public_type_de_champs: [
         { type: :header_section, level: 1, libelle: 'titre', stable_id: 1001 },
         { type: :yes_no, libelle: 'oui non', stable_id: 1002 },
@@ -289,7 +289,7 @@ describe Administrateurs::TypesDeChampController, type: :controller do
   end
 
   describe 'a referentiel and the champs it prefills' do
-    let(:procedure) do
+    let_it_be(:procedure, refind: true) do
       create(:procedure, public_type_de_champs: [
         { type: :integer_number, libelle: 'cible', stable_id: 1003 },
         { type: :text, libelle: 'citant', stable_id: 1004, condition: greater_than_eq(champ_value(1003), constant(1)) },
@@ -318,12 +318,57 @@ describe Administrateurs::TypesDeChampController, type: :controller do
       expect(rendered).to eq(['annotation renommée', 'annotation suivante'])
     end
 
-    it 'renders every card below when public champs may cite private annotations' do
-      Flipper.enable(:annotation_condition_champs_public, procedure)
+    context 'when public champs may cite private annotations' do
+      render_views
 
-      update(1007, libelle: 'autre renommé')
+      before { Flipper.enable(:annotation_condition_champs_public, procedure) }
+      # the flags are cached beyond the transaction of the example
+      after { Flipper.disable(:annotation_condition_champs_public, procedure) }
 
-      expect(rendered).to eq(['autre renommé', 'sous titre', 'répétition', 'fin'])
+      it 'renders every card below, and no template to fill in the lists of targets from' do
+        update(1007, libelle: 'autre renommé')
+
+        expect(rendered).to eq(['autre renommé', 'sous titre', 'répétition', 'fin'])
+        expect(response.parsed_body).not_to include(TypesDeChampEditor::ConditionTargetsTemplateComponent::ID)
+      end
+    end
+  end
+
+  # every card of the side shows whether a date prefills from FranceConnect
+  describe 'a date prefilled from FranceConnect' do
+    let_it_be(:procedure, refind: true) do
+      create(:procedure, public_type_de_champs: [
+        { type: :text, libelle: 'texte', stable_id: 3001 },
+        { type: :date, libelle: 'date', stable_id: 3002 },
+        { type: :repetition, libelle: 'répétition', stable_id: 3003, children: [{ type: :date, libelle: 'date répétée', stable_id: 3004 }] },
+        { type: :text, libelle: 'fin', stable_id: 3005 },
+      ], private_type_de_champs: [{ type: :text, libelle: 'annotation', stable_id: 3006 }])
+    end
+
+    def prefill_from_france_connect = procedure.draft_revision.type_de_champ(3002).update!(birthdate: true, prefill_with_france_connect_information: true)
+
+    it 'renders every card of the side once the prefilling is checked' do
+      procedure.draft_revision.type_de_champ(3002).update!(birthdate: true)
+
+      update(3002, prefill_with_france_connect_information: '1')
+
+      expect(rendered).to contain_exactly('texte', 'date', 'répétition', 'fin')
+    end
+
+    it 'renders every card of the side once the prefilling is unchecked' do
+      prefill_from_france_connect
+
+      update(3002, prefill_with_france_connect_information: '0')
+
+      expect(rendered).to contain_exactly('texte', 'date', 'répétition', 'fin')
+    end
+
+    it 'renders every card of the side once the date is removed' do
+      prefill_from_france_connect
+
+      delete :destroy, params: { procedure_id: procedure.id, stable_id: 3002 }, format: :turbo_stream
+
+      expect(rendered).to contain_exactly('texte', 'répétition', 'fin')
     end
   end
 end

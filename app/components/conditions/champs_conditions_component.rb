@@ -27,7 +27,7 @@ class Conditions::ChampsConditionsComponent < Conditions::ConditionsComponent
   end
 
   def targets_from_template?
-    @tdc.public? && !@procedure.feature_enabled?(:annotation_condition_champs_public)
+    TypesDeChampEditor::ConditionTargetsTemplateComponent.fills_targets?(@procedure, is_annotation: @tdc.private?)
   end
 
   # read off the champ it cites alone, not off every champ above

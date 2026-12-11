@@ -3,7 +3,7 @@
 describe TypesDeChampEditor::ConditionTargetsTemplateComponent, type: :component do
   include Logic
 
-  let(:procedure) do
+  let_it_be(:procedure, refind: true) do
     create(:procedure, public_type_de_champs: [
       { type: :header_section, level: 1, libelle: 'Partie' },
       { type: :yes_no, libelle: 'a', stable_id: 1001 },
@@ -45,17 +45,17 @@ describe TypesDeChampEditor::ConditionTargetsTemplateComponent, type: :component
   end
 
   it 'carries a version that changes with what it lists only' do
-    version = template['data-version']
+    version = template['data-condition-targets-libelles-version-value']
     render_template
-    expect(page.find('#condition-targets-template', visible: :all)['data-version']).to eq(version)
+    expect(page.find('#condition-targets-template', visible: :all)['data-condition-targets-libelles-version-value']).to eq(version)
 
     procedure.draft_revision.find_and_ensure_exclusive_use(stable_id('a')).update!(libelle: 'a renamed')
     render_template
-    expect(page.find('#condition-targets-template', visible: :all)['data-version']).not_to eq(version)
+    expect(page.find('#condition-targets-template', visible: :all)['data-condition-targets-libelles-version-value']).not_to eq(version)
   end
 
   context 'in column mode, no condition citing the value of a champ' do
-    let(:procedure) do
+    let_it_be(:procedure, refind: true) do
       create(:procedure, public_type_de_champs: [
         { type: :header_section, level: 1, libelle: 'Partie' },
         { type: :yes_no, libelle: 'a' },
@@ -83,13 +83,13 @@ describe TypesDeChampEditor::ConditionTargetsTemplateComponent, type: :component
     end
 
     it 'carries a version that changes with the columns' do
-      version = template['data-version']
+      version = template['data-condition-targets-libelles-version-value']
 
       revision = procedure.draft_revision
       text = revision.find_and_ensure_exclusive_use(stable_id('t'))
       revision.update_type_de_champ(text.becomes_type('integer_number'), type_champ: 'integer_number')
       render_template
-      expect(page.find('#condition-targets-template', visible: :all)['data-version']).not_to eq(version)
+      expect(page.find('#condition-targets-template', visible: :all)['data-condition-targets-libelles-version-value']).not_to eq(version)
     end
   end
 end

@@ -106,4 +106,22 @@ describe 'As an administrateur, the targets of a condition', js: true do
     wait_until { browser_options('dernier') == server_options('dernier') }
     expect(browser_options('dernier').map(&:first)).not_to include('age')
   end
+
+  # Removing the last condition citing the value of a champ turns the form to
+  # column mode: a condition added next lists the columns.
+  scenario 'a condition added once the last one citing a value is removed lists the columns' do
+    card = -> (libelle) { find_by_id(ActionView::RecordIdentifier.dom_id(tdc(libelle), :type_de_champ_editor)) }
+    tdc('majeur').update!(condition: nil)
+    tdc('scolarisé').update!(condition: nil)
+
+    within(card.('dernier')) { accept_confirm { click_on 'cliquer pour désactiver' } }
+    wait_until { tdc('dernier').condition.nil? }
+    expect(Procedure.find(procedure.id).champ_value_in_condition?).to be(false)
+
+    within(card.('nom')) { click_on 'cliquer pour activer' }
+    expect(page).to have_select(id: "#{tdc('nom').stable_id}-targeted_champ-0")
+
+    expect(browser_options('nom')).to eq(server_options('nom'))
+    expect(browser_options('nom').map(&:last)).to include(Logic::ChampColumnValue.new(tdc('age').stable_id, "type_de_champ/#{tdc('age').stable_id}").to_json)
+  end
 end

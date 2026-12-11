@@ -16,10 +16,16 @@ class Conditions::ConditionsComponent < ApplicationComponent
     tdc.columns(procedure_id:).filter { it.filterable && it.type.in?(SUPPORTED_TYPES) }
   end
 
+  # Whether a condition may cite a champ: by its value, or in column mode by
+  # one of its columns
+  def self.source?(tdc, champ_value_mode:, procedure_id:)
+    champ_value_mode ? tdc.conditionable? : target_columns(tdc, procedure_id:).present?
+  end
+
   # Whether a champ above may be cited, the first one found telling: building
   # the columns of every champ above every card is what costs.
   def render?
-    @condition.present? || @source_tdcs.any? { column_mode? ? target_columns(it).present? : it.conditionable? }
+    @condition.present? || @source_tdcs.any? { self.class.source?(it, champ_value_mode: !column_mode?, procedure_id: @procedure.id) }
   end
 
   private

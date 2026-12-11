@@ -4,7 +4,7 @@ describe Conditions::ConditionsComponent, type: :component do
   # What a condition may cite of a champ in column mode: the columns a row can
   # compare. Whether a champ is a source in this mode is read off them.
   describe '.target_columns' do
-    let(:procedure) { create(:procedure, :with_all_champs) }
+    let_it_be(:procedure, refind: true) { create(:procedure, :with_all_champs) }
     let(:root_type_de_champs) { procedure.draft_revision.public_root_type_de_champs }
 
     def target_columns(type_de_champ) = described_class.target_columns(type_de_champ, procedure_id: procedure.id)
@@ -34,7 +34,7 @@ describe Conditions::ConditionsComponent, type: :component do
     # A champ becomes a source, or stops being one, as its type changes only:
     # the options of a list add or remove columns, never all of them.
     describe 'whatever the options of a list' do
-      let(:procedure) do
+      let_it_be(:procedure, refind: true) do
         create(:procedure, public_type_de_champs: [
           { type: :drop_down_list, options: ['a'] },
           { type: :multiple_drop_down_list, options: [] },

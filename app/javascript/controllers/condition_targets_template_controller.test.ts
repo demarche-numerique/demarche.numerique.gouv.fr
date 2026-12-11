@@ -17,7 +17,7 @@ const section = (stableId: number, libelle: string, repetition?: number) =>
   `<option disabled data-stable-id="${stableId}" data-section="true" ${repetition ? `data-repetition="${repetition}"` : ''}>${libelle}</option>`;
 
 const template = (version: string, entries: string) =>
-  `<div id="condition-targets-template" hidden data-turbo-force="server" data-version="${version}"><select disabled>${entries}</select></div>`;
+  `<div id="condition-targets-template" hidden data-turbo-force="server" data-condition-targets-libelles-version-value="${version}"><select disabled>${entries}</select></div>`;
 
 // Q2 out of any section, a section holding no target, a section holding a
 // nested header (not at the top of the tree) and Q5, a repetition holding a

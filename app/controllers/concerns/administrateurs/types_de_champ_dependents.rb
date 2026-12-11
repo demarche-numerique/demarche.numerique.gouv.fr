@@ -35,7 +35,7 @@ module Administrateurs::TypesDeChampDependents
   private
 
   def shown(type_de_champ)
-    champ_value_mode = champ_value_mode?
+    champ_value_mode = @procedure.champ_value_in_condition_now?
 
     Shown.new(
       libelle: type_de_champ.libelle,
@@ -50,16 +50,8 @@ module Administrateurs::TypesDeChampDependents
     )
   end
 
-  # As the conditions are rendered (Procedure#champ_value_in_condition?), read
-  # anew: the procedure remembers its first answer.
-  def champ_value_mode? = draft.champ_value_in_condition? || @procedure.champ_value_in_routing_rule?
-
   def source?(type_de_champ, champ_value_mode)
-    if champ_value_mode
-      type_de_champ.conditionable?
-    else
-      Conditions::ConditionsComponent.target_columns(type_de_champ, procedure_id: @procedure.id).present?
-    end
+    Conditions::ConditionsComponent.source?(type_de_champ, champ_value_mode:, procedure_id: @procedure.id)
   end
 
   # the ones below a created type de champ that show it
@@ -72,26 +64,34 @@ module Administrateurs::TypesDeChampDependents
     dependents(type_de_champ, nil, after, following:)
   end
 
-  # an edited type de champ, and the ones that show it
+  # An edited type de champ, and the ones that show it. An edit leaves the
+  # conditions, and so the mode, as they were.
   def updated_cards(type_de_champ, before)
     after = shown(type_de_champ)
+    return side_cards(type_de_champ) if before.france_connect != after.france_connect
+
     following = siblings_starting_at(type_de_champ, 1)
-    return [type_de_champ, *following] if !rows_from_template?(type_de_champ) || before.champ_value_mode != after.champ_value_mode
-    return [type_de_champ, *reworded_dependents(type_de_champ, before)] if before.attributes == after.attributes
+    return [type_de_champ, *following] if !rows_from_template?(type_de_champ)
+    return [type_de_champ, *reworded_dependents(type_de_champ, before, after)] if before.attributes == after.attributes
 
     [type_de_champ, *dependents(type_de_champ, before, after, following:)]
   end
 
   # the ones that showed a removed type de champ, given the ones that followed it
   def removed_dependents(type_de_champ, before, following)
-    return draft.type_de_champs.filter { it.private? == type_de_champ.private? } if before.france_connect || before.champ_value_mode != champ_value_mode?
+    return side_cards(type_de_champ) if before.france_connect || before.champ_value_mode != @procedure.champ_value_in_condition_now?
     return following if !rows_from_template?(type_de_champ)
 
     dependents(type_de_champ, before, nil, following:)
   end
 
+  # every card of its side of the form, a repetition holding its own
+  def side_cards(type_de_champ)
+    type_de_champ.private? ? draft.private_root_type_de_champs : draft.public_root_type_de_champs
+  end
+
   def rows_from_template?(type_de_champ)
-    type_de_champ.public? && !@procedure.feature_enabled?(:annotation_condition_champs_public)
+    TypesDeChampEditor::ConditionTargetsTemplateComponent.fills_targets?(@procedure, is_annotation: type_de_champ.private?)
   end
 
   def dependents(type_de_champ, before, after, following:)
@@ -109,14 +109,14 @@ module Administrateurs::TypesDeChampDependents
   # Its wording only changed. A list of targets shows the new libelle once the
   # template comes with it (condition-targets-libelles controller); a card
   # names it in its errors, and in what a referentiel prefills.
-  def reworded_dependents(type_de_champ, before)
-    return [] if before.libelle == type_de_champ.libelle
+  def reworded_dependents(type_de_champ, before, after)
+    return [] if before.libelle == after.libelle
 
     naming = citing(type_de_champ).filter do |card|
       Logic.errors(card.condition, card.condition_source_type_de_champs).any? { it.is_a?(Hash) && it[:stable_id] == type_de_champ.stable_id }
     end
 
-    without_nested(naming + prefill_cards([before, shown(type_de_champ)]), type_de_champ)
+    without_nested(naming + prefill_cards([before, after]), type_de_champ)
   end
 
   # The ones below that offer « Logique conditionnelle » only when it may be

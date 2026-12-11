@@ -47,11 +47,7 @@ module Administrateurs
           # as the draft lays it out by now, of another type or not
           type_de_champ = draft.type_de_champ(params[:stable_id])
           edited(type_de_champ)
-          @morphed = if before.france_connect != shown(type_de_champ).france_connect
-            champ_components_from(draft.type_de_champs)
-          else
-            champ_components_from(type_de_champs_for(referentiel_url_stable_ids) + updated_cards(type_de_champ, before))
-          end
+          @morphed = champ_components_from(type_de_champs_for(referentiel_url_stable_ids) + updated_cards(type_de_champ, before))
         else
           # as the draft has it: the one that failed to save may be of another type
           edited(draft.type_de_champ(params[:stable_id]))

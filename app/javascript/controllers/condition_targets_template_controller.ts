@@ -27,7 +27,8 @@ export class ConditionTargetsTemplateController extends ApplicationController {
     const template = document.getElementById(TEMPLATE_ID);
     if (!template) return;
 
-    const version = template.dataset.version ?? '';
+    // the value of its condition-targets-libelles controller
+    const version = template.dataset.conditionTargetsLibellesVersionValue ?? '';
     if (select.getAttribute(FILLED_ATTRIBUTE) == version) return;
 
     const current = select.value;

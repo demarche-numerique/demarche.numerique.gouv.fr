@@ -24,6 +24,13 @@ class TypesDeChampEditor::ConditionTargetsTemplateComponent < ApplicationCompone
     def text = (libelle if target || section)
   end
 
+  # Whether the lists of targets of a side of the form get filled in from it:
+  # the public side's, unless a flag lets its champs cite the private
+  # annotations, which it leaves out.
+  def self.fills_targets?(procedure, is_annotation:)
+    !is_annotation && !procedure.feature_enabled?(:annotation_condition_champs_public)
+  end
+
   def initialize(revision:)
     @revision = revision
   end
@@ -48,7 +55,7 @@ class TypesDeChampEditor::ConditionTargetsTemplateComponent < ApplicationCompone
   # [libelle, target] for each target it offers, the way the condition rows read the mode
   def targets(tdc)
     if @revision.procedure.champ_value_in_condition?
-      tdc.conditionable? ? [[tdc.libelle, champ_value(tdc.stable_id)]] : []
+      Conditions::ConditionsComponent.source?(tdc, champ_value_mode: true, procedure_id: @revision.procedure_id) ? [[tdc.libelle, champ_value(tdc.stable_id)]] : []
     else
       Conditions::ConditionsComponent.target_columns(tdc, procedure_id: @revision.procedure_id).map { [it.label, champ_column_value(it)] }
     end
