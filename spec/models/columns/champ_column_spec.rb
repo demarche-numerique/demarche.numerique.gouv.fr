@@ -50,7 +50,7 @@ describe Columns::ChampColumn do
         expect_type_de_champ_values('annuaire_education', eq(Array.new(17, nil)))
         expect_type_de_champ_values('piece_justificative', be_an_instance_of(Array))
         type_de_champ = type_de_champs.find { it.piece_justificative? && it.titre_identite? }
-        champ = dossier.send(:filled_champ, type_de_champ)
+        champ = dossier.send(:champ_for_export, type_de_champ)
         columns = type_de_champ.columns(procedure_id: procedure.id)
         expect(columns.map { _1.value(champ) }).to be_an_instance_of(Array)
         expect_type_de_champ_values('formatted', eq([nil]))
@@ -813,13 +813,13 @@ describe Columns::ChampColumn do
 
   def expect_type_de_champ_values(type, assertion)
     type_de_champ = type_de_champs.find { _1.type_champ == type }
-    champ = dossier.send(:filled_champ, type_de_champ)
+    champ = dossier.send(:champ_for_export, type_de_champ)
     columns = type_de_champ.columns(procedure_id: procedure.id)
     expect(columns.map { _1.value(champ) }).to assertion
   end
 
   def retrieve_champ(type)
     type_de_champ = type_de_champs.find { _1.type_champ == type }
-    dossier.send(:filled_champ, type_de_champ)
+    dossier.send(:champ_for_export, type_de_champ)
   end
 end
