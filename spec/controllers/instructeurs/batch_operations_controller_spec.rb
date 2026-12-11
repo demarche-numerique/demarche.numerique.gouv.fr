@@ -302,6 +302,15 @@ describe Instructeurs::BatchOperationsController, type: :controller do
         end
       end
 
+      context 'when the dossiers are held by another batch' do
+        before { [d1, d2].each { it.update!(batch_operation: create(:batch_operation, operation: :follow, instructeur:)) } }
+
+        it 'creates nothing and says so' do
+          expect { subject }.not_to change { update_labels_batches.count }
+          expect(flash.alert).to eq("Les labels n’ont pas été modifiés. Vérifiez que l’action demandée est possible pour les dossiers sélectionnés")
+        end
+      end
+
       context 'with a label of another procedure' do
         let(:labels) { { urgent.id => '1', foreign_label.id => '1' } }
 
