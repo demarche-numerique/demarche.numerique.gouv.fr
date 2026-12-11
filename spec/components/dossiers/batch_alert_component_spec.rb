@@ -36,6 +36,7 @@ RSpec.describe Dossiers::BatchAlertComponent, type: :component do
         is_expected.to have_text("Une action de masse est en cours")
         is_expected.to have_text("1/2 dossiers sont en cours de déplacement dans « à archiver »")
         is_expected.to have_text("Cette opération a été lancée par #{instructeur.email}, il y a moins d’une minute")
+        is_expected.to have_selector("#alert_batch_operation_#{batch_operation.id}[data-controller='turbo-poll']")
       end
     end
 
@@ -52,6 +53,11 @@ RSpec.describe Dossiers::BatchAlertComponent, type: :component do
         is_expected.to have_text("L’action de masse est terminée")
         is_expected.to have_text("2 dossiers ont été placés dans « à archiver »")
         expect(batch_operation.seen_at).to eq(nil)
+      end
+
+      it 'stops polling and removes the whole alert after a delay' do
+        html = render_inline(described_class.new(batch: batch_operation, procedure:)).to_html
+        expect(html).to have_selector("#alert_batch_operation_#{batch_operation.id}[data-controller='auto-remove']")
       end
     end
 
@@ -71,8 +77,9 @@ RSpec.describe Dossiers::BatchAlertComponent, type: :component do
       end
 
       it 'on next render "seen_at" is set to avoid rendering alert' do
-        render_inline(described_class.new(batch: batch_operation, procedure:)).to_html
+        html = render_inline(described_class.new(batch: batch_operation, procedure:)).to_html
         expect(batch_operation.seen_at).not_to eq(nil)
+        expect(html).to have_selector("#alert_batch_operation_#{batch_operation.id}[data-controller='element-remove']")
       end
     end
   end
