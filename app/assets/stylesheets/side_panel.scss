@@ -1,0 +1,45 @@
+// Dsfr::SidePanelComponent: a DSFR modal docked to the right edge of the window
+.side-panel {
+  &__column {
+    max-height: 100vh;
+    overflow-y: auto;
+  }
+
+  @media (max-width: 767px) {
+    .fr-modal__body {
+      position: fixed;
+      inset: 0;
+      height: 100vh;
+      max-height: 100vh;
+      overflow-y: auto;
+      border-radius: 0;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .side-panel__column {
+      position: fixed;
+      inset: 0 0 0 auto;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    &--sm .side-panel__column {
+      width: 420px;
+      max-width: 90vw;
+    }
+
+    &--lg .side-panel__column {
+      width: 50vw;
+      min-width: 40rem;
+      max-width: 100vw;
+    }
+
+    .fr-modal__body {
+      height: 100vh;
+      max-height: 100vh;
+      overflow-y: auto;
+      border-radius: 0;
+    }
+  }
+}
