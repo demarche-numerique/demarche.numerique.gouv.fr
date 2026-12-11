@@ -5763,6 +5763,26 @@ type Service {
   département où se situe le service qui met en oeuvre la démarche
   """
   departement: String
+
+  """
+  adresse de l’établissement du service, issue d’API Entreprise
+  """
+  etablissementAdresse: String
+
+  """
+  code INSEE de la commune de l’établissement du service, issu d’API Entreprise
+  """
+  etablissementCodeInseeCommune: String
+
+  """
+  latitude de l’établissement du service, géocodée à partir de son adresse
+  """
+  etablissementLatitude: Float
+
+  """
+  longitude de l’établissement du service, géocodée à partir de son adresse
+  """
+  etablissementLongitude: Float
   id: ID!
 
   """

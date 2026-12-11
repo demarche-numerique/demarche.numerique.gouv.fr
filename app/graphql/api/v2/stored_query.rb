@@ -362,6 +362,10 @@ class API::V2::StoredQuery
     organisme
     typeOrganisme
     departement
+    etablissementAdresse
+    etablissementCodeInseeCommune
+    etablissementLatitude
+    etablissementLongitude
   }
 
   fragment GroupeInstructeurFragment on GroupeInstructeur {

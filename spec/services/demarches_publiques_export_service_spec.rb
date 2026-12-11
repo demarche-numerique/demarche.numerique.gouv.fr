@@ -26,6 +26,10 @@ describe DemarchesPubliquesExportService do
           organisme: "organisme",
           typeOrganisme: "association",
           departement: nil,
+          etablissementAdresse: "75 rue du Louvre\n75002\nPARIS\nFRANCE",
+          etablissementCodeInseeCommune: nil,
+          etablissementLatitude: 48.87,
+          etablissementLongitude: 2.34,
         },
         cadreJuridiqueURL: "un cadre juridique important",
         demarcheURL: Rails.application.routes.url_helpers.commencer_url(path: procedure.path),
@@ -86,6 +90,29 @@ describe DemarchesPubliquesExportService do
 
       demarche = JSON.parse(deflat_gzip(gzip_filename)).find { it['number'] == procedure.id }
       expect(demarche).to include('jdmaId' => nil)
+    end
+
+    it 'leaves the establishment data empty when API Entreprise returned nothing' do
+      service = create(:service, etablissement_infos: nil, etablissement_lat: nil, etablissement_lng: nil)
+      procedure = create(:procedure, :published, estimated_dossiers_count: 1, service:)
+      DemarchesPubliquesExportService.new(gzip_filename).call
+
+      demarche = JSON.parse(deflat_gzip(gzip_filename)).find { it['number'] == procedure.id }
+      expect(demarche['service']).to include(
+        'etablissementAdresse' => nil,
+        'etablissementCodeInseeCommune' => nil,
+        'etablissementLatitude' => nil,
+        'etablissementLongitude' => nil
+      )
+    end
+
+    it 'publishes the INSEE code of the establishment' do
+      service = create(:service, etablissement_infos: { adresse: '', code_insee_localite: '75102' })
+      procedure = create(:procedure, :published, estimated_dossiers_count: 1, service:)
+      DemarchesPubliquesExportService.new(gzip_filename).call
+
+      demarche = JSON.parse(deflat_gzip(gzip_filename)).find { it['number'] == procedure.id }
+      expect(demarche['service']).to include('etablissementAdresse' => nil, 'etablissementCodeInseeCommune' => '75102')
     end
 
     it 'raises exception when procedure with bad data' do
