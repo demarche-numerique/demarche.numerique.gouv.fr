@@ -19,7 +19,7 @@
     = f.label :body, class: "fr-label" do
       = t('views.shared.dossiers.messages.form.message_label_mandatory')
       = render EditableChamp::AsteriskMandatoryComponent.new
-    = f.text_area :body, rows: '5', placeholder: placeholder, title: placeholder, required: true, class: class_names('fr-input message-textarea', 'fr-input--error' => commentaire.errors.include?(:body)), aria: { describedby: commentaire.errors.include?(:body) ? 'commentaire-body-error' : nil }, data: local_assigns.has_key?(:dossier) ? { 'hide-target-target': 'focus' }.merge(drop_zone_attrs) : { 'hide-target-target': 'focus' }
+    = f.text_area :body, rows: '5', placeholder: placeholder, title: placeholder, required: true, class: class_names('fr-input message-textarea', 'fr-input--error' => commentaire.errors.include?(:body)), aria: { describedby: commentaire.errors.include?(:body) ? 'commentaire-body-error' : nil, invalid: commentaire.errors.include?(:body) ? 'true' : nil }, data: local_assigns.has_key?(:dossier) ? { 'hide-target-target': 'focus' }.merge(drop_zone_attrs) : { 'hide-target-target': 'focus' }
     - if commentaire.errors.include?(:body)
       %p#commentaire-body-error.fr-error-text= commentaire.errors.full_messages_for(:body).first
 
