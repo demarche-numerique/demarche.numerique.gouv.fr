@@ -40,6 +40,7 @@ post "webhooks/brevo", to: "webhook#brevo"
 resources :release_notes, only: [:index]
 
 resources :faq, only: [:index]
+get '/faq/administrateur/je-suis-une-collectivite-quelle-cadre-juridique-puis-je-indiquer-pour-ma-demarche', to: redirect('/faq/administrateur/comment-creer-ma-demarche')
 get '/faq/:category/:slug', to: 'faq#show', as: :faq
 
 #
