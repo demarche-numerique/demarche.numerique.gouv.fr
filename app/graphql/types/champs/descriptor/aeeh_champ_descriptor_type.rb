@@ -2,6 +2,7 @@
 
 module Types::Champs::Descriptor
   class AEEHChampDescriptorType < Types::BaseObject
+    description "Description d’un champ « #{Types::TypeDeChampLabel[:aeeh]} ». Sa valeur se lit dans un `TextChamp`."
     implements Types::ChampDescriptorType
   end
 end

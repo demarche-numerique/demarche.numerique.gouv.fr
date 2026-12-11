@@ -2,9 +2,10 @@
 
 module Types::Champs::Descriptor
   class RegionChampDescriptorType < Types::BaseObject
+    description "Description d’un champ « #{Types::TypeDeChampLabel[:regions]} ». Sa valeur se lit dans un `RegionChamp`."
     implements Types::ChampDescriptorType
 
-    field :options, [Types::Champs::RegionChampType::RegionType], "List des regions.", null: true
+    field :options, [Types::Champs::RegionChampType::RegionType], "Liste des régions.", null: true
 
     def options
       APIGeoService.regions

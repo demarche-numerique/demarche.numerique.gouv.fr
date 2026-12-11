@@ -2,11 +2,14 @@
 
 module Types::Champs
   class EngagementJuridiqueChampType < Types::BaseObject
+    description "Champ « #{Types::TypeDeChampLabel[:engagement_juridique]} » (numéro d’engagement juridique Chorus)."
     implements Types::ChampType
 
     class EngagementJuridiqueType < Types::BaseObject
-      field :montant_engage, String, null: true
-      field :montant_paye, String, null: true
+      description "Engagement juridique Chorus."
+
+      field :montant_engage, String, "Non disponible : vaut toujours `NotYetImplemented`.", null: true
+      field :montant_paye, String, "Non disponible : vaut toujours `NotYetImplemented`.", null: true
 
       def numero
         object.value
@@ -21,7 +24,7 @@ module Types::Champs
       end
     end
 
-    field :engagement_juridique, EngagementJuridiqueType, "Montant engagé et payé de l’EJ.", null: true
+    field :engagement_juridique, EngagementJuridiqueType, "Engagement juridique saisi.", null: true
 
     def engagement_juridique
       object if object.value.present?

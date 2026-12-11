@@ -3,6 +3,9 @@ Requires that exactly one field must be supplied and that field must not be `nul
 """
 directive @oneOf on INPUT_OBJECT
 
+"""
+Description d’un champ « Statut allocation adulte handicapé ». Sa valeur se lit dans un `TextChamp`.
+"""
 type AAHChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -13,6 +16,11 @@ type AAHChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -21,7 +29,7 @@ type AAHChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -31,6 +39,9 @@ type AAHChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Description d’un champ « Statut allocation d’éducation de l’enfant handicapé ». Sa valeur se lit dans un `TextChamp`.
+"""
 type AEEHChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -41,6 +52,11 @@ type AEEHChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -49,7 +65,7 @@ type AEEHChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -59,6 +75,9 @@ type AEEHChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Description d’un champ « Statut allocation de rentrée scolaire ». Sa valeur se lit dans un `TextChamp`.
+"""
 type ARSChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -69,6 +88,11 @@ type ARSChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -77,7 +101,7 @@ type ARSChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -164,33 +188,62 @@ type Address {
   type: AddressType!
 }
 
+"""
+Champ « Adresse ».
+"""
 type AddressChamp implements Champ {
+  """
+  Adresse structurée. Nulle si l’adresse saisie est incomplète (voie ou commune manquante).
+  """
   address: Address
 
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
+
+  """
+  Commune de l’adresse.
+  """
   commune: Commune
+
+  """
+  Département de l’adresse.
+  """
   departement: Departement
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -200,6 +253,9 @@ type AddressChamp implements Champ {
   updatedAt: ISO8601DateTime!
 }
 
+"""
+Description d’un champ « Adresse ». Sa valeur se lit dans un `AddressChamp`.
+"""
 type AddressChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -210,6 +266,11 @@ type AddressChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -218,7 +279,7 @@ type AddressChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -370,6 +431,9 @@ input AnnotationValueInput @oneOf {
   yesNo: Boolean
 }
 
+"""
+Description d’un champ « Établissement scolaire (Annuaire de l’éducation) ». Sa valeur se lit dans un `TextChamp`.
+"""
 type AnnuaireEducationChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -380,6 +444,11 @@ type AnnuaireEducationChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -388,7 +457,7 @@ type AnnuaireEducationChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -407,7 +476,13 @@ type Association {
   titre: String!
 }
 
+"""
+Colonne dont la valeur est une liste de fichiers.
+"""
 type AttachmentsColumn implements Column {
+  """
+  Identifiant de la colonne.
+  """
   id: ID!
 
   """
@@ -416,9 +491,13 @@ type AttachmentsColumn implements Column {
   label: String!
 
   """
-  La valeur de la colonne sous forme texte.
+  Valeur de la colonne sous forme de texte.
   """
   stringValue: String
+
+  """
+  Valeur de la colonne.
+  """
   value: [File!]
 }
 
@@ -443,7 +522,13 @@ exceed the size of a 32-bit integer, it's encoded as a string.
 """
 scalar BigInt
 
+"""
+Colonne dont la valeur est un booléen.
+"""
 type BooleanColumn implements Column {
+  """
+  Identifiant de la colonne.
+  """
   id: ID!
 
   """
@@ -452,36 +537,62 @@ type BooleanColumn implements Column {
   label: String!
 
   """
-  La valeur de la colonne sous forme texte.
+  Valeur de la colonne sous forme de texte.
   """
   stringValue: String
+
+  """
+  Valeur de la colonne.
+  """
   value: Boolean
 }
 
+"""
+Champ « Carte » : zones dessinées ou sélectionnées sur une carte.
+"""
 type CarteChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
+
+  """
+  Zones du champ : tracés de l’usager, parcelles cadastrales, îlots RPG.
+  """
   geoAreas: [GeoArea!]!
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -491,6 +602,9 @@ type CarteChamp implements Champ {
   updatedAt: ISO8601DateTime!
 }
 
+"""
+Description d’un champ « Carte ». Sa valeur se lit dans un `CarteChamp`.
+"""
 type CarteChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -501,6 +615,11 @@ type CarteChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -509,7 +628,7 @@ type CarteChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -519,29 +638,49 @@ type CarteChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Valeur d’un champ d’un dossier, saisie par l’usager (`champs`) ou par
+l’instructeur (`annotations`). Le type concret dépend du type de champ, décrit
+par son `ChampDescriptor`.
+"""
 interface Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -551,6 +690,9 @@ interface Champ {
   updatedAt: ISO8601DateTime!
 }
 
+"""
+Description d’un champ du formulaire d’une démarche, dans une révision donnée.
+"""
 interface ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -561,6 +703,11 @@ interface ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -569,7 +716,7 @@ interface ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -579,29 +726,47 @@ interface ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Champ « Case à cocher seule ».
+"""
 type CheckboxChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -609,9 +774,16 @@ type CheckboxChamp implements Champ {
   Date de dernière modification du champ.
   """
   updatedAt: ISO8601DateTime!
+
+  """
+  La case est-elle cochée ? Vaut `false` si le champ n’est pas renseigné.
+  """
   value: Boolean!
 }
 
+"""
+Description d’un champ « Case à cocher seule ». Sa valeur se lit dans un `CheckboxChamp`.
+"""
 type CheckboxChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -622,6 +794,11 @@ type CheckboxChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -630,7 +807,7 @@ type CheckboxChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -669,29 +846,47 @@ enum Civilite {
   Mme
 }
 
+"""
+Champ « Civilité ».
+"""
 type CiviliteChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -699,9 +894,16 @@ type CiviliteChamp implements Champ {
   Date de dernière modification du champ.
   """
   updatedAt: ISO8601DateTime!
+
+  """
+  Civilité choisie.
+  """
   value: Civilite
 }
 
+"""
+Description d’un champ « Civilité ». Sa valeur se lit dans un `CiviliteChamp`.
+"""
 type CiviliteChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -712,6 +914,11 @@ type CiviliteChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -720,7 +927,7 @@ type CiviliteChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -730,7 +937,13 @@ type CiviliteChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Donnée tirée d’un champ et exposée comme une colonne, par exemple le code postal d’un champ « Adresse ».
+"""
 interface Column {
+  """
+  Identifiant de la colonne.
+  """
   id: ID!
 
   """
@@ -739,53 +952,82 @@ interface Column {
   label: String!
 
   """
-  La valeur de la colonne sous forme texte.
+  Valeur de la colonne sous forme de texte.
   """
   stringValue: String
 }
 
+"""
+Commune française.
+"""
 type Commune {
   """
-  Le code INSEE
+  Code INSEE de la commune.
   """
   code: String!
 
   """
-  Le nom de la commune
+  Nom de la commune.
   """
   name: String!
 
   """
-  Le code postal
+  Code postal de la commune.
   """
   postalCode: String
 }
 
+"""
+Champ « Commune française actuelle ».
+"""
 type CommuneChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
+
+  """
+  Commune choisie.
+  """
   commune: Commune
+
+  """
+  Département de la commune.
+  """
   departement: Departement
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -795,6 +1037,9 @@ type CommuneChamp implements Champ {
   updatedAt: ISO8601DateTime!
 }
 
+"""
+Description d’un champ « Commune française actuelle ». Sa valeur se lit dans un `CommuneChamp`.
+"""
 type CommuneChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -805,6 +1050,11 @@ type CommuneChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -813,7 +1063,7 @@ type CommuneChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -918,34 +1168,52 @@ type CreateDirectUploadPayload {
   directUpload: DirectUpload!
 }
 
+"""
+Champ « Date ».
+"""
 type DateChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
 
   """
-  La valeur du champ formaté en ISO8601 (Date).
+  Date saisie (ISO 8601).
   """
   date: ISO8601Date
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -955,14 +1223,17 @@ type DateChamp implements Champ {
   updatedAt: ISO8601DateTime!
 
   """
-  La valeur du champ formaté en ISO8601 (DateTime).
+  Date saisie, au format date et heure (ISO 8601).
   """
-  value: ISO8601DateTime @deprecated(reason: "Utilisez le champ `date` ou le fragment `DatetimeChamp` à la place.")
+  value: ISO8601DateTime @deprecated(reason: "Utilisez le champ `date` à la place.")
 }
 
+"""
+Description d’un champ « Date ». Sa valeur se lit dans un `DateChamp`.
+"""
 type DateChampDescriptor implements ChampDescriptor {
   """
-  Ce champ est une date de naissance.
+  Le champ est-il une date de naissance ?
   """
   birthdate: Boolean
 
@@ -975,6 +1246,11 @@ type DateChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -983,7 +1259,7 @@ type DateChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -993,7 +1269,13 @@ type DateChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Colonne dont la valeur est une date.
+"""
 type DateColumn implements Column {
+  """
+  Identifiant de la colonne.
+  """
   id: ID!
 
   """
@@ -1002,13 +1284,23 @@ type DateColumn implements Column {
   label: String!
 
   """
-  La valeur de la colonne sous forme texte.
+  Valeur de la colonne sous forme de texte.
   """
   stringValue: String
+
+  """
+  Valeur de la colonne.
+  """
   value: ISO8601Date
 }
 
+"""
+Colonne dont la valeur est une date et heure.
+"""
 type DateTimeColumn implements Column {
+  """
+  Identifiant de la colonne.
+  """
   id: ID!
 
   """
@@ -1017,40 +1309,62 @@ type DateTimeColumn implements Column {
   label: String!
 
   """
-  La valeur de la colonne sous forme texte.
+  Valeur de la colonne sous forme de texte.
   """
   stringValue: String
+
+  """
+  Valeur de la colonne.
+  """
   value: ISO8601DateTime
 }
 
+"""
+Champ « Date et heure ».
+"""
 type DatetimeChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
 
   """
-  La valeur du champ formaté en ISO8601 (DateTime).
+  Date et heure saisies (ISO 8601).
   """
   datetime: ISO8601DateTime
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -1060,6 +1374,9 @@ type DatetimeChamp implements Champ {
   updatedAt: ISO8601DateTime!
 }
 
+"""
+Description d’un champ « Date et heure ». Sa valeur se lit dans un `DatetimeChamp`.
+"""
 type DatetimeChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -1070,6 +1387,11 @@ type DatetimeChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -1078,7 +1400,7 @@ type DatetimeChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -1088,7 +1410,13 @@ type DatetimeChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Colonne dont la valeur est un nombre décimal.
+"""
 type DecimalColumn implements Column {
+  """
+  Identifiant de la colonne.
+  """
   id: ID!
 
   """
@@ -1097,35 +1425,57 @@ type DecimalColumn implements Column {
   label: String!
 
   """
-  La valeur de la colonne sous forme texte.
+  Valeur de la colonne sous forme de texte.
   """
   stringValue: String
+
+  """
+  Valeur de la colonne.
+  """
   value: Float
 }
 
+"""
+Champ « Nombre décimal ».
+"""
 type DecimalNumberChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -1133,9 +1483,16 @@ type DecimalNumberChamp implements Champ {
   Date de dernière modification du champ.
   """
   updatedAt: ISO8601DateTime!
+
+  """
+  Nombre saisi.
+  """
   value: Float
 }
 
+"""
+Description d’un champ « Nombre décimal ». Sa valeur se lit dans un `DecimalNumberChamp`.
+"""
 type DecimalNumberChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -1146,6 +1503,11 @@ type DecimalNumberChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -1154,7 +1516,7 @@ type DecimalNumberChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -1871,35 +2233,67 @@ type DemarcheSupprimerAdministrateurPayload {
   warnings: [WarningMessage!]
 }
 
+"""
+Département français.
+"""
 type Departement {
+  """
+  Code du département (ex : 75, 2A, 971).
+  """
   code: String!
+
+  """
+  Nom du département.
+  """
   name: String!
 }
 
+"""
+Champ « Département ».
+"""
 type DepartementChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
+
+  """
+  Département choisi.
+  """
   departement: Departement
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -1909,6 +2303,9 @@ type DepartementChamp implements Champ {
   updatedAt: ISO8601DateTime!
 }
 
+"""
+Description d’un champ « Département ». Sa valeur se lit dans un `DepartementChamp`.
+"""
 type DepartementChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -1919,6 +2316,11 @@ type DepartementChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -1927,12 +2329,12 @@ type DepartementChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  List des departements.
+  Liste des départements.
   """
   options: [Departement!]
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -2520,30 +2922,52 @@ type DossierEnvoyerMessagePayload {
   message: Message
 }
 
+"""
+Champ « Lien vers un autre dossier demarche.numerique.gouv.fr ».
+"""
 type DossierLinkChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
+
+  """
+  Dossier lié. Nul si aucun dossier n’est lié, ou si le dossier lié est en brouillon ou supprimé.
+  """
   dossier: Dossier
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -2553,6 +2977,10 @@ type DossierLinkChamp implements Champ {
   updatedAt: ISO8601DateTime!
 }
 
+"""
+Description d’un champ « Lien vers un autre dossier demarche.numerique.gouv.fr
+». Sa valeur se lit dans un `DossierLinkChamp`.
+"""
 type DossierLinkChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -2563,6 +2991,11 @@ type DossierLinkChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -2571,7 +3004,7 @@ type DossierLinkChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -3161,29 +3594,47 @@ type DossierSupprimerMessagePayload {
   message: Message
 }
 
+"""
+Champ « Choix simple ».
+"""
 type DropDownListChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -3191,9 +3642,16 @@ type DropDownListChamp implements Champ {
   Date de dernière modification du champ.
   """
   updatedAt: ISO8601DateTime!
+
+  """
+  Option choisie, ou texte saisi par l’usager pour l’option « Autre ».
+  """
   value: String
 }
 
+"""
+Description d’un champ « Choix simple ». Sa valeur se lit dans un `DropDownListChamp`.
+"""
 type DropDownListChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -3204,6 +3662,11 @@ type DropDownListChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -3212,17 +3675,17 @@ type DropDownListChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  List des options d’un champ avec selection.
+  Options proposées. Vide pour une liste configurée en mode avancé (référentiel).
   """
   options: [String!]
 
   """
-  La selection contien l’option "Autre".
+  L’option « Autre » est-elle proposée ?
   """
   otherOption: Boolean
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -3237,6 +3700,9 @@ type Effectif {
   periode: String!
 }
 
+"""
+Description d’un champ « Adresse électronique ». Sa valeur se lit dans un `TextChamp`.
+"""
 type EmailChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -3247,6 +3713,11 @@ type EmailChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -3255,7 +3726,7 @@ type EmailChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -3265,39 +3736,67 @@ type EmailChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Engagement juridique Chorus.
+"""
 type EngagementJuridique {
+  """
+  Non disponible : vaut toujours `NotYetImplemented`.
+  """
   montantEngage: String
+
+  """
+  Non disponible : vaut toujours `NotYetImplemented`.
+  """
   montantPaye: String
 }
 
+"""
+Champ « Engagement juridique » (numéro d’engagement juridique Chorus).
+"""
 type EngagementJuridiqueChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
 
   """
-  Montant engagé et payé de l’EJ.
+  Engagement juridique saisi.
   """
   engagementJuridique: EngagementJuridique
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -3307,6 +3806,9 @@ type EngagementJuridiqueChamp implements Champ {
   updatedAt: ISO8601DateTime!
 }
 
+"""
+Description d’un champ « Engagement juridique ». Sa valeur se lit dans un `EngagementJuridiqueChamp`.
+"""
 type EngagementJuridiqueChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -3317,6 +3819,11 @@ type EngagementJuridiqueChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -3325,7 +3832,7 @@ type EngagementJuridiqueChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -3381,7 +3888,13 @@ enum EntrepriseEtatAdministratif {
   Ferme
 }
 
+"""
+Colonne dont la valeur est une option parmi une liste.
+"""
 type EnumColumn implements Column {
+  """
+  Identifiant de la colonne.
+  """
   id: ID!
 
   """
@@ -3390,13 +3903,23 @@ type EnumColumn implements Column {
   label: String!
 
   """
-  La valeur de la colonne sous forme texte.
+  Valeur de la colonne sous forme de texte.
   """
   stringValue: String
+
+  """
+  Valeur de la colonne.
+  """
   value: String
 }
 
+"""
+Colonne dont la valeur est une liste d’options choisies parmi plusieurs.
+"""
 type EnumsColumn implements Column {
+  """
+  Identifiant de la colonne.
+  """
   id: ID!
 
   """
@@ -3405,42 +3928,82 @@ type EnumsColumn implements Column {
   label: String!
 
   """
-  La valeur de la colonne sous forme texte.
+  Valeur de la colonne sous forme de texte.
   """
   stringValue: String
+
+  """
+  Valeur de la colonne.
+  """
   value: [String!]
 }
 
+"""
+Établissement public de coopération intercommunale.
+"""
 type Epci {
+  """
+  Numéro SIREN de l’EPCI.
+  """
   code: String!
+
+  """
+  Nom de l’EPCI.
+  """
   name: String!
 }
 
+"""
+Champ « EPCI » (établissement public de coopération intercommunale).
+"""
 type EpciChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
+
+  """
+  Département choisi pour trouver l’EPCI.
+  """
   departement: Departement
+
+  """
+  EPCI choisi.
+  """
   epci: Epci
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -3450,6 +4013,9 @@ type EpciChamp implements Champ {
   updatedAt: ISO8601DateTime!
 }
 
+"""
+Description d’un champ « EPCI ». Sa valeur se lit dans un `EpciChamp`.
+"""
 type EpciChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -3460,6 +4026,11 @@ type EpciChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -3468,7 +4039,7 @@ type EpciChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -3478,6 +4049,9 @@ type EpciChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Description d’un champ « Statut étudiant boursier ». Sa valeur se lit dans un `TextChamp`.
+"""
 type EtudiantBoursierChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -3488,6 +4062,11 @@ type EtudiantBoursierChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -3496,7 +4075,7 @@ type EtudiantBoursierChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -3506,29 +4085,47 @@ type EtudiantBoursierChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Texte d’explication affiché dans le formulaire, sans valeur saisie.
+"""
 type ExplicationChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -3538,18 +4135,34 @@ type ExplicationChamp implements Champ {
   updatedAt: ISO8601DateTime!
 }
 
+"""
+Description d’un champ « Explication ». Sa valeur se lit dans un `ExplicationChamp`.
+"""
 type ExplicationChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
   """
   champDescriptors: [ChampDescriptor!] @deprecated(reason: "Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.")
+
+  """
+  Un texte complémentaire repliable est-il affiché sous l’explication ?
+  """
   collapsibleExplanationEnabled: Boolean
+
+  """
+  Texte complémentaire repliable, affiché sous l’explication.
+  """
   collapsibleExplanationText: String
 
   """
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -3558,7 +4171,7 @@ type ExplicationChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -3595,6 +4208,9 @@ input FindDemarcheInput @oneOf {
   number: Int
 }
 
+"""
+Description d’un champ « Champ formaté ». Sa valeur se lit dans un `TextChamp`.
+"""
 type FormattedChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -3605,6 +4221,11 @@ type FormattedChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -3613,7 +4234,7 @@ type FormattedChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -3623,13 +4244,34 @@ type FormattedChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Zone géographique d’un champ « Carte ».
+"""
 interface GeoArea {
+  """
+  Description de la zone, saisie par l’usager le cas échéant.
+  """
   description: String
+
+  """
+  Géométrie de la zone (GeoJSON).
+  """
   geometry: GeoJSON!
+
+  """
+  Identifiant de la zone.
+  """
   id: ID!
+
+  """
+  Origine de la zone.
+  """
   source: GeoAreaSource!
 }
 
+"""
+Origine d’une zone géographique.
+"""
 enum GeoAreaSource {
   """
   Parcelle cadastrale
@@ -3652,7 +4294,13 @@ type GeoJSON {
   type: String!
 }
 
+"""
+Colonne dont la valeur est une liste de zones géographiques (GeoJSON).
+"""
 type GeoJSONColumn implements Column {
+  """
+  Identifiant de la colonne.
+  """
   id: ID!
 
   """
@@ -3661,9 +4309,13 @@ type GeoJSONColumn implements Column {
   label: String!
 
   """
-  La valeur de la colonne sous forme texte.
+  Valeur de la colonne sous forme de texte.
   """
   stringValue: String
+
+  """
+  Valeur de la colonne.
+  """
   value: [GeoJSONFeature!]!
 }
 
@@ -4015,30 +4667,52 @@ type GroupeInstructeurWithDossiers {
   ): DeletedDossierConnection!
 }
 
+"""
+Titre de section du formulaire, sans valeur saisie.
+"""
 type HeaderSectionChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Niveau du titre : 1 pour une section, 2 et plus pour les sous-sections.
+  """
   level: Int!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -4048,6 +4722,9 @@ type HeaderSectionChamp implements Champ {
   updatedAt: ISO8601DateTime!
 }
 
+"""
+Description d’un champ « Titre de section ». Sa valeur se lit dans un `HeaderSectionChamp`.
+"""
 type HeaderSectionChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -4058,16 +4735,25 @@ type HeaderSectionChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Niveau du titre : 1 pour une section, 2 et plus pour les sous-sections.
+  """
   level: Int!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -4087,6 +4773,9 @@ An ISO 8601-encoded datetime
 """
 scalar ISO8601DateTime @specifiedBy(url: "https://tools.ietf.org/html/rfc3339")
 
+"""
+Description d’un champ « Numéro IBAN ». Sa valeur se lit dans un `TextChamp`.
+"""
 type IbanChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -4097,6 +4786,11 @@ type IbanChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -4105,7 +4799,7 @@ type IbanChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -4115,7 +4809,13 @@ type IbanChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Colonne dont la valeur est un nombre entier.
+"""
 type IntegerColumn implements Column {
+  """
+  Identifiant de la colonne.
+  """
   id: ID!
 
   """
@@ -4124,35 +4824,57 @@ type IntegerColumn implements Column {
   label: String!
 
   """
-  La valeur de la colonne sous forme texte.
+  Valeur de la colonne sous forme de texte.
   """
   stringValue: String
+
+  """
+  Valeur de la colonne.
+  """
   value: BigInt
 }
 
+"""
+Champ « Nombre entier ».
+"""
 type IntegerNumberChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -4160,9 +4882,16 @@ type IntegerNumberChamp implements Champ {
   Date de dernière modification du champ.
   """
   updatedAt: ISO8601DateTime!
+
+  """
+  Nombre saisi.
+  """
   value: BigInt
 }
 
+"""
+Description d’un champ « Nombre entier ». Sa valeur se lit dans un `IntegerNumberChamp`.
+"""
 type IntegerNumberChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -4173,6 +4902,11 @@ type IntegerNumberChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -4181,7 +4915,7 @@ type IntegerNumberChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -4216,31 +4950,57 @@ enum LabelColorEnum {
   yellow_tournesol
 }
 
+"""
+Champ « Deux menus déroulants liés » : le choix du premier menu détermine les options du second.
+"""
 type LinkedDropDownListChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
+
+  """
+  Option choisie dans le premier menu.
+  """
   primaryValue: String
+
+  """
+  Option choisie dans le second menu.
+  """
   secondaryValue: String
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -4250,6 +5010,9 @@ type LinkedDropDownListChamp implements Champ {
   updatedAt: ISO8601DateTime!
 }
 
+"""
+Description d’un champ « Deux menus déroulants liés ». Sa valeur se lit dans un `LinkedDropDownListChamp`.
+"""
 type LinkedDropDownListChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -4260,6 +5023,11 @@ type LinkedDropDownListChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -4268,12 +5036,13 @@ type LinkedDropDownListChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  List des options d’un champ avec selection.
+  Options proposées, dans leur format brut : chaque option du premier menu est
+  encadrée par `--` (ex : `--Fromage--`) et suivie de ses options du second menu.
   """
   options: [String!]
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -4294,29 +5063,47 @@ type Message {
   id: ID!
 }
 
+"""
+Champ « Choix multiple ».
+"""
 type MultipleDropDownListChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -4324,9 +5111,16 @@ type MultipleDropDownListChamp implements Champ {
   Date de dernière modification du champ.
   """
   updatedAt: ISO8601DateTime!
+
+  """
+  Options choisies.
+  """
   values: [String!]!
 }
 
+"""
+Description d’un champ « Choix multiple ». Sa valeur se lit dans un `MultipleDropDownListChamp`.
+"""
 type MultipleDropDownListChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -4337,6 +5131,11 @@ type MultipleDropDownListChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -4345,12 +5144,12 @@ type MultipleDropDownListChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  List des options d’un champ avec selection.
+  Options proposées.
   """
   options: [String!]
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -4777,6 +5576,11 @@ type NumberChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -4785,7 +5589,7 @@ type NumberChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -4837,49 +5641,97 @@ type ParcelleCadastrale implements GeoArea {
   codeCom: String! @deprecated(reason: "Utilisez le champ `commune` à la place.")
   codeDep: String! @deprecated(reason: "Utilisez le champ `commune` à la place.")
   commune: String!
+
+  """
+  Description de la zone, saisie par l’usager le cas échéant.
+  """
   description: String
   feuille: Int! @deprecated(reason: "L’information n’est plus disponible.")
+
+  """
+  Géométrie de la zone (GeoJSON).
+  """
   geometry: GeoJSON!
+
+  """
+  Identifiant de la zone.
+  """
   id: ID!
   nomCom: String! @deprecated(reason: "Utilisez le champ `commune` à la place.")
   numero: String!
   prefixe: String!
   section: String!
+
+  """
+  Origine de la zone.
+  """
   source: GeoAreaSource!
   surface: String!
   surfaceIntersection: Float! @deprecated(reason: "L’information n’est plus disponible.")
   surfaceParcelle: Float! @deprecated(reason: "Utilisez le champ `surface` à la place.")
 }
 
+"""
+Pays.
+"""
 type Pays {
+  """
+  Code ISO 3166-1 alpha-2 du pays (ex : FR).
+  """
   code: String!
+
+  """
+  Nom du pays.
+  """
   name: String!
 }
 
+"""
+Champ « Pays ».
+"""
 type PaysChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Pays choisi.
+  """
   pays: Pays
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -4889,6 +5741,9 @@ type PaysChamp implements Champ {
   updatedAt: ISO8601DateTime!
 }
 
+"""
+Description d’un champ « Pays ». Sa valeur se lit dans un `PaysChamp`.
+"""
 type PaysChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -4899,6 +5754,11 @@ type PaysChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -4907,12 +5767,12 @@ type PaysChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  List des pays.
+  Liste des pays.
   """
   options: [Pays!]
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -4964,6 +5824,9 @@ type PersonnePhysique implements Demandeur {
   prenom: String!
 }
 
+"""
+Description d’un champ « Téléphone ». Sa valeur se lit dans un `TextChamp`.
+"""
 type PhoneChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -4974,6 +5837,11 @@ type PhoneChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -4982,7 +5850,7 @@ type PhoneChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -4992,20 +5860,32 @@ type PhoneChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Champ « Pièce à joindre ».
+"""
 type PieceJustificativeChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
   file: File @deprecated(reason: "Utilisez le champ `files` à la place.")
+
+  """
+  Fichiers joints. Toujours vide pour un titre d’identité, dont les fichiers ne sont pas exposés par l’API.
+  """
   files: [File!]!
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
@@ -5014,14 +5894,24 @@ type PieceJustificativeChamp implements Champ {
   label: String!
 
   """
-  La nature de la pièce justificative. ex: 'NON_SPECIFIE', 'TITRE_IDENTITE', 'RIB', 'JUSTIFICATIF_DOMICILE'
+  Nature de la pièce : `NON_SPECIFIE`, `TITRE_IDENTITE`, `RIB`, `JUSTIFICATIF_DOMICILE` ou `AVIS_IMPOT`.
   """
   nature: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -5031,6 +5921,9 @@ type PieceJustificativeChamp implements Champ {
   updatedAt: ISO8601DateTime!
 }
 
+"""
+Description d’un champ « Pièce à joindre ». Sa valeur se lit dans un `PieceJustificativeChamp`.
+"""
 type PieceJustificativeChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -5043,9 +5936,14 @@ type PieceJustificativeChampDescriptor implements ChampDescriptor {
   description: String
 
   """
-  Modèle de la pièce justificative.
+  Modèle de la pièce à joindre, téléchargeable par l’usager.
   """
   fileTemplate: File
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -5054,7 +5952,7 @@ type PieceJustificativeChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -5064,6 +5962,9 @@ type PieceJustificativeChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Description d’un champ « Champ pré-rempli non modifiable ». Sa valeur se lit dans un `TextChamp`.
+"""
 type PreRempliChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -5074,6 +5975,11 @@ type PreRempliChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -5082,7 +5988,7 @@ type PreRempliChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -5198,6 +6104,9 @@ type Query {
   ): [Webhook!]!
 }
 
+"""
+Description d’un champ « Quotient familial ». Sa valeur se lit dans un `TextChamp`.
+"""
 type QuotientFamilialChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -5208,6 +6117,11 @@ type QuotientFamilialChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -5216,7 +6130,7 @@ type QuotientFamilialChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -5226,38 +6140,82 @@ type QuotientFamilialChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Association inscrite au Répertoire national des associations.
+"""
 type RNA {
+  """
+  Adresse de l’association.
+  """
   address: Address
+
+  """
+  Numéro RNA de l’association (ex : W751234567).
+  """
   id: String!
+
+  """
+  Nom de l’association.
+  """
   title: String
 }
 
+"""
+Champ « RNA (Répertoire national des associations) » : numéro d’une association.
+"""
 type RNAChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
+
+  """
+  Commune de l’adresse de l’association.
+  """
   commune: Commune
+
+  """
+  Département de l’adresse de l’association.
+  """
   departement: Departement
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
+
+  """
+  Association trouvée. Nulle si le numéro saisi n’a pas été trouvé.
+  """
   rna: RNA
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -5267,6 +6225,9 @@ type RNAChamp implements Champ {
   updatedAt: ISO8601DateTime!
 }
 
+"""
+Description d’un champ « RNA (Répertoire national des associations) ». Sa valeur se lit dans un `RNAChamp`.
+"""
 type RNAChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -5277,6 +6238,11 @@ type RNAChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -5285,7 +6251,7 @@ type RNAChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -5295,38 +6261,82 @@ type RNAChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Fondation inscrite au Répertoire national des fondations.
+"""
 type RNF {
+  """
+  Adresse de la fondation.
+  """
   address: Address
+
+  """
+  Numéro RNF de la fondation.
+  """
   id: String!
+
+  """
+  Nom de la fondation.
+  """
   title: String
 }
 
+"""
+Champ « RNF (Répertoire national des fondations) » : numéro d’une fondation.
+"""
 type RNFChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
+
+  """
+  Commune de l’adresse de la fondation.
+  """
   commune: Commune
+
+  """
+  Département de l’adresse de la fondation.
+  """
   departement: Departement
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
+
+  """
+  Fondation trouvée. Nulle si le numéro saisi n’a pas été trouvé.
+  """
   rnf: RNF
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -5336,6 +6346,9 @@ type RNFChamp implements Champ {
   updatedAt: ISO8601DateTime!
 }
 
+"""
+Description d’un champ « RNF (Répertoire national des fondations) ». Sa valeur se lit dans un `RNFChamp`.
+"""
 type RNFChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -5346,6 +6359,11 @@ type RNFChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -5354,7 +6372,7 @@ type RNFChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -5364,6 +6382,9 @@ type RNFChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Description d’un champ « Référentiel configurable (avancé) ». Sa valeur se lit dans un `TextChamp`.
+"""
 type ReferentielChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -5374,6 +6395,11 @@ type ReferentielChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -5382,7 +6408,7 @@ type ReferentielChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -5392,35 +6418,67 @@ type ReferentielChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Région française.
+"""
 type Region {
+  """
+  Code INSEE de la région.
+  """
   code: String!
+
+  """
+  Nom de la région.
+  """
   name: String!
 }
 
+"""
+Champ « Région ».
+"""
 type RegionChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
+
+  """
+  Région choisie.
+  """
   region: Region
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -5430,6 +6488,9 @@ type RegionChamp implements Champ {
   updatedAt: ISO8601DateTime!
 }
 
+"""
+Description d’un champ « Région ». Sa valeur se lit dans un `RegionChamp`.
+"""
 type RegionChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -5440,6 +6501,11 @@ type RegionChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -5448,12 +6514,12 @@ type RegionChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  List des regions.
+  Liste des régions.
   """
   options: [Region!]
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -5463,31 +6529,53 @@ type RegionChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Champ « Bloc répétable » : une liste de lignes qui contiennent chacune les mêmes champs.
+"""
 type RepetitionChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
   champs: [Champ!]! @deprecated(reason: "Utilisez le champ `rows` à la place.")
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
+
+  """
+  Lignes du bloc.
+  """
   rows: [Row!]!
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -5497,6 +6585,9 @@ type RepetitionChamp implements Champ {
   updatedAt: ISO8601DateTime!
 }
 
+"""
+Description d’un champ « Bloc répétable ». Sa valeur se lit dans un `RepetitionChamp`.
+"""
 type RepetitionChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -5507,6 +6598,11 @@ type RepetitionChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -5515,7 +6611,7 @@ type RepetitionChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -5541,25 +6637,66 @@ type Revision {
   id: ID!
 }
 
+"""
+Ligne d’un bloc répétable.
+"""
 type Row {
+  """
+  Champs de la ligne, hors champs masqués par une condition.
+  """
   champs: [Champ!]!
+
+  """
+  Identifiant de la ligne.
+  """
   id: ID!
 }
 
 type Rpg implements GeoArea {
   commune: String
+
+  """
+  Description de la zone, saisie par l’usager le cas échéant.
+  """
   description: String
+
+  """
+  Géométrie de la zone (GeoJSON).
+  """
   geometry: GeoJSON!
+
+  """
+  Identifiant de la zone.
+  """
   id: ID!
   numero: String
+
+  """
+  Origine de la zone.
+  """
   source: GeoAreaSource!
   surface: Float
 }
 
 type SelectionUtilisateur implements GeoArea {
+  """
+  Description de la zone, saisie par l’usager le cas échéant.
+  """
   description: String
+
+  """
+  Géométrie de la zone (GeoJSON).
+  """
   geometry: GeoJSON!
+
+  """
+  Identifiant de la zone.
+  """
   id: ID!
+
+  """
+  Origine de la zone.
+  """
   source: GeoAreaSource!
 }
 
@@ -5591,30 +6728,52 @@ type Service {
   typeOrganisme: TypeOrganisme!
 }
 
+"""
+Champ « Numéro SIRET ».
+"""
 type SiretChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
+
+  """
+  Établissement correspondant au numéro SIRET saisi. Nul tant que l’établissement n’a pas été trouvé.
+  """
   etablissement: PersonneMorale
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -5624,6 +6783,9 @@ type SiretChamp implements Champ {
   updatedAt: ISO8601DateTime!
 }
 
+"""
+Description d’un champ « Numéro SIRET ». Sa valeur se lit dans un `SiretChamp`.
+"""
 type SiretChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -5634,6 +6796,11 @@ type SiretChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -5642,7 +6809,7 @@ type SiretChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -5652,29 +6819,48 @@ type SiretChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Champ dont la valeur est un texte. Les champs sans type dédié (adresse
+électronique, téléphone, texte long, IBAN…) sont aussi renvoyés comme `TextChamp`.
+"""
 type TextChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -5682,9 +6868,16 @@ type TextChamp implements Champ {
   Date de dernière modification du champ.
   """
   updatedAt: ISO8601DateTime!
+
+  """
+  Valeur du champ.
+  """
   value: String
 }
 
+"""
+Description d’un champ « Texte court ». Sa valeur se lit dans un `TextChamp`.
+"""
 type TextChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -5695,6 +6888,11 @@ type TextChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -5703,7 +6901,7 @@ type TextChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -5713,7 +6911,13 @@ type TextChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Colonne dont la valeur est un texte.
+"""
 type TextColumn implements Column {
+  """
+  Identifiant de la colonne.
+  """
   id: ID!
 
   """
@@ -5722,12 +6926,19 @@ type TextColumn implements Column {
   label: String!
 
   """
-  La valeur de la colonne sous forme texte.
+  Valeur de la colonne sous forme de texte.
   """
   stringValue: String
+
+  """
+  Valeur de la colonne.
+  """
   value: String
 }
 
+"""
+Description d’un champ « Texte long ». Sa valeur se lit dans un `TextChamp`.
+"""
 type TextareaChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -5738,6 +6949,11 @@ type TextareaChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -5746,7 +6962,7 @@ type TextareaChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -5756,31 +6972,57 @@ type TextareaChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Champ « Pièce à joindre » de nature « titre d’identité ». Les fichiers d’un titre d’identité ne sont pas exposés par l’API.
+"""
 type TitreIdentiteChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
+
+  """
+  Un titre d’identité a-t-il été joint ?
+  """
   filled: Boolean!
+
+  """
+  Mode de transmission du titre d’identité : toujours `piece_justificative`.
+  """
   grantType: TitreIdentiteGrantType!
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -5790,6 +7032,11 @@ type TitreIdentiteChamp implements Champ {
   updatedAt: ISO8601DateTime!
 }
 
+"""
+Obsolète : les titres d’identité sont désormais des pièces à joindre de nature «
+titre d’identité » (voir `PieceJustificativeChampDescriptor`), plus aucun champ
+n’est de ce type. Conservé pour ne pas invalider les requêtes existantes.
+"""
 type TitreIdentiteChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -5800,6 +7047,11 @@ type TitreIdentiteChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -5808,7 +7060,7 @@ type TitreIdentiteChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 
@@ -5818,14 +7070,17 @@ type TitreIdentiteChampDescriptor implements ChampDescriptor {
   type: TypeDeChamp! @deprecated(reason: "Utilisez le champ `__typename` à la place.")
 }
 
+"""
+Mode de transmission d’un titre d’identité.
+"""
 enum TitreIdentiteGrantType {
   """
-  Françe Connect
+  FranceConnect (n’est plus utilisé).
   """
   france_connect
 
   """
-  Pièce justificative
+  Pièce justificative.
   """
   piece_justificative
 }
@@ -5906,6 +7161,9 @@ enum TraitementEvent {
   repasse_en_instruction
 }
 
+"""
+Type d’un champ. Utilisez plutôt `__typename` sur le `ChampDescriptor`.
+"""
 enum TypeDeChamp {
   """
   Statut allocation adulte handicapé
@@ -5988,7 +7246,7 @@ enum TypeDeChamp {
   email
 
   """
-  Translation missing: fr.activerecord.attributes.type_de_champ.type_champs.engagement_juridique
+  Engagement juridique
   """
   engagement_juridique
 
@@ -6529,29 +7787,47 @@ type WebhookSupprimerPayload {
   id: ID
 }
 
+"""
+Champ « Oui/Non ».
+"""
 type YesNoChamp implements Champ {
   """
-  L’identifiant du champDescriptor de ce champ
+  Identifiant du `ChampDescriptor` de ce champ.
   """
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Données tirées du champ, exposées comme des colonnes : par exemple la rue, le
+  code postal, le département et la région d’un champ « Adresse ». Vide pour un
+  bloc répétable.
   """
   columns: [Column!]!
+
+  """
+  Identifiant du champ. Hors bloc répétable, c’est celui de son
+  `ChampDescriptor` ; dans un bloc répétable, il distingue aussi la ligne.
+  """
   id: ID!
 
   """
   Libellé du champ.
   """
   label: String!
+
+  """
+  Le champ a-t-il été pré-rempli (par un lien de préremplissage ou par un champ référentiel) ?
+  """
   prefilled: Boolean!
+
+  """
+  La valeur pré-remplie a-t-elle été modifiée depuis ? Seul le préremplissage
+  par un champ référentiel conserve la valeur d’origine : pour les autres
+  champs, vaut toujours `false`.
+  """
   prefilledValueModified: Boolean!
 
   """
-  La valeur du champ sous forme texte.
+  Valeur du champ sous forme de texte.
   """
   stringValue: String
 
@@ -6559,9 +7835,16 @@ type YesNoChamp implements Champ {
   Date de dernière modification du champ.
   """
   updatedAt: ISO8601DateTime!
+
+  """
+  `true` pour « Oui », `false` pour « Non », nul si le champ n’est pas renseigné.
+  """
   value: Boolean
 }
 
+"""
+Description d’un champ « Oui/Non ». Sa valeur se lit dans un `YesNoChamp`.
+"""
 type YesNoChampDescriptor implements ChampDescriptor {
   """
   Description des champs d’un bloc répétable.
@@ -6572,6 +7855,11 @@ type YesNoChampDescriptor implements ChampDescriptor {
   Description du champ.
   """
   description: String
+
+  """
+  Identifiant du champ, stable d’une révision à l’autre de la démarche. C’est le
+  `champDescriptorId` des champs des dossiers.
+  """
   id: ID!
 
   """
@@ -6580,7 +7868,7 @@ type YesNoChampDescriptor implements ChampDescriptor {
   label: String!
 
   """
-  Est-ce que le champ est obligatoire ?
+  Le champ est-il obligatoire ?
   """
   required: Boolean!
 

@@ -2,10 +2,11 @@
 
 module Types::Champs::Descriptor
   class ExplicationChampDescriptorType < Types::BaseObject
+    description "Description d’un champ « #{Types::TypeDeChampLabel[:explication]} ». Sa valeur se lit dans un `ExplicationChamp`."
     implements Types::ChampDescriptorType
 
-    field :collapsible_explanation_enabled, Boolean, null: true
-    field :collapsible_explanation_text, String, null: true
+    field :collapsible_explanation_enabled, Boolean, "Un texte complémentaire repliable est-il affiché sous l’explication ?", null: true
+    field :collapsible_explanation_text, String, "Texte complémentaire repliable, affiché sous l’explication.", null: true
 
     def collapsible_explanation_enabled
       object.collapsible_explanation_enabled?
