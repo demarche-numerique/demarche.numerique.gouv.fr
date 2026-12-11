@@ -88,3 +88,5 @@ en:
       sign_in_again: You can now sign in again by clicking the button below.
       sign_in: Sign in
       questions: If you have any questions, please contact support.
+    pro_connect_migration_code:
+      subject: Security code to complete the switch to ProConnect
