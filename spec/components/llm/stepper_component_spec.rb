@@ -22,6 +22,16 @@ RSpec.describe LLM::StepperComponent, type: :component do
     end
   end
 
+  context 'in English' do
+    let(:rule) { LLMRuleSuggestion.rules.fetch('improve_label') }
+    around { |example| I18n.with_locale(:en) { example.run } }
+
+    it 'translates the step state and the next step label' do
+      expect(rendered_component.css('.fr-stepper__state').text).to eq('Step 1 of 4')
+      expect(rendered_component.css('.fr-stepper__details .fr-text--bold').text).to eq('Next step:')
+    end
+  end
+
   context 'with the last rule' do
     let(:rule) { LLMRuleSuggestion.rules.fetch(LLM::Rule::SEQUENCE.last) }
     it 'marks the fourth step and shows no further step' do
