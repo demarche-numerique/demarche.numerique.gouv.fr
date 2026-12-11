@@ -59,8 +59,39 @@ fr:
           one: Souhaitez-vous envoyer un email à l’utilisateur avec un dossier déposé ?
           other: Souhaitez-vous envoyer un email aux %{count} utilisateurs avec un dossier déposé ?
         email_content_en_cours: Contenu de l’email
+      show:
+        page_title: Gestion
+        title_html: Gestion de la démarche № %{number}
+        clone: Cloner
+        delete: Supprimer
+        delete_confirm: Êtes-vous sûr de vouloir supprimer cette démarche ?
+        download: Télécharger
+        test: Tester la démarche
+        send_copy: Envoyer une copie
+        publish: Publier
+        reactivate: Réactiver
+        close: Clore
+        publishing: Publication...
+        publish_changes_confirm: Êtes-vous sûr de vouloir publier les modifications ?
+        reset_changes: Réinitialiser les modifications
+        reset_changes_confirm: Êtes-vous sûr de vouloir réinitialiser les modifications ?
+        priority_settings: Paramètres prioritaires
+        other_settings: Autres paramètres
+        closed:
+          title: Cette démarche est close
+          description: Les dossiers en cours peuvent être instruits, mais aucun nouveau dossier ne peut plus être déposé.
+          replaced_by: "Cette démarche est remplacée par une autre démarche dans %{application_name} :"
+          replaced_by_unavailable: "Cette démarche était remplacée par « %{libelle} », démarche qui n’est plus disponible."
+          replaced_by_unknown: Cette démarche était remplacée par une démarche qui n’est plus disponible.
+          more_information_html: Plus d’informations dans la %{link}, visible par les usagers.
+          applicants_notified: Un email a été envoyé pour informer les usagers le %{date}
       preview_unavailable: Aperçu non disponible car la démarche est mal configurée
       modifications:
+        page_title: Modifications
+        title: Historique des modifications du formulaire
+        form_fields: Champs du formulaire
+        published: "Modifications publiées le %{date}"
+        published_by: "Modifications publiées le %{date} par %{email}"
         dossiers_en_construction_and_dossiers_en_instruction: Il y a %{en_construction_count} dossiers « en construction » et %{en_instruction_count} dossiers « en instruction » sur cette version de la démarche.
         dossier_en_construction_and_dossiers_en_instruction:
           one: Il y a un dossier « en construction » et un dossier « en instruction » sur cette version de la démarche.

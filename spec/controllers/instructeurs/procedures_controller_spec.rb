@@ -997,6 +997,30 @@ describe Instructeurs::ProceduresController, type: :controller do
           expect(assigns(:dossiers_count_per_groupe_instructeur)).to match({ nil => 1, defaut_groupe_instructeur.id => 1 }) # only dossier_in_group
         end
       end
+
+      context 'with previously sent messages' do
+        render_views
+
+        let(:procedure) { procedures.individual }
+        let(:instructeur) { instructeurs.default }
+
+        before do
+          create(:bulk_message, procedure:, instructeur:, dossier_count: 1)
+          create(:bulk_message, procedure:, instructeur:, dossier_count: 2)
+        end
+
+        it 'pluralizes the applicants in French' do
+          is_expected.to have_http_status(200)
+          expect(response.body).to include("ce message à 1 usager le", "ce message à 2 usagers le")
+        end
+
+        it 'pluralizes the applicants in English' do
+          instructeur.user.update!(locale: 'en')
+
+          is_expected.to have_http_status(200)
+          expect(response.body).to include("this message to 1 applicant on", "this message to 2 applicants on")
+        end
+      end
     end
   end
 

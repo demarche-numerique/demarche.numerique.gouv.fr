@@ -56,4 +56,6 @@ en:
         title: Contact
         no_brouillon: There is no draft application
         previous_messages: Previously sent messages
-        message_sent: "%{email} sent this message to %{dossier_count} applicants on %{date}"
+        message_sent:
+          one: "%{email} sent this message to %{count} applicant on %{date}"
+          other: "%{email} sent this message to %{count} applicants on %{date}"

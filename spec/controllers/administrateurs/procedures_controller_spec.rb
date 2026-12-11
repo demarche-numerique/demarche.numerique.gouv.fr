@@ -612,7 +612,7 @@ describe Administrateurs::ProceduresController, type: :controller do
           admin.user.update!(locale: 'en')
 
           expect(subject.body).to have_css('label[for=auto_archive_on]', text: 'Application submission deadline')
-          expect(subject.body).to have_text('at 23:59 (Paris time).')
+          expect(subject.body).to have_text('at 11:59pm (Paris time).')
         end
       end
 
@@ -1654,6 +1654,16 @@ describe Administrateurs::ProceduresController, type: :controller do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('second champ')
       expect(response.body).not_to include('champ du brouillon')
+      expect(response.body).to include("Modifications publiées le", "par #{admin.user.email}")
+    end
+
+    it 'is translated in English' do
+      admin.user.update!(locale: 'en')
+      published_at = I18n.with_locale(:en) { I18n.l(procedure.published_revision.published_at, format: :long_with_time) }
+
+      get :modifications, params: { id: procedure.id }
+
+      expect(response.body).to include('Form change history', "Changes published on #{published_at} by #{admin.user.email}")
     end
   end
 
@@ -2129,6 +2139,30 @@ describe Administrateurs::ProceduresController, type: :controller do
 
           expect(response).not_to redirect_to(new_user_session_path)
         end
+      end
+    end
+
+    context 'when the procedure is closed and its applicants were notified' do
+      render_views
+
+      let(:procedure) { procedures.close }
+
+      before do
+        procedure.update!(closing_notification_brouillon: true, closed_at: Time.zone.local(2026, 10, 2, 14, 5))
+      end
+
+      it 'dates the notification in French' do
+        subject
+
+        expect(response.body).to include('Cette démarche est close', 'Un email a été envoyé pour informer les usagers le 2 octobre 2026', 'Paramètres prioritaires')
+      end
+
+      it 'dates the notification in English' do
+        admin.user.update!(locale: 'en')
+
+        subject
+
+        expect(response.body).to include('This procedure is closed', 'Applicants were notified by email on 2 October 2026', 'Priority settings')
       end
     end
   end
