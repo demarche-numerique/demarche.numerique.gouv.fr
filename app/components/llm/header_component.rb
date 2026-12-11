@@ -15,7 +15,7 @@ module LLM
     def last_suggestion_status_label
       return unless previous_completed_suggestion
 
-      searched_at = I18n.l(previous_completed_suggestion.created_at, format: :human)
+      searched_at = I18n.l(previous_completed_suggestion.created_at, format: :long_with_time_and_day)
       t('.last_refresh', searched_at:)
     end
 
