@@ -1,3 +1,4 @@
 ---
 en:
   locked: "The application can no longer go back to the applicant: this field, which prefills their form, can no longer be edited."
+  search_error: "The search failed. Check the format of your entry or try again later."
