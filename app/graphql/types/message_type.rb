@@ -6,6 +6,7 @@ module Types
     field :email, String, null: false
     field :body, String, null: false
     field :created_at, GraphQL::Types::ISO8601DateTime, null: false
+    field :seen_by_recipient_at, GraphQL::Types::ISO8601DateTime, "Date de lecture du message par son destinataire. `null` tant que le destinataire ne l'a pas ouvert.", null: true
     field :discarded_at, GraphQL::Types::ISO8601DateTime, null: true
     field :attachment, Types::File, null: true, deprecation_reason: "Utilisez le champ `attachments` à la place.", extensions: [
       { Extensions::Attachment => { attachments: :piece_jointe, as: :single } },
