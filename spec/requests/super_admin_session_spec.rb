@@ -43,6 +43,14 @@ describe 'super admin session lifetime', type: :request do
     expect(response).to redirect_to(new_super_admin_session_path)
   end
 
+  it 'signs no administrator in from the super admin form' do
+    post super_admin_session_path, params: { user: { email: administrateurs.default.user.email, password: users.default_password } }
+
+    get admin_procedures_path
+
+    expect(response).to redirect_to(new_user_session_path)
+  end
+
   it 'shows the sign in page again after a failed attempt that asks to be remembered' do
     post super_admin_session_path, params: { super_admin: { email: super_admin.email, password: 'wrong password', remember_me: '1' } }
 

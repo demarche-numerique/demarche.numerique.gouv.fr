@@ -3,6 +3,12 @@
 class SuperAdmins::SessionsController < Devise::SessionsController
   def nav_bar_profile = :superadmin
 
+  # Same as Users::SessionsController: a before_action reading current_user
+  # must not trigger the warden authentication of the user scope.
+  def current_user
+    super if warden.authenticated?(scope: :user)
+  end
+
   private
 
   # Devise permits remember_me for every scope, but SuperAdmin is not rememberable:
