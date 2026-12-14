@@ -7,7 +7,7 @@
 # - db/seeds/zones.rb        — zones (ministères) from config/zones.yml
 # - db/seeds/users.rb        — usager / administrateur / instructeur personas
 # - db/seeds/services.rb     — the default service attached to every seeded procedure
-# - db/seeds/procedures.rb   — a published demo procedure with common types de champ
+# - db/seeds/procedures.rb   — a published demo procedure with common types de champ, and the blank ones the dossier factory defaults to
 # - db/seeds/dossiers.rb     — dossiers in various states on the individual procedure
 # - db/seeds/avis.rb         — two experts with pending, answered, confidentiel and file-attached avis
 # - db/seeds/entreprise.rb   — an entreprise procedure with en_construction and en_instruction dossiers
