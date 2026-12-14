@@ -73,14 +73,15 @@ Production row counts, from the cleaned production dump of **2026-09-07** (updat
 
   | Format | Rendering | Key |
   |---|---|---|
-  | L1 long | 22 octobre 2025 | `date.formats.long` |
-  | L2 long + time | 22 octobre 2025 à 19:03 | `time.formats.long_with_time` |
-  | L3 long + weekday + time | mercredi 22 octobre 2025 à 19:03 | `time.formats.long_with_time_and_day` |
+  | L1 long | 1er octobre 2025 | `date.formats.long` |
+  | L2 long + time | 1er octobre 2025 à 19:03 | `time.formats.long_with_time` |
+  | L3 long + weekday + time | mercredi 1er octobre 2025 à 19:03 | `time.formats.long_with_time_and_day` |
   | C1 short | 22/10/2025 | `date.formats.short` |
   | C2 short + time | 22/10/2025 19:03 | `time.formats.short_with_time` |
 
 - The time is always written `hh:mm` ("14:05"), never "14h05" or "14 h 05".
-- Exceptions: what the GraphQL API returns (frozen for integrators), exports and file names, and charts (`day_month_short`, `month_year`). The remaining legacy formats are tracked in #14866.
+- French long formats write the day without a leading zero, and the first of the month as "1er" in plain text, never superscript ("1er octobre", "22 octobre"). Short formats keep the zero ("01/10/2025"); English never takes an ordinal.
+- Exceptions: what the GraphQL API returns (frozen for integrators, `date.formats.api` and `time.formats.api`), exports and file names, and charts (`day_month_short`, `month_year`). The remaining legacy formats are tracked in #14866.
 
 ## Validations
 

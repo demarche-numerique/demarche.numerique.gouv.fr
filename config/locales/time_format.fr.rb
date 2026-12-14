@@ -1,5 +1,9 @@
 # frozen_string_literal: true
 
+day = -> (date) { date.day == 1 ? "1er" : "%-d" }
+long_date = -> (date, _) { "#{day[date]} %B %Y" }
+long_date_with_time = -> (time, _) { "#{day[time]} %B %Y à %H:%M" }
+
 {
   :fr => {
     :time => {
@@ -11,13 +15,16 @@
             "%d/%m/%Y %H:%M"
           end
         },
-        :message_date => lambda { |time, _| "le #{time.day == 1 ? '1er' : time.day} %B à %H h %M" },
+        long: long_date_with_time,
+        long_with_time: long_date_with_time,
+        long_with_time_and_day: -> (time, _) { "%A #{day[time]} %B %Y à %H:%M" },
       },
     },
 
     date: {
       formats: {
-        default: "%d %B %Y",
+        default: long_date,
+        long: long_date,
       },
     },
 

@@ -945,6 +945,7 @@ en:
       message: "Your session was renewed. Please repeat this action from this page."
   time:
     formats:
+      api: "%B %d, %Y %H:%M"
       default: "%d %B %Y %R"
       long_with_time: "%d %B %Y at %H:%M"
       long_with_time_and_timezone: "%d %B %Y at %H:%M (%Z)"
@@ -986,6 +987,7 @@ en:
           other: "almost %{count} years"
   date:
     formats:
+      api: "%d %B %Y"
       long: "%d %B %Y"
       short: "%d %b %Y"
       dashed: "%Y-%m-%d"

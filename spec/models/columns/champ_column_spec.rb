@@ -107,6 +107,14 @@ describe Columns::ChampColumn do
           it { expect(column('datetime').value(champ)).to eq(Time.zone.parse('2019-07-10')) }
         end
 
+        describe 'when cast to a text' do
+          let(:value) { '2025-10-01' }
+
+          it 'keeps the frozen API format' do
+            expect(column('text').value(champ)).to eq('01 octobre 2025 à 00:00')
+          end
+        end
+
         describe 'when the value is invalid' do
           let(:value) { 'invalid' }
 
