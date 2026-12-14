@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 class TypeDeChamps::ConditionValidator < ActiveModel::EachValidator
-  # Une condition peut citer n'importe quel champ de l'autre visibilité ; dans sa propre
-  # collection, seulement ceux au-dessus.
+  # Dans l’autre visibilité, seuls les champs hors répétition sont accessibles.
+  # Dans la même visibilité, seuls les champs précédents peuvent être cités.
   def validate_each(procedure, collection, tdcs)
     return if tdcs.empty?
 
@@ -10,9 +10,9 @@ class TypeDeChamps::ConditionValidator < ActiveModel::EachValidator
       next unless tdc.condition?
 
       upper_tdcs = if collection == :private_draft_type_de_champs
-        procedure.public_draft_type_de_champs
+        procedure.draft_revision.public_root_type_de_champs
       else
-        procedure.private_draft_type_de_champs
+        procedure.draft_revision.private_root_type_de_champs
       end
 
       upper_tdcs += tdcs.take(tdc_index)
