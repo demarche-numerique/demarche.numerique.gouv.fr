@@ -952,14 +952,12 @@ fr:
   time:
     formats:
       api: "%d %B %Y à %H:%M"
-      default: "%d %B %Y %R"
-      long_with_time_and_timezone: "%d %B %Y à %H:%M (%Z)"
+      api_datetime: "%d %B %Y %H:%M"
+      short: "%d/%m/%Y %H:%M"
       short_with_time: "%d/%m/%Y %H:%M"
-      deadline: "%-d %B %Y à %H h %M (heure de Paris)"
-      deadline_time: "à %H h %M (heure de Paris)"
+      deadline_time: "à %H:%M"
+    paris_time: "(heure de Paris)"
   datetime:
-    formats:
-      long: "%d %B %Y à %H:%M"
     distance_in_words:
       short:
         less_than_x_minutes:
@@ -994,7 +992,7 @@ fr:
       api: "%d %B %Y"
       short: "%d/%m/%Y"
       dashed: "%Y-%m-%d"
-      month_year: "%B %Y"
+      api_month_year: "%B %Y"
       day_month_short: "%d %b"
   dates:
     today: "Aujourd’hui"
@@ -1198,8 +1196,11 @@ fr:
     procedures:
       created_at: créée le
       published_at: publiée le
-      updated_at_today: modifiée à
       updated_at: modifiée le
+      procedures_list:
+        actions: Actions
+        number_html: "N° %{number}"
+        delete_confirm: "Voulez-vous vraiment supprimer la démarche ?\nToute suppression est définitive et s’appliquera aux éventuels autres administrateurs de cette démarche !"
       closed_at: archivée le
       auto_archive_on: sera clôturée le
     jetons:

@@ -8,6 +8,6 @@
   <%= render Attachment::ShowComponent.new(attachment:, truncate: true) %>
 
   <div class="fr-mt-2v fr-mb-2v fr-badge fr-badge--sm">
-    <%= t(updated? ? '.updated_at' : '.created_at', datetime: helpers.try_format_datetime(updated_at, format: :veryshort)) %>
+    <%= t(updated? ? '.updated_at' : '.created_at', datetime: helpers.try_format_datetime(updated_at, format: :short_with_time)) %>
   </div>
 </div>

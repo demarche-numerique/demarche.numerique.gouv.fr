@@ -167,7 +167,11 @@ describe ProcedureStatsConcern do
       end
 
       it 'labels the months in the current locale' do
-        expect(procedure.stats_usual_traitement_time_by_month_in_days.keys).to eq(['juillet 2026'])
+        expect(procedure.stats_usual_traitement_time_by_month_in_days.keys).to eq(['Juillet 2026'])
+      end
+
+      it 'keeps the frozen month labels of the public stats API' do
+        expect(procedure.stats_usual_traitement_time_by_month_in_days(format: :api_month_year).keys).to eq(['juillet 2026'])
       end
     end
   end
@@ -270,9 +274,9 @@ describe ProcedureStatsConcern do
 }
 
       it 'computes a time representative of the dossier instruction delay for each month except current month' do
-        expect(procedure.usual_traitement_time_by_month_in_days['avril 2019']).to eq 54
-        expect(procedure.usual_traitement_time_by_month_in_days['mai 2019']).to eq 3
-        expect(procedure.usual_traitement_time_by_month_in_days['juin 2019']).to eq nil
+        expect(procedure.usual_traitement_time_by_month_in_days[Date.new(2019, 4, 1)]).to eq 54
+        expect(procedure.usual_traitement_time_by_month_in_days[Date.new(2019, 5, 1)]).to eq 3
+        expect(procedure.usual_traitement_time_by_month_in_days[Date.new(2019, 6, 1)]).to eq nil
       end
     end
 
@@ -281,7 +285,7 @@ describe ProcedureStatsConcern do
 
       it 'returns nil for that month instead of raising NoMethodError' do
         expect { procedure.usual_traitement_time_by_month_in_days }.not_to raise_error
-        expect(procedure.usual_traitement_time_by_month_in_days['mai 2019']).to be_nil
+        expect(procedure.usual_traitement_time_by_month_in_days[Date.new(2019, 5, 1)]).to be_nil
       end
     end
   end

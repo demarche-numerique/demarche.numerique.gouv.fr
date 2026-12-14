@@ -131,6 +131,14 @@ describe Columns::ChampColumn do
           it { expect(column('date').value(champ)).to eq('1962-09-15'.to_date) }
         end
 
+        describe 'when cast to a text' do
+          let(:value) { '2025-10-01T09:05:00+02:00' }
+
+          it 'keeps the frozen API format' do
+            expect(column('text').value(champ)).to eq('01 octobre 2025 09:05')
+          end
+        end
+
         describe 'when the value is invalid' do
           let(:value) { 'invalid' }
 
