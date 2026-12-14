@@ -363,7 +363,7 @@ class Champs::ReferentielChamp < ChampData
     return champ if attributes.nil?
 
     # A new identifier makes the fetched data stale: back to idle, so that the dossier fetches it again.
-    champ.reset_external_data! if champ.has_async_external_data? && attributes.key?(:external_id) && champ.external_id != attributes[:external_id]
+    champ.reset_external_data! if champ.has_async_external_data? && attributes.key?(:external_id) && champ.external_id != champ.class.normalize_value_for(:external_id, attributes[:external_id])
     champ.update(attributes.merge(prefilled: true, prefilled_original_value: attributes))
     champ
   end
