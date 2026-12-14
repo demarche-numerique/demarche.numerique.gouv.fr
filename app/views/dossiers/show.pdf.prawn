@@ -460,7 +460,8 @@ def add_etats_dossier(pdf, dossier)
 
   if dossier.sva_svr_decision_triggered_at.present?
     format_in_2_columns(pdf, t('.history_events.sva_svr_decision_triggered_at', decision: dossier.procedure.sva_svr_configuration.human_decision), try_format_datetime(dossier.sva_svr_decision_triggered_at, format: :short_with_time))
-  elsif dossier.sva_svr_decision_on.present?
+  # Once an instructeur has decided, the expected date no longer means anything.
+  elsif dossier.sva_svr_decision_on.present? && !dossier.termine?
     value = if dossier.pending_correction?
       t('.history_events.sva_svr_days_after_correction', days: dossier.sva_svr_decision_in_days)
     else

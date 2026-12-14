@@ -276,6 +276,23 @@ describe 'dossiers/show.pdf', :external_deps, type: :view do
     end
   end
 
+  describe 'expected SVA decision date in the history' do
+    before_all { seed "cases/sva" }
+
+    let(:procedure) { procedures.sva }
+    let(:dossier) { create(:dossier, :en_instruction, :with_individual, procedure:, sva_svr_decision_on: Date.new(2027, 1, 15)) }
+
+    it 'prints the expected date while the dossier is under review', if: PDFTOTEXT_AVAILABLE do
+      expect(render_and_extract(dossier, procedure, 'sva_pending')).to match(%r{Date prévisionnelle SVA\s+:\s+15 janvier 2027$})
+    end
+
+    it 'drops the expected date once an instructeur has decided', if: PDFTOTEXT_AVAILABLE do
+      dossier.update!(state: :refuse, processed_at: Time.zone.now)
+
+      expect(render_and_extract(dossier, procedure, 'sva_refused')).not_to include('Date prévisionnelle')
+    end
+  end
+
   describe 'locale' do
     let(:dossier) { dossiers.accepte }
     let(:procedure) { dossier.procedure }
