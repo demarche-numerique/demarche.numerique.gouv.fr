@@ -1,0 +1,3 @@
+<% content_for(:title) { @type_de_champ.libelle } %>
+
+<%= render Manager::ReferentielConfigurationComponent.new(procedure: @procedure, revision: @revision, type_de_champ: @type_de_champ) %>
