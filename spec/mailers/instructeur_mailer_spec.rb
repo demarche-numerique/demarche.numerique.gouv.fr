@@ -72,7 +72,8 @@ RSpec.describe InstructeurMailer, type: :mailer do
   describe '#trusted_device_token_renewal' do
     let(:user) { create(:instructeur) }
     let(:token) { SecureRandom.hex }
-    subject { described_class.trusted_device_token_renewal(user, token, 1.week.from_now) }
+    let(:valid_until) { 1.week.from_now }
+    subject { described_class.trusted_device_token_renewal(user, token, valid_until) }
 
     it { expect(subject[BalancerDeliveryMethod::BYPASS_UNVERIFIED_MAIL_PROTECTION]).not_to be_present }
 
@@ -80,6 +81,16 @@ RSpec.describe InstructeurMailer, type: :mailer do
       body = subject.body.to_s.squish
       expect(body).to include('peut être réutilisé')
       expect(body).to include('Cliquer sur ce lien suffit à renouveler votre connexion')
+    end
+
+    context 'when the reviewer reads English' do
+      let(:valid_until) { Time.zone.local(2026, 10, 2, 14, 5) }
+
+      before { user.user.update!(locale: 'en') }
+
+      it 'writes the email and its expiry date in English' do
+        expect(subject.body).to include('Your secure connection to', 'until Friday 2 October 2026 at 2:05pm', 'can be reused')
+      end
     end
 
     context 'without SafeMailer configured' do

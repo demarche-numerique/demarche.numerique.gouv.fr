@@ -947,12 +947,13 @@ en:
     formats:
       api: "%B %d, %Y %H:%M"
       api_datetime: "%d %B %Y %H:%M"
-      default: "%d %B %Y %R"
-      long_with_time: "%d %B %Y at %H:%M"
-      short: "%d %b %Y at %H:%M"
-      short_with_time: "%d %b %Y at %H:%M"
-      long_with_time_and_day: "%A %-d %B at %Hh%M"
-      deadline_time: "at %H:%M"
+      long_with_time: &long_with_time "%-d %B %Y at %-I:%M%P"
+      default: *long_with_time
+      long: *long_with_time
+      long_with_time_and_day: "%A %-d %B %Y at %-I:%M%P"
+      short_with_time: &short_with_time "%-d %b %Y %-I:%M%P"
+      short: *short_with_time
+      deadline_time: "at %-I:%M%P"
     paris_time: "(Paris time)"
   datetime:
     distance_in_words:
@@ -987,12 +988,13 @@ en:
   date:
     formats:
       api: "%d %B %Y"
-      long: "%d %B %Y"
-      short: "%d %b %Y"
+      long: &long_date "%-d %B %Y"
+      default: *long_date
+      short: "%-d %b %Y"
       dashed: "%Y-%m-%d"
       api_month_year: "%B %Y"
       month_year: "%B %Y"
-      day_month_short: "%d %b"
+      day_month_short: "%-d %b"
   dates:
     today: "Today"
     yesterday: "Yesterday"

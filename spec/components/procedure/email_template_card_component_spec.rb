@@ -27,6 +27,22 @@ RSpec.describe Procedure::EmailTemplateCardComponent, type: :component do
     end
   end
 
+  context 'when the email was edited on a known date' do
+    let(:email_template) { create(:email_depose, procedure:, updated_at: Time.zone.local(2026, 10, 2, 14, 5)) }
+
+    it 'dates the edition in French' do
+      expect(rendered).to have_selector('.fr-tag--blue-ecume', text: 'modifié le 02/10/2026')
+      expect(rendered).to have_link('Modifier')
+    end
+
+    it 'dates the edition in English' do
+      I18n.with_locale(:en) do
+        expect(rendered).to have_selector('.fr-tag--blue-ecume', text: 'edited on 2 Oct 2026')
+        expect(rendered).to have_link('Edit')
+      end
+    end
+  end
+
   context 'when the email is edited but not yet migrated (legacy subject only)' do
     let(:email_template) { create(:email_depose, procedure:) }
 
@@ -44,6 +60,10 @@ RSpec.describe Procedure::EmailTemplateCardComponent, type: :component do
       expect(rendered).to have_selector('.fr-tag', text: 'numéro du dossier')
       expect(rendered).to have_selector('.fr-tag', text: 'Modèle standard')
       expect(rendered).to have_no_selector('.fr-tag--blue-ecume')
+    end
+
+    it 'names the standard template in English' do
+      I18n.with_locale(:en) { expect(rendered).to have_selector('.fr-tag', text: 'Standard template') }
     end
 
     it 'renders the context description' do

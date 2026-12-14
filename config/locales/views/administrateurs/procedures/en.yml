@@ -59,21 +59,52 @@ en:
           one: You want to send an email to the user with a submitted file
           other: You want to send an email to %{count} users with a submitted file
         email_content_en_cours: You want to send an email to users with a file ‘in construction’ or ‘under review’
+      show:
+        page_title: Management
+        title_html: Procedure management № %{number}
+        clone: Duplicate
+        delete: Delete
+        delete_confirm: Are you sure you want to delete this procedure?
+        download: Download
+        test: Test the procedure
+        send_copy: Send a copy
+        publish: Publish
+        reactivate: Reactivate
+        close: Close
+        publishing: Publishing...
+        publish_changes_confirm: Are you sure you want to publish the changes?
+        reset_changes: Reset changes
+        reset_changes_confirm: Are you sure you want to reset the changes?
+        priority_settings: Priority settings
+        other_settings: Other settings
+        closed:
+          title: This procedure is closed
+          description: Submitted applications can still be reviewed, but no new application can be submitted.
+          replaced_by: "This procedure is replaced by another procedure on %{application_name}:"
+          replaced_by_unavailable: "This procedure was replaced by ‘%{libelle}’, which is no longer available."
+          replaced_by_unknown: This procedure was replaced by a procedure that is no longer available.
+          more_information_html: More information on the %{link}, visible to applicants.
+          applicants_notified: Applicants were notified by email on %{date}
       preview_unavailable: Preview is unavailable due to procedure misconfiguration
       modifications:
-        dossiers_en_construction_and_dossiers_en_instruction: "%{en_construction_count} files ‘in construction’ and %{en_instruction_count} files ‘under review’ on this procedure version."
+        page_title: Changes
+        title: Form change history
+        form_fields: Form fields
+        published: "Changes published on %{date}"
+        published_by: "Changes published on %{date} by %{email}"
+        dossiers_en_construction_and_dossiers_en_instruction: "%{en_construction_count} applications ‘submitted’ and %{en_instruction_count} applications ‘under review’ on this procedure version."
         dossier_en_construction_and_dossiers_en_instruction:
-          one: One file ‘in construction’ and one file ‘under review’ on this procedure version.
-          other: One file ‘in construction’ and %{count} files ‘under review’ on this procedure version.
+          one: One application ‘submitted’ and one application ‘under review’ on this procedure version.
+          other: One application ‘submitted’ and %{count} applications ‘under review’ on this procedure version.
         dossier_en_instruction_and_dossiers_en_construction:
-          one: One file ‘under review’ and one file ‘in construction’ on this procedure version.
-          other: One file ‘under review’ and %{count} files ‘in construction’ on this procedure version.
+          one: One application ‘under review’ and one application ‘submitted’ on this procedure version.
+          other: One application ‘under review’ and %{count} applications ‘submitted’ on this procedure version.
         dossiers_en_construction:
-          one: One file ‘in construction’ on this procedure version.
-          other: "%{count} files ‘in construction’ on this procedure version."
+          one: One application ‘submitted’ on this procedure version.
+          other: "%{count} applications ‘submitted’ on this procedure version."
         dossiers_en_instruction:
-          one: One file ‘under review’ on this procedure version.
-          other: "%{count} files ‘under review’ on this procedure version."
+          one: One application ‘under review’ on this procedure version.
+          other: "%{count} applications ‘under review’ on this procedure version."
       publication:
         publish_title: Publish your procedure
         confirmation: Your procedure is now published !
