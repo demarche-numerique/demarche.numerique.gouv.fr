@@ -1,4 +1,4 @@
-~ @form.text_area(:value, input_opts(id: @champ.focusable_input_id, aria: { **labelledby_id_attr, describedby: "#{@champ.describedby_id} #{@champ.error_id(:value)}" }, rows: 6, required: @champ.required?, value: html_escape(@champ.value), data: { controller: 'autoresize' }))
+~ @form.text_area(:value, input_opts(id: @champ.focusable_input_id, aria: { **labelledby_id_attr, describedby: input_describedby }, rows: 6, required: @champ.required?, value: html_escape(@champ.value), data: { controller: 'autoresize' }))
 
 %div{ role: 'status' }
   - if @champ.character_limit_info?

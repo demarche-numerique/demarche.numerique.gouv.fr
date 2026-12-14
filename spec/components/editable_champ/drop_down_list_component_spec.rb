@@ -30,7 +30,8 @@ describe EditableChamp::DropDownListComponent, type: :component do
       it do
         render
 
-        expect(aria_labelledby(fieldset)).to eq([input_label_id(champ), champ.describedby_id])
+        expect(aria_labelledby(fieldset)).to eq([champ_fieldset_legend_id(champ), champ.describedby_id])
+        expect(aria_labelledby(fieldset)).to all(satisfy { page.has_css?("##{it}") })
         expect(fieldset['role']).to eq('group')
 
         expect(no_aria_on_radio?).to be true
@@ -42,7 +43,7 @@ describe EditableChamp::DropDownListComponent, type: :component do
         it do
           render
 
-          expect(aria_labelledby(fieldset)).to eq([input_label_id(champ), champ.describedby_id, champ.error_id(:value)])
+          expect(aria_labelledby(fieldset)).to eq([champ_fieldset_legend_id(champ), champ.describedby_id, champ.error_id(:value)])
           expect(no_aria_on_radio?).to be true
         end
       end
@@ -90,7 +91,7 @@ describe EditableChamp::DropDownListComponent, type: :component do
       it do
         render
 
-        expect(aria_labelledby(fieldset)).to eq([input_label_id(champ)])
+        expect(aria_labelledby(fieldset)).to eq([champ_fieldset_legend_id(champ)])
         expect(no_aria_on_radio?).to be true
       end
 
@@ -100,7 +101,7 @@ describe EditableChamp::DropDownListComponent, type: :component do
         it do
           render
 
-          expect(aria_labelledby(fieldset)).to eq([input_label_id(champ), champ.error_id(:value)])
+          expect(aria_labelledby(fieldset)).to eq([champ_fieldset_legend_id(champ), champ.error_id(:value)])
           expect(no_aria_on_radio?).to be true
         end
       end
