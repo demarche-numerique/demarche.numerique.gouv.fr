@@ -155,6 +155,11 @@ class Users::SessionsController < Devise::SessionsController
     super if warden.authenticated?(scope: :user)
   end
 
+  # Same for the super admin scope, which the request logs read after the action.
+  def current_super_admin
+    super if warden.authenticated?(scope: :super_admin)
+  end
+
   private
 
   def finish_pending_trusted_device_renewal
