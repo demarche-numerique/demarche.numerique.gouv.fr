@@ -5,7 +5,6 @@ class Users::RegistrationsController < Devise::RegistrationsController
   include ConfirmationResendDelayConcern
 
   # before_action :configure_sign_up_params, only: [:create]
-  # before_action :configure_account_update_params, only: [:update]
   before_action :restore_procedure_context, only: [:new, :create]
 
   layout 'login', only: [:new, :create]
@@ -56,28 +55,11 @@ class Users::RegistrationsController < Devise::RegistrationsController
     end
   end
 
-  # PUT /resource
-  #
-  # Devise re-establishes the session with `bypass_sign_in`, which writes the
-  # Warden key directly and fires no event -- so the password change just
-  # revoked this session and nothing opened a replacement. `force`, because the
-  # visitor already is this user and Devise's `sign_in` would do nothing.
-  def update
-    super do |resource|
-      sign_in(resource, scope: :user, force: true, login_method: Current.user_session.login_method, france_connect_information: Current.user_session.france_connect_information) if resource.saved_change_to_encrypted_password?
-    end
-  end
-
   # protected
 
   # You can put the params you want to permit in the empty array.
   # def configure_sign_up_params
   #   devise_parameter_sanitizer.for(:sign_up) << :attribute
-  # end
-
-  # You can put the params you want to permit in the empty array.
-  # def configure_account_update_params
-  #   devise_parameter_sanitizer.for(:account_update) << :attribute
   # end
 
   # The path used after sign up.

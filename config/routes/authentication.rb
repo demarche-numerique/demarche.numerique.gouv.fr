@@ -8,7 +8,7 @@ devise_for :users, skip: :registrations, controllers: {
 
 devise_scope :user do
   resource :registration,
-    only: [:new, :create, :update],
+    only: [:new, :create],
     path: 'users',
     path_names: { new: 'sign_up' },
     controller: 'users/registrations',
