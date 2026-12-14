@@ -238,6 +238,25 @@ RSpec.describe DossierStateConcern do
       expect { passer_en_construction }.to have_enqueued_job(DossierIndexSearchTermsJob).with(dossier)
     end
 
+    [:sva, :svr].each do |decision|
+      context "when a #{decision.upcase} submission crosses midnight" do
+        let(:dossier) { create(:dossier, :brouillon, :with_individual, procedure: procedures.public_send(decision)) }
+
+        it 'computes the decision date from the day of submission' do
+          travel_to Time.zone.local(2026, 12, 2, 23, 59, 59)
+          allow(RoutingEngine).to receive(:compute).and_wrap_original do |compute, record|
+            compute.call(record)
+            travel 2.seconds
+          end
+
+          passer_en_construction
+
+          expect(dossier.sva_svr_decision_on).to eq(Date.new(2027, 2, 3))
+          expect(dossier).to be_en_instruction
+        end
+      end
+    end
+
     it 'keeps the first en_construction_at as depose_at through later transitions' do
       passer_en_construction
       travel 1.hour
