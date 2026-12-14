@@ -4,6 +4,7 @@ module Users
   class CommencerController < ApplicationController
     include ProConnectSessionConcern
     include IdentityPrefillConcern
+    include ExistingAccountPrefillConcern
 
     layout 'procedure_context'
 
@@ -16,10 +17,14 @@ module Users
 
       @revision = params[:test] ? @procedure.draft_revision : @procedure.active_revision
 
+      remembered_prefill_token = take_existing_account_prefill_token(@procedure, current_user) if user_signed_in?
+
       if params[:prefill_token].present? || commencer_page_is_reloaded?
         retrieve_prefilled_dossier(params[:prefill_token] || session[:prefill_token])
       elsif prefill_params_present?
         build_prefilled_dossier
+      elsif remembered_prefill_token
+        @prefilled_dossier = Dossier.state_brouillon.prefilled.find_by(prefill_token: remembered_prefill_token, user: nil)
       end
 
       if user_signed_in?

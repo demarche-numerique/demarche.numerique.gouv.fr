@@ -2,6 +2,7 @@
 
 class Users::RegistrationsController < Devise::RegistrationsController
   include ProcedureContextConcern
+  include ExistingAccountPrefillConcern
   include ConfirmationResendDelayConcern
 
   # before_action :configure_sign_up_params, only: [:create]
@@ -38,14 +39,15 @@ class Users::RegistrationsController < Devise::RegistrationsController
       else
         existing_user.resend_confirmation_instructions
       end
+      remember_existing_account_prefill(existing_user, @procedure, @prefill_token) if @procedure
       return redirect_to after_inactive_sign_up_path_for(existing_user)
     end
 
-    # Only carry the prefill_token for a genuine new account: here the person
-    # submitting the form is the one creating and confirming the account.
-    # For an existing (unconfirmed) account, the submitter is not authenticated
-    # as the owner, so an attacker-supplied prefill_token must not be injected
-    # into the owner's confirmation email.
+    # Only the confirmation email of a genuine new account carries the prefill_token:
+    # here the person submitting the form is the one creating and confirming the account.
+    # For an existing account, the submitter is not authenticated as the owner, so an
+    # attacker-supplied prefill_token must not reach the owner's email; this browser
+    # keeps it instead (ExistingAccountPrefillConcern).
     CurrentConfirmation.prefill_token = @prefill_token
 
     super do

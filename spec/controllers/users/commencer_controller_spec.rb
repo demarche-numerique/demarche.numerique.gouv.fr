@@ -223,6 +223,75 @@ describe Users::CommencerController, type: :controller do
       end
     end
 
+    context 'when this browser signed up with the email of an existing account' do
+      let(:dossier) { create(:dossier, :brouillon, :prefilled, user: nil, procedure: published_procedure) }
+      let(:remembered_email) { users.usager.email }
+      let(:remembered_procedure) { published_procedure }
+
+      subject { get :commencer, params: { path: published_procedure.path } }
+
+      before do
+        prefill = { 'email' => remembered_email, 'procedure_id' => remembered_procedure.id, 'prefill_token' => dossier.prefill_token }
+        session[:existing_account_prefill] = controller.message_encryptor_service.encrypt_and_sign(prefill, purpose: :existing_account_prefill, expires_in: 1.hour)
+        sign_in users.usager
+      end
+
+      it 'gives the prefilled dossier to this account, once' do
+        expect { subject }.to change { dossier.reload.user }.from(nil).to(users.usager)
+        expect(session[:existing_account_prefill]).to be_nil
+      end
+
+      context 'when another account signs in' do
+        let(:remembered_email) { 'someone-else@exemple.fr' }
+
+        it 'leaves the dossier alone' do
+          subject
+          expect(dossier.reload.user).to be_nil
+        end
+      end
+
+      context 'for another procedure' do
+        let(:remembered_procedure) { draft_procedure }
+
+        it 'leaves the dossier alone' do
+          subject
+          expect(dossier.reload.user).to be_nil
+        end
+      end
+
+      context 'when the dossier was already submitted' do
+        before { dossier.update!(user: users.usager, state: :en_construction) }
+
+        it 'shows the procedure page' do
+          subject
+          expect(response).to have_http_status(:ok)
+          expect(assigns(:prefilled_dossier)).to be_nil
+        end
+      end
+
+      context 'when the dossier comes back through the prefill_token param' do
+        subject { get :commencer, params: { path: published_procedure.path, prefill_token: dossier.prefill_token } }
+
+        it 'forgets the remembered token too' do
+          subject
+          expect(session[:existing_account_prefill]).to be_nil
+        end
+      end
+
+      context 'when a prefill link is followed' do
+        let(:public_type_de_champs) { [{}] }
+        let(:type_de_champ_text) { published_procedure.published_revision.type_de_champs.first }
+
+        subject { get :commencer, params: { path: published_procedure.path, "champ_#{type_de_champ_text.to_typed_id}" => "blabla" } }
+
+        it 'prefills a new dossier' do
+          subject
+          expect(assigns(:prefilled_dossier)).not_to eq(dossier)
+          expect(assigns(:prefilled_dossier).prefill_token).to eq(session[:prefill_token])
+        end
+      end
+    end
+
     context 'when a dossier is being prefilled by GET' do
       let(:public_type_de_champs) { [{}] }
       let(:type_de_champ_text) { published_procedure.published_revision.type_de_champs.first }

@@ -123,6 +123,62 @@ describe 'Prefilling a dossier (with a POST request):', js: true do
         end
       end
 
+      context 'when the user signs up with the email of an existing account' do
+        before do
+          click_on "Créer un compte #{APPLICATION_NAME}"
+          sign_up_with user.email, password
+        end
+
+        context 'when the account is confirmed and the user signs in from the warning email' do
+          it_behaves_like "the user has got a prefilled dossier, owned by themselves" do
+            let(:user) { users.usager }
+
+            before do
+              click_procedure_sign_in_link_for user.email
+              sign_in_with user.email, users.default_password
+
+              expect(page).to have_content('Vous avez un dossier prérempli')
+              click_on 'Poursuivre mon dossier prérempli'
+            end
+          end
+        end
+
+        context 'when the account is not confirmed yet' do
+          it_behaves_like "the user has got a prefilled dossier, owned by themselves" do
+            let(:user) { create(:user, password:, confirmed_at: nil) }
+
+            before do
+              click_confirmation_link_for user.email
+              expect(page).to have_content('Votre compte a bien été confirmé.')
+
+              expect(page).to have_content('Vous avez un dossier prérempli')
+              click_on 'Poursuivre mon dossier prérempli'
+            end
+          end
+        end
+
+        context 'when the account signs in with FranceConnect from the warning email' do
+          let(:user) { users.usager }
+
+          before do
+            create(:france_connect_information, user:, france_connect_particulier_id: 'existing_sub', email_france_connect: user.email)
+
+            allow(FranceConnectService).to receive(:authorization_uri)
+              .and_return([france_connect_callback_path(code: "c0d3", state: 'state'), 'state', 'nonce'])
+            allow(FranceConnectService).to receive(:retrieve_user_informations)
+              .and_return([{ 'sub' => 'existing_sub', 'email' => user.email, 'given_name' => 'Jean', 'family_name' => 'Dupont' }, 'id_token'])
+          end
+
+          scenario 'the prefilled dossier is attached to the account' do
+            click_procedure_sign_in_link_for user.email
+            page.find('.fr-connect').click
+
+            expect(page).to have_content('Vous avez un dossier prérempli')
+            expect(dossier.reload.user).to eq(user)
+          end
+        end
+      end
+
       context 'when the user signs up with FranceConnect' do
         include EtablissementHelper
 

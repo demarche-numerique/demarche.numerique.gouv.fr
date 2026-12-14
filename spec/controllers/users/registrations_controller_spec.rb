@@ -164,6 +164,14 @@ describe Users::RegistrationsController, type: :controller do
 
           expect(captured_token).to be_nil
         end
+
+        it 'keeps the prefill_token in this browser, for this account only' do
+          allow_any_instance_of(User).to receive(:resend_confirmation_instructions)
+          subject
+
+          prefill = controller.message_encryptor_service.decrypt_and_verify(session[:existing_account_prefill], purpose: :existing_account_prefill)
+          expect(prefill).to eq('email' => existing_user.email, 'procedure_id' => procedure.id, 'prefill_token' => 'attacker-token')
+        end
       end
     end
 
