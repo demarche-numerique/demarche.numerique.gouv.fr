@@ -22,6 +22,7 @@ class ErrorsController < ApplicationController
     if retry_url
       redirect_to retry_url
     else
+      @back_url = back_url
       render_error 422
     end
   end
@@ -62,6 +63,18 @@ class ErrorsController < ApplicationController
     end
   end
 
+  def back_url
+    referer_uri = SameOriginUri.parse(request.referer, request)
+    return if referer_uri.nil?
+
+    referer_uri.query = query_pairs_without_csrf_retry(referer_uri).join('&').presence
+    referer_uri.to_s
+  end
+
+  def query_pairs_without_csrf_retry(uri)
+    uri.query.to_s.split('&').compact_blank.reject { it.split('=', 2).first == 'csrf_retry' }
+  end
+
   # There's a subtle issue with using flash[:alert] here.
   # ErrorsController is mounted via `config.exceptions_app = self.routes`.
   # During the error-handling request flow the session and flash middlewares
@@ -74,11 +87,9 @@ class ErrorsController < ApplicationController
     referer_uri = SameOriginUri.parse(request.referer, request)
     return if referer_uri.nil?
 
-    params = Rack::Utils.parse_nested_query(referer_uri.query)
-    return if params['csrf_retry'] == '1'
+    return if referer_uri.query.to_s.split('&').include?('csrf_retry=1')
 
-    params['csrf_retry'] = '1'
-    referer_uri.query = params.to_query
+    referer_uri.query = [*query_pairs_without_csrf_retry(referer_uri), 'csrf_retry=1'].join('&')
     referer_uri.to_s
   end
 end
