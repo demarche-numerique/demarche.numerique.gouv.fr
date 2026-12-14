@@ -1,10 +1,17 @@
 # frozen_string_literal: true
 
-# A line of a repetition sheet: a row id and its 1-based position, read off the
-# champ data, without projecting the champs of the row.
+# A line of a repetition sheet: a row id and its 1-based position, as the
+# dossier lays out its rows.
 class ProcedureExportService::RepetitionRow < Data.define(:dossier, :id, :index)
+  # the rows of a repetition of any revision, empty when the dossier revision
+  # does not have it as a repetition
+  def self.row_ids(dossier, type_de_champ)
+    repetition = dossier.champ_layout.champ(type_de_champ.public_id(nil))
+    repetition&.repetition? ? repetition.row_ids : []
+  end
+
   def self.for(dossier, type_de_champ)
-    dossier.project_rows(type_de_champ).map.with_index(1) { |marker, index| new(dossier:, id: marker.row_id, index:) }
+    row_ids(dossier, type_de_champ).map.with_index(1) { |id, index| new(dossier:, id:, index:) }
   end
 
   def spreadsheet_columns(type_de_champs, export_template: nil, format:)
