@@ -174,11 +174,27 @@ describe EmailTemplate do
   describe 'tags' do
     describe 'service contact tags' do
       let(:service) { procedure.service }
+      let(:mention) { -> (id, label) { { "type" => "mention", "attrs" => { "id" => id, "label" => label } } } }
+      let(:address_paragraph) { { "type" => "doc", "content" => [{ "type" => "paragraph", "content" => [{ "type" => "text", "text" => "Contact : " }, mention.("dossier_service_address", "adresse du service instructeur")] }] } }
 
-      before { email_depose.body = "--adresse du service-- / --adresse électronique du service-- / --téléphone du service-- / --horaires du service--" }
+      before { service.update!(adresse: "20 rue Royale\r\n75008 Paris", horaires: "Lundi\r\nMardi") }
 
-      it 'replaces them with the contact details of the service' do
-        expect(email_depose.body_for_dossier(dossier)).to eq("#{service.adresse} / #{service.email} / #{service.telephone} / #{service.horaires}")
+      it 'replaces them with the contact details of the service, keeping the lines of a legacy body' do
+        email_depose.body = "--adresse du service instructeur-- / --adresse électronique du service instructeur-- / --téléphone du service instructeur-- / --horaires du service instructeur--"
+
+        expect(email_depose.body_for_dossier(dossier)).to eq("<p>20 rue Royale\n<br />75008 Paris</p> / #{service.email} / #{service.telephone} / <p>Lundi\n<br />Mardi</p>")
+      end
+
+      it 'keeps the lines of the address in a tiptap body' do
+        email_depose.json_body = address_paragraph
+
+        expect(email_depose.body_for_dossier(dossier)).to include("Contact : 20 rue Royale<br>75008 Paris")
+      end
+
+      it 'puts the address on one line in the subject' do
+        email_depose.json_subject = address_paragraph
+
+        expect(email_depose.subject_for_dossier(dossier)).to eq("Contact : 20 rue Royale 75008 Paris")
       end
     end
 

@@ -259,30 +259,34 @@ module TagsSubstitutionConcern
   SERVICE_CONTACT_TAGS = [
     {
       id: 'dossier_service_address',
-      libelle: 'adresse du service',
-      description: 'L’adresse postale du service qui traite le dossier',
-      lambda: -> (d) { d.service_or_contact_information&.adresse || '' },
+      libelle: 'adresse du service instructeur',
+      description: 'L’adresse postale du service qui traite le dossier (celle des informations de contact du groupe instructeur si elles existent, sinon celle du service de la démarche)',
+      lambda: -> (d) { multiline_html(d.service_or_contact_information&.adresse) },
+      tiptap_lambda: -> (d) { ChampPresentations::MultilineTextPresentation.new(d.service_or_contact_information&.adresse) },
+      escapable: false,
       available_for_states: Dossier::SOUMIS,
     },
     {
       id: 'dossier_service_email',
-      libelle: 'adresse électronique du service',
-      description: 'L’adresse électronique du service qui traite le dossier',
+      libelle: 'adresse électronique du service instructeur',
+      description: 'L’adresse électronique du service qui traite le dossier (celle des informations de contact du groupe instructeur si elles existent, sinon celle du service de la démarche)',
       lambda: -> (d) { d.service_or_contact_information&.email || '' },
       available_for_states: Dossier::SOUMIS,
     },
     {
       id: 'dossier_service_phone',
-      libelle: 'téléphone du service',
-      description: 'Le numéro de téléphone du service qui traite le dossier',
+      libelle: 'téléphone du service instructeur',
+      description: 'Le numéro de téléphone du service qui traite le dossier (celui des informations de contact du groupe instructeur si elles existent, sinon celui du service de la démarche)',
       lambda: -> (d) { d.service_or_contact_information&.telephone || '' },
       available_for_states: Dossier::SOUMIS,
     },
     {
       id: 'dossier_service_hours',
-      libelle: 'horaires du service',
-      description: 'Les horaires du service qui traite le dossier',
-      lambda: -> (d) { d.service_or_contact_information&.horaires || '' },
+      libelle: 'horaires du service instructeur',
+      description: 'Les horaires du service qui traite le dossier (ceux des informations de contact du groupe instructeur si elles existent, sinon ceux du service de la démarche)',
+      lambda: -> (d) { multiline_html(d.service_or_contact_information&.horaires) },
+      tiptap_lambda: -> (d) { ChampPresentations::MultilineTextPresentation.new(d.service_or_contact_information&.horaires) },
+      escapable: false,
       available_for_states: Dossier::SOUMIS,
     },
   ]
@@ -389,6 +393,10 @@ module TagsSubstitutionConcern
     else
       ''
     end
+  end
+
+  def multiline_html(text)
+    text.present? ? simple_format(text) : ''
   end
 
   def format_datetime(time)
