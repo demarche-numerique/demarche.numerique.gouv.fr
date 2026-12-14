@@ -209,7 +209,7 @@ module Users
         end
       else
         flash.now.alert = @dossier.individual.errors.full_messages + @dossier.errors.full_messages
-        render :identite
+        render :identite, status: :unprocessable_content
       end
     end
 
@@ -291,7 +291,7 @@ module Users
         end
       end
 
-      render :brouillon
+      render :brouillon, status: :unprocessable_content
     end
 
     def extend_conservation
@@ -326,7 +326,7 @@ module Users
 
         redirect_to dossier_path(dossier)
       else
-        render :modifier
+        render :modifier, status: :unprocessable_content
       end
     end
 
@@ -342,11 +342,11 @@ module Users
           redirect_to modifier_dossier_path(@dossier)
         end
       else
-        flash.alert = t('.error')
+        flash.now.alert = t('.error')
         if dossier.brouillon?
-          render :brouillon
+          render :brouillon, status: :unprocessable_content
         else
-          render :modifier
+          render :modifier, status: :unprocessable_content
         end
       end
     end
@@ -748,7 +748,7 @@ module Users
     end
 
     def render_siret_error(error_message)
-      flash.alert = error_message
+      flash.now.alert = error_message
       render :siret, status: :unprocessable_content
     end
 

@@ -5,17 +5,16 @@ module Administrateurs
     before_action :retrieve_procedure
     before_action :retrieve_label, only: [:edit, :update, :destroy]
     before_action :set_colors_collection, only: [:edit, :new, :create, :update]
+    before_action :set_labels, only: [:edit, :new, :create, :update]
 
     def index
       @labels = @procedure.labels.includes(:dossier_labels)
     end
 
     def edit
-      @labels = @procedure.labels
     end
 
     def new
-      @labels = @procedure.labels
       @label = Label.new
     end
 
@@ -26,8 +25,8 @@ module Administrateurs
         flash.notice = t('.notice')
         redirect_to [:admin, @procedure, :labels]
       else
-        flash.alert = @label.errors.full_messages
-        render :new
+        flash.now.alert = @label.errors.full_messages
+        render :new, status: :unprocessable_content
       end
     end
 
@@ -36,8 +35,8 @@ module Administrateurs
         flash.notice = t('.notice')
         redirect_to [:admin, @procedure, :labels]
       else
-        flash.alert = @label.errors.full_messages
-        render :edit
+        flash.now.alert = @label.errors.full_messages
+        render :edit, status: :unprocessable_content
       end
     end
 
@@ -73,6 +72,11 @@ module Administrateurs
 
     def set_colors_collection
       @colors_collection = Label.colors.keys
+    end
+
+    # an array, loaded before create builds the new label into the association
+    def set_labels
+      @labels = @procedure.labels.to_a
     end
   end
 end
