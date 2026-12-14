@@ -294,6 +294,25 @@ describe Champs::ReferentielChamp, type: :model do
 
       expect(siret_champ).to have_attributes(external_id: '13002526500013', external_state: 'waiting_for_job', prefilled: true)
     end
+
+    it 'keeps the establishment when the api sends the same siret with spaces' do
+      prefill('41816609600069')
+      siret_champ.update_columns(external_state: 'fetched')
+
+      prefill('418 166 096 00069')
+
+      expect(siret_champ).to have_attributes(external_id: '41816609600069', external_state: 'fetched')
+    end
+
+    it 'fetches again a siret stored with spaces that the api had refused' do
+      prefill('41816609600069')
+      ChampData.where(id: siret_champ.id).update_all(["external_id = ?, external_state = 'external_error'", '418 166 096 00069'])
+      expect(ChampData.where(id: siret_champ.id).pick(:external_id)).to eq('418 166 096 00069')
+
+      prefill('418 166 096 00069')
+
+      expect(siret_champ).to have_attributes(external_id: '41816609600069', external_state: 'waiting_for_job')
+    end
   end
 
   describe '#update_external_data! prefilling a repetition from a root referentiel champ' do
@@ -612,6 +631,13 @@ describe Champs::ReferentielChamp, type: :model do
           end
         end
       end
+    end
+  end
+
+  describe 'external_id=' do
+    it 'removes the spaces of a number, so the API finds it' do
+      champ.external_id = '10 003 394 896'
+      expect(champ.external_id).to eq('10003394896')
     end
   end
 

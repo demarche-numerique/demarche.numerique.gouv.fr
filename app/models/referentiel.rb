@@ -4,6 +4,11 @@ class Referentiel < ApplicationRecord
   has_many :items, -> { order(:id) }, class_name: 'ReferentielItem', dependent: :destroy, inverse_of: :referentiel
   has_many :type_de_champs, inverse_of: :referentiel, dependent: :nullify
 
+  def self.normalize_input(input)
+    input = input.strip
+    input.match?(/\A[\d[:space:]]+\z/) ? input.gsub(/[[:space:]]/, '') : input
+  end
+
   # only an API referentiel can serve the autocompletion
   def autocomplete_ready?
     false
