@@ -83,10 +83,6 @@ def add_procedure(pdf, procedure)
   end
 end
 
-def format_date(date)
-  I18n.l(date, format: :message_date_with_year)
-end
-
 def empty_add_identite_individual(pdf)
   empty_format_in_2_columns(pdf, "Civilité")
   empty_format_in_2_columns(pdf, "Nom")

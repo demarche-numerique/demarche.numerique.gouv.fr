@@ -7,6 +7,7 @@ en:
   confirm: Are you sure you want to delete this message ?
   confirm_cancel_correction: Are you sure you want to cancel the correction request? The message will remain visible.
   automatic_email: Automatic email
+  date: "On %{date}"
   you: You
   deleted_body: Message deleted
   read_label: Read

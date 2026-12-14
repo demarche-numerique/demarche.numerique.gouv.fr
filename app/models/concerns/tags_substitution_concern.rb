@@ -350,7 +350,7 @@ module TagsSubstitutionConcern
 
   # i18n-tasks-use t('date.formats.short')
   # i18n-tasks-use t('date.formats.dashed')
-  # i18n-tasks-use t('time.formats.human')
+  # i18n-tasks-use t('time.formats.long_with_time_and_day')
   def format_date(date)
     if date.present?
       format = defined?(self.class::FORMAT_DATE) ? self.class::FORMAT_DATE : :short
