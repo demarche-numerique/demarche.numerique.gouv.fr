@@ -186,4 +186,18 @@ describe Referentiel do
       end
     end
   end
+
+  describe '.normalize_input' do
+    it 'removes the spaces of a number typed in groups of digits' do
+      expect(Referentiel.normalize_input(' 10 003 394 896 ')).to eq('10003394896')
+    end
+
+    it 'removes the non-breaking spaces of a pasted number' do
+      expect(Referentiel.normalize_input("10\u00A0003\u202F394 896")).to eq('10003394896')
+    end
+
+    it 'keeps the spaces of a text search' do
+      expect(Referentiel.normalize_input(' CH DE FLEYRIAT ')).to eq('CH DE FLEYRIAT')
+    end
+  end
 end

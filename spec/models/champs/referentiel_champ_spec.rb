@@ -615,6 +615,13 @@ describe Champs::ReferentielChamp, type: :model do
     end
   end
 
+  describe 'external_id=' do
+    it 'removes the spaces of a number, so the API finds it' do
+      champ.external_id = '10 003 394 896'
+      expect(champ.external_id).to eq('10003394896')
+    end
+  end
+
   describe '#selected_items' do
     let(:referentiel) { create(:api_referentiel, :autocomplete) }
 

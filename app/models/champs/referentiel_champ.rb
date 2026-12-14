@@ -9,6 +9,8 @@ class Champs::ReferentielChamp < ChampData
 
   delegate :exact_match?, :autocomplete?, to: :referentiel, allow_nil: true
 
+  normalizes :external_id, with: -> { Referentiel.normalize_input(it) }
+
   # Only a replaced identifier has a result to clear: the copy of a champ on a buffer sets it from nil.
   before_save :clear_previous_result, if: -> { external_id_changed? && external_id_was.present? }
 

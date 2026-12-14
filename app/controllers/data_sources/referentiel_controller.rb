@@ -56,10 +56,10 @@ class DataSources::ReferentielController < DataSources::BaseController
 
   def query
     return nil if params[:q].blank?
-    return nil if params[:q].length < MIN_QUERY_LENGTH
     return nil if params[:q].length > MAX_QUERY_SIZE
 
-    @query ||= params[:q].strip
+    @query ||= Referentiel.normalize_input(params[:q])
+    @query if @query.length >= MIN_QUERY_LENGTH
   end
 
   def referentiel
