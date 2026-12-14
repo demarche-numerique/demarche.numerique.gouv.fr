@@ -56,11 +56,6 @@ class Users::RegistrationsController < Devise::RegistrationsController
     end
   end
 
-  # GET /resource/edit
-  # def edit
-  #   super
-  # end
-
   # PUT /resource
   #
   # Devise re-establishes the session with `bypass_sign_in`, which writes the
@@ -72,20 +67,6 @@ class Users::RegistrationsController < Devise::RegistrationsController
       sign_in(resource, scope: :user, force: true, login_method: Current.user_session.login_method, france_connect_information: Current.user_session.france_connect_information) if resource.saved_change_to_encrypted_password?
     end
   end
-
-  # DELETE /resource
-  # def destroy
-  #   super
-  # end
-
-  # GET /resource/cancel
-  # Forces the session data which is usually expired after sign
-  # in to be expired now. This is useful if the user wants to
-  # cancel oauth signing in/up in the middle of the process,
-  # removing all OAuth session data.
-  # def cancel
-  #   super
-  # end
 
   # protected
 
