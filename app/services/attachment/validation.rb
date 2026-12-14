@@ -100,15 +100,9 @@ class Attachment::Validation
   end
 
   def accept_from_attached_type_de_champ
-    return nil if champ.present?
+    return nil if !record.is_a?(TypeDeChamp)
 
-    tdc = if record.is_a?(TypeDeChamp)
-      record
-    elsif record.respond_to?(:type_de_champ)
-      record.type_de_champ
-    end
-
-    content_types = tdc&.send(:allowed_content_types).presence
+    content_types = record.send(:allowed_content_types).presence
     return nil if content_types.nil?
 
     content_types_with_extensions(content_types)
