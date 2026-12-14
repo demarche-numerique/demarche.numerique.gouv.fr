@@ -25,10 +25,10 @@ en:
         depose_at: Submitted on
         correction_requested_at: Changes requested on
         en_instruction_at: Review started on
-        sva_svr_decision_triggered_at: "%{decision} decision made on"
-        sva_svr_decision_on: Expected %{decision} date
+        sva_svr_decision_triggered_at: Automatic decision (%{decision}) made on
+        sva_svr_decision_on: Automatic decision date (%{decision})
         sva_svr_days_after_correction: "%{days} days after the changes"
-        processed_at: Decision on
+        processed_at: Decided on
         accuse_lecture_agreement_at: Read acknowledged on
       etablissement:
         siret: SIRET

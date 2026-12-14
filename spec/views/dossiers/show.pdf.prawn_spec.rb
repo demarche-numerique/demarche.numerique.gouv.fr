@@ -283,7 +283,7 @@ describe 'dossiers/show.pdf', :external_deps, type: :view do
     it 'prints the labels in the current locale', if: PDFTOTEXT_AVAILABLE do
       text = I18n.with_locale(:en) { render_and_extract(dossier, procedure, 'english') }
 
-      expect(text).to include('Application no.', 'History', 'Decision on', 'Applicant details', 'Last name', 'Form')
+      expect(text).to include('Application no.', 'History', 'Decided on', 'Applicant details', 'Last name', 'Form')
       expect(text).not_to include('Dossier n°', 'Historique', 'Décision le', 'Identité du demandeur', 'Formulaire')
     end
 
