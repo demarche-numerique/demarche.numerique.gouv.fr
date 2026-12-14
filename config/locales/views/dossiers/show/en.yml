@@ -16,6 +16,7 @@ en:
       avis: Opinions
       messagerie: Messaging
       not_provided: Not provided
+      generated_at: Generated on %{date}
       quote: ‘%{text}’
       draft_warning:
         title: TEST PROCEDURE

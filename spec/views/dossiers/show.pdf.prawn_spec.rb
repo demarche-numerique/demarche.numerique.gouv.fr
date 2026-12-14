@@ -293,6 +293,17 @@ describe 'dossiers/show.pdf', :external_deps, type: :view do
     end
   end
 
+  describe 'generation date' do
+    let(:dossier) { dossiers.en_construction }
+    let(:procedure) { dossier.procedure }
+
+    it 'prints when the PDF was generated', if: PDFTOTEXT_AVAILABLE do
+      travel_to(Time.zone.local(2026, 12, 3, 14, 12)) do
+        expect(render_and_extract(dossier, procedure, 'generated_at')).to include('Document généré le 03/12/2026 14:12')
+      end
+    end
+  end
+
   describe 'locale' do
     let(:dossier) { dossiers.accepte }
     let(:procedure) { dossier.procedure }

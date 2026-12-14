@@ -545,5 +545,7 @@ prawn_document(page_size: "A4") do |pdf|
     end
   end
 
+  # A printed copy outlives the dossier's state: date every page so the reader knows when it was true.
+  pdf.number_pages t('.generated_at', date: l(Time.zone.now, format: :short_with_time)), at: [pdf.bounds.left, pdf.bounds.bottom], size: 10
   pdf.number_pages '<page> / <total>', at: [pdf.bounds.right - 80, pdf.bounds.bottom], align: :right, size: 10
 end

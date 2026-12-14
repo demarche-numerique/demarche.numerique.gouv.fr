@@ -16,6 +16,7 @@ fr:
       avis: Avis
       messagerie: Messagerie
       not_provided: Non communiqué
+      generated_at: Document généré le %{date}
       quote: "« %{text} »"
       draft_warning:
         title: DÉMARCHE EN TEST
