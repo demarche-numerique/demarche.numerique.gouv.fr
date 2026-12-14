@@ -102,7 +102,7 @@ describe ChampData do
       let(:champ) { ChampData.find(dossier.champ_data.first.id) }
 
       it 'is the type de champ laid out by the dossier revision' do
-        expect(champ.type_de_champ).to equal(champ.dossier.revision.type_de_champ(champ.stable_id))
+        expect(champ.type_de_champ).to equal(champ.dossier.type_de_champ(champ.stable_id))
         expect(champ.type_de_champ.stable_id).to eq(champ.stable_id)
       end
     end

@@ -34,6 +34,9 @@ module DossierChampsConcern
     :champs, :champs_for_row,
     to: :champ_layout
 
+  # The type de champ of the dossier revision, nil when the revision has none.
+  delegate :type_de_champ, to: :revision
+
   # A champ of the form as it is laid out: of the revision, and of a row the dossier has.
   def champ(public_id)
     champ_layout.champ(public_id) || raise(ChampNotInRevisionError.new(public_id))

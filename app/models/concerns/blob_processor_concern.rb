@@ -54,7 +54,7 @@ module BlobProcessorConcern
       record = attachment.record
       next if !record.is_a?(Champs::PieceJustificativeChamp)
 
-      type_de_champ = record.dossier.revision.type_de_champs.find { _1.stable_id == record.stable_id }
+      type_de_champ = record.dossier.type_de_champ(record.stable_id)
       type_de_champ&.titre_identite?
     end
   end

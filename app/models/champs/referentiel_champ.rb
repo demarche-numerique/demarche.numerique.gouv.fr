@@ -165,7 +165,7 @@ class Champs::ReferentielChamp < ChampData
   end
 
   def public_prefill_type_de_champs
-    prefillable_stable_ids.filter_map { dossier.revision.type_de_champ(it) }.filter(&:public?)
+    prefillable_stable_ids.filter_map { dossier.type_de_champ(it) }.filter(&:public?)
   end
 
   def propagate_to(targets)

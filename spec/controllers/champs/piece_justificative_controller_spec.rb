@@ -295,7 +295,7 @@ describe Champs::PieceJustificativeController, type: :controller do
       let(:procedure) { create(:procedure, :published, public_type_de_champs: [{ type: :repetition, children: [{ type: :piece_justificative }] }]) }
       let(:champ) do
         repetition = dossier.revision.public_root_type_de_champs.first
-        child = dossier.revision.type_de_champ(repetition.stable_id).flat_children.first
+        child = dossier.type_de_champ(repetition.stable_id).flat_children.first
         dossier.champ_for_update(child, row_id: dossier.champ(repetition.public_id(nil)).row_ids.first, updated_by: user.email)
       end
       let(:file) { fixture_file_upload('spec/fixtures/files/piece_justificative_0.pdf', 'application/pdf') }

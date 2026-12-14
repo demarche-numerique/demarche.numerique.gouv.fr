@@ -48,6 +48,6 @@ class Message::DossierModifierParInstructeurComponent < ApplicationComponent
   private
 
   def hidden_from_usager?(changed_column)
-    @dossier.revision.type_de_champ(changed_column.stable_id)&.hidden_from_usager?
+    @dossier.type_de_champ(changed_column.stable_id)&.hidden_from_usager?
   end
 end

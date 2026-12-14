@@ -6,8 +6,7 @@ module GalleryHelper
     in ChampData
       # a champ and its attachments can outlive its type_de_champ in the dossier
       # revision; the gallery must render anyway
-      in_revision = record.dossier.revision.type_de_champs.any? { it.stable_id == record.stable_id }
-      in_revision ? record.libelle : 'Pièce jointe'
+      record.dossier.type_de_champ(record.stable_id).present? ? record.libelle : 'Pièce jointe'
     in Commentaire
       'Pièce jointe au message'
     in Avis

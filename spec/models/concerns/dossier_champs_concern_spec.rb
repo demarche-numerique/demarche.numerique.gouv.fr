@@ -151,8 +151,8 @@ RSpec.describe DossierChampsConcern do
   end
 
   describe "#champ, projected from the champ data" do
-    let(:type_de_champ_public) { dossier.revision.type_de_champ(99) }
-    let(:type_de_champ_private) { dossier.revision.type_de_champ(995) }
+    let(:type_de_champ_public) { dossier.type_de_champ(99) }
+    let(:type_de_champ_private) { dossier.type_de_champ(995) }
     let(:row_ids) { dossier.champ("993").row_ids }
 
     context "public champ" do
@@ -169,7 +169,7 @@ RSpec.describe DossierChampsConcern do
       end
 
       context "in repetition" do
-        let(:type_de_champ_public) { dossier.revision.type_de_champ(994) }
+        let(:type_de_champ_public) { dossier.type_de_champ(994) }
         let(:row_id) { row_ids.first }
 
         it "projects a new record carrying the row_id" do
@@ -196,7 +196,7 @@ RSpec.describe DossierChampsConcern do
         end
 
         context "in repetition" do
-          let(:type_de_champ_public) { dossier.revision.type_de_champ(994) }
+          let(:type_de_champ_public) { dossier.type_de_champ(994) }
           let(:row_id) { row_ids.first }
 
           it "builds a new champ carrying the row_id" do
@@ -232,7 +232,7 @@ RSpec.describe DossierChampsConcern do
       it { is_expected.to be_persisted }
 
       context "in repetition" do
-        let(:type_de_champ_public) { dossier.revision.type_de_champ(994) }
+        let(:type_de_champ_public) { dossier.type_de_champ(994) }
         let(:row_id) { row_ids.first }
 
         it "projects a new record carrying the row_id" do
@@ -250,7 +250,7 @@ RSpec.describe DossierChampsConcern do
         end
 
         context "in repetition" do
-          let(:type_de_champ_public) { dossier.revision.type_de_champ(994) }
+          let(:type_de_champ_public) { dossier.type_de_champ(994) }
           let(:row_id) { row_ids.first }
 
           it "builds a new champ carrying the row_id" do
@@ -430,7 +430,7 @@ RSpec.describe DossierChampsConcern do
   end
 
   describe '#repetition_add_row' do
-    let(:type_de_champ_repetition) { dossier.revision.type_de_champ(993) }
+    let(:type_de_champ_repetition) { dossier.type_de_champ(993) }
     let(:row_ids) { dossier.champ(type_de_champ_repetition.public_id(nil)).row_ids }
     subject { dossier.repetition_add_row(type_de_champ_repetition, updated_by: 'test') }
 
@@ -440,13 +440,13 @@ RSpec.describe DossierChampsConcern do
     end
 
     it "raises when the type de champ is not a repetition" do
-      expect { dossier.repetition_add_row(dossier.revision.type_de_champ(99), updated_by: 'test') }
+      expect { dossier.repetition_add_row(dossier.type_de_champ(99), updated_by: 'test') }
         .to raise_error("Can't add row to non-repetition type de champ")
     end
   end
 
   describe '#repetition_remove_row' do
-    let(:type_de_champ_repetition) { dossier.revision.type_de_champ(993) }
+    let(:type_de_champ_repetition) { dossier.type_de_champ(993) }
     let(:row_id) { dossier.champ(type_de_champ_repetition.public_id(nil)).row_ids.first }
     let(:row_ids) { dossier.champ(type_de_champ_repetition.public_id(nil)).row_ids }
     subject { dossier.repetition_remove_row(type_de_champ_repetition, row_id, updated_by: 'test') }
@@ -455,7 +455,7 @@ RSpec.describe DossierChampsConcern do
     it { row_id; subject; expect(row_id).not_to be_in(row_ids) }
 
     it "raises when the type de champ is not a repetition" do
-      expect { dossier.repetition_remove_row(dossier.revision.type_de_champ(99), row_id, updated_by: 'test') }
+      expect { dossier.repetition_remove_row(dossier.type_de_champ(99), row_id, updated_by: 'test') }
         .to raise_error("Can't remove row from non-repetition type de champ")
     end
   end
@@ -512,10 +512,10 @@ RSpec.describe DossierChampsConcern do
   end
 
   describe "write guards" do
-    let(:type_de_champ_public) { dossier.revision.type_de_champ(99) }
-    let(:type_de_champ_private) { dossier.revision.type_de_champ(995) }
-    let(:type_de_champ_repetition) { dossier.revision.type_de_champ(993) }
-    let(:type_de_champ_repetition_child) { dossier.revision.type_de_champ(994) }
+    let(:type_de_champ_public) { dossier.type_de_champ(99) }
+    let(:type_de_champ_private) { dossier.type_de_champ(995) }
+    let(:type_de_champ_repetition) { dossier.type_de_champ(993) }
+    let(:type_de_champ_repetition_child) { dossier.type_de_champ(994) }
 
     context "when the dossier is en_construction" do
       let(:dossier) { create(:dossier, :en_construction, procedure:) }
@@ -557,9 +557,9 @@ RSpec.describe DossierChampsConcern do
   end
 
   describe "#champ_for_update" do
-    let(:type_de_champ_repetition) { dossier.revision.type_de_champ(993) }
-    let(:type_de_champ_public) { dossier.revision.type_de_champ(99) }
-    let(:type_de_champ_private) { dossier.revision.type_de_champ(995) }
+    let(:type_de_champ_repetition) { dossier.type_de_champ(993) }
+    let(:type_de_champ_public) { dossier.type_de_champ(99) }
+    let(:type_de_champ_private) { dossier.type_de_champ(995) }
     let(:row_id) { nil }
 
     context "public champ" do
@@ -571,7 +571,7 @@ RSpec.describe DossierChampsConcern do
       }
 
       context "in repetition" do
-        let(:type_de_champ_public) { dossier.revision.type_de_champ(994) }
+        let(:type_de_champ_public) { dossier.type_de_champ(994) }
         let(:row_id) { dossier.champ(type_de_champ_repetition.public_id(nil)).row_ids.first }
 
         it {
@@ -589,7 +589,7 @@ RSpec.describe DossierChampsConcern do
         }
 
         context "in repetition" do
-          let(:type_de_champ_public) { dossier.revision.type_de_champ(994) }
+          let(:type_de_champ_public) { dossier.type_de_champ(994) }
           let(:row_id) { dossier.champ(type_de_champ_repetition.public_id(nil)).row_ids.first }
 
           it {
@@ -665,7 +665,7 @@ RSpec.describe DossierChampsConcern do
 
       context "champ carte" do
         let(:public_type_de_champs) { [{ type: :carte, libelle: "Un champ carte", stable_id: 996 }] }
-        let(:type_de_champ_public) { dossier.revision.type_de_champ(996) }
+        let(:type_de_champ_public) { dossier.type_de_champ(996) }
 
         it {
           expect(subject.persisted?).to be_truthy
@@ -710,7 +710,7 @@ RSpec.describe DossierChampsConcern do
   end
 
   describe "#public_champ_for_update" do
-    let(:type_de_champ_repetition) { dossier.revision.type_de_champ(993) }
+    let(:type_de_champ_repetition) { dossier.type_de_champ(993) }
     let(:row_id) { dossier.champ(type_de_champ_repetition.public_id(nil)).row_ids.first }
 
     let(:attributes) do
@@ -828,7 +828,7 @@ RSpec.describe DossierChampsConcern do
     let(:dossier) { create(:dossier, :en_construction, procedure:) }
 
     describe "#public_champ_for_update" do
-      let(:type_de_champ_repetition) { dossier.revision.type_de_champ(993) }
+      let(:type_de_champ_repetition) { dossier.type_de_champ(993) }
       let(:row_ids) { dossier.champ(type_de_champ_repetition.public_id(nil)).row_ids }
       let(:row_id) { row_ids.first }
 
@@ -1009,7 +1009,7 @@ RSpec.describe DossierChampsConcern do
 
     describe "#repetition_remove_row" do
       let(:dossier) { create(:dossier, :en_construction, :with_populated_champs, procedure:) }
-      let(:type_de_champ_repetition) { dossier.revision.type_de_champ(993) }
+      let(:type_de_champ_repetition) { dossier.type_de_champ(993) }
       let(:row_ids) { dossier.champ(type_de_champ_repetition.public_id(nil)).row_ids }
       let(:row_id) { row_ids.first }
 
@@ -1056,7 +1056,7 @@ RSpec.describe DossierChampsConcern do
     let(:dossier) { create(:dossier, procedure:) }
 
     describe "#public_champ_for_update" do
-      let(:type_de_champ_repetition) { dossier.revision.type_de_champ(993) }
+      let(:type_de_champ_repetition) { dossier.type_de_champ(993) }
       let(:row_ids) { dossier.champ(type_de_champ_repetition.public_id(nil)).row_ids }
       let(:row_id) { row_ids.first }
 
@@ -1429,7 +1429,7 @@ RSpec.describe DossierChampsConcern do
 
     context "when the user buffer stream changes a champ inside a repetition" do
       let(:row_id) do
-        type_de_champ = dossier.revision.type_de_champ(993)
+        type_de_champ = dossier.type_de_champ(993)
         dossier.champ(type_de_champ.public_id(nil)).row_ids.first
       end
 
@@ -1554,7 +1554,7 @@ RSpec.describe DossierChampsConcern do
 
     context "when the instructeur buffer stream changes a champ inside a repetition" do
       let(:row_id) do
-        type_de_champ = dossier.revision.type_de_champ(993)
+        type_de_champ = dossier.type_de_champ(993)
         dossier.champ(type_de_champ.public_id(nil)).row_ids.first
       end
 
@@ -1575,7 +1575,7 @@ RSpec.describe DossierChampsConcern do
     end
 
     context "when the instructeur buffer stream removes a repetition row" do
-      let(:type_de_champ) { dossier.revision.type_de_champ(993) }
+      let(:type_de_champ) { dossier.type_de_champ(993) }
       let(:row_id) { dossier.champ(type_de_champ.public_id(nil)).row_ids.first }
 
       def remove_row
