@@ -210,6 +210,14 @@ describe ProConnectMigrationsController, type: :controller do
       end
 
       describe '#update_sharing' do
+        it 'tells the shared mailbox after a "yes"' do
+          expect { post :update_sharing, params: { shared: 'true' } }.to have_enqueued_mail(UserMailer, :pro_connect_migration_completed)
+        end
+
+        it 'says nothing to the mailbox after a "no"' do
+          expect { post :update_sharing, params: { shared: 'false' } }.not_to have_enqueued_mail(UserMailer, :pro_connect_migration_completed)
+        end
+
         it 'renames the account, records the answer and signs it in with its ProConnect session' do
           post :update_sharing, params: { shared: 'true' }
 
@@ -221,6 +229,17 @@ describe ProConnectMigrationsController, type: :controller do
           expect(JSON.parse(cookies.encrypted[ProConnectSessionConcern::SESSION_INFO_COOKIE_NAME])).to include('mfa' => true)
           expect(cookies[ProConnectSessionConcern::ADMINISTRATEUR_DEVICE_COOKIE_NAME]).to be_present
           expect(session[ProConnectMigrationConcern::SESSION_KEY]).to be_nil
+          expect(response).to redirect_to(pro_connect_migration_completed_path)
+        end
+
+        it 'completes an account that appeared at the ProConnect address since the code, and signs it in' do
+          existing = create(:user, email: 'camille.dupont@exemple.fr')
+
+          post :update_sharing, params: { shared: 'true' }
+
+          expect(controller.current_user).to eq(existing)
+          expect(account.reload.email).to eq(migration.source_email)
+          expect(migration.reload).to be_granted
           expect(response).to redirect_to(pro_connect_migration_completed_path)
         end
 
@@ -270,6 +289,39 @@ describe ProConnectMigrationsController, type: :controller do
       expect(cookies[ProConnectSessionConcern::ADMINISTRATEUR_DEVICE_COOKIE_NAME]).to be_present
       expect(session[ProConnectMigrationConcern::SESSION_KEY]).to be_nil
       expect(response).to redirect_to(pro_connect_migration_completed_path)
+    end
+
+    it 'tells the shared mailbox' do
+      expect { post :verify_code, params: { code: '123456' } }.to have_enqueued_mail(UserMailer, :pro_connect_migration_completed)
+    end
+
+    it 'tells a co-holder who already migrated to sign in with ProConnect directly' do
+      co_holder = create(:user, email: 'dominique.martin@exemple.fr')
+      ProConnectMigration.create!(user: account, source_email: 'contact@exemple.fr', parent: origin, state: :granted, target_user: co_holder)
+
+      post :verify_code, params: { code: '123456' }
+
+      expect(response).to redirect_to(new_user_session_path)
+      expect(flash[:alert]).to eq("Vous avez déjà migré vers ProConnect avec l’adresse dominique.martin@exemple.fr : connectez-vous directement avec ProConnect.")
+    end
+  end
+
+  context 'for a co-holder back from ProConnect with the address of the shared account' do
+    let(:origin) { ProConnectMigration.create!(user: account, source_email: account.email, state: :granted, target_user: users.usager, shared: true) }
+    let(:migration) { ProConnectMigration.create!(user: account, source_email: account.email, parent: origin) }
+
+    it 'tells the co-holder to sign in to ProConnect with their own address, not the shared one' do
+      allow(SecureRandom).to receive(:random_number).with(1_000_000).and_return(123_456)
+      migration.update!(state: :awaiting_code, pro_connect_email: account.email)
+      migration.send_code!(Browser.new(''))
+      session[ProConnectMigrationConcern::SESSION_KEY] = migration.id
+      cookies.encrypted[ProConnectMigrationConcern::ID_TOKEN_COOKIE_NAME] = 'id_token'
+      cookies.encrypted[ProConnectMigrationConcern::IDENTITY_COOKIE_NAME] = { value: { user_info: { 'sub' => 'sub2', 'email' => account.email }, amr: ['mfa'], acr: nil } }
+
+      post :verify_code, params: { code: '123456' }
+
+      expect(response).to redirect_to(new_user_session_path)
+      expect(flash[:alert]).to eq("L’adresse #{account.email} est celle du compte partagé. Reconnectez-vous avec ce compte, puis choisissez dans ProConnect votre adresse professionnelle nominative.")
     end
   end
 
@@ -336,6 +388,46 @@ describe ProConnectMigrationsController, type: :controller do
           expect(response.body).to include('contact@exemple.fr sera <strong>désactivé</strong>')
           expect(response.body).not_to include('Les autres personnes qui administrent')
         end
+      end
+    end
+
+    context 'after a copy to an existing account' do
+      before do
+        ProConnectMigration.create!(
+          user: administrateurs.blank.user, source_email: administrateurs.blank.email, state: :granted, target_user: account,
+          shared: true, procedure_ids: [procedures.individual.id]
+        )
+      end
+
+      it 'says the procedures are now available from the account, and that the shared account is closed' do
+        get :completed
+
+        expect(response.body).to include('sont maintenant accessibles depuis votre compte', 'ne sert plus qu’à la migration', 'continuent d’arriver à l’adresse')
+        expect(response.body).not_to include('Vous êtes maintenant la seule personne')
+      end
+
+      it 'tells where the applications left on the shared account are' do
+        dossiers.en_construction.update!(user: administrateurs.blank.user)
+
+        get :completed
+
+        expect(response.body).to include('restent sur ce compte, qui est fermé')
+      end
+
+      it 'tells how to hand over a token received from the shared account' do
+        APIToken.generate(account.administrateur, allowed_procedure_ids: [procedures.individual.id])
+
+        get :completed
+
+        expect(response.body).to include('Une fois qu’un collègue administrateur aura migré')
+      end
+
+      it 'does not take a token of the account on its other procedures for one received from the shared account' do
+        APIToken.generate(account.administrateur, allowed_procedure_ids: [procedures.brouillon.id])
+
+        get :completed
+
+        expect(response.body).not_to include('Une fois qu’un collègue administrateur aura migré')
       end
     end
 

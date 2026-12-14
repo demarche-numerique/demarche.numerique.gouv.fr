@@ -106,6 +106,29 @@ describe 'Signin in:' do
         expect(User.find_by!(email: 'dominique.martin@exemple.fr').administrateur.procedures).to match_array(admin.reload.procedures)
       end
 
+      scenario 'a nominative address that already has an account receives the procedures and the api tokens of the shared account' do
+        old_email = admin.email
+        token = APIToken.generate(admin).first
+        migrate(old_email, pro_connect_email: users.usager.email)
+
+        choose 'Oui'
+        expect(page).to have_text('seront accessibles depuis votre compte existant')
+        expect(page).to have_text("continueront d’arriver à l’adresse #{old_email}")
+        click_on 'Terminer ma migration vers ProConnect'
+
+        expect(page).to have_text('sont maintenant accessibles depuis votre compte')
+        expect(users.usager.reload.administrateur.procedures).to match_array(admin.reload.procedures)
+        expect(token.reload.administrateur).to eq(users.usager.administrateur)
+        expect(admin.user.reload.email).to eq(old_email)
+
+        Capybara.reset_sessions!
+        migrate(old_email, pro_connect_email: 'dominique.martin@exemple.fr')
+
+        expect(page).to have_text('Migration terminée')
+        expect(page).to have_text("Les jetons d’API de ce compte sont au nom de #{users.usager.email}")
+        expect(User.find_by!(email: 'dominique.martin@exemple.fr').administrateur.procedures).to match_array(admin.procedures)
+      end
+
       def migrate(old_email, pro_connect_email:)
         stub_pro_connect(email: pro_connect_email)
 

@@ -36,17 +36,24 @@ class ProConnectMigration < ApplicationRecord
   scope :sent_to_support, -> { where(state: SUPPORT_STATES, updated_at: PENDING_FOR.ago..) }
   scope :waiting_for_code, -> { awaiting_code.where(updated_at: PENDING_FOR.ago..) }
   scope :completed, -> { where(state: [:renamed, :granted]) }
-  scope :joinable, -> { renamed.where(shared: true) }
-  scope :shown_on_account, -> (user) { completed.where(target_user: user).or(renamed.where(source_email: user.email)) }
+  scope :joinable, -> { completed.where(parent_id: nil, shared: true) }
+  scope :shown_on_account, -> (user) do
+    completed.where(target_user: user)
+      .or(completed.where(parent_id: nil, user:))
+      .or(renamed.where(parent_id: nil, source_email: user.email))
+  end
 
   def self.joinable_for(email) = joinable.where(source_email: email).last
 
-  # Only an account ProConnect binds, while the migration is open to it:
-  # sessions#create then signs it out at once.
-  def self.renamed_account_for(email)
-    account = joinable_for(email)&.user
-    account if account&.administrateur&.pro_connect_required? && Flipper.enabled?(:administrateur_pro_connect_migration, account)
+  # Only for a shared account ProConnect binds, while the migration is open to it.
+  def self.open_joinable_for(email)
+    migration = joinable_for(email)
+    account = migration&.user
+    migration if account&.administrateur&.pro_connect_required? && Flipper.enabled?(:administrateur_pro_connect_migration, account)
   end
+
+  # sessions#create signs it out at once and starts the co-holder migration.
+  def self.renamed_account_for(email) = open_joinable_for(email)&.user
 
   # ProConnect skips its email page when given a hint, and sends the agent straight to the
   # provider of the domain under that address: a shared mailbox is not theirs to use,
@@ -87,11 +94,19 @@ class ProConnectMigration < ApplicationRecord
 
   def attempts_spent? = code_attempts >= MAX_CODE_ATTEMPTS
 
+  def complete!(auth:, shared:)
+    pro_connect_email_taken? ? copy_to_existing_account!(auth:, shared:) : rename!(auth:, shared:)
+  end
+
+  def pro_connect_email_taken? = User.exists?(email: pro_connect_email)
+
+  def mailbox_shared? = (parent || self).shared?
+
   def rename!(auth:, shared:)
     transaction do
       # Without the default eager_load: PostgreSQL refuses FOR UPDATE on an outer join.
       account = User.unscope(:eager_load).lock.find(user_id)
-      next false if account.email != source_email || auth.email != pro_connect_email || User.exists?(email: pro_connect_email)
+      next false if taken_over?(account) || auth.email != pro_connect_email || User.exists?(email: pro_connect_email)
 
       update!(
         state: :renamed, target_user: account, shared:,
@@ -105,13 +120,33 @@ class ProConnectMigration < ApplicationRecord
     end
   end
 
+  # The shared account stays, closed: its co-holders still sign in with it to migrate.
+  def copy_to_existing_account!(auth:, shared:)
+    transaction do
+      shared_account = User.unscope(:eager_load).lock.find(user_id)
+      next false if taken_over?(shared_account) || auth.email != pro_connect_email || outcome_for(pro_connect_email) != :awaiting_code
+
+      target = User.find_or_create_for_pro_connect!(pro_connect_email)
+      procedure_ids = owned_procedure_ids(shared_account)
+      groupe_instructeur_ids = assigned_groupe_instructeur_ids(shared_account)
+      copy_rights_to(target, procedure_ids:, groupe_instructeur_ids:)
+      shared_account.administrateur.api_tokens.authenticable.unexpired.lock.each { it.hand_over_to!(target.administrateur) }
+
+      shared_account.update!(unconfirmed_email: nil, requested_merge_into: nil)
+      shared_account.administrateur.update!(pro_connect_required_at: Time.current)
+      ProConnectInformation.record!(user: target, auth:)
+      update!(state: :granted, target_user: target, shared:, procedure_ids:, groupe_instructeur_ids:)
+      true
+    end
+  end
+
   def grant!(auth:)
     transaction do
       lock!
       next false if auth.email != pro_connect_email
 
       target = User.find_or_create_for_pro_connect!(pro_connect_email)
-      next false if target == parent.target_user || parent.granted_to?(target)
+      next false if refusal_for(target)
 
       copy_rights_to(target, procedure_ids: parent.procedure_ids, groupe_instructeur_ids: parent.groupe_instructeur_ids)
       ProConnectInformation.record!(user: target, auth:)
@@ -128,9 +163,34 @@ class ProConnectMigration < ApplicationRecord
 
   def granted_to?(user) = children.granted.exists?(target_user: user)
 
-  def account_has_api_tokens? = APIToken.authenticable.unexpired.joins(:administrateur).exists?(administrateurs: { user_id: })
+  def migrated_by?(user) = user == target_user || granted_to?(user)
+
+  def refusal_for(target)
+    if parent.migrated_by?(target)
+      :already_migrated
+    elsif target == parent.user
+      :shared_address
+    end
+  end
+
+  # A copy hands the api tokens of the shared account over to the first migrant, pinned on its procedures.
+  def account_has_api_tokens?
+    origin = parent || self
+    api_tokens = APIToken.authenticable.unexpired.joins(:administrateur)
+
+    if origin.granted?
+      api_tokens.where(administrateurs: { user_id: origin.target_user_id })
+        .exists?(['api_tokens.allowed_procedure_ids && ARRAY[?]::bigint[]', origin.procedure_ids])
+    else
+      api_tokens.exists?(administrateurs: { user_id: })
+    end
+  end
 
   private
+
+  def taken_over?(account)
+    account.email != source_email || self.class.completed.exists?(user: account, parent_id: nil)
+  end
 
   def copy_rights_to(user, procedure_ids:, groupe_instructeur_ids:)
     user.create_instructeur! if user.instructeur.nil?
@@ -165,7 +225,8 @@ class ProConnectMigration < ApplicationRecord
       :awaiting_code
     elsif email == source_email
       :same_email
-    elsif User.exists?(email:)
+    elsif User.find_by(email:)&.active_for_authentication? == false
+      # Unconfirmed, blocked or locked: the copy would go through, then the sign in would fail.
       :existing_account
     else
       :awaiting_code

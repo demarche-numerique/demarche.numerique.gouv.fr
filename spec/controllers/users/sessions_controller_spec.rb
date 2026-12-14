@@ -190,6 +190,20 @@ describe Users::SessionsController, type: :controller do
         end
       end
 
+      context 'when a co-holder signs in with the address of a shared account copied to an existing account' do
+        before do
+          user.administrateur.update!(pro_connect_required_at: 1.day.ago)
+          ProConnectMigration.create!(user:, source_email: email, state: :granted, target_user: users.usager, shared: true)
+        end
+
+        it 'refuses the password while the migration is not open to this account' do
+          subject
+
+          expect(response).to redirect_to(pro_connect_path(force_pro_connect: true))
+          expect(ProConnectMigration.where(user:).count).to eq(1)
+        end
+      end
+
       context 'when the migration to ProConnect is open' do
         before { Flipper.enable(:administrateur_pro_connect_migration) }
 

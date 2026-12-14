@@ -1,0 +1,27 @@
+<% content_for(:title, @subject) %>
+
+<p><%= t(:hello, scope: [:views, :shared, :greetings]) %></p>
+
+<p>
+  <%= t('.just_migrated_html',
+    email: @migration.target_user.email,
+    source_email: @migration.source_email,
+    application_name: APPLICATION_NAME,
+    date: l(@migration.updated_at.to_date),
+    time: l(@migration.updated_at, format: '%H:%M')) %>
+</p>
+
+<p><%= t('.migrated') %></p>
+
+<ul>
+  <% @migrated_emails.each do |email| %>
+    <li><%= email %></li>
+  <% end %>
+</ul>
+
+<p><%= t('.join', source_email: @migration.source_email) %></p>
+
+<%= dsfr_button(t('.sign_in'), new_user_session_url, :primary) %>
+<%= vertical_margin(6) %>
+
+<%= render partial: "layouts/mailers/signature" %>

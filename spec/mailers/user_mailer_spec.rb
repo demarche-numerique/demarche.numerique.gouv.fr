@@ -330,4 +330,27 @@ RSpec.describe UserMailer, type: :mailer do
       expect(subject.body).to include('123456', 'camille.dupont@exemple.fr', '22/10/2026 à 18:22', 'Chrome 155.0.8059.85 (macOS)')
     end
   end
+
+  describe '.pro_connect_migration_completed' do
+    let(:origin) do
+      ProConnectMigration.create!(
+        user: administrateurs.default.user, source_email: 'service.rh@exemple.fr', state: :renamed, shared: true,
+        target_user: users.usager
+      )
+    end
+    let(:migration) do
+      ProConnectMigration.create!(
+        user: administrateurs.default.user, source_email: 'service.rh@exemple.fr', parent: origin, state: :granted,
+        target_user: users.instructeur
+      )
+    end
+
+    subject { described_class.pro_connect_migration_completed(migration) }
+
+    it 'goes to the shared mailbox and lists who migrated, in order' do
+      expect(subject.to).to eq(['service.rh@exemple.fr'])
+      expect(subject[BalancerDeliveryMethod::CRITICAL_HEADER]).to be_present
+      expect(subject.body.encoded).to match(/#{users.usager.email}.*#{users.instructeur.email}/m)
+    end
+  end
 end
