@@ -52,7 +52,7 @@ export async function ouvrirLecteur({ ports, cdp = Number(process.env.RECETTE_CD
     if (mort) return reject(new Error(mort));
     const id = ++n;
     const t = setTimeout(() => { attentes.delete(id); reject(new Error(`VM : « ${cmd} » sans réponse`)); }, delai);
-    attentes.set(id, (r) => { clearTimeout(t); r.ok ? resolve(r) : reject(new Error(`VM : ${r.erreur}`)); });
+    attentes.set(id, (r) => { clearTimeout(t); if (r.ok) resolve(r); else reject(new Error(`VM : ${r.erreur}`)); });
     proc.stdin.write(`${JSON.stringify({ id, cmd, ...args })}\n`);
   });
 

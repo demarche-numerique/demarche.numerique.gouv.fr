@@ -692,7 +692,7 @@ async function main() {
     // Parcours au clavier de chaque page vue pendant la recette, et des pages citées par le scénario (a11y.pages).
     await afficher(null);
     const vues = [...resultats.map((r) => r.a11y?.page), ...(scenario.a11y?.pages ?? []).map((p) => (typeof p === 'function' ? p(data) : p))];
-    for (const url of [...new Set(vues.filter(Boolean))]) {
+    for (const url of new Set(vues.filter(Boolean))) {
       const reponse = await page.goto(url).catch(() => null);
       if (!reponse?.ok()) continue; // page atteinte par un envoi de formulaire : elle a été contrôlée dans son critère
       await page.waitForLoadState('networkidle').catch(() => {});

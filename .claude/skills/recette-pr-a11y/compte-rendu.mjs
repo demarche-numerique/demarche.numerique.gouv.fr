@@ -21,7 +21,6 @@ const { values: opts, positionals } = parseArgs({
 const die = (m) => { console.error(m); process.exit(1); };
 const cell = (t) => String(t ?? '').replace(/\|/g, '\\|').replace(/\s*\n\s*/g, ' ').trim();
 const ICONE = { conforme: '✅', 'non conforme': '❌', 'non applicable': '➖', 'à juger par un humain': '👁' };
-const MODE = { dom: '🤖 DOM', clavier: '⌨️ clavier', voix: '🔊 voix', humain: '👁 humain' };
 const FAMILLE = { images: 'aucune image', captcha: 'aucun CAPTCHA', cadres: 'aucun cadre', medias: 'aucun média', tableaux: 'aucun tableau', liens: 'aucun lien',
   listes: 'aucune liste', citations: 'aucune citation', groupes: 'aucun regroupement de champs', listesDeChoix: 'aucune liste de choix', boutons: 'aucun bouton',
   champs: 'aucun champ de formulaire', planDuSite: 'aucun lien vers un plan du site', recherche: 'aucun moteur de recherche', documents: 'aucun document en téléchargement',
@@ -120,7 +119,7 @@ function statuer(id, run, constats, comparer, estAvant = false) {
   const horsPerimetre = regime !== 'totale' && !perimetre.has(id);
   if (horsPerimetre && !g.suffit) return { statut: 'non applicable', preuve: `La PR n’y touche pas${av.length ? ` (à vérifier par ailleurs : ${resume(av)})` : ''}.`, juge: 'script' };
   if (av.length) return { statut: 'à juger par un humain', preexistant: comparer && av.every((c) => c.preexistant), preuve: `À vérifier : ${resume(av)}.` };
-  const clavierSeul = g.auto && /^clavier/.test(g.auto);
+  const clavierSeul = g.auto?.startsWith('clavier');
   if (g.suffit && (!clavierSeul || clavierJoue)) {
     return { statut: 'conforme', preuve: `${g.auto} : aucun constat sur ${etats(run).length} état(s) de page${clavierSeul ? `, ${(run.a11y?.pages ?? []).reduce((n, p) => n + p.arrets, 0)} arrêts de tabulation` : ''}.`, juge: 'script' };
   }

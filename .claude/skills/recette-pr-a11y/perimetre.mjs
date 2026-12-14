@@ -18,6 +18,7 @@ const git = (...args) => execFileSync('git', ['-C', opts.depot, ...args], { enco
 const sha = (ref) => git('rev-parse', ref).trim();
 
 // Ce qui est rendu dans une page, par chemin.
+/** @type {[RegExp, string][]} */
 const RENDU = [
   [/^app\/views\/(?!.*mailer).*\.(erb|haml|builder)$/, 'vue'], [/^app\/components\/.*\.(erb|haml|rb|yml)$/, 'composant'],
   [/^app\/javascript\/.*\.(ts|tsx|js|jsx)$/, 'script'], [/^app\/(assets|javascript)\/.*\.(css|scss)$/, 'style'],
@@ -25,6 +26,7 @@ const RENDU = [
 ];
 const HORS_PAGE = /^(spec|test|db|doc|lib\/tasks|\.github|\.claude|bin|config\/(?!locales|routes))|_spec\.rb$|\.md$|mailer/;
 // Dans un fichier non rendu (contrôleur, modèle, concern), les lignes qui changent quand même ce qui est annoncé.
+/** @type {[RegExp, string, string[]][]} */
 const SIGNAUX = [
   [/\bflash(\.now)?\[|flash:|notice:|alert:/, 'message flash', ['7.5']],
   [/turbo_stream|\.turbo_stream\b/, 'retour turbo_stream', ['7.5', '7.4']],
@@ -33,6 +35,7 @@ const SIGNAUX = [
   [/\btitle\b.*=|page_title/, 'titre de page', ['8.5', '8.6']]
 ];
 // Dans un fichier rendu, ce que les lignes modifiées touchent, et les critères à ajouter au scénario.
+/** @type {[string, RegExp, string[]][]} */
 const THEMES = [
   ['annonces et régions live', /aria-live|role=["']?(status|alert|log)|turbo_stream|flash|fr-alert|toast|notice/, ['7.5']],
   ['erreurs de formulaire', /aria-invalid|aria-describedby|fr-error-text|fr-message--error|errors?\b|required|pattern=|maxlength/, ['11.10', '11.11']],
@@ -53,11 +56,14 @@ const THEMES = [
   ['documents à télécharger', /\.(pdf|docx?|odt|xlsx?|ods)\b|download/, ['13.3']],
   ['contenu masqué', /fr-sr-only|sr-only|visually-hidden|\bhidden\b|display:\s*none|aria-hidden/, ['10.8']]
 ];
+/** @type {[string, string[]]} */
 const STYLE = ['couleurs et présentation', ['3.1', '3.2', '3.3', '10.7', '10.11', '10.12']];
+/** @type {[string, string[]]} */
 const SCRIPT = ['composants pilotés par script', ['7.1', '7.3', '7.4', '12.8', '12.9', '10.7']];
+/** @type {[string, string[]]} */
 const TEXTE = ['textes modifiés (intitulés, messages)', ['6.1', '11.2', '11.9', '8.6']];
 
-const statuts = git('diff', '--name-status', '--no-renames', `${base}...${tete}`).trim().split('\n').filter(Boolean).map((l) => { const [statut, chemin] = l.split('\t'); return { statut, chemin }; });
+const statuts = git('diff', '--name-status', '--no-renames', `${base}...${tete}`).trim().split('\n').filter(Boolean).map((l) => { const [statut = '', chemin = ''] = l.split('\t'); return { statut, chemin }; });
 const lignesModifiees = (chemin) => git('diff', '--unified=0', `${base}...${tete}`, '--', chemin).split('\n').filter((l) => /^[+-](?![+-])/.test(l)).map((l) => l.slice(1));
 
 const criteres = {}; // id → raisons
@@ -78,14 +84,14 @@ for (const f of statuts) {
       if (l) { signaux.push({ ...f, quoi, ligne: l.trim().slice(0, 140) }); toucher(ids, `${quoi} : ${f.chemin}`); }
     }
     // Un modèle ou un service peut changer une valeur affichée sans qu'aucun motif ne le montre : à lire.
-    if (/^app\//.test(f.chemin) && !/^app\/(jobs|graphql|tasks)\//.test(f.chemin)) aConfirmer.push(f.chemin);
+    if (f.chemin.startsWith('app/') && !/^app\/(jobs|graphql|tasks)\//.test(f.chemin)) aConfirmer.push(f.chemin);
   }
 }
 
 // Régime. Totale : la PR ajoute des écrans (gabarits ou composants nouveaux) et de quoi y arriver (route ou contrôleur).
-const gabaritsAjoutes = rendus.filter((f) => f.statut === 'A' && ['vue', 'composant'].includes(f.nature) && !/\.yml$/.test(f.chemin));
-const routes = statuts.some((f) => /^config\/routes/.test(f.chemin) && lignesModifiees(f.chemin).some((l) => /\b(get|post|patch|put|delete|resources?|namespace|scope|member|collection)\b/.test(l)));
-const controleurAjoute = statuts.some((f) => f.statut === 'A' && /^app\/controllers\//.test(f.chemin));
+const gabaritsAjoutes = rendus.filter((f) => f.statut === 'A' && ['vue', 'composant'].includes(f.nature) && !f.chemin.endsWith('.yml'));
+const routes = statuts.some((f) => f.chemin.startsWith('config/routes') && lignesModifiees(f.chemin).some((l) => /\b(get|post|patch|put|delete|resources?|namespace|scope|member|collection)\b/.test(l)));
+const controleurAjoute = statuts.some((f) => f.statut === 'A' && f.chemin.startsWith('app/controllers/'));
 const ecransAjoutes = gabaritsAjoutes.filter((f) => /\.(erb|haml)$/.test(f.chemin));
 let regime, raisons;
 if (!rendus.length && !signaux.length) {
