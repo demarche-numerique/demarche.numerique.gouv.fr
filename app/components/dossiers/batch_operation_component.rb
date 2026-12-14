@@ -36,7 +36,9 @@ class Dossiers::BatchOperationComponent < ApplicationComponent
   end
 
   def follow_operations_for(dossier)
-    if @followed_dossier_ids.include?(dossier.id)
+    if !Dossier::EN_CONSTRUCTION_OU_INSTRUCTION.include?(dossier.state)
+      []
+    elsif @followed_dossier_ids.include?(dossier.id)
       [BatchOperation.operations.fetch(:unfollow)]
     else
       [BatchOperation.operations.fetch(:follow)]
