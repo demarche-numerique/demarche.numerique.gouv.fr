@@ -1,10 +1,9 @@
 # frozen_string_literal: true
 
 class ChampData < ApplicationRecord
-  # The swap renames champs.new_id away and leaves id_int4 as rollback column:
-  # a process may load the schema on either side of it, so neither name must
-  # ever reach a query. Drop :new_id in the release after the swap.
-  self.ignored_columns += [:new_id, :id_int4] # rubocop:disable Rails/UnusedIgnoredColumns
+  # id_int4 is dropped by this release: a process that loads the schema before
+  # the drop must not name it in its inserts. Remove in the next release.
+  self.ignored_columns += [:id_int4] # rubocop:disable Rails/UnusedIgnoredColumns
 
   include ChampConditionalConcern
   include ChampValidateConcern
