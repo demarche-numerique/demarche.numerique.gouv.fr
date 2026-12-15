@@ -74,6 +74,26 @@ describe 'shared/dossiers/demande', type: :view do
     end
   end
 
+  context 'when the applicant deleted their account' do
+    let(:dossier) { dossiers.accepte }
+
+    before { dossier.update_columns(user_id: nil, deleted_user_email_never_send: 'parti@exemple.fr') }
+
+    it 'renders a dossier submitted with FranceConnect' do
+      dossier.update_columns(submitted_with_france_connect: true)
+
+      expect(subject).to include('parti@exemple.fr')
+      expect(subject).to include('Le dossier a été déposé par un compte authentifié par FranceConnect.')
+    end
+
+    it 'renders a dossier submitted with ProConnect' do
+      dossier.update_columns(submitted_with_pro_connect: true)
+
+      expect(subject).to include('parti@exemple.fr')
+      expect(subject).to include('Le dossier a été déposé par un compte authentifié par ProConnect.')
+    end
+  end
+
   context 'when a champ is freshly build' do
     let(:procedure) { create(:procedure, :published, :with_type_de_champ) }
     before do

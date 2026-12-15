@@ -69,12 +69,12 @@
     </div>
   </div>
 
-  <% if dossier.submitted_with_france_connect? && dossier.user.france_connect_informations.present? && current_user.instructeur? && !current_user.owns_or_invite?(dossier) %>
-    <%= render partial: "shared/dossiers/france_connect_informations_notice", locals: { user_information: dossier.user.france_connect_informations.first } %>
+  <% if dossier.submitted_with_france_connect? && current_user.instructeur? && !current_user.owns_or_invite?(dossier) %>
+    <%= render partial: "shared/dossiers/france_connect_informations_notice", locals: { user_information: dossier.user&.france_connect_informations&.first } %>
   <% end %>
 
-  <% if dossier.submitted_with_pro_connect? && dossier.user.last_pro_connect_information.present? && current_user.instructeur? && !current_user.owns_or_invite?(dossier) %>
-    <%= render partial: "shared/dossiers/pro_connect_informations_notice", locals: { user_information: dossier.user.last_pro_connect_information } %>
+  <% if dossier.submitted_with_pro_connect? && current_user.instructeur? && !current_user.owns_or_invite?(dossier) %>
+    <%= render partial: "shared/dossiers/pro_connect_informations_notice", locals: { user_information: dossier.user&.last_pro_connect_information } %>
   <% end %>
 
   <dl class="fr-pl-0">
