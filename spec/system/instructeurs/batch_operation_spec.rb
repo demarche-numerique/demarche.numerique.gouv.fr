@@ -703,6 +703,7 @@ describe 'BatchOperation a dossier:', js: true do
 
       expect(page).to have_content('Ajouter un label sur les 3 dossiers sélectionnés')
       expect(page).to have_css('#batch-labels-menu input[type=checkbox]', count: 3, visible: :all)
+      expect(find('#batch-labels-menu :is(hr, [role="separator"])')).to match_style('border-bottom-width' => '0px')
       expect(menu_field('Urgent')).not_to be_checked
       expect(page.evaluate_script("document.getElementById('#{menu_field('Urgent')[:id]}').indeterminate")).to be(true)
       expect(page.evaluate_script("document.getElementById('#{menu_field('À relancer')[:id]}').indeterminate")).to be(true)
