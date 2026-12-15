@@ -20,7 +20,7 @@ module AccountSelfDeletionConcern
   # Locking the dossiers too: a dossier submitted from another tab is either
   # seen by the check, or waits until its brouillon is purged.
   def delete_own_account(user_session)
-    transaction do
+    deleted = transaction do
       lock!
       dossiers.lock.pluck(:id)
       next false if !self_deletion_offered? || self_deletion_blocker(user_session)
@@ -28,5 +28,9 @@ module AccountSelfDeletionConcern
       delete_and_keep_track_dossiers_also_delete_user(nil, reason: :user_removed)
       true
     end
+
+    # An address never verified may be a stranger's, mistyped at sign up.
+    UserMailer.account_deleted(email).deliver_later if deleted && email_verified_at?
+    deleted
   end
 end

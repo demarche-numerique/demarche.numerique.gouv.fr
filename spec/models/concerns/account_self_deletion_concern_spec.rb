@@ -64,10 +64,26 @@ describe AccountSelfDeletionConcern do
       )
     end
 
-    context 'when a dossier was submitted meanwhile' do
-      before { brouillon.update_columns(state: Dossier.states.fetch(:en_construction)) }
+    it 'mails the address it was verified on' do
+      user.update!(email_verified_at: 1.day.ago)
 
-      it 'deletes nothing' do
+      expect { subject }.to have_enqueued_mail(UserMailer, :account_deleted).with(user.email)
+    end
+
+    it 'mails nothing to an address never verified' do
+      user.update!(email_verified_at: nil)
+
+      expect { subject }.not_to have_enqueued_mail(UserMailer, :account_deleted)
+    end
+
+    context 'when a dossier was submitted meanwhile' do
+      before do
+        user.update!(email_verified_at: 1.day.ago)
+        brouillon.update_columns(state: Dossier.states.fetch(:en_construction))
+      end
+
+      it 'deletes nothing and mails nothing' do
+        expect { subject }.not_to have_enqueued_mail(UserMailer, :account_deleted)
         expect(subject).to be false
         expect(User.find_by(id: user.id)).to be_present
       end

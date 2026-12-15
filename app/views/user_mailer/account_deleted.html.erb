@@ -1,0 +1,13 @@
+<% content_for(:title, @subject) %>
+
+<p><%= t(:hello, scope: [:views, :shared, :greetings]) %></p>
+
+<p>
+  <%= t('.deleted_html', application_name: APPLICATION_NAME, email: @email) %>
+</p>
+
+<p><%= t('.dossiers') %></p>
+
+<p><%= t('.come_back') %></p>
+
+<%= render partial: "layouts/mailers/signature" %>
