@@ -317,10 +317,6 @@ class User < ApplicationRecord
     user_sessions.where(login_method: [:france_connect, :france_connect_plus, nil]).revoke_all!(:france_connect_unlinked)
   end
 
-  def can_prefill_from_fc?(with_gender:)
-    france_connected_with_one_identity? && france_connect_informations.first.complete?(with_gender:)
-  end
-
   def can_be_deleted?
     deletion_blockers.empty?
   end

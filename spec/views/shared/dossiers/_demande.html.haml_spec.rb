@@ -61,6 +61,23 @@ describe 'shared/dossiers/demande', type: :view do
       expect(subject).to include(individual.nom)
       expect(subject).to include(individual.prenom)
       expect(subject).to include(I18n.l(individual.birthdate, format: :long))
+      expect(subject).to have_css('#edit_requester_identity')
+    end
+
+    context 'when the identity comes whole from the FranceConnect+ identity bound to the dossier' do
+      let(:procedure) { create(:procedure, :for_individual, :published, france_connect_plus_required: true, for_tiers_enabled: false) }
+      let(:user) { create(:user) }
+      let(:individual) { Individual.from_france_connect(build(:france_connect_information)) }
+      let(:dossier) do
+        create(:france_connect_information, user:, france_connect_particulier_id: 'fc_sub', family_name: 'MARTIN')
+        create(:france_connect_information, user:, france_connect_particulier_id: 'fc_plus_sub')
+        create(:dossier, :en_construction, user:, procedure:, individual:, france_connect_plus_sub: 'fc_plus_sub')
+      end
+
+      it 'renders the identity without an edit link' do
+        expect(subject).to include(individual.nom)
+        expect(subject).not_to have_css('#edit_requester_identity')
+      end
     end
   end
 

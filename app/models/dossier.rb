@@ -459,8 +459,33 @@ class Dossier < ApplicationRecord
 
   delegate :france_connected_with_one_identity?, to: :user, allow_nil: true
 
+  # The FranceConnect identity the usager's identity comes from: under FranceConnect+, the one
+  # bound to the dossier, whatever other identities the account has had; otherwise the account's
+  # only one.
+  def identity_france_connect_information
+    return if user.nil?
+
+    if france_connect_plus_guarded? && france_connect_plus_sub.present?
+      user.france_connect_informations.find { it.france_connect_particulier_id == france_connect_plus_sub }
+    elsif france_connected_with_one_identity?
+      user.france_connect_informations.first
+    end
+  end
+
   def identity_from_fc?
-    user&.can_prefill_from_fc?(with_gender: !procedure.no_gender?)
+    !!identity_france_connect_information&.complete?(with_gender: !procedure.no_gender?)
+  end
+
+  # Under FranceConnect+, the identity page has nothing left to change once the identity comes
+  # whole from FranceConnect+: no one else to apply for, no birthdate to give, and the dossier
+  # already holds that identity -- not one typed or inherited from a previous owner.
+  def identity_locked_by_france_connect_plus?
+    return false if !france_connect_plus_guarded? || france_connect_plus_sub.blank? || for_tiers?
+    return false if procedure.for_tiers_enabled? || procedure.ask_birthday? || !identity_from_fc?
+
+    expected = Individual.from_france_connect(identity_france_connect_information)
+    fields = procedure.no_gender? ? [:nom, :prenom] : [:nom, :prenom, :gender]
+    fields.all? { individual.public_send(it) == expected.public_send(it) }
   end
 
   after_save :send_web_hook
@@ -652,7 +677,12 @@ class Dossier < ApplicationRecord
 
     transaction do
       bound = Dossier.where(id:, france_connect_plus_sub: nil).update_all(france_connect_plus_sub: user_session.france_connect_sub)
-      next if bound == 0
+      if bound == 0
+        # A concurrent request bound it first: the rest of this request reads that identity
+        self[:france_connect_plus_sub] = Dossier.where(id:).pick(:france_connect_plus_sub)
+        clear_attribute_change(:france_connect_plus_sub)
+        next
+      end
 
       # The state as it is now, not as the request loaded it: no deposit nor instruction can pass meanwhile
       lock!
@@ -1309,8 +1339,8 @@ class Dossier < ApplicationRecord
 
   def build_default_individual
     if procedure.for_individual? && individual.blank?
-      self.individual = if france_connected_with_one_identity?
-        Individual.from_france_connect(user.france_connect_informations.first)
+      self.individual = if (france_connect_information = identity_france_connect_information)
+        Individual.from_france_connect(france_connect_information)
       else
         Individual.new
       end
