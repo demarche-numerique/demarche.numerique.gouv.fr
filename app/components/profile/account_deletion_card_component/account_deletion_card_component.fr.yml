@@ -1,0 +1,13 @@
+fr:
+  title: Suppression de votre compte
+  warning_html: "<strong>Attention :</strong> cette action est définitive."
+  delete: Supprimer mon compte
+  blocked_by_dossiers_html: "Vous ne pouvez pas supprimer votre compte car celui-ci contient encore des dossiers en construction ou en instruction, y compris ceux placés dans la <a href='%{url}'>corbeille</a>."
+  blocked_by_another_identity: "Certains de vos dossiers sont liés à une autre identité FranceConnect+ que celle avec laquelle vous êtes connecté : déconnectez-vous, puis connectez-vous avec FranceConnect+ sous cette identité pour supprimer votre compte."
+  blocked_by_france_connect_plus_html: "Certains de vos dossiers relèvent d’une démarche qui exige FranceConnect+. <a href='%{url}'>Connectez-vous avec FranceConnect+</a>, avec l’identité de ces dossiers, pour supprimer votre compte."
+  modal_title: Suppression de votre compte
+  alert_title: "Attention : cette action est définitive"
+  alert_body: "Si vous supprimez votre compte, vos brouillons seront supprimés et vous n’aurez plus accès à vos dossiers traités : l’administration les conserve jusqu’à la fin de leur durée de conservation."
+  alert_question: Êtes-vous sûr de vouloir supprimer votre compte ?
+  cancel: Annuler
+  confirm: Confirmer la suppression de mon compte

@@ -1,0 +1,64 @@
+<div class="card" id="account-deletion">
+  <div class="card-title"><%= t('.title') %></div>
+
+  <% case blocker %>
+  <% when :dossiers_en_cours %>
+    <p><%= t('.blocked_by_dossiers_html', url: trash_path) %></p>
+  <% when :france_connect_plus %>
+    <% if Current.user_session&.via_france_connect_plus? %>
+      <p><%= t('.blocked_by_another_identity') %></p>
+    <% else %>
+      <p>
+        <%= t('.blocked_by_france_connect_plus_html', url: profil_france_connect_plus_path) %>
+      </p>
+    <% end %>
+  <% else %>
+    <p><%= t('.warning_html') %></p>
+    <button
+      type="button"
+      class="
+        fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-user-line
+        account-deletion-button
+      "
+      aria-controls="<%= MODAL_ID %>"
+      aria-haspopup="dialog"
+      data-fr-opened="false"
+    >
+      <%= t('.delete') %>
+    </button>
+    <%= render Dsfr::ModalComponent.new(id: MODAL_ID) do |modal| %>
+      <% modal.with_title { t('.modal_title') } %>
+
+      <% modal.with_footer do %>
+        <div class="fr-btns-group fr-btns-group--right fr-btns-group--inline-lg">
+          <button
+            type="button"
+            class="fr-btn fr-btn--secondary"
+            aria-controls="<%= MODAL_ID %>"
+          >
+            <%= t('.cancel') %>
+          </button>
+
+          <button
+            type="submit"
+            class="fr-btn"
+            form="<%= FORM_ID %>"
+            data-controller="autosave-submit"
+          >
+            <%= t('.confirm') %>
+          </button>
+        </div>
+      <% end %>
+
+      <%= render Dsfr::AlertComponent.new(state: :warning, title: t('.alert_title'), with_prefix: false) do |alert| %>
+        <% alert.with_body do %>
+          <p><%= t('.alert_body') %></p>
+          <p class="fr-text--bold"><%= t('.alert_question') %></p>
+        <% end %>
+      <% end %>
+
+      <%= form_with url: profil_path, method: :delete, id: FORM_ID do %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

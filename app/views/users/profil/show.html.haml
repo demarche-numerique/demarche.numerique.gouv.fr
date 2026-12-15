@@ -91,3 +91,5 @@
               method: :delete,
               form: { class: 'inline', data: { turbo: false, controller: 'confirm', confirm_message_value: t('.unlink_confirmation', full_name: fci.full_name), action: 'submit->confirm#ask' } },
               class: 'fr-btn fr-btn--secondary fr-ml-2w'
+
+  = render Profile::AccountDeletionCardComponent.new
