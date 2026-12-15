@@ -114,8 +114,8 @@
     <%= render Dsfr::AlertComponent.new(state: '', size: :sm, extra_class_names: 'fr-icon-history-line fr-my-4v') do |c| %>
       <% c.with_body do %>
         <p>
-          Il ne s’agit pas de la version d’origine déposée par l’usager :
-          <%= link_to "Afficher la version d’origine", original_instructeur_dossier_path(statut: params[:statut]), class: 'fr-link' %>
+          <%= t('views.shared.dossiers.demande.not_original_version') %>
+          <%= link_to t('views.shared.dossiers.demande.show_original_version'), original_instructeur_dossier_path(statut: params[:statut]), class: 'fr-link' %>
         </p>
       <% end %>
     <% end %>
