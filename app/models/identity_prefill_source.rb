@@ -52,7 +52,7 @@ class IdentityPrefillSource
 
   def mandataire_locked? = dossier.for_tiers? && !none?
 
-  def france_connect_information = dossier.user&.france_connect_informations&.first
+  def france_connect_information = dossier.identity_france_connect_information
   def pro_connect_information = dossier.user&.last_pro_connect_information
 
   # SIRET of the organisation provided by ProConnect (personne morale procedures).

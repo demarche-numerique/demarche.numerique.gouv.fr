@@ -63,7 +63,7 @@
         <%= link_to t('views.shared.dossiers.demande.edit_siret'), siret_dossier_path(dossier), class: 'fr-py-3v fr-btn fr-btn--tertiary-no-outline' %>
       <% end %>
 
-      <% if dossier.individual.present? && profile == 'usager' && !dossier.read_only? %>
+      <% if dossier.individual.present? && profile == 'usager' && !dossier.read_only? && !dossier.identity_locked_by_france_connect_plus? %>
         <%= link_to t('views.shared.dossiers.demande.edit_identity_html'), identite_dossier_path(dossier), class: 'fr-py-3v fr-btn fr-btn--tertiary-no-outline', id: 'edit_requester_identity', 'aria-labelledby': 'edit_requester_identity requester_identity' %>
       <% end %>
     </div>

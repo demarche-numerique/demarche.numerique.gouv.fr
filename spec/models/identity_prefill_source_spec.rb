@@ -84,6 +84,30 @@ RSpec.describe IdentityPrefillSource do
     end
   end
 
+  context "when the account has had several FranceConnect identities" do
+    let(:user) { create(:user) }
+
+    before do
+      create(:france_connect_information, user:, france_connect_particulier_id: 'fc_sub', given_name: 'Paul', family_name: 'MARTIN', gender: 'male')
+      create(:france_connect_information, user:, france_connect_particulier_id: 'fc_plus_sub', given_name: 'Jeanne', family_name: 'DUPONT', gender: 'female')
+    end
+
+    it "locks nothing" do
+      expect(identity_source.resolved).to be_nil
+    end
+
+    context "and the procedure requires FranceConnect+" do
+      let(:procedure) { create(:procedure, :for_individual, :published, france_connect_plus_required: true) }
+      let(:dossier) { create(:dossier, :with_individual, procedure:, user:, france_connect_plus_sub: 'fc_plus_sub') }
+
+      it "takes the FranceConnect+ identity bound to the dossier and locks it" do
+        expect(identity_source.resolved).to eq(:france_connect)
+        expect(identity_source.france_connect_information.france_connect_particulier_id).to eq('fc_plus_sub')
+        expect(identity_source.individual_locked_fields).to contain_exactly(:nom, :prenom, :gender)
+      end
+    end
+  end
+
   context "when the dossier is for_tiers" do
     let(:dossier) { create(:dossier, :for_tiers_without_notification, procedure:, user:) }
 

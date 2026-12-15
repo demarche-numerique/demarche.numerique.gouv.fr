@@ -51,6 +51,22 @@ describe DossierFranceConnectPrefillConcern do
       end
     end
 
+    context 'when the procedure requires FranceConnect+ and the account has had several identities' do
+      let(:procedure) { create(:procedure, :for_individual, :published, france_connect_plus_required: true, public_type_de_champs: [{ type: :date }]) }
+      let(:user) do
+        create(:user, france_connect_informations: [
+          build(:france_connect_information, france_connect_particulier_id: 'fc_sub', birthdate: '1980-01-01'),
+          build(:france_connect_information, france_connect_particulier_id: 'fc_plus_sub', birthdate: '1990-05-17'),
+        ])
+      end
+      let(:dossier) { create(:dossier, procedure:, user:, france_connect_plus_sub: 'fc_plus_sub') }
+
+      it 'prefills the birthdate of the FranceConnect+ identity bound to the dossier' do
+        subject
+        expect(dossier.reload.champ(tdc.public_id(nil)).value).to eq('1990-05-17')
+      end
+    end
+
     context 'when the user has no FranceConnect information' do
       let(:user) { users.usager }
 
