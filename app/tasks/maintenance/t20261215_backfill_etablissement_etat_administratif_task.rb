@@ -3,17 +3,28 @@
 module Maintenance
   class T20261215BackfillEtablissementEtatAdministratifTask < MaintenanceTasks::Task
     # Fetches again the etablissement state (etat_administratif, date_fermeture) of the dossiers
-    # still in progress, fetched before it was stored: their badge falls back to the entreprise
-    # state. Two etablissements per dossier at most need it: the demandeur one and those of the
-    # SIRET champs. Only these two columns are written, and the same two keys in the value_json of
-    # the SIRET champs, which their columns read; a failed call leaves them empty, and running the
-    # task again only fetches what is still missing.
+    # not yet decided, fetched before it was stored: their badge falls back to the entreprise
+    # state. Brouillons are included, as the SIRET is fetched when typed, never on submission.
+    # An etablissement belongs either to the demandeur (dossier_id) or to a SIRET champ
+    # (champs.etablissement_id): walking the etablissements rather than the dossiers reaches both
+    # through their indexes, without reading the champs of every dossier. Only these two columns
+    # are written, and the same two keys in the value_json of the SIRET champs, which their columns
+    # read; a failed call leaves them empty, and running the task again only fetches what is missing.
 
     include Dry::Monads[:result]
+
+    # The instance token is shared by most procedures: once refused, every next call fails too.
+    # The run stops in error, to start again once the key is renewed.
+    class InstanceTokenRefusedError < StandardError; end
 
     # Reserve quota for normal traffic — the task pauses when < 200 calls remain.
     BACKFILL_REMAINING_THRESHOLD = 200
     BACKFILL_POOL = APIEntreprise::API::DEFAULT_POOL # etablissement endpoint = pool 250
+
+    STATES = Dossier.states.values_at(:brouillon, :en_construction, :en_instruction).freeze
+
+    # The same SIRET comes back in many dossiers (collectivités, large companies): one call for all.
+    STATE_CACHE_TTL = 1.day
 
     throttle_on(backoff: 1.minute) { throttled? }
 
@@ -25,52 +36,76 @@ module Maintenance
     end
 
     def collection
-      Dossier.where(state: [Dossier.states.fetch(:en_construction), Dossier.states.fetch(:en_instruction)])
+      Etablissement
+        .where(etat_administratif: nil)
+        .where.not(siret: nil)
+        .where(<<~SQL.squish, states: STATES)
+          EXISTS (SELECT 1 FROM dossiers WHERE dossiers.id = etablissements.dossier_id AND dossiers.state IN (:states))
+          OR EXISTS (
+            SELECT 1 FROM champs JOIN dossiers ON dossiers.id = champs.dossier_id
+            WHERE champs.etablissement_id = etablissements.id AND dossiers.state IN (:states)
+          )
+        SQL
+        .includes(dossier: :procedure, champ_data: { dossier: :procedure })
     end
 
-    def process(dossier)
-      siret_champs = dossier.champ_data.where.not(etablissement_id: nil).to_a
-      etablissements = etablissements_without_state(dossier, siret_champs)
-      return if etablissements.empty?
+    def count
+      # Counting runs both EXISTS over the whole table, champs included: it would hit the statement timeout.
+    end
 
-      procedure = dossier.procedure
-      return if !procedure.api_entreprise_token_usable?
+    def process(etablissement)
+      Sentry.set_tags(etablissement: etablissement.id)
 
-      Sentry.set_tags(dossier: dossier.id, procedure: procedure.id)
+      procedure = (etablissement.dossier || etablissement.champ_data&.dossier)&.procedure
+      return if procedure.nil?
 
-      etablissements.group_by(&:siret).each do |siret, same_siret|
+      if !procedure.api_entreprise_token_usable?
+        # A missing or expired instance key would skip every procedure using it, and the run would still succeed.
+        raise InstanceTokenRefusedError, "The instance API Entreprise token is missing or expired" if !procedure.specific_api_entreprise_token?
+
+        return
+      end
+
+      Sentry.set_tags(procedure: procedure.id)
+
+      state = fetch_state(etablissement.siret, procedure)
+      store_state(etablissement, state) if state.present?
+    rescue InstanceTokenRefusedError => e
+      Sentry.capture_exception(e)
+      raise
+    rescue => e
+      # One broken etablissement must not stop the run: a new run would start over from the first id.
+      Sentry.capture_exception(e)
+    end
+
+    private
+
+    def fetch_state(siret, procedure)
+      Rails.cache.fetch("#{self.class.name}:#{siret}", expires_in: STATE_CACHE_TTL, skip_nil: true) do
         case APIEntreprise::Sirene.fetch_etablissement(siret, procedure.id)
         in Success(fetched) if fetched.etat_administratif.present?
-          store_state(fetched, same_siret, siret_champs)
+          { etat_administratif: fetched.etat_administratif, date_fermeture: fetched.date_fermeture }
         in Failure(code:) if code.in?(ExternalDataException::CREDENTIALS_CODES)
-          # The other etablissements would hit the same wall.
-          procedure.mark_api_entreprise_token_as_rejected! if procedure.specific_api_entreprise_token?
-          break
+          raise InstanceTokenRefusedError, "API Entreprise refused the instance token" if !procedure.specific_api_entreprise_token?
+
+          procedure.mark_api_entreprise_token_as_rejected!
+          nil
         else
           nil
         end
       end
     end
 
-    private
-
-    def etablissements_without_state(dossier, siret_champs)
-      Etablissement
-        .where(dossier_id: dossier.id)
-        .or(Etablissement.where(id: siret_champs.map(&:etablissement_id)))
-        .where(etat_administratif: nil)
-        .where.not(siret: nil)
-        .to_a
-    end
-
-    def store_state(fetched, etablissements, siret_champs)
-      state = { etat_administratif: fetched.etat_administratif, date_fermeture: fetched.date_fermeture }
-      etablissements.each { it.update_columns(state) }
-
+    # In one transaction: an etablissement left without its champs would never be picked up again.
+    # The keys are merged in SQL, so a SIRET typed again meanwhile is not overwritten.
+    def store_state(etablissement, state)
       champ_state = { "etat_administratif" => state[:etat_administratif], "date_fermeture" => state[:date_fermeture]&.iso8601 }.compact
-      siret_champs
-        .filter { it.etablissement_id.in?(etablissements.map(&:id)) }
-        .each { it.update_columns(value_json: (it.value_json || {}).merge(champ_state)) }
+
+      Etablissement.transaction do
+        etablissement.update_columns(state)
+        ChampData.where(etablissement_id: etablissement.id)
+          .update_all(["value_json = COALESCE(value_json, '{}'::jsonb) || ?::jsonb", champ_state.to_json])
+      end
     end
   end
 end
