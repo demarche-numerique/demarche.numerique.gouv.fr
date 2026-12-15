@@ -35,6 +35,7 @@ export class BatchOperationController extends ApplicationController {
   onCheckOne() {
     this.toggleSubmitButtonWhenNeeded();
     this.updateCheckboxCount();
+    this.updateCheckboxAll();
     deleteSelection();
   }
 
@@ -48,6 +49,7 @@ export class BatchOperationController extends ApplicationController {
 
     this.toggleSubmitButtonWhenNeeded();
     this.updateCheckboxCount();
+    this.updateCheckboxAll();
 
     const pagination = document.querySelector(
       '.fr-table__footer .fr-pagination'
@@ -97,6 +99,29 @@ export class BatchOperationController extends ApplicationController {
     deleteSelection();
     this.toggleSubmitButtonWhenNeeded();
     this.updateCheckboxCount();
+    this.updateCheckboxAll();
+  }
+
+  private updateCheckboxAll() {
+    const checkboxAll = document.querySelector<HTMLInputElement>(
+      '#checkbox_all_batch_operation'
+    );
+    if (!checkboxAll || checkboxAll.disabled) return;
+
+    const checkedCount = this.inputTargets.filter(
+      (input) => input.checked
+    ).length;
+    const allChecked =
+      checkedCount > 0 && checkedCount == this.inputTargets.length;
+    const someChecked = checkedCount > 0 && !allChecked;
+
+    checkboxAll.checked = allChecked;
+    checkboxAll.indeterminate = someChecked;
+    if (someChecked) {
+      checkboxAll.setAttribute('aria-checked', 'mixed');
+    } else {
+      checkboxAll.removeAttribute('aria-checked');
+    }
   }
 
   toggleSubmitButtonWhenNeeded() {
