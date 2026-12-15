@@ -16,3 +16,10 @@ fr:
       disabled_gone: "Le webhook %{webhook} a été automatiquement désactivé : son URL de destination a répondu « 410 Gone », qui demande l’arrêt des livraisons."
       last_error: "Dernière erreur rencontrée : %{error}"
       retention_html: "Les évènements de la démarche continuent d’être enregistrés pendant %{days} jours. Une fois le problème corrigé, vous pouvez réactiver le webhook via la mutation GraphQL <code>webhookActiver</code> : les évènements en attente seront alors livrés dans l’ordre."
+    api_entreprise_token_expiration:
+      subject: "[Action requise] Votre jeton API Entreprise expire bientôt (démarche nº%{procedure_id})"
+      title: Renouvelez votre jeton API Entreprise
+      administrator_html: Vous êtes administrateur de la démarche %{procedure}.
+      expires: Le jeton API Entreprise associé à cette démarche expirera le %{date}.
+      warning_html: "<strong>Attention :</strong> si votre jeton expire sans être renouvelé, selon la structure de votre démarche, cela pourrait empêcher la création ou le dépôt de dossiers."
+      renew_html: "Pour renouveler votre jeton, rapprochez-vous de %{datapass}, puis copiez-collez le nouveau jeton sur %{application_name} depuis la page de configuration de votre démarche :"

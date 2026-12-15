@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
 class ChampData < ApplicationRecord
-  # Shadow column of the champs.id int4 -> bigint migration: a trigger fills it,
-  # and partial_inserts is false, so Active Record must never write it itself.
-  self.ignored_columns += [:new_id]
+  # The swap renames champs.new_id away and leaves id_int4 as rollback column:
+  # a process may load the schema on either side of it, so neither name must
+  # ever reach a query. Drop :new_id in the release after the swap.
+  self.ignored_columns += [:new_id, :id_int4] # rubocop:disable Rails/UnusedIgnoredColumns
 
   include ChampConditionalConcern
   include ChampValidateConcern
@@ -86,7 +87,7 @@ class ChampData < ApplicationRecord
   before_create :stamp_value_updated_at, unless: -> { user_buffer_stream? || instructeur_buffer_stream? }
 
   def type_de_champ
-    @type_de_champ ||= dossier.revision.type_de_champ(stable_id) ||
+    @type_de_champ ||= dossier.type_de_champ(stable_id) ||
       raise("Type De Champ #{stable_id} not found in Revision #{dossier.revision_id}")
   end
 

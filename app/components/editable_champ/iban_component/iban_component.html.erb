@@ -1,2 +1,2 @@
 <%# maxlength counts the space separator of the 4-digit groups %>
-<%= @form.text_field(:value, input_opts(id: @champ.focusable_input_id, required: @champ.required?, aria: { **labelledby_id_attr, describedby: "#{@champ.describedby_id} #{@champ.error_id(:value)}" }, data: { controller: 'format', format: 'iban' }, class: "width-66-desktop", maxlength: 34 + 9, size: nil)) %>
+<%= @form.text_field(:value, input_opts(id: @champ.focusable_input_id, required: @champ.required?, aria: { **labelledby_id_attr, describedby: input_describedby }, data: { controller: 'format', format: 'iban' }, class: "width-66-desktop", maxlength: 34 + 9, size: nil)) %>

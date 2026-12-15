@@ -77,13 +77,13 @@ class BatchOperation < ApplicationRecord
     when BatchOperation.operations.fetch(:classer_sans_suite) then
       query.visible_by_administration.state_en_instruction
     when BatchOperation.operations.fetch(:follow) then
-      query.visible_by_administration.without_followers.en_cours
+      query.visible_by_administration.en_cours.where.not(id: instructeur.followed_dossiers)
     when BatchOperation.operations.fetch(:repousser_expiration) then
       query.visible_by_administration.termine_close_to_expiration
     when BatchOperation.operations.fetch(:repasser_en_construction) then
       query.visible_by_administration.state_en_instruction
     when BatchOperation.operations.fetch(:unfollow) then
-      query.visible_by_administration.with_followers.en_cours
+      query.visible_by_administration.en_cours.where(id: instructeur.followed_dossiers)
     when BatchOperation.operations.fetch(:supprimer) then
       query.visible_by_administration.state_termine
     when BatchOperation.operations.fetch(:restaurer) then

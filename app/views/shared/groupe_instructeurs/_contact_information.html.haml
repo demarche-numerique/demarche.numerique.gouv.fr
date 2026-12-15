@@ -16,6 +16,8 @@
     %p= service.nom
     = render SimpleFormatComponent.new(service.adresse, class_names_map: {paragraph: 'fr-footer__content-desc'})
     = service.email
+    - if service.contact_link.present?
+      %p= link_to service.contact_link, service.contact_link, **external_link_attributes(service.contact_link)
     - if service.telephone.present?
       %p= service.telephone
     - if service.horaires.present?

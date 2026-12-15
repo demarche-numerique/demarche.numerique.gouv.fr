@@ -75,6 +75,9 @@ class Dsfr::InputComponent < ApplicationComponent
     dom_id(object, "#{@attribute}-messages")
   end
 
+  # The describedby slot is rendered only without error; the error message then takes its id.
+  def describedby_present? = describedby? && !errors_on_attribute?
+
   def error_id
     case object
     when ChampData

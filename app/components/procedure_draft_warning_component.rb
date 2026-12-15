@@ -15,6 +15,8 @@ class ProcedureDraftWarningComponent < ApplicationComponent
     revision.draft?
   end
 
+  def brouillon? = revision.procedure.brouillon?
+
   def admin?
     current_administrateur.present? && revision.procedure.administrateurs.include?(current_administrateur)
   end

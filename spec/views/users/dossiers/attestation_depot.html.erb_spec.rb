@@ -21,9 +21,27 @@ describe 'users/dossiers/attestation_depot', type: :view do
     expect(rendered).to have_css('.attestation-depot-title')
   end
 
+  it 'writes the submission date in the long format' do
+    dossier.update_columns(depose_at: Time.zone.local(2026, 10, 1, 9))
+    render
+    expect(rendered).to have_text('1er octobre 2026', count: 2)
+  end
+
   it 'affiche le libellé de la procédure' do
     render
     expect(rendered).to have_text('Ma procédure de test')
+  end
+
+  context 'when the service gives a contact link and no email' do
+    before do
+      procedure.service.update!(email: nil, contact_link: 'https://example.gouv.fr/contact')
+      render
+    end
+
+    it 'shows the contact link' do
+      expect(rendered).to have_css('dt', text: 'Lien vers une page ou formulaire de contact')
+      expect(rendered).to have_css('dd', text: 'https://example.gouv.fr/contact')
+    end
   end
 
   context "sans DIRECTION_LABEL (valeur par défaut vide)" do

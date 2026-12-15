@@ -1,0 +1,9 @@
+en:
+  administrateurs:
+    jetons:
+      token_expiration_alert:
+        invalid: Your %{api_name} token is not valid.
+        replace: Please replace it with a valid token.
+        replace_with_format: Please replace it with a valid token (%{expected_format} format).
+        expired: Your %{api_name} token has expired. Please renew it.
+        expires_soon: Your %{api_name} token will expire on %{date}. Please renew it before that date.

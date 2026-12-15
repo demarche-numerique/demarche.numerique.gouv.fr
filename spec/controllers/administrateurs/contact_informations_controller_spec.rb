@@ -18,6 +18,7 @@ describe Administrateurs::ContactInformationsController, type: :controller do
       expect(assigns(:contact_information)).to be_a_new(ContactInformation)
       expect(response.body).to have_css('h1', text: 'Informations de contact')
       expect(response.body).to have_field('contact_information[nom]')
+      expect(response.body).to have_field('contact_information[contact_link]')
       expect(response.body).not_to have_button('Supprimer')
     end
   end
@@ -50,6 +51,19 @@ describe Administrateurs::ContactInformationsController, type: :controller do
         cookies[:locale] = 'en'
         post :create, params: valid_params
         expect(flash[:notice]).to eq('The contact information has been added')
+      end
+    end
+
+    context 'with a contact link in place of the email' do
+      let(:link_params) do
+        valid_params.deep_merge(contact_information: { email: '', contact_link: 'https://example.gouv.fr/contact' })
+      end
+
+      it 'creates the contact information' do
+        post :create, params: link_params
+
+        expect(flash[:alert]).to be_nil
+        expect(groupe_instructeur.reload.contact_information.contact_link).to eq('https://example.gouv.fr/contact')
       end
     end
 

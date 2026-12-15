@@ -63,20 +63,6 @@ describe 'setting a password outside the reset form', type: :request do
     it_behaves_like 'a password set on a live session'
   end
 
-  # Devise's own account page re-establishes the session with `bypass_sign_in`,
-  # which fires no Warden event, so nothing would open the replacement the
-  # revocation just made necessary.
-  describe 'changing the password from the account page' do
-    def set_the_password
-      put user_registration_path, params: {
-        user: { current_password: password, password: new_password, password_confirmation: new_password },
-      }
-    end
-
-    it_behaves_like 'a password set on a live session'
-    it_behaves_like 'a password set on a FranceConnect+ session'
-  end
-
   describe 'changing the password from the profile page' do
     def set_the_password
       patch profil_password_path, params: {

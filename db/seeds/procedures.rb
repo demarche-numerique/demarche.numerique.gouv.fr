@@ -73,3 +73,42 @@ brouillon_procedure.draft_revision = brouillon_procedure.revisions.build
 brouillon_procedure.save!
 
 procedures.label brouillon: brouillon_procedure
+
+# The procedures a dossier lands on when the dossier factory gets no
+# procedure: published, with one public and one private text champ, and no
+# instructeur nor dossier, so a spec only sees the dossiers and the access it
+# creates.
+[
+  [:blank_entreprise, "entreprise", false],
+  [:blank_individual, "particulier", true],
+].each do |label, demandeur, for_individual|
+  procedure = Procedure.new(
+    libelle: "Démarche vierge (#{demandeur})",
+    description: "Une démarche sans instructeur ni dossier.",
+    cadre_juridique: "https://www.legifrance.gouv.fr/",
+    lien_site_web: "https://www.exemple.fr",
+    duree_conservation_dossiers_dans_ds: 3,
+    max_duree_conservation_dossiers_dans_ds: Procedure::OLD_MAX_DUREE_CONSERVATION,
+    organisation: "Orga DINUM",
+    no_gender: true,
+    api_entreprise_token: JWT.encode({ exp: 10.years.from_now.to_i }, nil, "none"),
+    for_individual:,
+    administrateurs: [administrateurs.default],
+    zones: [zones.default],
+    service: services.default
+  )
+  procedure.draft_revision = procedure.revisions.build
+  procedure.save!
+
+  [
+    { type_champ: "text", libelle: "Nom du projet", mandatory: true },
+    { type_champ: "text", libelle: "Note de l’instructeur", private: true },
+  ].each do |params|
+    type_de_champ = procedure.draft_revision.add_type_de_champ(**params)
+    raise type_de_champ.errors.full_messages.to_sentence if type_de_champ.errors.any?
+  end
+
+  procedure.publish_or_reopen!(administrateurs.default, "demarche-vierge-#{demandeur}")
+
+  procedures.label(label => procedure)
+end

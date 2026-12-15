@@ -85,6 +85,14 @@
               <% end %>
             </div>
 
+            <% unless @procedure.france_connect_plus_required? %>
+              <%= render Dsfr::AlertComponent.new(state: :info, size: :sm, extra_class_names: 'fr-mt-2w') do |c| %>
+                <% c.with_body do %>
+                  <p><%= t('.private_sector_delays_html') %></p>
+                <% end %>
+              <% end %>
+            <% end %>
+
             <% if @logged_in_with_pro_connect && @procedure.publiee? && @procedure.robots_indexable? %>
               <%= render Dsfr::AlertComponent.new(title: nil, state: :warning, extra_class_names: 'fr-mt-2w') do |c| %>
                 <% c.with_body do %>

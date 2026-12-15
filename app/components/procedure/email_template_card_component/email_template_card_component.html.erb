@@ -26,11 +26,11 @@
           aria-disabled="true"
           class="fr-link fr-icon-arrow-right-line fr-link--icon-right"
         >
-          Modifier
+          <%= t('views.shared.actions.edit') %>
         </a>
       <% else %>
         <%= link_to edit_path, class: 'fr-link fr-icon-arrow-right-line fr-link--icon-right' do %>
-          Modifier<span class="fr-sr-only">« <%= title %> »</span>
+          <%= t('views.shared.actions.edit') %><span class="fr-sr-only">« <%= title %> »</span>
         <% end %>
       <% end %>
     </p>

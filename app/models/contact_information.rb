@@ -5,12 +5,14 @@ class ContactInformation < ApplicationRecord
 
   validates :nom, presence: { message: 'doit être renseigné' }, allow_nil: false
   validates :nom, uniqueness: { scope: :groupe_instructeur, message: 'existe déjà' }
-  validates :email, strict_email: true, presence: { message: 'doit être renseigné' }, allow_nil: false
+  validates :email, strict_email: true, presence: { unless: :contact_link? }
+  validates :contact_link, presence: { unless: :email? }, url: { allow_blank: true, if: :will_save_change_to_contact_link? }
   validates :telephone, phone: { possible: true, allow_blank: false }
   validates :horaires, presence: { message: 'doivent être renseignés' }, allow_nil: false
   validates :adresse, presence: { message: 'doit être renseignée' }, allow_nil: false
   validates :groupe_instructeur, presence: { message: 'doit être renseigné' }, allow_nil: false
-  normalizes :email, with: -> (value) { EmailSanitizableConcern::EmailSanitizer.sanitize(value) }
+  normalizes :email, with: -> (value) { EmailSanitizableConcern::EmailSanitizer.sanitize(value).presence }
+  normalizes :contact_link, with: -> { URLValidator.normalize(it) }
 
   def pretty_nom
     nom

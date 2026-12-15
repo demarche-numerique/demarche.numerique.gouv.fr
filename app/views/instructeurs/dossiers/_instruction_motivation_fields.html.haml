@@ -15,8 +15,7 @@
         = form.text_area :motivation,
           id: field_id,
           class: "fr-input js_batch_operation_motivation_#{opt[:operation]}",
-          required: required,
-          aria: { describedby: required ? "#{field_id}-error" : nil }
+          required: required
 
         - if required
           %p.fr-error-text.hidden{ id: "#{field_id}-error" }= t('instructeurs.dossiers.motivation_missing_error')
@@ -31,8 +30,7 @@
         = text_area_tag "dossier[motivation]", nil,
           id: field_id,
           class: "fr-input",
-          required: required,
-          aria: { describedby: required ? "#{field_id}-error" : nil }
+          required: required
 
         - if required
           %p.fr-error-text.hidden{ id: "#{field_id}-error" }= t('instructeurs.dossiers.motivation_missing_error')

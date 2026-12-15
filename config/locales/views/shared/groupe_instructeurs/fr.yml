@@ -2,6 +2,8 @@
 fr:
   shared:
     groupe_instructeurs:
+      contact_information_fields:
+        contact_required: Veuillez renseigner au moins un des deux champs de contact ci-dessous
       contact_information_footer:
         cancel: Annuler
         submit: Enregistrer

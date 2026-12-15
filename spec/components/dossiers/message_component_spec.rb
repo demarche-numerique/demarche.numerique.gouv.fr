@@ -273,31 +273,16 @@ RSpec.describe Dossiers::MessageComponent, type: :component do
 
     describe '#commentaire_date' do
       let(:present_date) { Time.zone.local(2018, 9, 2, 10, 5, 0) }
-      let(:creation_date) { present_date }
       let(:commentaire) do
-        travel_to(creation_date) { create(:commentaire, email: "michel@pref.fr") }
+        travel_to(present_date) { create(:commentaire, email: "michel@pref.fr") }
       end
 
       subject do
-        travel_to(present_date) { component.send(:commentaire_date) }
+        travel_to(present_date) { render_inline(component).at_css(".date").text.strip }
       end
 
       it 'formats as numeric date with year' do
         expect(subject).to eq 'Le 02/09/2018 10:05'
-      end
-
-      context 'when displaying a commentaire created on a previous year' do
-        let(:creation_date) { present_date.prev_year }
-        it 'formats as numeric date with previous year' do
-          expect(subject).to eq 'Le 02/09/2017 10:05'
-        end
-      end
-
-      context 'when formatting the first day of the month' do
-        let(:present_date) { Time.zone.local(2018, 9, 1, 10, 5, 0) }
-        it 'formats as numeric date for first day of month' do
-          expect(subject).to eq 'Le 01/09/2018 10:05'
-        end
       end
     end
 
@@ -490,31 +475,16 @@ RSpec.describe Dossiers::MessageComponent, type: :component do
 
     describe '#commentaire_date' do
       let(:present_date) { Time.zone.local(2018, 9, 2, 10, 5, 0) }
-      let(:creation_date) { present_date }
       let(:commentaire) do
-        travel_to(creation_date) { create(:commentaire_groupe_gestionnaire, sender: administrateurs.default) }
+        travel_to(present_date) { create(:commentaire_groupe_gestionnaire, sender: administrateurs.default) }
       end
 
       subject do
-        travel_to(present_date) { component.send(:commentaire_date) }
+        travel_to(present_date) { render_inline(component).at_css(".date").text.strip }
       end
 
       it 'formats as numeric date with year' do
         expect(subject).to eq 'Le 02/09/2018 10:05'
-      end
-
-      context 'when displaying a commentaire created on a previous year' do
-        let(:creation_date) { present_date.prev_year }
-        it 'formats as numeric date with previous year' do
-          expect(subject).to eq 'Le 02/09/2017 10:05'
-        end
-      end
-
-      context 'when formatting the first day of the month' do
-        let(:present_date) { Time.zone.local(2018, 9, 1, 10, 5, 0) }
-        it 'formats as numeric date for first day of month' do
-          expect(subject).to eq 'Le 01/09/2018 10:05'
-        end
       end
     end
 

@@ -229,6 +229,19 @@ describe DataSources::ReferentielController, type: :controller do
         end
       end
 
+      context 'when the usager types a number in groups of digits' do
+        let(:referentiel_service) { instance_double(ReferentielService) }
+        subject { post :search, params: { q: '10 003 394 896', referentiel_id: referentiel.id, dossier_id: dossier.id } }
+
+        before { allow(ReferentielService).to receive(:new).and_return(referentiel_service) }
+
+        it 'searches the number without its spaces' do
+          expect(referentiel_service).to receive(:call).with('10003394896', dossier:, row_id: nil).and_return(Success({ 'data' => [] }))
+
+          expect(subject).to have_http_status(:ok)
+        end
+      end
+
       context 'when a row_id is provided (referentiel champ inside a repetition)' do
         let(:referentiel_service) { instance_double(ReferentielService) }
         subject { post :search, params: { q: '010002699', referentiel_id: referentiel.id, dossier_id: dossier.id, row_id: 'ROW-1' } }

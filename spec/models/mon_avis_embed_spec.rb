@@ -43,4 +43,28 @@ RSpec.describe MonAvisEmbed do
       it { is_expected.to eq("https://monavis.numerique.gouv.fr/Demarches/9?nd_source=site&key=z") }
     end
   end
+
+  describe '#demarche_id' do
+    subject { described_class.new(embed).demarche_id }
+
+    context 'with a valid embed' do
+      let(:embed) { '<a href="https://jedonnemonavis.numerique.gouv.fr/Demarches/2969?button=3308"><img src="https://jedonnemonavis.numerique.gouv.fr/static/bouton-bleu-clair.svg" /></a>' }
+      it { is_expected.to eq('2969') }
+    end
+
+    context 'when embed is blank' do
+      let(:embed) { nil }
+      it { is_expected.to be_nil }
+    end
+
+    context 'with an untrusted domain' do
+      let(:embed) { '<a href="https://evil.com/Demarches/2969"><img src="https://jedonnemonavis.numerique.gouv.fr/x.png" /></a>' }
+      it { is_expected.to be_nil }
+    end
+
+    context 'when the link does not point to a demarche' do
+      let(:embed) { '<a href="https://jedonnemonavis.numerique.gouv.fr/static/2969"><img src="https://jedonnemonavis.numerique.gouv.fr/x.png" /></a>' }
+      it { is_expected.to be_nil }
+    end
+  end
 end

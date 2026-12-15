@@ -57,63 +57,31 @@ RSpec.describe DossierChampsConcern do
     end
   end
 
-  describe "#find_type_de_champ_by_stable_id" do
-    it "finds a public type de champ" do
-      expect(dossier.find_type_de_champ_by_stable_id(992, :public).libelle).to eq("Un champ yes no")
-    end
-
-    it "finds a private type de champ" do
-      expect(dossier.find_type_de_champ_by_stable_id(995, :private).libelle).to eq("Une annotation")
-    end
-
-    it "searches the whole revision when no scope is given" do
-      expect(dossier.find_type_de_champ_by_stable_id(992).libelle).to eq("Un champ yes no")
-      expect(dossier.find_type_de_champ_by_stable_id(995).libelle).to eq("Une annotation")
-    end
-
-    it "does not find a champ outside the requested scope" do
-      expect(dossier.find_type_de_champ_by_stable_id(995, :public)).to be_nil
-      expect(dossier.find_type_de_champ_by_stable_id(992, :private)).to be_nil
-    end
-
-    it "accepts a stable id given as a string, as public_id parsing produces" do
-      expect(dossier.find_type_de_champ_by_stable_id("992", :public).libelle).to eq("Un champ yes no")
-    end
-
-    it "returns nil for an unknown stable id" do
-      expect(dossier.find_type_de_champ_by_stable_id(1234567)).to be_nil
-    end
-  end
-
-  describe "#find_type_de_champ_by_public_id!" do
-    it "returns the type de champ without a row outside a repetition" do
-      type_de_champ, row_id = dossier.find_type_de_champ_by_public_id!("992", :public)
-
-      expect([type_de_champ.libelle, row_id]).to eq(["Un champ yes no", nil])
-    end
-
-    it "returns the row_id of a champ inside a repetition" do
-      type_de_champ, row_id = dossier.find_type_de_champ_by_public_id!("994-01J", :public)
-
-      expect([type_de_champ.libelle, row_id]).to eq(["Nom", "01J"])
-    end
-
-    it "raises for an unknown stable id, carrying the public_id of the orphaned input" do
-      expect { dossier.find_type_de_champ_by_public_id!("1234567-01J", :public) }
-        .to raise_error(DossierChampsConcern::ChampNotInRevisionError) { expect(it.public_id).to eq("1234567-01J") }
-    end
-
-    it "raises when the champ exists but outside the requested scope" do
-      expect { dossier.find_type_de_champ_by_public_id!("995", :public) }
-        .to raise_error(DossierChampsConcern::ChampNotInRevisionError)
-    end
-  end
-
   # A tab still showing a form whose champ a newly published revision removed keeps
   # autosaving it; the dossier has since been rebased onto the new revision.
   describe "#public_champ_for_update on a champ removed from the revision" do
     it "raises instead of dereferencing nil" do
       expect { dossier.public_champ_for_update("1234567", updated_by: 'user@x.fr') }
+        .to raise_error(DossierChampsConcern::ChampNotInRevisionError)
+    end
+  end
+
+  describe "#public_champ_for_update" do
+    it "raises for a row the dossier does not have, without writing it" do
+      expect { dossier.public_champ_for_update("994-01J", updated_by: 'user@x.fr') }
+        .to raise_error(DossierChampsConcern::ChampNotInRevisionError) { expect(it.public_id).to eq("994-01J") }
+      expect(dossier.champ_data.reload.map(&:public_id)).not_to include("994-01J")
+    end
+
+    it "raises for an annotation" do
+      expect { dossier.public_champ_for_update("995", updated_by: 'user@x.fr') }
+        .to raise_error(DossierChampsConcern::ChampNotInRevisionError)
+    end
+  end
+
+  describe "#private_champ_for_update" do
+    it "raises for a public champ" do
+      expect { dossier.private_champ_for_update("99", updated_by: 'user@x.fr') }
         .to raise_error(DossierChampsConcern::ChampNotInRevisionError)
     end
   end
@@ -183,8 +151,8 @@ RSpec.describe DossierChampsConcern do
   end
 
   describe "#champ, projected from the champ data" do
-    let(:type_de_champ_public) { dossier.find_type_de_champ_by_stable_id(99) }
-    let(:type_de_champ_private) { dossier.find_type_de_champ_by_stable_id(995) }
+    let(:type_de_champ_public) { dossier.type_de_champ(99) }
+    let(:type_de_champ_private) { dossier.type_de_champ(995) }
     let(:row_ids) { dossier.champ("993").row_ids }
 
     context "public champ" do
@@ -201,7 +169,7 @@ RSpec.describe DossierChampsConcern do
       end
 
       context "in repetition" do
-        let(:type_de_champ_public) { dossier.find_type_de_champ_by_stable_id(994) }
+        let(:type_de_champ_public) { dossier.type_de_champ(994) }
         let(:row_id) { row_ids.first }
 
         it "projects a new record carrying the row_id" do
@@ -228,7 +196,7 @@ RSpec.describe DossierChampsConcern do
         end
 
         context "in repetition" do
-          let(:type_de_champ_public) { dossier.find_type_de_champ_by_stable_id(994) }
+          let(:type_de_champ_public) { dossier.type_de_champ(994) }
           let(:row_id) { row_ids.first }
 
           it "builds a new champ carrying the row_id" do
@@ -264,7 +232,7 @@ RSpec.describe DossierChampsConcern do
       it { is_expected.to be_persisted }
 
       context "in repetition" do
-        let(:type_de_champ_public) { dossier.find_type_de_champ_by_stable_id(994) }
+        let(:type_de_champ_public) { dossier.type_de_champ(994) }
         let(:row_id) { row_ids.first }
 
         it "projects a new record carrying the row_id" do
@@ -282,7 +250,7 @@ RSpec.describe DossierChampsConcern do
         end
 
         context "in repetition" do
-          let(:type_de_champ_public) { dossier.find_type_de_champ_by_stable_id(994) }
+          let(:type_de_champ_public) { dossier.type_de_champ(994) }
           let(:row_id) { row_ids.first }
 
           it "builds a new champ carrying the row_id" do
@@ -439,32 +407,30 @@ RSpec.describe DossierChampsConcern do
     end
   end
 
-  describe '#project_rows' do
-    let(:type_de_champ_repetition) { dossier.find_type_de_champ_by_stable_id(993) }
-    subject { dossier.project_rows(type_de_champ_repetition) }
+  describe 'the champ data stored, kept by the layout' do
+    let(:layout) { dossier.champ_layout }
 
-    it 'returns the champs marking the rows' do
-      expect(subject.map(&:row_id)).to eq(dossier.champ(type_de_champ_repetition.public_id(nil)).row_ids)
-      expect(subject).to all(be_row)
-      expect(subject.size).to eq(1)
+    it 'holds the champ data of the revision, and the main stream data outside it, not laid out' do
+      outside = dossier.champ_data.create!(type: 'Champs::TextChamp', stable_id: 12345, stream: Dossier::MAIN_STREAM, value: 'outside')
+      dossier.reload
+
+      expect(layout.stored_champ_data('12345')).to eq(outside)
+      expect(layout.champ('12345')).to be_nil
+      expect(layout.stored_champ_data('99')).to equal(layout.champ('99'))
     end
 
-    it "returns [] for a type de champ that is not a repetition" do
-      expect(dossier.project_rows(dossier.find_type_de_champ_by_stable_id(99))).to eq([])
-    end
+    it 'holds a champ data of another type as stored, the champ projected being of its type de champ' do
+      dossier.champ_data.where(stable_id: 992).destroy_all
+      dossier.champ_data.create!(type: 'Champs::TextChamp', stable_id: 992, stream: Dossier::MAIN_STREAM, value: 'hello')
+      dossier.reload
 
-    context 'given a type de champ repetition in another revision' do
-      before do
-        procedure.draft_revision.remove_type_de_champ(type_de_champ_repetition.stable_id)
-        procedure.publish_revision!(procedure.administrateurs.first)
-      end
-
-      it { expect { subject }.not_to raise_error }
+      expect(layout.stored_champ_data('992')).to have_attributes(class: Champs::TextChamp, value: 'hello')
+      expect(layout.champ('992')).to be_a(Champs::YesNoChamp)
     end
   end
 
   describe '#repetition_add_row' do
-    let(:type_de_champ_repetition) { dossier.find_type_de_champ_by_stable_id(993) }
+    let(:type_de_champ_repetition) { dossier.type_de_champ(993) }
     let(:row_ids) { dossier.champ(type_de_champ_repetition.public_id(nil)).row_ids }
     subject { dossier.repetition_add_row(type_de_champ_repetition, updated_by: 'test') }
 
@@ -474,13 +440,13 @@ RSpec.describe DossierChampsConcern do
     end
 
     it "raises when the type de champ is not a repetition" do
-      expect { dossier.repetition_add_row(dossier.find_type_de_champ_by_stable_id(99), updated_by: 'test') }
+      expect { dossier.repetition_add_row(dossier.type_de_champ(99), updated_by: 'test') }
         .to raise_error("Can't add row to non-repetition type de champ")
     end
   end
 
   describe '#repetition_remove_row' do
-    let(:type_de_champ_repetition) { dossier.find_type_de_champ_by_stable_id(993) }
+    let(:type_de_champ_repetition) { dossier.type_de_champ(993) }
     let(:row_id) { dossier.champ(type_de_champ_repetition.public_id(nil)).row_ids.first }
     let(:row_ids) { dossier.champ(type_de_champ_repetition.public_id(nil)).row_ids }
     subject { dossier.repetition_remove_row(type_de_champ_repetition, row_id, updated_by: 'test') }
@@ -489,7 +455,7 @@ RSpec.describe DossierChampsConcern do
     it { row_id; subject; expect(row_id).not_to be_in(row_ids) }
 
     it "raises when the type de champ is not a repetition" do
-      expect { dossier.repetition_remove_row(dossier.find_type_de_champ_by_stable_id(99), row_id, updated_by: 'test') }
+      expect { dossier.repetition_remove_row(dossier.type_de_champ(99), row_id, updated_by: 'test') }
         .to raise_error("Can't remove row from non-repetition type de champ")
     end
   end
@@ -546,10 +512,10 @@ RSpec.describe DossierChampsConcern do
   end
 
   describe "write guards" do
-    let(:type_de_champ_public) { dossier.find_type_de_champ_by_stable_id(99) }
-    let(:type_de_champ_private) { dossier.find_type_de_champ_by_stable_id(995) }
-    let(:type_de_champ_repetition) { dossier.find_type_de_champ_by_stable_id(993) }
-    let(:type_de_champ_repetition_child) { dossier.find_type_de_champ_by_stable_id(994) }
+    let(:type_de_champ_public) { dossier.type_de_champ(99) }
+    let(:type_de_champ_private) { dossier.type_de_champ(995) }
+    let(:type_de_champ_repetition) { dossier.type_de_champ(993) }
+    let(:type_de_champ_repetition_child) { dossier.type_de_champ(994) }
 
     context "when the dossier is en_construction" do
       let(:dossier) { create(:dossier, :en_construction, procedure:) }
@@ -591,9 +557,9 @@ RSpec.describe DossierChampsConcern do
   end
 
   describe "#champ_for_update" do
-    let(:type_de_champ_repetition) { dossier.find_type_de_champ_by_stable_id(993) }
-    let(:type_de_champ_public) { dossier.find_type_de_champ_by_stable_id(99) }
-    let(:type_de_champ_private) { dossier.find_type_de_champ_by_stable_id(995) }
+    let(:type_de_champ_repetition) { dossier.type_de_champ(993) }
+    let(:type_de_champ_public) { dossier.type_de_champ(99) }
+    let(:type_de_champ_private) { dossier.type_de_champ(995) }
     let(:row_id) { nil }
 
     context "public champ" do
@@ -605,7 +571,7 @@ RSpec.describe DossierChampsConcern do
       }
 
       context "in repetition" do
-        let(:type_de_champ_public) { dossier.find_type_de_champ_by_stable_id(994) }
+        let(:type_de_champ_public) { dossier.type_de_champ(994) }
         let(:row_id) { dossier.champ(type_de_champ_repetition.public_id(nil)).row_ids.first }
 
         it {
@@ -623,7 +589,7 @@ RSpec.describe DossierChampsConcern do
         }
 
         context "in repetition" do
-          let(:type_de_champ_public) { dossier.find_type_de_champ_by_stable_id(994) }
+          let(:type_de_champ_public) { dossier.type_de_champ(994) }
           let(:row_id) { dossier.champ(type_de_champ_repetition.public_id(nil)).row_ids.first }
 
           it {
@@ -699,7 +665,7 @@ RSpec.describe DossierChampsConcern do
 
       context "champ carte" do
         let(:public_type_de_champs) { [{ type: :carte, libelle: "Un champ carte", stable_id: 996 }] }
-        let(:type_de_champ_public) { dossier.find_type_de_champ_by_stable_id(996) }
+        let(:type_de_champ_public) { dossier.type_de_champ(996) }
 
         it {
           expect(subject.persisted?).to be_truthy
@@ -744,7 +710,7 @@ RSpec.describe DossierChampsConcern do
   end
 
   describe "#public_champ_for_update" do
-    let(:type_de_champ_repetition) { dossier.find_type_de_champ_by_stable_id(993) }
+    let(:type_de_champ_repetition) { dossier.type_de_champ(993) }
     let(:row_id) { dossier.champ(type_de_champ_repetition.public_id(nil)).row_ids.first }
 
     let(:attributes) do
@@ -862,7 +828,7 @@ RSpec.describe DossierChampsConcern do
     let(:dossier) { create(:dossier, :en_construction, procedure:) }
 
     describe "#public_champ_for_update" do
-      let(:type_de_champ_repetition) { dossier.find_type_de_champ_by_stable_id(993) }
+      let(:type_de_champ_repetition) { dossier.type_de_champ(993) }
       let(:row_ids) { dossier.champ(type_de_champ_repetition.public_id(nil)).row_ids }
       let(:row_id) { row_ids.first }
 
@@ -1043,19 +1009,19 @@ RSpec.describe DossierChampsConcern do
 
     describe "#repetition_remove_row" do
       let(:dossier) { create(:dossier, :en_construction, :with_populated_champs, procedure:) }
-      let(:type_de_champ_repetition) { dossier.find_type_de_champ_by_stable_id(993) }
+      let(:type_de_champ_repetition) { dossier.type_de_champ(993) }
       let(:row_ids) { dossier.champ(type_de_champ_repetition.public_id(nil)).row_ids }
       let(:row_id) { row_ids.first }
 
       def main_row(stable_id, row_id)
         dossier.with_main_stream do
-          dossier.send(:champ_data_on_stream).find { _1.stable_id == stable_id && _1.row_id == row_id }
+          dossier.champ_layout.stored_champ_data(TypeDeChamp.public_id(stable_id, row_id))
         end
       end
 
       def draft_row(stable_id, row_id)
         dossier.with_update_stream(dossier.user) do
-          dossier.send(:champ_data_on_stream).find { _1.stable_id == stable_id && _1.row_id == row_id }
+          dossier.champ_layout.stored_champ_data(TypeDeChamp.public_id(stable_id, row_id))
         end
       end
 
@@ -1090,7 +1056,7 @@ RSpec.describe DossierChampsConcern do
     let(:dossier) { create(:dossier, procedure:) }
 
     describe "#public_champ_for_update" do
-      let(:type_de_champ_repetition) { dossier.find_type_de_champ_by_stable_id(993) }
+      let(:type_de_champ_repetition) { dossier.type_de_champ(993) }
       let(:row_ids) { dossier.champ(type_de_champ_repetition.public_id(nil)).row_ids }
       let(:row_id) { row_ids.first }
 
@@ -1463,7 +1429,7 @@ RSpec.describe DossierChampsConcern do
 
     context "when the user buffer stream changes a champ inside a repetition" do
       let(:row_id) do
-        type_de_champ = dossier.find_type_de_champ_by_stable_id(993)
+        type_de_champ = dossier.type_de_champ(993)
         dossier.champ(type_de_champ.public_id(nil)).row_ids.first
       end
 
@@ -1588,7 +1554,7 @@ RSpec.describe DossierChampsConcern do
 
     context "when the instructeur buffer stream changes a champ inside a repetition" do
       let(:row_id) do
-        type_de_champ = dossier.find_type_de_champ_by_stable_id(993)
+        type_de_champ = dossier.type_de_champ(993)
         dossier.champ(type_de_champ.public_id(nil)).row_ids.first
       end
 
@@ -1609,7 +1575,7 @@ RSpec.describe DossierChampsConcern do
     end
 
     context "when the instructeur buffer stream removes a repetition row" do
-      let(:type_de_champ) { dossier.find_type_de_champ_by_stable_id(993) }
+      let(:type_de_champ) { dossier.type_de_champ(993) }
       let(:row_id) { dossier.champ(type_de_champ.public_id(nil)).row_ids.first }
 
       def remove_row

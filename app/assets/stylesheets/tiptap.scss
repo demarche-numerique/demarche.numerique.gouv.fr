@@ -22,6 +22,13 @@
   }
 
   // Tags
+  // Floating UI sets width: max-content; DSFR only bounds the list and stacks
+  // the menu above 992px (tippy set z-index: 9999, over the fixed footer).
+  .fr-menu {
+    max-width: 20rem;
+    z-index: calc(var(--ground) + 1000);
+  }
+
   .fr-menu__list {
     max-height: 500px;
   }

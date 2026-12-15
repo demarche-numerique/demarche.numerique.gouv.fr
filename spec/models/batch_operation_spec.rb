@@ -208,6 +208,61 @@ describe BatchOperation, type: :model do
     end
   end
 
+  describe '#dossiers_safe_scope (with follow)' do
+    let(:instructeur) { instructeurs.default }
+    let(:dossier) { dossiers.en_instruction }
+    let(:batch_operation) { create(:batch_operation, operation: :follow, instructeur:, dossiers: [dossier]) }
+
+    context 'when nobody follows the dossier' do
+      it { expect(batch_operation.dossiers_safe_scope).to include(dossier) }
+    end
+
+    context 'when a colleague follows the dossier' do
+      before { create(:instructeur).follow(dossier) }
+
+      it { expect(batch_operation.dossiers_safe_scope).to include(dossier) }
+    end
+
+    context 'when the instructeur already follows the dossier' do
+      before { instructeur.follow(dossier) }
+
+      it { expect(batch_operation.dossiers_safe_scope).not_to include(dossier) }
+    end
+
+    context 'when the dossier is termine' do
+      let(:dossier) { dossiers.accepte }
+
+      it { expect(batch_operation.dossiers_safe_scope).not_to include(dossier) }
+    end
+  end
+
+  describe '#dossiers_safe_scope (with unfollow)' do
+    let(:instructeur) { instructeurs.default }
+    let(:dossier) { dossiers.en_instruction }
+    let(:batch_operation) { create(:batch_operation, operation: :unfollow, instructeur:, dossiers: [dossier]) }
+
+    context 'when the instructeur follows the dossier' do
+      before { instructeur.follow(dossier) }
+
+      it { expect(batch_operation.dossiers_safe_scope).to include(dossier) }
+    end
+
+    context 'when only a colleague follows the dossier' do
+      before { create(:instructeur).follow(dossier) }
+
+      it { expect(batch_operation.dossiers_safe_scope).not_to include(dossier) }
+    end
+
+    context 'when the instructeur stopped following the dossier' do
+      before do
+        instructeur.follow(dossier)
+        instructeur.unfollow(dossier)
+      end
+
+      it { expect(batch_operation.dossiers_safe_scope).not_to include(dossier) }
+    end
+  end
+
   describe '#after_all_processed (with create_avis)' do
     let(:instructeur) { create(:instructeur) }
     let(:batch_operation) do

@@ -94,6 +94,20 @@ describe 'the session registry', type: :request do
 
       expect(super_admin_sessions.sole.unusable_reason).to eq(:sign_out)
     end
+
+    # Signing out of the account closes the manager too: the root page would
+    # otherwise send whoever comes next on that browser straight to /manager.
+    it 'closes the manager too when the same browser signs out of its account' do
+      sign_in_super_admin
+      post_user_session(users.usager)
+
+      delete destroy_user_session_path
+
+      expect(super_admin_sessions.sole.unusable_reason).to eq(:sign_out)
+
+      get manager_root_path
+      expect(response).to redirect_to(new_super_admin_session_path)
+    end
   end
 
   context 'when a usager signs in' do

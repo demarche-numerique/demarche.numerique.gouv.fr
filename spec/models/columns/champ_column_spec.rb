@@ -50,7 +50,7 @@ describe Columns::ChampColumn do
         expect_type_de_champ_values('annuaire_education', eq(Array.new(17, nil)))
         expect_type_de_champ_values('piece_justificative', be_an_instance_of(Array))
         type_de_champ = type_de_champs.find { it.piece_justificative? && it.titre_identite? }
-        champ = dossier.send(:filled_champ, type_de_champ)
+        champ = dossier.send(:champ_for_export, type_de_champ)
         columns = type_de_champ.columns(procedure_id: procedure.id)
         expect(columns.map { _1.value(champ) }).to be_an_instance_of(Array)
         expect_type_de_champ_values('formatted', eq([nil]))
@@ -107,6 +107,14 @@ describe Columns::ChampColumn do
           it { expect(column('datetime').value(champ)).to eq(Time.zone.parse('2019-07-10')) }
         end
 
+        describe 'when cast to a text' do
+          let(:value) { '2025-10-01' }
+
+          it 'keeps the frozen API format' do
+            expect(column('text').value(champ)).to eq('01 octobre 2025 à 00:00')
+          end
+        end
+
         describe 'when the value is invalid' do
           let(:value) { 'invalid' }
 
@@ -121,6 +129,14 @@ describe Columns::ChampColumn do
           let(:value) { '1962-09-15T15:35:00+01:00' }
 
           it { expect(column('date').value(champ)).to eq('1962-09-15'.to_date) }
+        end
+
+        describe 'when cast to a text' do
+          let(:value) { '2025-10-01T09:05:00+02:00' }
+
+          it 'keeps the frozen API format' do
+            expect(column('text').value(champ)).to eq('01 octobre 2025 09:05')
+          end
         end
 
         describe 'when the value is invalid' do
@@ -813,13 +829,13 @@ describe Columns::ChampColumn do
 
   def expect_type_de_champ_values(type, assertion)
     type_de_champ = type_de_champs.find { _1.type_champ == type }
-    champ = dossier.send(:filled_champ, type_de_champ)
+    champ = dossier.send(:champ_for_export, type_de_champ)
     columns = type_de_champ.columns(procedure_id: procedure.id)
     expect(columns.map { _1.value(champ) }).to assertion
   end
 
   def retrieve_champ(type)
     type_de_champ = type_de_champs.find { _1.type_champ == type }
-    dossier.send(:filled_champ, type_de_champ)
+    dossier.send(:champ_for_export, type_de_champ)
   end
 end

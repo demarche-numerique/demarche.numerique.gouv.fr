@@ -53,6 +53,7 @@ Cela évite l’accès récursif aux dossiers."
     field :deliberation, Types::File, "fichier contenant le cadre juridique", null: true, extensions: [{ Extensions::Attachment => { root: :procedure } }]
 
     field :dossiers_count, Int, "Nombre de dossiers déposés.", null: false
+    field :jdma_id, String, "Identifiant de la démarche sur Je donne mon avis, quand elle affiche ce bouton.", null: true
 
     def service
       dataloader.with(Sources::Association, :service).load(procedure)
@@ -76,6 +77,10 @@ Cela évite l’accès récursif aux dossiers."
 
     def dossiers_count
       procedure.estimated_dossiers_count || 0
+    end
+
+    def jdma_id
+      MonAvisEmbed.new(procedure.monavis_embed).demarche_id
     end
 
     def state

@@ -16,6 +16,7 @@ module Types
     field :label, String, "Libellé du champ.", null: false, method: :libelle
     field :description, String, "Description du champ.", null: true
     field :required, Boolean, "Est-ce que le champ est obligatoire ?", null: false, method: :mandatory?
+    field :conditional, Boolean, "Est-ce que l’affichage du champ dépend d’une condition ?", null: false
 
     field :champ_descriptors, [Types::ChampDescriptorType], "Description des champs d’un bloc répétable.", null: true, deprecation_reason: 'Utilisez le champ `RepetitionChampDescriptor.champDescriptors` à la place.'
     field :type, TypeDeChampType, "Type de la valeur du champ.", null: false, method: :type_champ, deprecation_reason: 'Utilisez le champ `__typename` à la place.'
@@ -108,6 +109,8 @@ module Types
         end
       end
     end
+
+    def conditional = object.condition&.sources.present?
 
     def champ_descriptors
       if object.repetition?

@@ -80,7 +80,7 @@ class Users::SessionsController < Devise::SessionsController
       current_user.update(loged_in_with_france_connect: nil)
       current_user&.instructeur&.update(pro_connect_id_token: nil)
 
-      sign_out :user
+      sign_out
 
       delete_pro_connect_session_info_cookie
 
@@ -153,6 +153,11 @@ class Users::SessionsController < Devise::SessionsController
   # https://github.com/heartcombo/devise/issues/5602#issuecomment-1876164084
   def current_user
     super if warden.authenticated?(scope: :user)
+  end
+
+  # Same for the super admin scope, which the request logs read after the action.
+  def current_super_admin
+    super if warden.authenticated?(scope: :super_admin)
   end
 
   private

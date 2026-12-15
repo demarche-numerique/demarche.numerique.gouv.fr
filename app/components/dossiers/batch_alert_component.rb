@@ -7,12 +7,17 @@ class Dossiers::BatchAlertComponent < ApplicationComponent
     @batch = batch
     @procedure = procedure
 
-    @finished_unseen = @batch.finished_unseen?
-    @batch.seen! if @finished_unseen
+    @batch.seen! if @batch.finished_unseen?
   end
 
-  def should_refresh?
-    !@batch.finished_at? || @finished_unseen
+  def wrapper_data
+    if !@batch.finished_at?
+      { controller: "turbo-poll", turbo_poll_url_value: polling_batch_operation_instructeur_procedure_path(@procedure, batch: @batch), turbo_poll_interval_value: 2_000 }
+    elsif @batch.errors?
+      { controller: "element-remove" }
+    else
+      { controller: "auto-remove", auto_remove_delay_value: 5000 }
+    end
   end
 
   def text_success(stage)

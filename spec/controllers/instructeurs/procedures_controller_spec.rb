@@ -394,7 +394,7 @@ describe Instructeurs::ProceduresController, type: :controller do
       end
 
       it 'tells the instructeurs new dossiers get no automatic decision' do
-        expect(response.body).to have_css('.fr-alert--info', text: "Le SVA ne s’applique plus : aucune décision automatique pour les dossiers déposés à partir du 07 octobre 2026 à 14:30.")
+        expect(response.body).to have_css('.fr-alert--info', text: "Le SVA ne s’applique plus : aucune décision automatique pour les dossiers déposés à partir du 7 octobre 2026 à 14:30.")
       end
 
       context 'once no dossier waits for the rule any more' do
@@ -995,6 +995,30 @@ describe Instructeurs::ProceduresController, type: :controller do
         it 'count brouillon per group and not in group' do
           is_expected.to have_http_status(200)
           expect(assigns(:dossiers_count_per_groupe_instructeur)).to match({ nil => 1, defaut_groupe_instructeur.id => 1 }) # only dossier_in_group
+        end
+      end
+
+      context 'with previously sent messages' do
+        render_views
+
+        let(:procedure) { procedures.individual }
+        let(:instructeur) { instructeurs.default }
+
+        before do
+          create(:bulk_message, procedure:, instructeur:, dossier_count: 1)
+          create(:bulk_message, procedure:, instructeur:, dossier_count: 2)
+        end
+
+        it 'pluralizes the applicants in French' do
+          is_expected.to have_http_status(200)
+          expect(response.body).to include("ce message à 1 usager le", "ce message à 2 usagers le")
+        end
+
+        it 'pluralizes the applicants in English' do
+          instructeur.user.update!(locale: 'en')
+
+          is_expected.to have_http_status(200)
+          expect(response.body).to include("this message to 1 applicant on", "this message to 2 applicants on")
         end
       end
     end

@@ -20,6 +20,14 @@ describe 'experts/avis/instruction', type: :view do
     it { is_expected.to have_text("Cet avis est partagé avec les autres experts") }
   end
 
+  context 'with the request date' do
+    let(:current_avis) { avis.pending }
+
+    before { current_avis.update_columns(created_at: Time.zone.local(2026, 10, 1, 9)) }
+
+    it { is_expected.to have_text("01/10/2026") }
+  end
+
   context 'when the avis has a question' do
     let(:current_avis) { create(:avis, question_label: "is it useful?", claimant: instructeurs.default, experts_procedure: experts_procedures.default, dossier: dossiers.en_instruction) }
 

@@ -1,0 +1,29 @@
+<% splitted_errors do |head, tail| %>
+  <ul class="fr-mb-0" id="head-errors">
+    <% head.each do |error_descriptor| %>
+      <li>
+        <%= link_to error_descriptor.label, error_descriptor.anchor, class: 'error-anchor' %>
+        <%= error_descriptor.error_message %>
+      </li>
+    <% end %>
+  </ul>
+
+  <% if tail.size > 0 %>
+    <button
+      class="fr-mt-0 fr-btn fr-btn--sm fr-btn--tertiary-no-outline"
+      type="button"
+      aria-controls="tail-errors"
+      aria-expanded="false"
+    >
+      <%= t('.see_more') %>
+    </button>
+    <ul class="fr-collapse fr-mt-0" id="tail-errors">
+      <% tail.each do |error_descriptor| %>
+        <li>
+          <%= link_to error_descriptor.label, error_descriptor.anchor, class: 'error-anchor' %>
+          <%= error_descriptor.error_message %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

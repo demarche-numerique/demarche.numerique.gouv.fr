@@ -26,7 +26,7 @@ describe APIEntrepriseTokenField do
       let(:jwt_token) { JWT.encode({ 'exp' => expiration_time }, nil, 'none') }
 
       it "returns a message indicating the token will expire in the future" do
-        expected_message = "Token présent, expirera le #{Time.zone.at(expiration_time).strftime('%d/%m/%Y à %H:%M')}"
+        expected_message = "Token présent, expirera le #{I18n.l(Time.zone.at(expiration_time), format: :short_with_time)}"
         expect(api_entreprise_token_field.to_s).to eq(expected_message)
       end
     end
@@ -36,7 +36,7 @@ describe APIEntrepriseTokenField do
       let(:jwt_token) { JWT.encode({ 'exp' => expiration_time }, nil, 'none') }
 
       it "returns a message indicating the token has expired" do
-        expected_message = "Token présent, expiré le #{Time.zone.at(expiration_time).strftime('%d/%m/%Y à %H:%M')}"
+        expected_message = "Token présent, expiré le #{I18n.l(Time.zone.at(expiration_time), format: :short_with_time)}"
         expect(api_entreprise_token_field.to_s).to eq(expected_message)
       end
     end

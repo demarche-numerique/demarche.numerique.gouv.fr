@@ -72,7 +72,7 @@ describe Manager::UsersController, type: :controller do
       it 'shows the block, its reason, the unsubscription and the unblock button' do
         reception = response.parsed_body.at_css('.user-mails__reception')
 
-        expect(reception.text.squish).to include('Bloquée chez Brevo depuis le 03 novembre 2026 à 14:00 (signalement comme spam)')
+        expect(reception.text.squish).to include('Bloquée chez Brevo depuis le 3 novembre 2026 à 14:00 (signalement comme spam)')
         expect(reception.text.squish).to include('Désinscrit')
         expect(reception.at_css("form[action='#{manager_user_unblock_email_path(user)}'] button").text).to eq('Débloquer chez Brevo')
       end
@@ -103,7 +103,7 @@ describe Manager::UsersController, type: :controller do
       it 'lists the most recent mail first, dated even when never processed' do
         rows = response.parsed_body.css('.user-mails__events tbody tr').map { |row| row.css('td').first(2).map { it.text.strip } }
 
-        expect(rows).to eq([['05 novembre 2026 à 10:00', 'Mail récent'], ['02 novembre 2026 à 09:05', 'Ancien mail en attente']])
+        expect(rows).to eq([['5 novembre 2026 à 10:00', 'Mail récent'], ['2 novembre 2026 à 09:05', 'Ancien mail en attente']])
       end
     end
   end

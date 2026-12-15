@@ -1,6 +1,18 @@
 # frozen_string_literal: true
 
 describe TypeDeChamp do
+  describe 'type_champs labels' do
+    it 'translates every type_champ in fr and en' do
+      missing = [:fr, :en].flat_map do |locale|
+        TypeDeChamp.type_champs.keys
+          .reject { I18n.exists?("activerecord.attributes.type_de_champ.type_champs.#{it}", locale) }
+          .map { "#{locale}.#{it}" }
+      end
+
+      expect(missing).to be_empty
+    end
+  end
+
   describe 'validation' do
     context 'type' do
       before_all { seed "cases/champs" }

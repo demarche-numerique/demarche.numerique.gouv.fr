@@ -34,6 +34,7 @@ describe 'administrateurs/attestation_templates/show.pdf', :external_deps, type:
     expect(text).to include("Titre : gras")
     expect(text).to match(/Prix : 12 € & +pour les <18 ans/)
     expect(text).to include("Pied de page")
+    expect(text).to include("le 9 septembre 2026")
     expect(text).not_to include('&nbsp;')
     expect(text).not_to include('&amp;')
   end

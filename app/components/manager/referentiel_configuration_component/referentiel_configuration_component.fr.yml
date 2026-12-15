@@ -1,0 +1,54 @@
+fr:
+  title: "Référentiel du champ « %{libelle} »"
+  back: "Retour à la démarche n° %{id}"
+  not_configured: Aucun référentiel n’est encore rattaché à ce champ.
+  autocomplete_not_ready: "Autocomplétion incomplète : la liste ou le modèle des suggestions manque."
+  no_data_used: Aucune donnée de la réponse n’est pré-remplie ni affichée.
+  champ: Champ
+  public: public
+  private: annotation privée
+  in_repeatable_block: "dans le bloc répétable « %{libelle} »"
+  revision: Version
+  published: Publiée
+  draft: Brouillon
+  see_draft: Voir le brouillon
+  see_published: Voir la version publiée
+  referentiel: Référentiel
+  referentiel_dates: "n° %{id}, créé le %{created_at}, modifié le %{updated_at}"
+  url: URL appelée
+  test_url: URL de test
+  mode: Mode
+  modes:
+    exact_match: Correspondance exacte
+    autocomplete: Autocomplétion
+  suggestions: Suggestions
+  suggestions_html: Liste lue en %{datasource}, chaque suggestion affichée comme %{template}
+  hint: Aide à l’usager
+  result_path: Chemin du résultat
+  mapping:
+    one: Donnée de la réponse (1)
+    other: Données de la réponse (%{count})
+  jsonpath: Chemin JSON
+  type: Type
+  usage_column: Utilisation
+  unused:
+    one: 1 donnée non utilisée
+    other: "%{count} données non utilisées"
+  usage:
+    prefills: "Pré-remplit « %{libelle} » (n° %{stable_id})"
+    proposes: "Propose une valeur pour le champ public « %{libelle} » (n° %{stable_id})"
+    prefills_annotation: "Pré-remplit l’annotation « %{libelle} » (n° %{stable_id})"
+    target_in_repeatable_block: ", dans le bloc répétable « %{libelle} »"
+    display_ignored: " ; l’affichage coché est ignoré"
+    only_while_brouillon: ", seulement tant que le dossier est en brouillon"
+    only_while_en_construction: ", seulement quand le dossier est en construction ou peut y repasser"
+    prefill_without_target: "Pré-remplissage coché sans champ cible : ignoré"
+    prefill_missing_target: "Pré-remplit le champ n° %{stable_id}, absent de cette version : ignoré"
+    displayed:
+      usager: "Affichée à l’usager sous « %{libelle} »"
+      instructeur: "Affichée à l’instructeur sous « %{libelle} »"
+      usager_and_instructeur: "Affichée à l’usager et à l’instructeur sous « %{libelle} »"
+    displayed_private:
+      usager: "Affichée dans le formulaire d’annotations sous « %{libelle} »"
+      instructeur: "Affichée sous « %{libelle} » à l’impression du dossier seulement"
+      usager_and_instructeur: "Affichée sous « %{libelle} » dans le formulaire d’annotations et à l’impression du dossier"

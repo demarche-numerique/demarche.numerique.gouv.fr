@@ -67,6 +67,23 @@ Production row counts, from the cleaned production dump of **2026-09-07** (updat
 - Emails are rendered in the **recipient's** locale, never the sender's: `deliver_later` replays the locale of the request that enqueued the email. `ApplicationMailer` renders in the default locale; an action whose recipient has an account calls `use_recipient_locale(user)` (or an email to look the account up), with `requested_by_recipient: true` when the recipient triggered the email themselves.
 - Remove dead and commented-out code. Keep refactoring commits separate from feature commits.
 
+## Dates
+
+- A displayed date uses one of five formats, always through `l(value, format: :<key>)`, never a hard-coded `strftime` pattern:
+
+  | Format | French | English | Key |
+  |---|---|---|---|
+  | L1 long | 1er octobre 2025 | 1 October 2025 | `date.formats.long` |
+  | L2 long + time | 1er octobre 2025 à 19:03 | 1 October 2025 at 7:03pm | `time.formats.long_with_time` |
+  | L3 long + weekday + time | mercredi 1er octobre 2025 à 19:03 | Wednesday 1 October 2025 at 7:03pm | `time.formats.long_with_time_and_day` |
+  | C1 short | 22/10/2025 | 22 Oct 2025 | `date.formats.short` |
+  | C2 short + time | 22/10/2025 19:03 | 22 Oct 2025 7:03pm | `time.formats.short_with_time` |
+
+- French writes the time `hh:mm` ("14:05"), never "14h05" or "14 h 05". English follows the GOV.UK style guide: a 12-hour clock with no space before the lowercase suffix ("2:05pm").
+- French long formats write the day without a leading zero, and the first of the month as "1er" in plain text, never superscript ("1er octobre", "22 octobre"). French short formats keep the zero ("01/10/2025"). English never takes a leading zero nor an ordinal ("1 October"), and its short formats keep the abbreviated month, since "02/10/2025" reads as 10 February to an American reader.
+- A deadline appends the time zone from its own key: `format_deadline(time)` ("… à 14:05 (heure de Paris)", "… at 2:05pm (Paris time)").
+- Exceptions: what the APIs return, frozen for integrators (`date.formats.api`, `time.formats.api` and `time.formats.api_datetime` in the GraphQL API, `date.formats.api_month_year` in the public stats API); a champ whose type changed is cast to text with `api` or `api_datetime` (`Columns::ChampColumn::CAST`), in the GraphQL API and in exports alike. Export file names use `dashed`, charts `day_month_short` and `month_year`. Export cells otherwise hold the raw date, never an i18n format.
+
 ## Validations
 
 - Prefer a built-in validator (`comparison`, `numericality`, `inclusion`, `length`, `format`, `presence`, `uniqueness`) over a hand-written `validate :method`. Write the method only for business logic a built-in cannot express, or when it produces several distinct errors that matter to the user.
@@ -107,7 +124,7 @@ Production row counts, from the cleaned production dump of **2026-09-07** (updat
 ## Security
 
 - Brakeman runs in CI, and the codebase handles sensitive government data throughout.
-- Identity documents (`Champs::TitreIdentiteChamp`) are watermarked on upload for privacy; image processing goes through `BlobProcessorConcern` (libvips via `ruby-vips`).
+- Identity documents (a `Champs::PieceJustificativeChamp` whose type de champ has `nature: titre_identite`) are watermarked on upload for privacy; image processing goes through `BlobProcessorConcern` (libvips via `ruby-vips`).
 - AGPL license — every dependency and contribution must be compatible with it.
 
 <!--

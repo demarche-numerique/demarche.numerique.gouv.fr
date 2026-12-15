@@ -60,12 +60,44 @@ describe ContactInformation, type: :model do
         expect(ContactInformation.new(params.except(:groupe_instructeur_id))).not_to be_valid
       end
     end
+
+    context 'of the way to contact the groupe instructeur' do
+      it 'accepts a contact link in place of the email' do
+        subject.assign_attributes(email: nil, contact_link: 'https://example.gouv.fr/contact')
+        expect(subject).to be_valid
+      end
+
+      it 'requires an email or a contact link' do
+        subject.email = nil
+        subject.validate
+        expect(subject.errors).to be_of_kind(:email, :blank)
+        expect(subject.errors).to be_of_kind(:contact_link, :blank)
+      end
+
+      it 'rejects a contact link that is not a url' do
+        subject.contact_link = 'ftp://example.gouv.fr/contact'
+        subject.validate
+        expect(subject.errors).to be_of_kind(:contact_link, :url)
+      end
+    end
+  end
+
+  describe 'contact link normalization' do
+    it 'adds the missing scheme on assignment' do
+      contact = ContactInformation.new(contact_link: ' www.example.gouv.fr/contact ')
+      expect(contact.contact_link).to eq('https://www.example.gouv.fr/contact')
+    end
   end
 
   describe 'email normalization' do
     it 'sanitizes the email on assignment' do
       contact = ContactInformation.new(email: '  Foo@Example.COM ')
       expect(contact.email).to eq('foo@example.com')
+    end
+
+    it 'stores no email when the field is left empty' do
+      contact = ContactInformation.new(email: '')
+      expect(contact.email).to be_nil
     end
   end
 end

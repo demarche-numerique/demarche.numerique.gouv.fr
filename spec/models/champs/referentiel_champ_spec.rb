@@ -139,8 +139,8 @@ describe Champs::ReferentielChamp, type: :model do
     let(:public_type_de_champs) do
       [{ type: :repetition, stable_id: 100, children: [{ type: :referentiel, stable_id: 101, referentiel: }] }]
     end
-    let(:row_id) { dossier.repetition_add_row(dossier.find_type_de_champ_by_stable_id(100), updated_by: 'test') }
-    let(:champ_in_row) { dossier.champ_for_update(dossier.find_type_de_champ_by_stable_id(101), row_id:, updated_by: 'test') }
+    let(:row_id) { dossier.repetition_add_row(dossier.type_de_champ(100), updated_by: 'test') }
+    let(:champ_in_row) { dossier.champ_for_update(dossier.type_de_champ(101), row_id:, updated_by: 'test') }
 
     it 'passes its row_id, so the url tags resolve the champs of this row' do
       champ_in_row.update!(external_id: 'ext-1')
@@ -154,8 +154,8 @@ describe Champs::ReferentielChamp, type: :model do
       let(:dossier) { create(:dossier, :en_construction, procedure:) }
       let(:champ_on_buffer) do
         dossier.with_update_stream(dossier.user) do
-          row_id = dossier.repetition_add_row(dossier.find_type_de_champ_by_stable_id(100), updated_by: 'test')
-          dossier.champ_for_update(dossier.find_type_de_champ_by_stable_id(101), row_id:, updated_by: 'test')
+          row_id = dossier.repetition_add_row(dossier.type_de_champ(100), updated_by: 'test')
+          dossier.champ_for_update(dossier.type_de_champ(101), row_id:, updated_by: 'test')
         end
       end
 
@@ -175,8 +175,8 @@ describe Champs::ReferentielChamp, type: :model do
 
   describe '#update_external_data! when the referentiel champ is inside a repetition' do
     let(:mapping) { { "$.societes[0].nom" => { prefill: "1", prefill_stable_id: prefilled_stable_id } } }
-    let(:own_row_id) { dossier.repetition_add_row(dossier.find_type_de_champ_by_stable_id(100), updated_by: 'test') }
-    let(:champ_in_row) { dossier.champ_for_update(dossier.find_type_de_champ_by_stable_id(101), row_id: own_row_id, updated_by: 'test') }
+    let(:own_row_id) { dossier.repetition_add_row(dossier.type_de_champ(100), updated_by: 'test') }
+    let(:champ_in_row) { dossier.champ_for_update(dossier.type_de_champ(101), row_id: own_row_id, updated_by: 'test') }
 
     before { champ_in_row }
 
@@ -254,12 +254,12 @@ describe Champs::ReferentielChamp, type: :model do
 
       def prefill_from(row_id)
         reloaded = Dossier.find(dossier.id)
-        reloaded.champ_for_update(reloaded.find_type_de_champ_by_stable_id(101), row_id:, updated_by: 'test')
+        reloaded.champ_for_update(reloaded.type_de_champ(101), row_id:, updated_by: 'test')
           .update_external_data!(data: { societes: [{ nom: 'ACME' }] })
       end
 
       it 'keeps one row per source row, and replaying a source adds none' do
-        other_row_id = dossier.repetition_add_row(dossier.find_type_de_champ_by_stable_id(100), updated_by: 'test')
+        other_row_id = dossier.repetition_add_row(dossier.type_de_champ(100), updated_by: 'test')
         rows_before = row_ids_of(200)
 
         prefill_from(own_row_id)
@@ -293,6 +293,25 @@ describe Champs::ReferentielChamp, type: :model do
       prefill('13002526500013')
 
       expect(siret_champ).to have_attributes(external_id: '13002526500013', external_state: 'waiting_for_job', prefilled: true)
+    end
+
+    it 'keeps the establishment when the api sends the same siret with spaces' do
+      prefill('41816609600069')
+      siret_champ.update_columns(external_state: 'fetched')
+
+      prefill('418 166 096 00069')
+
+      expect(siret_champ).to have_attributes(external_id: '41816609600069', external_state: 'fetched')
+    end
+
+    it 'fetches again a siret stored with spaces that the api had refused' do
+      prefill('41816609600069')
+      ChampData.where(id: siret_champ.id).update_all(["external_id = ?, external_state = 'external_error'", '418 166 096 00069'])
+      expect(ChampData.where(id: siret_champ.id).pick(:external_id)).to eq('418 166 096 00069')
+
+      prefill('418 166 096 00069')
+
+      expect(siret_champ).to have_attributes(external_id: '41816609600069', external_state: 'waiting_for_job')
     end
   end
 
@@ -447,7 +466,7 @@ describe Champs::ReferentielChamp, type: :model do
 
       reloaded = Dossier.find(dossier.id)
       copy = reloaded.with_update_stream(reloaded.user) do
-        reloaded.champ_for_update(reloaded.find_type_de_champ_by_stable_id(referentiel_champ.stable_id), updated_by: 'test')
+        reloaded.champ_for_update(reloaded.type_de_champ(referentiel_champ.stable_id), updated_by: 'test')
       end
 
       expect(copy.reload).to have_attributes(external_id: 'ABC', value: 'ACME', data: { 'nom' => 'ACME' })
@@ -612,6 +631,13 @@ describe Champs::ReferentielChamp, type: :model do
           end
         end
       end
+    end
+  end
+
+  describe 'external_id=' do
+    it 'removes the spaces of a number, so the API finds it' do
+      champ.external_id = '10 003 394 896'
+      expect(champ.external_id).to eq('10003394896')
     end
   end
 

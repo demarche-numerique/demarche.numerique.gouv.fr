@@ -26,5 +26,5 @@
       %ul
         - @bulk_messages.each do |message|
           %li
-            %b= t('.message_sent', email: message.instructeur.email, dossier_count: message.dossier_count, date: I18n.l(message.sent_at, format: :long_with_time))
+            %b= t('.message_sent', email: message.instructeur.email, count: message.dossier_count.to_i, date: I18n.l(message.sent_at, format: :long_with_time))
             %p= message.body

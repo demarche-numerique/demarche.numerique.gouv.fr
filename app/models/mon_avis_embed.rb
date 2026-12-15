@@ -12,14 +12,19 @@ class MonAvisEmbed
   # Retourne l'URL d'avis avec la source de tracking réécrite, ou nil si le
   # code est vide / invalide / pointe vers une URL non fiable.
   def link_href(source)
-    href = extracted_href
-    return if href.blank?
-    return unless trusted?(href)
+    trusted_href&.gsub('nd_source=button', "nd_source=#{source}")
+  end
 
-    href.gsub('nd_source=button', "nd_source=#{source}")
+  def demarche_id
+    trusted_href.to_s[%r{\Ahttps://[^/]+/Demarches/(\d+)}i, 1]
   end
 
   private
+
+  def trusted_href
+    href = extracted_href
+    href if href.present? && trusted?(href)
+  end
 
   def extracted_href
     return if @embed.blank?

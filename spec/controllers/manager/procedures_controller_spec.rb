@@ -103,6 +103,63 @@ describe Manager::ProceduresController, type: :controller do
     end
   end
 
+  describe '#referentiel' do
+    render_views
+
+    let(:procedure) do
+      create(:procedure, :published, public_type_de_champs: [
+        { type: :text, libelle: 'Nom' },
+        { type: :referentiel, libelle: 'Bâtiment', referentiel: build(:api_referentiel, :exact_match) },
+      ])
+    end
+    let(:stable_id) { procedure.published_revision.public_type_de_champs.find(&:referentiel?).stable_id }
+
+    it 'is linked from the procedure page' do
+      get :show, params: { id: procedure.id }
+
+      expect(response.body).to include(referentiel_manager_procedure_path(procedure, stable_id:))
+    end
+
+    it 'shows the configuration of the published field' do
+      get :referentiel, params: { id: procedure.id, stable_id: }
+
+      expect(response.body).to include('Correspondance exacte')
+    end
+
+    it 'shows the draft when asked' do
+      procedure.draft_revision.find_and_ensure_exclusive_use(stable_id).update!(libelle: 'Bâtiment du brouillon')
+
+      get :referentiel, params: { id: procedure.id, stable_id:, revision: 'draft' }
+
+      expect(response.body).to include('Bâtiment du brouillon')
+    end
+
+    it 'does not link a draft-only field to the published version' do
+      draft_only = procedure.draft_revision.add_type_de_champ(type_champ: :referentiel, libelle: 'Nouveau bâtiment')
+
+      get :referentiel, params: { id: procedure.id, stable_id: draft_only.stable_id, revision: 'draft' }
+
+      expect(response.body).to include('Nouveau bâtiment')
+      expect(response.body).not_to include('Voir la version publiée')
+    end
+
+    it 'shows the draft of a procedure that was never published only when asked' do
+      brouillon = create(:procedure, public_type_de_champs: [{ type: :referentiel, libelle: 'Bâtiment' }])
+      stable_id = brouillon.draft_revision.public_type_de_champs.sole.stable_id
+
+      expect { get :referentiel, params: { id: brouillon.id, stable_id: } }.to raise_error(ActiveRecord::RecordNotFound)
+
+      get :referentiel, params: { id: brouillon.id, stable_id:, revision: 'draft' }
+      expect(response.body).to include('Brouillon')
+    end
+
+    it 'refuses a field that is not a referentiel' do
+      text_stable_id = procedure.published_revision.public_type_de_champs.find { it.libelle == 'Nom' }.stable_id
+
+      expect { get :referentiel, params: { id: procedure.id, stable_id: text_stable_id } }.to raise_error(ActiveRecord::RecordNotFound)
+    end
+  end
+
   describe '#discard' do
     let(:dossier) { create(:dossier, :accepte) }
     let(:procedure) { dossier.procedure }

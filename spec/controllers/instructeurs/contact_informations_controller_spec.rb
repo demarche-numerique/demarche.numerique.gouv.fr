@@ -60,6 +60,28 @@ describe Instructeurs::ContactInformationsController, type: :controller do
       end
     end
 
+    context 'when submitting a contact link in place of the email' do
+      let(:params) do
+        {
+          contact_information: {
+            nom: 'super service',
+            contact_link: 'https://example.gouv.fr/contact',
+            telephone: '1234',
+            horaires: 'horaires',
+            adresse: 'adresse',
+          },
+          procedure_id: procedure.id,
+          groupe_id: gi.id,
+        }
+      end
+
+      it do
+        post :create, params: params
+        expect(flash.alert).to be_nil
+        expect(gi.reload.contact_information.contact_link).to eq('https://example.gouv.fr/contact')
+      end
+    end
+
     context 'when submitting an invalid contact_information' do
       before do
         post :create, params: params

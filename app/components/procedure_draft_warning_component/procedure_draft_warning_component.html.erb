@@ -1,0 +1,16 @@
+<%= render Dsfr::AlertComponent.new(state: :warning, extra_class_names:, title: t(".title")) do |c| %>
+  <% c.with_body do %>
+    <p>
+      <%= brouillon? ? t(".intro_procedure_brouillon_html") : t(".intro_revision_draft_html") %>
+      <%= t(".body_general_html") %>
+    </p>
+
+    <% if admin? %>
+      <p>
+        <%= brouillon? ? t(".body_admin_procedure_brouillon") : t(".body_admin_revision_draft") %>
+      </p>
+    <% else %>
+      <p><%= t(".body_user") %></p>
+    <% end %>
+  <% end %>
+<% end %>

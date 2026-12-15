@@ -1,5 +1,10 @@
 en:
   manager:
+    api_entreprise_token_field:
+      missing: No token
+      no_expiration: Token present, no expiration
+      expired: Token present, expired on %{date}
+      expires: Token present, expires on %{date}
     fresh_otp:
       invalid_code: "Invalid or missing OTP code. The operation has been cancelled."
     users:
@@ -64,3 +69,48 @@ en:
         administrateurs: "Current administrators: %{emails}. They are not notified of this access."
         duration: "The access is removed automatically by the daily 2:45 am purge."
         submit: "Become administrator and reviewer"
+    api_entreprise_status:
+      show:
+        title: API Entreprise
+        status_link: Official status on status.entreprise.api.gouv.fr
+        states:
+          up: working
+          down: down
+          unknown: unknown
+        summary_down:
+          one: "%{count} provider down"
+          other: "%{count} providers down"
+        summary_unknown:
+          one: Unknown state for %{count} provider (health-check stopped?)
+          other: Unknown state for %{count} providers (health-check stopped?)
+        summary_up: Everything works
+        providers: Providers
+        degraded_html: "<strong>Data in degraded mode</strong><br>(caught up automatically as soon as the provider answers again)"
+        no_degraded: No data in degraded mode.
+        pending_title: Pending additional data
+        pending_html:
+          one: "<strong>%{number}</strong> additional data item (Kbis, VAT, balance sheets…) has been waiting since %{date}. It is caught up automatically as soon as the provider answers again."
+          other: "<strong>%{number}</strong> additional data items (Kbis, VAT, balance sheets…) are waiting, the oldest since %{date}. They are caught up automatically as soon as the provider answers again."
+        no_pending: No pending additional data.
+        technical: Technical details
+        health_check_html: Health-check (<code>/ping</code>)
+        key: Key
+        raw_status: Raw status
+        checked: Checked
+        checked_ago: "%{time} ago"
+        key_expired: key expired (cron stopped?)
+        parking_html: Parking (<code>parked_api_entreprise_fetches</code>)
+        empty: Empty.
+        job: Job
+        rows: Rows
+        http_codes: HTTP codes
+        daily_retries: Daily retries
+        oldest_row: Oldest row
+        quotas: Quotas (calls left per minute)
+        pool: Pool
+        remaining: Left
+        global_token: Global token
+        usable: Usable
+        usable_yes: "yes"
+        usable_no: no (%{reason})
+        expires_on: Expires on

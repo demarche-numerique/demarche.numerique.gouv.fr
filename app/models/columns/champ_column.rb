@@ -233,14 +233,14 @@ class Columns::ChampColumn < Column
     [:decimal_number, :formatted] => -> (v) { v.to_s },
     # date
     [:date, :datetime] => -> (v) { v.to_datetime },
-    [:date, :text] => -> (v) { I18n.l(v, format: :long) },
-    [:date, :textarea] => -> (v) { I18n.l(v, format: :long) },
-    [:date, :formatted] => -> (v) { I18n.l(v, format: :long) },
+    [:date, :text] => -> (v) { I18n.l(v, format: :api) },
+    [:date, :textarea] => -> (v) { I18n.l(v, format: :api) },
+    [:date, :formatted] => -> (v) { I18n.l(v, format: :api) },
     # datetime
     [:datetime, :date] => -> (v) { v.to_date },
-    [:datetime, :text] => -> (v) { I18n.l(v) },
-    [:datetime, :textarea] => -> (v) { I18n.l(v) },
-    [:datetime, :formatted] => -> (v) { I18n.l(v) },
+    [:datetime, :text] => -> (v) { I18n.l(v, format: :api_datetime) },
+    [:datetime, :textarea] => -> (v) { I18n.l(v, format: :api_datetime) },
+    [:datetime, :formatted] => -> (v) { I18n.l(v, format: :api_datetime) },
     # checkbox
     [:checkbox, :yes_no] => -> (v) { v },
     [:checkbox, :text] => -> (v) { v ? 'Oui' : 'Non' },

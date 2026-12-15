@@ -1,0 +1,5 @@
+en:
+  administrateurs:
+    attestation_templates:
+      show:
+        created_on: on %{date}

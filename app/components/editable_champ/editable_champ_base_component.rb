@@ -25,6 +25,20 @@ class EditableChamp::EditableChampBaseComponent < ApplicationComponent
     @champ.describedby_id
   end
 
+  # Whether the description block under describedby_id is rendered:
+  # by ChampLabelComponent, which a champ without label does not render.
+  def describedby_present?
+    return @describedby_present if defined?(@describedby_present)
+
+    @describedby_present = @champ.type_de_champ.has_label? && champ_label_describedby_present?
+  end
+
+  # The description block when rendered, then the messages group (errors, statuses)
+  # that Dsfr::InputStatusMessageComponent always renders under error_id.
+  def input_describedby
+    token_list((describedby_id if describedby_present?), @champ.error_id(:value))
+  end
+
   def labelledby_id_attr(label_id = nil)
     return {} if !@champ.in_repetition?
 
@@ -33,8 +47,8 @@ class EditableChamp::EditableChampBaseComponent < ApplicationComponent
 
   def fieldset_aria_opts
     if dsfr_champ_container == :fieldset
-      labelledby = [input_label_id(@champ)]
-      labelledby << describedby_id if @champ.description.present?
+      labelledby = [champ_fieldset_legend_id(@champ)]
+      labelledby << describedby_id if describedby_present?
 
       {
         aria: { labelledby: labelledby.join(' ') },
@@ -46,6 +60,10 @@ class EditableChamp::EditableChampBaseComponent < ApplicationComponent
   end
 
   private
+
+  def champ_label_describedby_present?
+    EditableChamp::ChampLabelComponent.new(form: @form, champ: @champ).describedby_present?
+  end
 
   def select_options(selected:, label: t('views.components.select_list'))
     if selected.blank?

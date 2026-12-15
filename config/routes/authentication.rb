@@ -1,13 +1,19 @@
 # frozen_string_literal: true
 
-devise_for :users, controllers: {
+devise_for :users, skip: :registrations, controllers: {
   sessions: 'users/sessions',
-  registrations: 'users/registrations',
   confirmations: 'users/confirmations',
   passwords: 'users/passwords',
 }
 
 devise_scope :user do
+  resource :registration,
+    only: [:new, :create],
+    path: 'users',
+    path_names: { new: 'sign_up' },
+    controller: 'users/registrations',
+    as: :user_registration
+
   get '/users/no_procedure' => 'users/sessions#no_procedure'
   get 'connexion-par-jeton/:id' => 'users/sessions#sign_in_by_link', as: 'sign_in_by_link'
   get 'lien-envoye' => 'users/sessions#link_sent', as: 'link_sent'

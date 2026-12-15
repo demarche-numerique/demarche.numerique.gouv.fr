@@ -23,4 +23,6 @@
       </div>
     </div>
   <% end %>
+  <%# The submit button is replaced: focus the field so its error is read out. %>
+  <%= turbo_stream.focus 'commentaire_body' if @commentaire.errors.include?(:body) %>
 <% end %>

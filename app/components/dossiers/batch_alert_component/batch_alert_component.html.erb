@@ -1,0 +1,33 @@
+<%= tag.div class: "batch-alert-component", id: dom_id(@batch, :alert), data: wrapper_data do %>
+  <div class="fr-mb-5v">
+    <% if @batch.finished_at.present? %>
+      <%= render Dsfr::AlertComponent.new(title: t(".title.finish"), state: (@batch.errors? ? :warning : :success), heading_level: 'h2', extra_class_names: 'fr-my-2w', closable: @batch.errors?) do |c| %>
+        <% c.with_body do %>
+          <p>
+            <%= text_success(:finish) %>
+          </p>
+
+          <% if @batch.error_messages.present? %>
+            <% @batch.error_messages.each do |message| %>
+              <p class="fr-text--sm fr-text-mention--grey">
+                <%= message %>
+              </p>
+            <% end %>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% else %>
+      <%= render Dsfr::AlertComponent.new(title: t(".title.in_progress"), state: :info, heading_level: 'h2', extra_class_names: 'fr-my-2w') do |c| %>
+        <% c.with_body do %>
+          <p>
+            <%= text_success(:in_progress) %>
+          </p>
+
+          <p class="fr-mt-2w fr-text--sm">
+            <%= t('.context', mail: @batch.instructeur.email, time_ago: time_ago_in_words(@batch.created_at)) %>
+          </p>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

@@ -43,7 +43,17 @@ RSpec.describe MainNavigation::AnnouncesLinkComponent, type: :component do
     let(:as_instructeur) { true }
 
     it 'renders the announcements link' do
-      expect(subject).to have_link("Nouveautés")
+      expect(subject).to have_css("li.fr-nav__item.fr-nav__notifiable > a.fr-nav__link[href='/release_notes']:not([aria-current])", text: "Nouveautés")
+    end
+
+    context 'when on the release notes page' do
+      subject do
+        with_request_url("/release_notes") { render_inline(described_class.new) }
+      end
+
+      it 'marks the link as the current page' do
+        expect(subject).to have_css("a.fr-nav__link[aria-current='page']", text: "Nouveautés")
+      end
     end
 
     context 'when there are new announcements' do
@@ -51,9 +61,9 @@ RSpec.describe MainNavigation::AnnouncesLinkComponent, type: :component do
         user.announces_seen_at = 5.days.ago
       end
 
-      it 'does not render the notification badge' do
+      it 'renders the notification badge' do
         expect(subject).to have_link("Nouveautés")
-        expect(subject).to have_css(".notifications")
+        expect(subject).to have_css("li > span.notifications[aria-label='De nouvelles informations à propos du site pourraient vous intéresser.']")
       end
     end
 

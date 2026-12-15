@@ -43,6 +43,17 @@ RSpec.describe Procedure::ServiceListContactComponent, type: :component do
       end
     end
 
+    context 'when the ContactInformation has a contact link in place of the email' do
+      let(:service_or_contact_information) do
+        create(:contact_information, email: nil, contact_link: 'https://example.com/contact')
+      end
+
+      it 'renders the contact link and no email' do
+        expect(subject).to have_link(href: 'https://example.com/contact')
+        expect(subject).not_to have_css('a[href^="mailto:"]')
+      end
+    end
+
     context 'when dossier has messagerie available' do
       let(:service_or_contact_information) { create(:service) }
 
