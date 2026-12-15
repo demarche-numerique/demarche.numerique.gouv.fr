@@ -48,7 +48,9 @@ export class BatchLabelsController extends ApplicationController {
       ?.querySelector<HTMLInputElement>('[data-batch-labels-state]');
     if (state) {
       state.value = checkbox.checked ? '1' : '0';
-      state.disabled = false;
+      state.disabled =
+        checkbox.dataset.mixed != 'true' &&
+        checkbox.checked === checkbox.defaultChecked;
     }
   }
 }

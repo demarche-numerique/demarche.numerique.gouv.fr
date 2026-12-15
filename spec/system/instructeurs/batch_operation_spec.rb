@@ -765,8 +765,10 @@ describe 'BatchOperation a dossier:', js: true do
       expect(label_names(dossier_1)).to contain_exactly('À relancer', 'Urgent')
     end
 
-    scenario 'a toggled-back selection creates no batch' do
-      open_labels_menu(dossier_3)
+    scenario 'restoring the initial label selection creates no batch and shows no alert' do
+      open_labels_menu(dossier_2)
+      toggle_label('Urgent')
+      toggle_label('Urgent')
       toggle_label('À signer')
       toggle_label('À signer')
       within('#batch-labels-menu') { click_on 'Valider' }
@@ -774,6 +776,7 @@ describe 'BatchOperation a dossier:', js: true do
       expect(page).to have_button('Ajouter un label', disabled: true)
       expect(BatchOperation.where(instructeur:)).to be_empty
       expect(page).to have_no_content('Une action de masse est en cours')
+      expect(page).to have_no_content('Les labels n’ont pas été modifiés')
       expect(page).to have_no_css('#batch-labels-menu', visible: :visible)
     end
 
