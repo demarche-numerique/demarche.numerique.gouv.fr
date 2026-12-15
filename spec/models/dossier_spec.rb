@@ -2617,6 +2617,91 @@ describe Dossier, type: :model do
       expect(dossier.reload.france_connect_plus_sub).to be_nil
     end
 
+    describe 'identity taken from FranceConnect+' do
+      let(:procedure) { create(:procedure, :for_individual, :published, france_connect_plus_required: true, no_gender: false) }
+      let(:dossier) { create(:dossier, :with_individual, :en_construction, user: owner, procedure:) }
+      let(:fc_plus_session) { session_of(owner, sub: 'owner_sub') }
+
+      before { fc_plus_session.france_connect_information.update!(given_name: 'Jeanne Marie', family_name: 'DUPONT', gender: 'female') }
+
+      it 'replaces the identity typed before the binding, and tells the instructeurs following the dossier' do
+        instructeur = create(:instructeur, groupe_instructeurs: [dossier.groupe_instructeur])
+        instructeur.follow(dossier)
+
+        freeze_time do
+          dossier.bind_france_connect_plus!(fc_plus_session)
+
+          expect(dossier.reload.individual).to have_attributes(prenom: 'Jeanne Marie', nom: 'DUPONT', gender: Individual::GENDER_FEMALE)
+          expect(dossier).to have_attributes(identity_updated_at: Time.current, updated_at: Time.current)
+          expect(DossierNotification.where(dossier:, instructeur:, notification_type: :dossier_modifie)).to exist
+        end
+      end
+
+      it 'replaces the mandataire, not the beneficiary, of a dossier for someone else' do
+        dossier.update!(for_tiers: true, mandataire_first_name: 'Paul', mandataire_last_name: 'MARTIN')
+
+        dossier.bind_france_connect_plus!(fc_plus_session)
+
+        dossier.reload
+        expect(dossier).to have_attributes(mandataire_first_name: 'Jeanne Marie', mandataire_last_name: 'DUPONT')
+        expect(dossier.individual).to have_attributes(prenom: 'Xavier', nom: 'Julien')
+      end
+
+      it 'keeps the identity when a concurrent request bound the dossier first' do
+        Dossier.where(id: dossier.id).update_all(france_connect_plus_sub: 'first_sub')
+
+        dossier.bind_france_connect_plus!(fc_plus_session)
+
+        expect(dossier.reload.individual).to have_attributes(prenom: 'Xavier', nom: 'Julien')
+        expect(dossier.identity_updated_at).to be_nil
+      end
+
+      it 'leaves the civility alone when FranceConnect+ does not give one, or the procedure does not ask for it' do
+        dossier.individual.update!(gender: Individual::GENDER_FEMALE)
+        fc_plus_session.france_connect_information.update!(gender: nil)
+        dossier.bind_france_connect_plus!(fc_plus_session)
+        expect(dossier.reload.individual).to have_attributes(nom: 'DUPONT', gender: Individual::GENDER_FEMALE)
+
+        other = create(:dossier, :with_individual, :en_construction, user: owner, procedure: create(:procedure, :for_individual, :published, france_connect_plus_required: true))
+        other.individual.update!(gender: nil)
+        other.bind_france_connect_plus!(session_of(owner, sub: 'owner_sub'))
+        expect(other.reload.individual).to have_attributes(nom: 'DUBOIS', gender: nil)
+      end
+
+      it 'leaves a brouillon to its identity step, where the usager first says whom they apply for' do
+        brouillon = create(:dossier, :with_individual, :brouillon, user: owner, procedure:)
+
+        brouillon.bind_france_connect_plus!(fc_plus_session)
+
+        expect(brouillon.reload.france_connect_plus_sub).to eq('owner_sub')
+        expect(brouillon.individual).to have_attributes(prenom: 'Xavier', nom: 'Julien')
+        expect(brouillon.identity_updated_at).to be_nil
+
+        brouillon.update_columns(france_connect_plus_sub: nil, identity_updated_at: 1.day.ago)
+        brouillon.bind_france_connect_plus!(fc_plus_session)
+
+        expect(brouillon.reload.individual).to have_attributes(prenom: 'Jeanne Marie', nom: 'DUPONT')
+      end
+
+      it 'keeps the identity of a dossier put under review since the request loaded it' do
+        Dossier.where(id: dossier.id).update_all(state: Dossier.states.fetch(:en_instruction))
+
+        dossier.bind_france_connect_plus!(fc_plus_session)
+
+        expect(dossier.reload.france_connect_plus_sub).to eq('owner_sub')
+        expect(dossier.individual).to have_attributes(prenom: 'Xavier', nom: 'Julien')
+      end
+
+      it 'keeps the identity the administration examines once the dossier is under review' do
+        dossier.passer_en_instruction!(instructeur: create(:instructeur))
+
+        dossier.bind_france_connect_plus!(fc_plus_session)
+
+        expect(dossier.reload.france_connect_plus_sub).to eq('owner_sub')
+        expect(dossier.individual).to have_attributes(prenom: 'Xavier', nom: 'Julien')
+      end
+    end
+
     it 'keeps a dossier on the draft revision of a published procedure closed' do
       test_dossier = create(:dossier, :brouillon, user: owner, procedure:, revision: procedure.draft_revision)
 

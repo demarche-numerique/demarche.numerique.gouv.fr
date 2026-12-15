@@ -67,6 +67,39 @@ module DossierFranceConnectPrefillConcern
     end
   end
 
+  # The identity a dossier is bound to under FranceConnect+ replaces the names typed before:
+  # the applicant's, or the mandataire's on a dossier for someone else, whose beneficiary is
+  # not the person signed in. Only while the usager may still change them: from en_instruction
+  # on, they are the ones the administration examines. A brouillon whose identity step is not
+  # done yet is left to that step, where the usager first says whom they apply for.
+  def adopt_france_connect_plus_identity!(fc_info)
+    return if !procedure.for_individual? || !can_be_updated_by_user?
+    return if brouillon? && identity_updated_at.nil?
+    return if !fc_info.complete?(with_gender: false)
+
+    if for_tiers?
+      assign_attributes(mandataire_first_name: fc_info.given_name, mandataire_last_name: fc_info.family_name)
+      return if !mandataire_first_name_changed? && !mandataire_last_name_changed?
+
+      save!(validate: false)
+    else
+      individual.assign_attributes(nom: fc_info.family_name, prenom: fc_info.given_name)
+      # A civility only where the procedure asks for one, and FranceConnect+ gives it
+      individual.gender = Individual.from_france_connect(fc_info).gender if !procedure.no_gender? && fc_info.gender.present?
+      return if !individual.changed?
+
+      # The checks of the identity step are on what the usager types, not on a verified identity
+      individual.save!(validate: false)
+    end
+
+    now = Time.zone.now
+    update_columns(identity_updated_at: now, updated_at: now)
+    return if !en_construction?
+
+    emit_webhook_event(:application_updated)
+    DossierNotification.create_notification(self, :dossier_modifie)
+  end
+
   private
 
   def prefill_mandataire_from(identity_source)

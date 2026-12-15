@@ -643,13 +643,21 @@ class Dossier < ApplicationRecord
   end
 
   # A dossier with no identity yet -- just created, transferred, or from before the procedure
-  # required FranceConnect+ -- takes the one of its owner's first FranceConnect+ session to open it
+  # required FranceConnect+ -- takes the one of its owner's first FranceConnect+ session to open it,
+  # and with it the names of that identity. Only the request that binds writes them.
   def bind_france_connect_plus!(user_session)
     return if france_connect_plus_sub.present? || !france_connect_plus_guarded?
     return if !user_session&.via_france_connect_plus? || user_session.sessionable_id != user_id
     return if user_session.france_connect_sub.nil?
 
-    Dossier.where(id:, france_connect_plus_sub: nil).update_all(france_connect_plus_sub: user_session.france_connect_sub)
+    transaction do
+      bound = Dossier.where(id:, france_connect_plus_sub: nil).update_all(france_connect_plus_sub: user_session.france_connect_sub)
+      next if bound == 0
+
+      # The state as it is now, not as the request loaded it: no deposit nor instruction can pass meanwhile
+      lock!
+      adopt_france_connect_plus_identity!(user_session.france_connect_information)
+    end
   end
 
   def france_connect_plus_guarded?
