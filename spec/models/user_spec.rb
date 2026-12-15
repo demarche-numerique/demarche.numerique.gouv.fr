@@ -576,6 +576,32 @@ describe User, type: :model do
       end
     end
 
+    context 'with a decided dossier already in the trash' do
+      let!(:dossier_termine) { create(:dossier, :accepte, user:) }
+      let(:hidden_at) { 3.days.ago.change(usec: 0) }
+
+      before { dossier_termine.update_columns(hidden_by_user_at: hidden_at, hidden_by_reason: 'user_request') }
+
+      it 'keeps the date and reason it was trashed with' do
+        user.delete_and_keep_track_dossiers_also_delete_user(super_admin, reason:)
+
+        expect(dossier_termine.reload).to have_attributes(hidden_by_user_at: hidden_at, hidden_by_reason: 'user_request')
+      end
+    end
+
+    context 'with a submitted dossier already in the trash' do
+      let!(:dossier) { create(:dossier, :en_construction, user:) }
+      let(:hidden_at) { 3.days.ago.change(usec: 0) }
+
+      before { dossier.update_columns(hidden_by_user_at: hidden_at, hidden_by_reason: 'user_request') }
+
+      it 'records its deletion with the date and reason it was trashed with' do
+        user.delete_and_keep_track_dossiers_also_delete_user(super_admin, reason:)
+
+        expect(DeletedDossier.find_by(dossier_id: dossier.id)).to have_attributes(deleted_at: hidden_at, reason: 'user_request')
+      end
+    end
+
     context 'with fci' do
       let!(:user) { create(:user, france_connect_informations: [build(:france_connect_information), build(:france_connect_information)]) }
       let(:reason) { :user_expired }

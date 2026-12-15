@@ -356,13 +356,13 @@ class User < ApplicationRecord
       dossiers.state_brouillon.find_each(&:purge_discarded)
 
       # delete dossiers en_construction
-      dossiers.state_en_construction.each do |dossier|
+      dossiers.state_en_construction.where(hidden_by_user_at: nil).find_each do |dossier|
         dossier.hide_and_keep_track!(dossier.user, reason)
       end
       dossiers.state_en_construction.find_each(&:purge_discarded)
 
       # delete dossiers terminé
-      dossiers.state_termine.each do |dossier|
+      dossiers.state_termine.where(hidden_by_user_at: nil).find_each do |dossier|
         dossier.hide_and_keep_track!(dossier.user, reason)
       end
       dossiers.update_all(deleted_user_email_never_send: email, user_id: nil, dossier_transfer_id: nil)
