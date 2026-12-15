@@ -122,12 +122,8 @@ export class BatchOperationController extends ApplicationController {
     const someChecked = checkedCount > 0 && !allChecked;
 
     checkboxAll.checked = allChecked;
+    // indeterminate is exposed as "mixed" by browsers, no aria-checked needed
     checkboxAll.indeterminate = someChecked;
-    if (someChecked) {
-      checkboxAll.setAttribute('aria-checked', 'mixed');
-    } else {
-      checkboxAll.removeAttribute('aria-checked');
-    }
   }
 
   toggleSubmitButtonWhenNeeded() {

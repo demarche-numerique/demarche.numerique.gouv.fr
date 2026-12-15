@@ -170,22 +170,22 @@ describe 'BatchOperation a dossier:', js: true do
       expect(page).to have_selector('#js_batch_select_more')
 
       uncheck(dom_id(BatchOperation.new, "checkbox_#{dossier_1.id}"))
-      expect(checkbox_all).to match_selector(':indeterminate:not(:checked)[aria-checked="mixed"]')
+      expect(checkbox_all).to match_selector(':indeterminate:not(:checked)')
       expect(page).to have_selector('#js_batch_select_more', visible: false)
       expect(page).to be_axe_clean
 
       uncheck(dom_id(BatchOperation.new, "checkbox_#{dossier_2.id}"))
-      expect(checkbox_all).to match_selector(':not(:indeterminate):not(:checked):not([aria-checked])')
+      expect(checkbox_all).to match_selector(':not(:indeterminate):not(:checked)')
 
       check(dom_id(BatchOperation.new, "checkbox_#{dossier_1.id}"))
       check(dom_id(BatchOperation.new, "checkbox_#{dossier_2.id}"))
-      expect(checkbox_all).to match_selector(':checked:not(:indeterminate):not([aria-checked])')
+      expect(checkbox_all).to match_selector(':checked:not(:indeterminate)')
 
       uncheck(dom_id(BatchOperation.new, "checkbox_#{dossier_1.id}"))
       find("#table-dossiers-row-#{dossier_2.id} a", match: :first).click
       expect(page).to have_current_path(instructeur_dossier_path(procedure, dossier_2), ignore_query: true)
       page.go_back
-      expect(page).to have_selector("##{dom_id(BatchOperation.new, :checkbox_all)}:indeterminate:not(:checked)[aria-checked=\"mixed\"]")
+      expect(page).to have_selector("##{dom_id(BatchOperation.new, :checkbox_all)}:indeterminate:not(:checked)")
     end
 
     scenario 'create a BatchOperation within the limit of selection' do
