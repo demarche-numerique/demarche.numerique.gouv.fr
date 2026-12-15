@@ -283,6 +283,56 @@ describe APIEntreprise::API do
     end
   end
 
+  describe '.siaf_association' do
+    before do
+      stub_request(:get, /https:\/\/entreprise.api.gouv.fr\/v3\/ministere_interieur\/siaf\/associations\/#{identifier}/)
+        .to_return(status: status, body: body)
+      allow_any_instance_of(APIEntrepriseToken).to receive(:expired?).and_return(false)
+    end
+
+    subject { described_class.new(procedure_id).siaf_association(identifier) }
+
+    context 'when the association does not exist' do
+      let(:identifier) { 'W111111111' }
+      let(:status) { 404 }
+      let(:body) { '' }
+
+      it 'returns a Failure with type :not_found' do
+        expect(subject).to be_failure
+        expect(subject.failure).to include(type: :not_found, code: 404)
+      end
+    end
+
+    context 'when the association exists' do
+      let(:identifier) { 'W123456789' }
+      let(:status) { 200 }
+      let(:body) { fixture_file('siaf_associations.json') }
+
+      it 'returns Success with body' do
+        expect(subject).to be_success
+        expect(subject.value!).to eq(JSON.parse(body, symbolize_names: true))
+      end
+    end
+  end
+
+  describe '.siaf_association_dossiers' do
+    before do
+      stub_request(:get, /https:\/\/entreprise.api.gouv.fr\/v3\/ministere_interieur\/siaf\/associations\/W123456789\/dossiers/)
+        .to_return(status: status, body: body)
+      allow_any_instance_of(APIEntrepriseToken).to receive(:expired?).and_return(false)
+    end
+
+    subject { described_class.new(procedure_id).siaf_association_dossiers('W123456789') }
+
+    let(:status) { 200 }
+    let(:body) { fixture_file('siaf_associations_dossiers.json') }
+
+    it 'returns Success with body' do
+      expect(subject).to be_success
+      expect(subject.value!).to eq(JSON.parse(body, symbolize_names: true))
+    end
+  end
+
   describe '.rna' do
     before do
       stub_request(:get, /https:\/\/entreprise.api.gouv.fr\/v4\/djepva\/api-association\/associations\/open_data\/#{siren}/)

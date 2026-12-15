@@ -1,0 +1,39 @@
+{
+  "data": {
+    "rna": "W442001747",
+    "dossiers": [
+      {
+        "type": "Création",
+        "demarche": "Création d'une association loi 1901",
+        "statut": "accepté",
+        "date_depot": "2010-04-01",
+        "date_decision": "2010-05-12",
+        "publication_joafe": {
+          "date": "2023-02-07",
+          "numero_parution": "20230006",
+          "numero_annonce": "2"
+        },
+        "type_dissolution": null,
+        "date_decision_administrative": null,
+        "date_decision_repressive": null
+      },
+      {
+        "type": "Modification",
+        "demarche": "Modification d'une association loi 1901 (numérique)",
+        "statut": "accepté",
+        "date_depot": "2023-01-19",
+        "date_decision": "2023-01-30",
+        "publication_joafe": {
+          "date": "2023-02-07",
+          "numero_parution": "20230006",
+          "numero_annonce": "2"
+        },
+        "type_dissolution": "lorem",
+        "date_decision_administrative": "2026-12-14",
+        "date_decision_repressive": "2026-12-14"
+      }
+    ]
+  },
+  "links": {},
+  "meta": {}
+}
