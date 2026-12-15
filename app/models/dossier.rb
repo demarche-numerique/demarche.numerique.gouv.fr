@@ -656,6 +656,10 @@ class Dossier < ApplicationRecord
     !for_procedure_preview? && procedure.france_connect_plus_guarded?
   end
 
+  # Under FranceConnect+ the answers carry the owner's verified identity: no one else is
+  # invited to fill them. Acting for someone else goes through the dossier pour un tiers.
+  def invites_allowed? = !france_connect_plus_guarded?
+
   scope :unreachable_from_session, -> (user_session) do
     guarded = where(for_procedure_preview: false)
       .joins(:procedure).where(procedures: { france_connect_plus_required: true })

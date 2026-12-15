@@ -12,7 +12,9 @@
           <%= t('views.invites.form.cancel') %>
         </button>
 
-        <%= submit_tag t('views.invites.form.send_invitation'), class: 'fr-btn', form: 'dossier-invites-form' %>
+        <% if @dossier.invites_allowed? %>
+          <%= submit_tag t('views.invites.form.send_invitation'), class: 'fr-btn', form: 'dossier-invites-form' %>
+        <% end %>
       </div>
     <% end %>
 

@@ -16,6 +16,11 @@ class InvitesController < ApplicationController
     @dossier = current_user.dossiers.visible_by_user.find(params[:dossier_id])
     return if ensure_france_connect_plus_for(@dossier)
 
+    if !@dossier.invites_allowed?
+      flash.alert = t('views.invites.france_connect_plus')
+      return redirect_back_or_to(helpers.url_for_dossier(@dossier))
+    end
+
     @invite = Invite.create(
       dossier: @dossier,
       user: User.find_by(email: email),
@@ -70,7 +75,11 @@ class InvitesController < ApplicationController
     if invite.present?
       @dossier = invite.dossier
       invite.destroy!
-      flash.notice = t('views.invites.destroy.success', email: invite.email)
+      flash.notice = if @dossier.invites_allowed?
+        t('views.invites.destroy.success', email: invite.email)
+      else
+        t('views.invites.destroy.revoked', email: invite.email)
+      end
     else
       flash.alert = t('views.invites.destroy.error')
     end
