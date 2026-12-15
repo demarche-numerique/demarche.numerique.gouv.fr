@@ -18,6 +18,24 @@ describe 'users/dossiers/show/header', type: :view do
     expect(rendered).to have_selector("nav.fr-tabs")
     expect(rendered).to have_link("Suivi de votre dossier", href: dossier_path(dossier))
     expect(rendered).to have_link("Votre dossier", href: demande_dossier_path(dossier))
+    expect(rendered).to have_button("Inviter une personne à modifier ce dossier")
+  end
+
+  context "when the procedure requires FranceConnect+" do
+    let(:procedure) { create(:procedure, :published, france_connect_plus_required: true) }
+    let(:dossier) { create(:dossier, :en_construction, procedure:) }
+
+    it "n’affiche pas le bouton d’invitation" do
+      expect(rendered).not_to have_css("#dossier-invites-trigger")
+    end
+
+    context "with a guest invited before" do
+      let(:dossier) { create(:dossier, :en_construction, procedure:).tap { create(:invite, dossier: it) } }
+
+      it "affiche les personnes invitées, pour pouvoir révoquer leur accès" do
+        expect(rendered).to have_button("Voir les personnes invitées")
+      end
+    end
   end
 
   context "when the procedure is with accuse de lecture with a dossier en construction" do

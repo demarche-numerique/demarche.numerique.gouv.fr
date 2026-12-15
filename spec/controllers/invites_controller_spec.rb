@@ -16,8 +16,41 @@ describe InvitesController, type: :controller do
       expect(response).to redirect_to(france_connect_plus_required_path)
     end
 
-    it 'invites from a FranceConnect+ session' do
-      sign_in(owner, login_method: :france_connect_plus)
+    context 'from a FranceConnect+ session' do
+      render_views
+
+      before { sign_in(owner, login_method: :france_connect_plus) }
+
+      it 'invites no one: the answers carry the owner identity' do
+        expect { post :create, params: { dossier_id: dossier.id, invite_email: email }, format: :turbo_stream }.not_to change(Invite, :count)
+        expect(response).to redirect_to(dossier_path(dossier))
+        expect(flash.alert).to eq("Sur cette démarche, protégée par FranceConnect+, vous ne pouvez pas inviter une personne sur votre dossier.")
+      end
+
+      it 'lists the guests invited before, without a form to invite another one' do
+        create(:invite, email:, dossier:)
+
+        get :index, params: { dossier_id: dossier.id }
+
+        html = Capybara.string(response.body)
+        expect(html).to have_text(email)
+        expect(html).to have_text("Sur cette démarche, protégée par FranceConnect+, vous ne pouvez pas inviter une personne sur votre dossier.")
+        expect(html).not_to have_field('invite_email', visible: :all)
+        expect(html).not_to have_css('input[type="submit"]', visible: :all)
+      end
+
+      it 'revokes a guest invited before, without offering to invite another one' do
+        invite = create(:invite, email:, dossier:)
+
+        expect { delete :destroy, params: { id: invite.id }, format: :turbo_stream }.to change(Invite, :count).by(-1)
+        expect(response.body).to include("L’autorisation de #{email} vient d’être révoquée.")
+        expect(response.body).not_to include("inviter une autre personne")
+      end
+    end
+
+    it 'still invites on a procedure not yet published, whose dossiers are tests' do
+      procedure.update_columns(aasm_state: :brouillon)
+      sign_in(owner, login_method: :password)
 
       expect { post :create, params: { dossier_id: dossier.id, invite_email: email } }.to change(Invite, :count).by(1)
     end
