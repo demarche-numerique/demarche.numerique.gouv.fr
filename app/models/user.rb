@@ -353,13 +353,13 @@ class User < ApplicationRecord
       dossiers.state_brouillon.each do |dossier|
         dossier.hide_and_keep_track!(dossier.user, reason)
       end
-      dossiers.state_brouillon.find_each(&:purge_discarded)
+      dossiers.state_brouillon.find_each { purge_or_raise(it) }
 
       # delete dossiers en_construction
       dossiers.state_en_construction.where(hidden_by_user_at: nil).find_each do |dossier|
         dossier.hide_and_keep_track!(dossier.user, reason)
       end
-      dossiers.state_en_construction.find_each(&:purge_discarded)
+      dossiers.state_en_construction.find_each { purge_or_raise(it) }
 
       # delete dossiers terminé
       dossiers.state_termine.where(hidden_by_user_at: nil).find_each do |dossier|
@@ -428,6 +428,11 @@ class User < ApplicationRecord
 
     increment!(:trusted_device_version)
     instructeur&.trusted_device_tokens&.delete_all
+  end
+
+  def purge_or_raise(dossier)
+    dossier.purge_discarded
+    raise "Cannot delete this user: dossier #{dossier.id} could not be purged" if !dossier.destroyed?
   end
 
   def does_not_merge_on_self

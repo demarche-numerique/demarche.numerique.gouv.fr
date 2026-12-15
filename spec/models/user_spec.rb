@@ -602,6 +602,19 @@ describe User, type: :model do
       end
     end
 
+    context 'with a submitted dossier invalid at rest, whose purge fails' do
+      let!(:dossier) { create(:dossier, :en_construction, :with_individual, user:) }
+
+      before { dossier.individual.delete }
+
+      it 'refuses to delete the user and keeps the dossier attached' do
+        expect { user.delete_and_keep_track_dossiers_also_delete_user(super_admin, reason:) }
+          .to raise_error("Cannot delete this user: dossier #{dossier.id} could not be purged")
+
+        expect(dossier.reload.user_id).to eq(user.id)
+      end
+    end
+
     context 'with fci' do
       let!(:user) { create(:user, france_connect_informations: [build(:france_connect_information), build(:france_connect_information)]) }
       let(:reason) { :user_expired }
