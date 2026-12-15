@@ -22,6 +22,7 @@ class AttestationTemplate < ApplicationRecord
   validates :title, tags: true, if: -> { procedure.present? && version == 1 }
   validates :body, tags: true, if: -> { procedure.present? && version == 1 }
   validates :json_body, tags: true, if: -> { procedure.present? && version == 2 }
+  validates :label_logo, presence: true, if: -> { version == 2 && official_layout? }, on: :publication
   validates :footer, length: { maximum: 190 }
   validates :kind, presence: true
 

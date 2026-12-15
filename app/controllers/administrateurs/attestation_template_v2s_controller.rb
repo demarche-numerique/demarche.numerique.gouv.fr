@@ -61,7 +61,7 @@ module Administrateurs
       ]
 
       @preview_dossiers = @attestation_template.preview_dossiers
-      @attestation_template.validate
+      @attestation_template.validate(@attestation_template.persisted? ? :publication : nil)
     end
 
     def update
@@ -82,12 +82,12 @@ module Administrateurs
       end
 
       @attestation_template.assign_attributes(attestation_params)
+      publishing_draft = @attestation_template.published? && should_edit_draft?
 
-      if @attestation_template.invalid?
+      if @attestation_template.invalid?(publishing_draft ? :publication : nil)
         flash.alert = "L’attestation contient des erreurs et n’a pas pu être enregistrée. Corriger les erreurs."
       else
-        # - draft just published
-        if @attestation_template.published? && should_edit_draft?
+        if publishing_draft
           published_template_v2 = @procedure.attestation_templates_v2_for(attestation_kind).published
           template_v1 = @procedure.attestation_template_v1
 

@@ -799,6 +799,9 @@ en:
           attributes:
             footer:
               too_long: ": the footer is too long."
+            label_logo:
+              format: '%{message}'
+              blank: Enter the name of your institution to be able to publish.
 
         invite:
           attributes:

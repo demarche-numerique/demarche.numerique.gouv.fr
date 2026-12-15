@@ -186,6 +186,7 @@ describe Administrateurs::AttestationTemplateV2sController, type: :controller do
           expect(assigns(:attestation_template)).to be_draft
           expect(response.body).to have_button("Publier")
           expect(response.body).not_to have_button("Réinitialiser les modifications")
+          expect(response.body).not_to include("Renseignez l’intitulé de votre institution")
         end
 
         it 'renders the editor toolbar without an underline button' do
@@ -226,6 +227,14 @@ describe Administrateurs::AttestationTemplateV2sController, type: :controller do
           expect(assigns(:attestation_template)).to eq(attestation_acceptation_template)
           expect(response.body).not_to have_button("Réinitialiser les modifications")
           expect(response.body).not_to have_button("Publier les modifications")
+        end
+
+        context 'without the institution label' do
+          let(:attestation_acceptation_template) { build(:attestation_template, :v2, :published, label_logo: '') }
+
+          it 'shows the error under the label' do
+            expect(subject).to include("Renseignez l’intitulé de votre institution pour pouvoir publier.")
+          end
         end
       end
 
@@ -421,6 +430,15 @@ describe Administrateurs::AttestationTemplateV2sController, type: :controller do
           subject
           expect(attestation_acceptation_template.reload).to be_published
           expect(flash.notice).to eq("L’attestation a été publiée.")
+        end
+
+        context 'without the institution label' do
+          let(:update_params) { super().merge(label_logo: '') }
+
+          it 'keeps the draft and shows the error under the label' do
+            expect(subject).to include("Renseignez l’intitulé de votre institution pour pouvoir publier.")
+            expect(attestation_acceptation_template.reload).to be_draft
+          end
         end
 
         context 'when there is already an acceptation template v1' do

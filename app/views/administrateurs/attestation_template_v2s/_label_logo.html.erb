@@ -1,0 +1,3 @@
+<%= render Dsfr::InputComponent.new(form:, attribute: :label_logo, input_type: :text_area, required: form.object.official_layout?, opts: { rows: 3, data: { controller: :textarea, textarea_max_rows_value: 5 } }) do |c| %>
+  <% c.with_hint { "Exemple: Ministère de la Mer. 5 lignes maximum" } %>
+<% end %>
