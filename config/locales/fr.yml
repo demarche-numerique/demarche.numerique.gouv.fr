@@ -435,6 +435,8 @@ fr:
           unverified_siret: "SIRET %{siret} (données liées au SIRET en attente de récupération)"
           edit_identity: "Modifier l’identité"
           edit_identity_html: 'Modifier <span aria-hidden="true"> l’identité</span>'
+          not_original_version: "Il ne s’agit pas de la version d’origine déposée par l’usager :"
+          show_original_version: "Afficher la version d’origine"
           accuse_lecture: Cette démarche est soumise à un accusé de lecture.
           accuse_lecture_with_agreement: L’usager a pris connaissance de la décision concernant son dossier le %{agreement}.
           accuse_lecture_without_agreement: L’usager n’a pas encore pris connaissance de la décision concernant son dossier.
