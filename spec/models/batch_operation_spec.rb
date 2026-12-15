@@ -263,6 +263,19 @@ describe BatchOperation, type: :model do
     end
   end
 
+  describe '#dossiers_safe_scope (with create_commentaire)' do
+    let(:dossier) { dossiers.accepte }
+    let(:batch_operation) { create(:batch_operation, operation: :create_commentaire, instructeur: instructeurs.default, dossiers: [dossier]) }
+
+    it { expect(batch_operation.dossiers_safe_scope).to include(dossier) }
+
+    context 'when the applicant deleted their account' do
+      before { dossier.update_columns(user_id: nil, deleted_user_email_never_send: 'parti@exemple.fr') }
+
+      it { expect(batch_operation.dossiers_safe_scope).not_to include(dossier) }
+    end
+  end
+
   describe '#after_all_processed (with create_avis)' do
     let(:instructeur) { create(:instructeur) }
     let(:batch_operation) do

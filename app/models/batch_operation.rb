@@ -91,7 +91,7 @@ class BatchOperation < ApplicationRecord
     when BatchOperation.operations.fetch(:create_avis) then
       query.visible_by_administration.avis_creatable
     when BatchOperation.operations.fetch(:create_commentaire) then
-      query.visible_by_administration
+      query.visible_by_administration.where.not(user_id: nil)
     when BatchOperation.operations.fetch(:restaurer_repousser_expiration) then
       query.hidden_by_expired
     when BatchOperation.operations.fetch(:update_labels) then
