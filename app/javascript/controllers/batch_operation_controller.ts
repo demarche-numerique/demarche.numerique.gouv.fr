@@ -33,9 +33,7 @@ export class BatchOperationController extends ApplicationController {
   declare readonly commentaireFormContainerTarget: HTMLElement;
 
   onCheckOne() {
-    this.toggleSubmitButtonWhenNeeded();
-    this.updateCheckboxCount();
-    this.updateCheckboxAll();
+    this.refreshSelection();
     deleteSelection();
   }
 
@@ -47,9 +45,7 @@ export class BatchOperationController extends ApplicationController {
       e.dispatchEvent(new Event('change')); // dispatch change for dsfr checkbox behavior
     });
 
-    this.toggleSubmitButtonWhenNeeded();
-    this.updateCheckboxCount();
-    this.updateCheckboxAll();
+    this.refreshSelection();
 
     const pagination = document.querySelector(
       '.fr-table__footer .fr-pagination'
@@ -97,9 +93,17 @@ export class BatchOperationController extends ApplicationController {
     event.preventDefault();
     emptyCheckboxes();
     deleteSelection();
+    this.refreshSelection();
+  }
+
+  private refreshSelection() {
     this.toggleSubmitButtonWhenNeeded();
     this.updateCheckboxCount();
     this.updateCheckboxAll();
+  }
+
+  private get checkedInputs() {
+    return this.inputTargets.filter((input) => input.checked);
   }
 
   private updateCheckboxAll() {
@@ -108,9 +112,7 @@ export class BatchOperationController extends ApplicationController {
     );
     if (!checkboxAll || checkboxAll.disabled) return;
 
-    const checkedCount = this.inputTargets.filter(
-      (input) => input.checked
-    ).length;
+    const checkedCount = this.checkedInputs.length;
     const allChecked =
       checkedCount > 0 && checkedCount == this.inputTargets.length;
     const someChecked = checkedCount > 0 && !allChecked;
@@ -128,7 +130,7 @@ export class BatchOperationController extends ApplicationController {
     const buttons = [
       ...this.element.querySelectorAll<HTMLButtonElement>('[data-operation]')
     ];
-    const checked = this.inputTargets.filter((input) => input.checked);
+    const checked = this.checkedInputs;
     if (checked.length) {
       const available = buttons.filter((button) => {
         const operation = button.dataset.operation;
@@ -184,7 +186,7 @@ export class BatchOperationController extends ApplicationController {
       hiddenInput && hiddenInput.value.trim() !== ''
         ? hiddenInput.value.split(',').filter((id) => id.trim() !== '').length
         : // fallback to visible checked checkboxes
-          this.inputTargets.filter((input) => input.checked).length;
+          this.checkedInputs.length;
 
     const label = `${count} dossier${count > 1 ? 's' : ''} sélectionné${count > 1 ? 's' : ''}`;
     this.checkboxCountTarget.textContent = label;
