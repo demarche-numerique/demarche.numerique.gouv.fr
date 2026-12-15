@@ -184,6 +184,17 @@ describe 'As an administrateur, I want to manage the procedure’s attestation',
       expect(procedure.reload.attestation_acceptation_template.label_direction).to eq("plop")
     end
 
+    scenario 'the body is saved while the institution label is empty, which is flagged for publication' do
+      visit edit_admin_procedure_attestation_template_v2_path(procedure, attestation_kind: :acceptation)
+
+      find('#editor .ProseMirror').send_keys('Bonjour')
+
+      expect(page).to have_content("Attestation enregistrée")
+      expect(page).to have_content("Renseignez l’intitulé de votre institution pour pouvoir publier.")
+      expect(page).to have_css('#attestation-template-label-logo-aria-live[role=status]', text: "Renseignez l’intitulé de votre institution pour pouvoir publier.", visible: :all)
+      expect(procedure.attestation_templates.v2.draft.first.tiptap_body).to include('Bonjour')
+    end
+
     context "tag in error" do
       before do
         # published, then removed: only a past revision holds it

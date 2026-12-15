@@ -14,6 +14,7 @@
 = fields_for :attestation_template, @attestation_template do |f|
   = turbo_stream.update "attestation-template-label-logo" do
     = render "label_logo", form: f
+= turbo_stream.update "attestation-template-label-logo-aria-live", @attestation_template.errors.full_messages_for(:label_logo).to_sentence
 
 - body_id = "attestation-template-json-body-messages"
 - if @attestation_template.errors.include?(:json_body)
