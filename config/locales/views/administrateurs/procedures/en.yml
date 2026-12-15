@@ -227,4 +227,5 @@ en:
           one: "%{emails} is not associated with an administrator account"
           other: "%{emails} are not associated with administrator accounts"
       pro_connect_restricted:
+        private_sector_delays_html: "ProConnect’s teams are overloaded at the moment, so creating a ProConnect account takes longer than usual for applicants from the <strong>private sector</strong>. Public servants are not affected. We currently recommend not enabling this option if your applicants are from the private sector."
         unavailable_france_connect_plus_required: "Unavailable: the procedure requires FranceConnect+ from its applicants."
