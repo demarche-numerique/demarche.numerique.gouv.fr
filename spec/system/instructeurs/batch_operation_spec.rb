@@ -180,6 +180,12 @@ describe 'BatchOperation a dossier:', js: true do
       check(dom_id(BatchOperation.new, "checkbox_#{dossier_1.id}"))
       check(dom_id(BatchOperation.new, "checkbox_#{dossier_2.id}"))
       expect(checkbox_all).to match_selector(':checked:not(:indeterminate):not([aria-checked])')
+
+      uncheck(dom_id(BatchOperation.new, "checkbox_#{dossier_1.id}"))
+      find("#table-dossiers-row-#{dossier_2.id} a", match: :first).click
+      expect(page).to have_current_path(instructeur_dossier_path(procedure, dossier_2), ignore_query: true)
+      page.go_back
+      expect(page).to have_selector("##{dom_id(BatchOperation.new, :checkbox_all)}:indeterminate:not(:checked)[aria-checked=\"mixed\"]")
     end
 
     scenario 'create a BatchOperation within the limit of selection' do

@@ -32,6 +32,10 @@ export class BatchOperationController extends ApplicationController {
   declare readonly commentaireWarningTarget: HTMLElement;
   declare readonly commentaireFormContainerTarget: HTMLElement;
 
+  connect() {
+    this.updateCheckboxAll();
+  }
+
   onCheckOne() {
     this.refreshSelection();
     deleteSelection();
