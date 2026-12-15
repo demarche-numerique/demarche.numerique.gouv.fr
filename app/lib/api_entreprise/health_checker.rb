@@ -10,6 +10,8 @@ module APIEntreprise::HealthChecker
     infogreffe_rcs: 'infogreffe/rcs',
     dgfip_numero_tva: 'dgfip/numero_tva',
     djepva_association: 'djepva/api-association',
+    siaf_associations: 'mi/siaf/associations',
+    siaf_associations_dossiers: 'mi/siaf/associations_dossiers',
     dgfip_chiffre_affaires: 'dgfip/chiffre_affaires',
     dgfip_attestation_fiscale: 'dgfip/attestation_fiscale',
     gip_mds_effectifs: 'gip_mds/effectifs',
