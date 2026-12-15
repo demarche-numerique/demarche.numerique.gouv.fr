@@ -16,4 +16,10 @@ class APIEntreprise::AssociationJob < APIEntreprise::Job
   def adapter
     @adapter ||= APIEntreprise::AssociationAdapter.for(procedure:, identifier: etablissement.siret.first(9), forme_juridique_code: etablissement.entreprise_forme_juridique_code)
   end
+
+  def api_unavailable_code
+    return 503 if adapter.is_a?(APIEntreprise::RNAAdapter) && APIEntreprise::AssociationAdapter.djepva_down?
+
+    super
+  end
 end

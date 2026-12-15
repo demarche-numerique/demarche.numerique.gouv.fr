@@ -213,6 +213,30 @@ RSpec.describe APIEntreprise::Job, type: :job do
       expect(APIEntreprise::TvaJob.provider_down?).to be true
       expect(APIEntreprise::ExtraitKbisJob.provider_down?).to be false
     end
+
+    context 'with the two association job classes' do
+      let(:down) { [] }
+
+      before { allow(APIEntreprise::HealthChecker).to receive(:provider_up?) { !it.in?(down) } }
+
+      context 'while SIAF is down' do
+        let(:down) { [:siaf_associations, 'mi/siaf/associations'] }
+
+        it 'keeps the SIAF job running: it falls back to djepva' do
+          expect(APIEntreprise::AssociationJob.provider_down?).to be false
+          expect(APIEntreprise::AssociationSiafJob.provider_down?).to be false
+        end
+      end
+
+      context 'while SIAF and djepva are down' do
+        let(:down) { [:siaf_associations, :djepva_association, 'djepva/api-association'] }
+
+        it 'parks both' do
+          expect(APIEntreprise::AssociationJob.provider_down?).to be true
+          expect(APIEntreprise::AssociationSiafJob.provider_down?).to be true
+        end
+      end
+    end
   end
 
   describe 'PING_KEY_BY_JOB completeness' do

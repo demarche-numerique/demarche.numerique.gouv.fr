@@ -13,6 +13,7 @@ module Maintenance
       "APIEntreprise::ExercicesJob" => :exercices_fetchable?,
       "APIEntreprise::ExtraitKbisJob" => :extrait_kbis_fetchable?,
       "APIEntreprise::AssociationJob" => :association_fetchable?,
+      "APIEntreprise::AssociationSiafJob" => :association_fetchable?,
       "APIEntreprise::EffectifsJob" => :effectifs_fetchable?,
       "APIEntreprise::EffectifsAnnuelsJob" => :effectifs_fetchable?,
     }.freeze
