@@ -303,7 +303,7 @@ GEM
       activesupport
       i18n (>= 0.7)
       multi_json
-    graphql (2.6.15)
+    graphql (2.6.16)
       base64
       fiber-storage
       logger
