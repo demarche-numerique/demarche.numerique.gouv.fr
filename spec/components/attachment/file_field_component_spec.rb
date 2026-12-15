@@ -96,9 +96,9 @@ RSpec.describe Attachment::FileFieldComponent, type: :component do
 
     let(:drop_area) { render_inline(described_class.new(context:, drop_zone: :integrated)).at_css('.attachment-drop-area') }
 
-    it 'names the drop zone via the field label instead of a generic aria-label' do
+    it 'names the drop zone via the button text and the field label instead of a generic aria-label' do
       expect(drop_area['aria-label']).to be_nil
-      expect(drop_area['aria-labelledby']).to eq(input_label_id(champ))
+      expect(drop_area['aria-labelledby']).to eq("btn-attachment-empty-#{champ.public_id} #{input_label_id(champ)}")
     end
 
     it 'describes the drop zone via the format/size hints' do

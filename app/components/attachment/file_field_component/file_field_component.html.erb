@@ -17,11 +17,7 @@
             class="attachment-drop-area fr-p-2w"
             role="button"
             tabindex="0"
-            <% if drop_zone_labelledby_id %>
-              aria-labelledby="<%= drop_zone_labelledby_id %>"
-            <% else %>
-              aria-label="<%= t('.drop_zone_aria_label') %>"
-            <% end %>
+            aria-labelledby="btn-<%= empty_component_id %> <%= drop_zone_labelledby_id %>"
             <% if drop_zone_describedby_ids %>
               aria-describedby="<%= drop_zone_describedby_ids %>"
             <% end %>
@@ -40,7 +36,10 @@
               <%= t('.or') %>
             </p>
 
-            <span class="fr-btn fr-btn--secondary fr-btn--sm">
+            <span
+              id="btn-<%= empty_component_id %>"
+              class="fr-btn fr-btn--secondary fr-btn--sm"
+            >
               <%= t('.button_label', count: @max) %>
             </span>
           </div>
