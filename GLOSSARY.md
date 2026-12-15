@@ -257,7 +257,7 @@ English verbs name what the actor *does*, not the French state they reach.
 | délai d'instruction / temps usuel de traitement | usual processing time | `usual_processing_time`; `usual_traitement_time` | `ProcedureStatsConcern#usual_traitement_time` | settled | "Processing" is fine for a *duration*; it is banned only as a state name. |
 | durée de conservation | retention period | `retention_period`; `duree_conservation_dossiers_dans_ds` (column) | `procedures.duree_conservation_dossiers_dans_ds` | settled | |
 | date d'expiration | expiry date | `expires_at`; `expired_at` (column) | `dossiers.expired_at` | settled | |
-| date de décision SVA/SVR | automatic decision date | `automatic_decision_on`; `sva_svr_decision_on` (column) | `dossiers.sva_svr_decision_on` | settled | |
+| date de décision SVA/SVR | automatic decision date | `automatic_decision_on`; `sva_svr_decision_on` (column) | `dossiers.sva_svr_decision_on` | settled | Set while the dossier is pending and not cleared by a manual decision. Wherever the decision may not have happened yet, label it as a forecast: "expected automatic decision date" (« date prévisionnelle »). |
 
 ### Automatic decisions
 
