@@ -461,7 +461,7 @@ GEM
       logger
       mime-types-data (~> 3.2025, >= 3.2025.0507)
     mime-types-data (3.2026.0414)
-    mini_magick (5.3.1)
+    mini_magick (5.4.1)
       logger
     mini_mime (1.1.5)
     minitest (6.0.6)
@@ -761,7 +761,7 @@ GEM
     ruby-vips (2.2.5)
       ffi (~> 1.12)
       logger
-    rubyzip (3.4.0)
+    rubyzip (3.7.1)
     sanitize (7.0.4)
       crass (~> 1.0.9)
       nokogiri (>= 1.19.7)
@@ -819,7 +819,8 @@ GEM
       activemodel (>= 7.0, < 9.0)
     skylight (7.1.1)
       activesupport (>= 7.2.0)
-    smarter_csv (1.17.1)
+    smarter_csv (1.19.0)
+      bigdecimal
     snaky_hash (2.0.7)
       hashie (>= 0.1.0, < 6)
       version_gem (~> 1.1, >= 1.1.14)
