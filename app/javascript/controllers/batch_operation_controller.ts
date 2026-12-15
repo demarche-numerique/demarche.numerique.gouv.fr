@@ -44,11 +44,7 @@ export class BatchOperationController extends ApplicationController {
   onCheckAll(event: Event) {
     const target = event.target as HTMLInputElement;
 
-    this.inputTargets.forEach((e) => {
-      e.checked = target.checked;
-      e.dispatchEvent(new Event('change')); // dispatch change for dsfr checkbox behavior
-    });
-
+    this.checkInputs(target.checked);
     this.refreshSelection();
 
     const pagination = document.querySelector(
@@ -95,9 +91,16 @@ export class BatchOperationController extends ApplicationController {
 
   onDeleteSelection(event: { preventDefault: () => void }) {
     event.preventDefault();
-    emptyCheckboxes();
+    this.checkInputs(false);
     deleteSelection();
     this.refreshSelection();
+  }
+
+  private checkInputs(checked: boolean) {
+    this.inputTargets.forEach((e) => {
+      e.checked = checked;
+      e.dispatchEvent(new Event('change')); // dispatch change for dsfr checkbox behavior
+    });
   }
 
   private refreshSelection() {
@@ -378,11 +381,4 @@ function deleteSelection() {
   }
 
   hide(document.querySelector('#js_batch_select_more'));
-}
-
-function emptyCheckboxes() {
-  const inputs = document.querySelectorAll<HTMLInputElement>(
-    'div[data-controller="batch-operation"] input[type=checkbox]'
-  );
-  inputs.forEach((e) => (e.checked = false));
 }

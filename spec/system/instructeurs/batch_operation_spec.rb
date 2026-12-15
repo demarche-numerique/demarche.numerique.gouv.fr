@@ -188,6 +188,28 @@ describe 'BatchOperation a dossier:', js: true do
       expect(page).to have_selector("##{dom_id(BatchOperation.new, :checkbox_all)}:indeterminate:not(:checked)")
     end
 
+    scenario 'clearing the selection leaves the dossiers of a running batch operation checked' do
+      stub_const "Instructeurs::ProceduresController::ITEMS_PER_PAGE", 3
+      *, locked_dossier = create_list(:dossier, 4, :en_instruction, procedure:)
+      batch_operation = BatchOperation.new(instructeur:, operation: :follow)
+      batch_operation.save!(validate: false)
+      locked_dossier.update_column(:batch_operation_id, batch_operation.id)
+      log_in(instructeur.email, password)
+
+      visit instructeur_procedure_path(procedure, statut: 'a-suivre')
+
+      locked_checkbox = "##{dom_id(BatchOperation.new, "checkbox_#{locked_dossier.id}")}"
+      expect(page).to have_selector("#{locked_checkbox}[disabled]:checked")
+
+      find("##{dom_id(BatchOperation.new, :checkbox_all)}").check
+      click_on("Sélectionner la totalité des")
+      click_on("Effacer la sélection")
+
+      expect(page).to have_selector("#{locked_checkbox}:checked")
+      expect(page).to have_selector("#table-dossiers-row-#{locked_dossier.id}[aria-selected=true]")
+      expect(page).to have_selector('tr[aria-selected=true]', count: 1)
+    end
+
     scenario 'create a BatchOperation within the limit of selection' do
       stub_const "Instructeurs::ProceduresController::ITEMS_PER_PAGE", 2
       stub_const "BatchOperation::BATCH_SELECTION_LIMIT", 3
