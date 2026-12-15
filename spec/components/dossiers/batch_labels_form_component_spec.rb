@@ -23,9 +23,9 @@ RSpec.describe Dossiers::BatchLabelsFormComponent, type: :component do
     expect(page).to have_css('legend', text: 'Ajouter un label sur les 2 dossiers sélectionnés')
     expect(page).to have_checked_field('Urgent')
     expect(page).to have_unchecked_field('À signer')
-    expect(page).to have_css("input[type=checkbox][data-mixed='true'][value='#{relancer.id}']")
-    expect(page).to have_css("input[type=hidden][name='batch_operation[untouched_label_ids][]'][value='#{relancer.id}']", visible: :all, count: 1)
-    expect(page).to have_css("input[type=hidden][name='batch_operation[shown_label_ids][]']", visible: :all, count: procedure.labels.count)
+    expect(page).to have_css("input#batch-labels-label-#{relancer.id}[type=checkbox][data-mixed='true']")
+    expect(page).to have_css("input[type=hidden][name='batch_operation[labels][#{relancer.id}]'][disabled]", visible: :all, count: 1)
+    expect(page).not_to have_css("input[type=checkbox][name]")
     expect(page).to have_css("input[name='batch_operation[dossier_ids][]'][value='#{d1.id},#{d2.id}']", visible: :all)
     expect(page).to have_button('Valider', disabled: true)
     expect(page).to have_button('Annuler')
@@ -35,7 +35,7 @@ RSpec.describe Dossiers::BatchLabelsFormComponent, type: :component do
 
   it 'wires the checkboxes and buttons to the controllers' do
     expect(page).to have_css("input[type=checkbox][data-batch-labels-target='checkbox'][data-action='change->batch-labels#touch']", count: procedure.labels.count)
-    expect(page).to have_css("input[data-batch-labels-untouched]", visible: :all, count: 1)
+    expect(page).to have_css("input[data-batch-labels-state][disabled]", visible: :all, count: procedure.labels.count)
     expect(page).to have_css("button[type=button][data-action='menu-button#close']", text: 'Annuler')
     expect(page).to have_css("button[type=submit][data-batch-labels-target='submit']", text: 'Valider')
     expect(page).not_to have_css('form')
