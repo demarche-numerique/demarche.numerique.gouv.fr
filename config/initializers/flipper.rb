@@ -37,6 +37,7 @@ features = [
   :dossier_vide_weasyprint,
   :webhooks_api,
   :s3_storage,
+  :siaf_associations,
 ]
 
 def database_exists?
