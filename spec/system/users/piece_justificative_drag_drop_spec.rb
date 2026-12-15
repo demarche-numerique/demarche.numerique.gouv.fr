@@ -49,7 +49,7 @@ describe 'Piece justificative drag and drop', js: true do
         expect(drop_area['role']).to eq('button')
         expect(drop_area['tabindex']).to eq('0')
         expect(drop_area['aria-label']).to be_nil
-        expect(find_by_id(drop_area['aria-labelledby']).text).to include('Document')
+        expect(find_by_id(drop_area['aria-labelledby'].split.last).text).to include('Document')
         expect(find_by_id(drop_area['aria-describedby'].split.first).text).to include('Taille maximale par fichier')
         expect(page).to have_selector('[data-attachment-error][aria-live="assertive"]')
       end
