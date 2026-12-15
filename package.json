@@ -60,7 +60,7 @@
     "@herb-tools/linter": "^0.10.2",
     "@lingui/cli": "^6.2.0",
     "@lingui/vite-plugin": "^6.2.0",
-    "@magidoc/cli": "^6.2.0",
+    "@magidoc/cli": "^6.4.5",
     "@react-aria/optimize-locales-plugin": "^1.2.1",
     "@rolldown/plugin-babel": "^0.2.3",
     "@types/debounce": "^1.2.4",
