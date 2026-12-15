@@ -232,4 +232,5 @@ fr:
           one: "%{emails} n’est pas associé à un compte administrateur"
           other: "%{emails} ne sont pas associés à des comptes administrateurs"
       pro_connect_restricted:
+        private_sector_delays_html: "Les équipes de ProConnect étant surchargées ces temps-ci, la création d’un compte ProConnect par les usagers du <strong>secteur privé</strong> connaît des délais rallongés. Les agents du service public ne sont pas concernés. Nous recommandons actuellement de ne pas activer cette option si vos usagers sont du secteur privé."
         unavailable_france_connect_plus_required: "Indisponible : la démarche exige FranceConnect+ de ses usagers."
