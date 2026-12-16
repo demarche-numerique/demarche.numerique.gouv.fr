@@ -2,41 +2,49 @@
 
 module Types
   class PersonneMoraleType < Types::BaseObject
+    description "Établissement pour lequel un dossier est déposé, identifié par son numéro SIRET. Ses données sont récupérées auprès des administrations (API Entreprise)."
+
     class EntrepriseType < Types::BaseObject
+      description "Entreprise dont relève l’établissement."
+
       class EffectifType < Types::BaseObject
-        field :periode, String, null: false
-        field :nb, Float, null: false
+        description "Effectif sur une période."
+
+        field :periode, String, "Période : `MM/AAAA` pour un effectif mensuel, `AAAA` pour un effectif annuel.", null: false
+        field :nb, Float, "Nombre de salariés.", null: false
       end
 
       class EntrepriseEtatAdministratifType < Types::BaseEnum
-        value("Actif", "L’entreprise est en activité", value: Etablissement.entreprise_etat_administratifs.fetch("actif"))
-        value("Ferme", "L’entreprise a cessé son activité", value: Etablissement.entreprise_etat_administratifs.fetch("fermé"))
+        description "État administratif d’une entreprise."
+
+        value("Actif", "L’entreprise est en activité.", value: Etablissement.entreprise_etat_administratifs.fetch("actif"))
+        value("Ferme", "L’entreprise a cessé son activité.", value: Etablissement.entreprise_etat_administratifs.fetch("fermé"))
       end
 
-      field :siren, String, null: false
-      field :nom_commercial, String, null: false
-      field :raison_sociale, String, null: false
-      field :siret_siege_social, String, null: false
-      field :inline_adresse, String, null: false
+      field :siren, String, "Numéro SIREN de l’entreprise.", null: false
+      field :nom_commercial, String, "Nom commercial. Vide s’il est inconnu.", null: false
+      field :raison_sociale, String, "Raison sociale. Vide si elle est inconnue.", null: false
+      field :siret_siege_social, String, "Numéro SIRET du siège social.", null: false
+      field :inline_adresse, String, "Adresse de l’établissement, sur une ligne.", null: false
 
-      field :capital_social, GraphQL::Types::BigInt, null: true, description: "capital social de l’entreprise. -1 si inconnu."
-      field :numero_tva_intracommunautaire, String, null: true
-      field :forme_juridique, String, null: true
-      field :forme_juridique_code, String, null: true
-      field :code_effectif_entreprise, String, null: true
-      field :effectif_mensuel, EffectifType, null: true, description: "effectif pour un mois donné"
-      field :effectif_annuel, EffectifType, null: true, description: "effectif moyen d’une année"
-      field :date_creation, GraphQL::Types::ISO8601Date, null: true
-      field :etat_administratif, EntrepriseEtatAdministratifType, null: true
-      field :nom, String, null: true
-      field :prenom, String, null: true
-      field :attestation_sociale_attachment, Types::File, null: true, extensions: [
+      field :capital_social, GraphQL::Types::BigInt, null: true, description: "Capital social de l’entreprise. Vaut -1 s’il est inconnu."
+      field :numero_tva_intracommunautaire, String, "Numéro de TVA intracommunautaire.", null: true
+      field :forme_juridique, String, "Libellé de la forme juridique.", null: true
+      field :forme_juridique_code, String, "Code de la forme juridique (catégorie juridique de l’INSEE).", null: true
+      field :code_effectif_entreprise, String, "Code INSEE de la tranche d’effectif de l’entreprise.", null: true
+      field :effectif_mensuel, EffectifType, null: true, description: "Effectif pour un mois donné."
+      field :effectif_annuel, EffectifType, null: true, description: "Effectif moyen sur une année."
+      field :date_creation, GraphQL::Types::ISO8601Date, "Date de création de l’entreprise.", null: true
+      field :etat_administratif, EntrepriseEtatAdministratifType, "État administratif de l’entreprise.", null: true
+      field :nom, String, "Nom de l’entrepreneur, pour une entreprise individuelle.", null: true
+      field :prenom, String, "Prénom de l’entrepreneur, pour une entreprise individuelle.", null: true
+      field :attestation_sociale_attachment, Types::File, "Attestation de vigilance (URSSAF), si la démarche la récupère.", null: true, extensions: [
         { Extensions::Attachment => { attachment: :entreprise_attestation_sociale, root: :etablissement } },
       ]
-      field :attestation_fiscale_attachment, Types::File, null: true, extensions: [
+      field :attestation_fiscale_attachment, Types::File, "Attestation de régularité fiscale (DGFiP), si la démarche la récupère.", null: true, extensions: [
         { Extensions::Attachment => { attachment: :entreprise_attestation_fiscale, root: :etablissement } },
       ]
-      field :enseigne, String, null: true
+      field :enseigne, String, "Enseigne de l’établissement.", null: true
 
       def enseigne
         object.enseigne || nil
@@ -85,27 +93,29 @@ module Types
     end
 
     class AssociationType < Types::BaseObject
-      field :rna, String, null: false
-      field :titre, String, null: false
-      field :objet, String, null: true
-      field :date_creation, GraphQL::Types::ISO8601Date, null: true
-      field :date_declaration, GraphQL::Types::ISO8601Date, null: true
-      field :date_publication, GraphQL::Types::ISO8601Date, null: true
+      description "Association inscrite au Répertoire national des associations."
+
+      field :rna, String, "Numéro RNA de l’association.", null: false
+      field :titre, String, "Nom de l’association.", null: false
+      field :objet, String, "Objet de l’association.", null: true
+      field :date_creation, GraphQL::Types::ISO8601Date, "Date de création de l’association.", null: true
+      field :date_declaration, GraphQL::Types::ISO8601Date, "Date de déclaration de l’association en préfecture.", null: true
+      field :date_publication, GraphQL::Types::ISO8601Date, "Date de publication de la déclaration au Journal officiel.", null: true
     end
 
     implements Types::DemandeurType
 
-    field :siret, String, null: false
-    field :siege_social, Boolean, null: false
-    field :libelle_naf, String, null: false
-    field :address, Types::AddressType, null: false
+    field :siret, String, "Numéro SIRET de l’établissement.", null: false
+    field :siege_social, Boolean, "L’établissement est-il le siège social de l’entreprise ?", null: false
+    field :libelle_naf, String, "Libellé de l’activité principale (nomenclature NAF rév. 2).", null: false
+    field :address, Types::AddressType, "Adresse de l’établissement.", null: false
 
-    field :naf, String, null: true # see: https://sentry.io/organizations/demarches-simplifiees/issues/2839832517/activity/?environment=production&project=1429550&query=is%3Aunresolved&referrer=issue-stream#
-    field :naf_2025, String, null: true
-    field :libelle_naf_2025, String, null: true
+    field :naf, String, "Code de l’activité principale (nomenclature NAF rév. 2).", null: true # see: https://sentry.io/organizations/demarches-simplifiees/issues/2839832517/activity/?environment=production&project=1429550&query=is%3Aunresolved&referrer=issue-stream#
+    field :naf_2025, String, "Code de l’activité principale (nomenclature NAF 2025).", null: true
+    field :libelle_naf_2025, String, "Libellé de l’activité principale (nomenclature NAF 2025).", null: true
 
-    field :entreprise, EntrepriseType, null: true
-    field :association, AssociationType, null: true
+    field :entreprise, EntrepriseType, "Entreprise dont relève l’établissement.", null: true
+    field :association, AssociationType, "Association, si l’établissement en est une.", null: true
 
     field :adresse, String, null: false, deprecation_reason: "Utilisez le champ `address.label` à la place."
     field :code_postal, String, null: false, deprecation_reason: "Utilisez le champ `address.postalCode` à la place."
