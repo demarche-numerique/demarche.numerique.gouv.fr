@@ -215,7 +215,8 @@ const OPTIONAL_LAYERS: { label: string; id: string; layers: string[][] }[] = [
 // them only when their layer is enabled, instead of in the base style: a source
 // that never loads leaves the style permanently "not loaded", which downgrades
 // subsequent setStyle() calls to a full reload — aborting and refetching every
-// tile in flight.
+// tile in flight. Their parcelles go by their id property, for the editor to
+// set the hover state of the one under the mouse.
 export function buildOptionalSources(
   ids: string[]
 ): StyleSpecification['sources'] {
@@ -223,8 +224,14 @@ export function buildOptionalSources(
 
   const parcelleLayer = getParcelleLayer(ids);
   if (parcelleLayer) {
-    const { source, url, attribution } = PARCELLE_LAYERS[parcelleLayer];
-    sources[source] = { type: 'vector', url, attribution };
+    const { source, url, attribution, idProperty } =
+      PARCELLE_LAYERS[parcelleLayer];
+    sources[source] = {
+      type: 'vector',
+      url,
+      attribution,
+      promoteId: { parcelles: idProperty }
+    };
   }
 
   return sources;
