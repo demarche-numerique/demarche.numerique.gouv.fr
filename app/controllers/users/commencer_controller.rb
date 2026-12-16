@@ -4,6 +4,7 @@ module Users
   class CommencerController < ApplicationController
     include ProConnectSessionConcern
     include IdentityPrefillConcern
+    include ProcedureContextConcern
 
     layout 'procedure_context'
 
@@ -59,7 +60,7 @@ module Users
       @procedure = retrieve_procedure
       return procedure_not_found if @procedure.blank?
 
-      store_user_location!(@procedure)
+      store_user_location!(@procedure) if params[:prefill_token].present? || unclaimed_prefill_token_for(@procedure).nil?
       redirect_to new_user_session_path
     end
 

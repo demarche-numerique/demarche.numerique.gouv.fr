@@ -123,6 +123,45 @@ describe 'Prefilling a dossier (with a POST request):', js: true do
         end
       end
 
+      context 'when the link of the email carries no prefill token' do
+        let(:unconfirmed_user) { create(:user, :unconfirmed, password:) }
+
+        scenario 'the user signs up with the email of an existing account' do
+          click_on "Créer un compte #{APPLICATION_NAME}"
+          sign_up_with users.usager.email, password
+          click_procedure_sign_in_link_for users.usager.email
+          sign_in_with users.usager.email, users.default_password
+
+          expect(page).to have_content('Vous avez un dossier prérempli')
+          expect(dossier.user).to eq(users.usager)
+        end
+
+        scenario 'the user signs up with the email of an account not confirmed yet' do
+          click_on "Créer un compte #{APPLICATION_NAME}"
+          sign_up_with unconfirmed_user.email, password
+          click_confirmation_link_for unconfirmed_user.email
+
+          expect(page).to have_content('Vous avez un dossier prérempli')
+          expect(dossier.user).to eq(unconfirmed_user)
+        end
+
+        scenario 'the user signs in to an account not confirmed yet' do
+          click_on "J’ai déjà un compte"
+          fill_in :user_email, with: unconfirmed_user.email
+          fill_in :user_password, with: password
+          click_on 'Se connecter'
+
+          perform_enqueued_jobs do
+            click_on 'Renvoyer un email de confirmation'
+            expect(page).to have_current_path(new_user_session_path)
+          end
+          click_confirmation_link_for unconfirmed_user.email
+
+          expect(page).to have_content('Vous avez un dossier prérempli')
+          expect(dossier.user).to eq(unconfirmed_user)
+        end
+      end
+
       context 'when the user signs up with FranceConnect' do
         include EtablissementHelper
 

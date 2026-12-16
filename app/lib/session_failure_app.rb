@@ -38,6 +38,7 @@ class SessionFailureApp < Devise::FailureApp
 
   def redirect_to_email_confirmation
     email = User.normalize_value_for(:email, params.dig(:user, :email).to_s)
+    tie_stored_location_to_email(:user, email)
 
     redirect_to new_user_confirmation_path(email: SignedConfirmationEmail.sign(email))
   end

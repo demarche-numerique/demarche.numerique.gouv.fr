@@ -85,7 +85,7 @@ class Users::ConfirmationsController < Devise::ConfirmationsController
     end
 
     if procedure_from_params
-      commencer_path(path: procedure_from_params.path, prefill_token: params[:prefill_token])
+      commencer_path(path: procedure_from_params.path, prefill_token: params[:prefill_token].presence || stored_prefill_token_for(resource))
     elsif signed_in?
       # Will try to use `stored_location_for` to find a path
       after_sign_in_path_for(resource_name)
@@ -99,6 +99,10 @@ class Users::ConfirmationsController < Devise::ConfirmationsController
   end
 
   private
+
+  def stored_prefill_token_for(user)
+    unclaimed_prefill_token_for(procedure_from_params) if stored_location_email_for(:user) == user.email
+  end
 
   def resending_to_signed_up_email?
     signed_up_email = message_encryptor_service.decrypt_and_verify(session[:signed_up_email], purpose: :signed_up_email) rescue nil
