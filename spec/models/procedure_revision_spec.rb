@@ -1272,6 +1272,92 @@ describe ProcedureRevision do
         expect(range).to eq(short..(short + long))
       end
     end
+
+    describe 'with a repeatable block' do
+      # a child weighs 2.5 rows of filling
+      let(:row_short) { short * 2.5 }
+      let(:row_long) { long * 2.5 }
+      let(:block_mandatory) { true }
+      let(:block_condition) { nil }
+      let(:children) { [] }
+      let(:after_block) { [] }
+      let(:public_type_de_champs) do
+        [
+          { type: :yes_no, mandatory: true, description: nil, stable_id: 1 },
+          { type: :repetition, mandatory: block_mandatory, description: nil, stable_id: 10, condition: block_condition, children: },
+          *after_block,
+        ]
+      end
+
+      context 'with champs reading their siblings only' do
+        let(:children) do
+          [
+            { type: :yes_no, mandatory: true, description: nil, stable_id: 11 },
+            { type: :piece_justificative, mandatory: true, description: nil, condition: ds_eq(champ_value(11), constant(true)) },
+            { type: :text, mandatory: true, description: nil, condition: ds_eq(champ_value(11), constant(false)) },
+          ]
+        end
+
+        it 'ranges over the shortest and longest row' do
+          expect(range).to eq((short + 2 * row_short)..(short + row_short + row_long))
+        end
+
+        context 'when the block is optional' do
+          let(:block_mandatory) { false }
+
+          it 'halves the block' do
+            expect(range).to eq((short + row_short)..(short + (row_short + row_long) / 2))
+          end
+        end
+
+        context 'when the block is conditional' do
+          let(:block_condition) { ds_eq(champ_value(1), constant(true)) }
+
+          it 'adds nothing when the block is hidden' do
+            expect(range).to eq(short..(short + row_short + row_long))
+          end
+        end
+      end
+
+      context 'with a champ reading a champ outside the block' do
+        let(:children) do
+          [
+            { type: :text, mandatory: true, description: nil, stable_id: 11 },
+            { type: :piece_justificative, mandatory: true, description: nil, condition: ds_eq(champ_value(1), constant(false)) },
+          ]
+        end
+
+        it 'counts its rows in the cluster outside' do
+          expect(range).to eq((short + row_short)..(short + row_short + row_long))
+        end
+
+        context 'when the block is displayed in the other case only' do
+          let(:block_condition) { ds_eq(champ_value(1), constant(true)) }
+
+          it 'is never displayed' do
+            expect(range).to eq(short..(short + row_short))
+          end
+        end
+      end
+
+      context 'with a cluster too big to enumerate once joined by champs of a block' do
+        let(:block_condition) { ds_eq(champ_value(1), constant(true)) }
+        let(:children) do
+          [
+            { type: :yes_no, mandatory: true, description: nil, stable_id: 11 },
+            { type: :piece_justificative, mandatory: true, description: nil, condition: ds_and([ds_eq(champ_value(11), constant(true)), ds_eq(champ_value(1), constant(true))]) },
+          ]
+        end
+        let(:after_block) { [{ type: :piece_justificative, mandatory: true, description: nil, condition: ds_eq(champ_value(1), constant(false)) }] }
+
+        # 2 branches without the champs of the block, 4 with them
+        before { stub_const('Logic::Branches::MAX_BRANCHES', 2) }
+
+        it 'is bounded by the estimate leaving the conditions within blocks out' do
+          expect(range).to eq(short..(short + row_short + row_long))
+        end
+      end
+    end
   end
 
   describe '#estimated_fill_duration_minutes' do

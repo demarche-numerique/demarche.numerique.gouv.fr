@@ -208,26 +208,77 @@ class ProcedureRevision < ApplicationRecord
   # Champs displayed whatever the filling count once; the others count for
   # the shortest and longest branch of their cluster (see Logic::Branches),
   # or for nothing and everything when the cluster is too big to enumerate.
+  #
+  # A repeatable block counts as a range, the clusters within its rows adding
+  # their shortest and longest branch to it; its champs reading the rest of
+  # the form count in the clusters there. Such a cluster may grow too big to
+  # enumerate: the estimate leaving the conditions within blocks out still
+  # bounds the longest way.
   def compute_estimated_fill_duration_range
-    type_de_champs = public_root_type_de_champs.to_a
-    durations = type_de_champs.to_h { [it.stable_id, estimated_champ_duration(it)] }
-    clusters = Logic::Branches.new(type_de_champs).clusters
-    conditional = clusters.flat_map(&:members).map(&:stable_id).to_set
+    range, capped = fill_duration_range(public_flat_type_de_champs.to_a)
+    return range unless capped
 
-    always = durations.sum { |stable_id, duration| conditional.include?(stable_id) ? 0 : duration }
+    range.begin..[range.end, fill_duration_range(public_root_type_de_champs.to_a).first.end].min
+  end
 
-    clusters.reduce(always..always) do |range, cluster|
-      member_durations = cluster.members.map { [it.stable_id, durations[it.stable_id]] }
+  # [range, whether a cluster joined by champs of a block is too big to enumerate]
+  def fill_duration_range(type_de_champs)
+    row_clusters, clusters = Logic::Branches.new(type_de_champs).clusters.partition(&:block)
+    conditional = (clusters + row_clusters).flat_map(&:members).map(&:stable_id).to_set
+    durations = estimated_durations(conditional, row_clusters)
 
-      shortest, longest = if cluster.capped?
-        [0, member_durations.sum(&:last)]
+    always = public_root_type_de_champs.reject { conditional.include?(it.stable_id) }.map { durations.fetch(it.stable_id) }
+    range = sum_ranges(always + clusters.map { branch_bounds(it, durations) })
+
+    [range, clusters.any? { |cluster| cluster.capped? && cluster.members.any?(&:in_repetition?) }]
+  end
+
+  # The shortest and longest branch of a cluster, its members counting the
+  # low end of their duration in the one, the high end in the other.
+  def branch_bounds(cluster, durations)
+    member_durations = cluster.members.map { [it.stable_id, durations.fetch(it.stable_id)] }
+    return 0..member_durations.sum { it.last.end } if cluster.capped?
+
+    bounds = cluster.branches.map do |branch|
+      visible = member_durations.filter_map { |stable_id, duration| duration if branch.visible.include?(stable_id) }
+
+      sum_ranges(visible)
+    end
+
+    bounds.map(&:begin).min..bounds.map(&:end).max
+  end
+
+  # The duration of every public champ by stable id, as a range
+  def estimated_durations(conditional, row_clusters)
+    rows = row_clusters.group_by { it.block.stable_id }
+
+    public_root_type_de_champs.each_with_object({}) do |tdc, durations|
+      if tdc.repetition?
+        durations.merge!(estimated_block_durations(tdc, conditional, rows.fetch(tdc.stable_id, [])))
       else
-        cluster.branches.map { |branch| member_durations.sum { |stable_id, duration| branch.visible.include?(stable_id) ? duration : 0 } }.minmax
+        duration = estimated_champ_duration(tdc)
+        durations[tdc.stable_id] = duration..duration
       end
-
-      (range.begin + shortest)..(range.end + longest)
     end
   end
+
+  # A block counts its reading, its champs displayed in every row and the
+  # clusters within its rows; its other champs count their rows in the
+  # clusters they join. An optional block is halved as a whole.
+  def estimated_block_durations(block, conditional, row_clusters)
+    weights = block.flat_children.to_h do |child|
+      duration = block.estimated_child_duration(child)
+      [child.stable_id, duration..duration]
+    end
+
+    always = block.estimated_read_duration + weights.sum { |stable_id, weight| conditional.include?(stable_id) ? 0 : weight.end }
+    rows = sum_ranges(row_clusters.map { branch_bounds(it, weights) })
+
+    { block.stable_id => (always + rows.begin)..(always + rows.end), **weights }
+      .transform_values { block.mandatory? ? it : (it.begin / 2.0)..(it.end / 2.0) }
+  end
+
+  def sum_ranges(ranges) = ranges.sum(&:begin)..ranges.sum(&:end)
 
   def estimated_champ_duration(tdc)
     return tdc.estimated_read_duration unless tdc.fillable?
