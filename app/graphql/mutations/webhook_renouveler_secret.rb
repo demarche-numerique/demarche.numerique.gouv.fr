@@ -12,9 +12,9 @@ module Mutations
       replace_null_with_default: true,
       validates: { numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: Webhook::SECRET_OVERLAP_MAX.in_hours.to_i } }
 
-    field :webhook, Types::WebhookType, null: true
+    field :webhook, Types::WebhookType, "Webhook modifié. Nul en cas d’erreur.", null: true
     field :secret, String, null: true, description: "Nouveau secret servant à vérifier la signature des livraisons."
-    field :errors, [Types::ValidationErrorType], null: true
+    field :errors, [Types::ValidationErrorType], "Erreurs qui ont empêché la mutation. Nul si elle a réussi.", null: true
 
     def resolve(webhook:, delai_expiration_ancien_secret:)
       webhook.renew_secret!(overlap: delai_expiration_ancien_secret.hours)

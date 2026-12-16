@@ -2,24 +2,24 @@
 
 module Mutations
   class CreateDirectUpload < Mutations::BaseMutation
-    description "File information required to prepare a direct upload"
+    description "Préparer le téléversement d’un fichier, à joindre ensuite par une autre mutation (justificatif, pièce jointe d’un message, annotation)."
 
-    argument :dossier_id, ID, "Dossier ID", required: true, loads: Types::DossierType
-    argument :filename, String, "Original file name", required: true
-    argument :byte_size, Int, "File size (bytes)", required: true
-    argument :checksum, String, "MD5 file checksum as base64", required: true
-    argument :content_type, String, "File content type", required: true
+    argument :dossier_id, ID, "Identifiant du dossier.", required: true, loads: Types::DossierType
+    argument :filename, String, "Nom du fichier.", required: true
+    argument :byte_size, Int, "Taille du fichier en octets.", required: true
+    argument :checksum, String, "Empreinte MD5 du fichier, encodée en base64.", required: true
+    argument :content_type, String, "Type MIME du fichier.", required: true
 
     class DirectUpload < Types::BaseObject
-      description "Represents direct upload credentials"
+      description "Informations pour téléverser un fichier."
 
-      field :url, String, "Upload URL", null: false
-      field :headers, String, "HTTP request headers (JSON-encoded)", null: false
-      field :blob_id, ID, "Created blob record ID", null: false
-      field :signed_blob_id, ID, "Created blob record signed ID", null: false
+      field :url, String, "URL à laquelle envoyer le fichier (requête PUT).", null: false
+      field :headers, String, "En-têtes HTTP à joindre à la requête, encodés en JSON.", null: false
+      field :blob_id, ID, "Identifiant du fichier créé.", null: false
+      field :signed_blob_id, ID, "Identifiant signé du fichier, à passer aux autres mutations.", null: false
     end
 
-    field :direct_upload, DirectUpload, null: false
+    field :direct_upload, DirectUpload, "Informations pour téléverser le fichier.", null: false
 
     # Unlike other mutations, the payload has no errors field and directUpload is
     # non-null: reporting a read-only token in the payload would violate nullability,

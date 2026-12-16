@@ -4,19 +4,19 @@ module Mutations
   class GroupeInstructeurCreer < Mutations::BaseMutation
     class GroupeInstructeurAttributes < Types::BaseInputObject
       description "Attributs pour l’ajout d’un groupe instructeur."
-      argument :label, String, "Libelle du groupe instructeur.", required: true
-      argument :closed, Boolean, "L’état du groupe instructeur.", required: false, default_value: false
+      argument :label, String, "Libellé du groupe instructeur.", required: true
+      argument :closed, Boolean, "Le groupe instructeur est-il fermé ?", required: false, default_value: false
       argument :instructeurs, [Types::ProfileInput], "Instructeurs à ajouter.", required: false, default_value: []
     end
 
-    description "Crée un groupe instructeur."
+    description "Créer un groupe instructeur."
 
-    argument :demarche, Types::DemarcheDescriptorType::FindDemarcheInput, "Demarche ID ou numéro.", required: true
-    argument :groupe_instructeur, GroupeInstructeurAttributes, "Groupes instructeur à ajouter.", required: true
+    argument :demarche, Types::DemarcheDescriptorType::FindDemarcheInput, "La démarche.", required: true
+    argument :groupe_instructeur, GroupeInstructeurAttributes, "Groupe instructeur à créer.", required: true
 
-    field :groupe_instructeur, Types::GroupeInstructeurType, null: true
-    field :errors, [Types::ValidationErrorType], null: true
-    field :warnings, [Types::WarningMessageType], null: true
+    field :groupe_instructeur, Types::GroupeInstructeurType, "Groupe instructeur créé. Nul en cas d’erreur.", null: true
+    field :errors, [Types::ValidationErrorType], "Erreurs qui ont empêché la mutation. Nul si elle a réussi.", null: true
+    field :warnings, [Types::WarningMessageType], "Alertes qui n’ont pas empêché la mutation.", null: true
 
     def resolve(demarche:, groupe_instructeur:)
       demarche_number = demarche.number.presence || ApplicationRecord.id_from_typed_id(demarche.id)

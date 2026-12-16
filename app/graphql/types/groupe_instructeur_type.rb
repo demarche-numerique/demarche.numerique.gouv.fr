@@ -2,13 +2,13 @@
 
 module Types
   class GroupeInstructeurType < Types::BaseObject
-    description "Un groupe instructeur"
+    description "Groupe instructeur d’une démarche."
 
-    global_id_field :id
-    field :number, Int, "Le numero du groupe instructeur.", null: false, method: :id
+    global_id_field :id, description: "Identifiant du groupe instructeur."
+    field :number, Int, "Numéro du groupe instructeur.", null: false, method: :id
     field :label, String, "Libellé du groupe instructeur.", null: false
-    field :instructeurs, [Types::ProfileType], null: false
-    field :closed, Boolean, "L’état du groupe instructeur.", null: false
+    field :instructeurs, [Types::ProfileType], "Instructeurs du groupe.", null: false
+    field :closed, Boolean, "Le groupe instructeur est-il fermé ? Un groupe fermé ne reçoit plus de nouveaux dossiers.", null: false
 
     def instructeurs
       dataloader.with(Sources::Association, :instructeurs).load(object)

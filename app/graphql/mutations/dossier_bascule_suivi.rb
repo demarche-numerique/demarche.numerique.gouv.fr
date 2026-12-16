@@ -4,13 +4,15 @@ module Mutations
   class DossierBasculeSuivi < BaseMutation
     include DossierHelper
 
-    argument :dossier_id, ID, "Dossier ID", required: true, loads: Types::DossierType
-    argument :instructeur_id, ID, "Instructeur ID", required: true, loads: Types::ProfileType
+    description "Suivre ou ne plus suivre un dossier, pour un instructeur."
+
+    argument :dossier_id, ID, "Identifiant du dossier.", required: true, loads: Types::DossierType
+    argument :instructeur_id, ID, "Identifiant de l’instructeur.", required: true, loads: Types::ProfileType
     argument :follow, Boolean, "Indique s’il faut suivre (true) ou ne plus suivre (false) le dossier.", default_value: true
 
-    field :dossier, Types::DossierType, null: true
-    field :instructeur, Types::ProfileType, null: true
-    field :errors, [Types::ValidationErrorType], null: true
+    field :dossier, Types::DossierType, "Dossier modifié. Nul en cas d’erreur.", null: true
+    field :instructeur, Types::ProfileType, "Instructeur dont le suivi a changé. Nul en cas d’erreur.", null: true
+    field :errors, [Types::ValidationErrorType], "Erreurs qui ont empêché la mutation. Nul si elle a réussi.", null: true
 
     def resolve(dossier:, instructeur:, follow:)
       if follow

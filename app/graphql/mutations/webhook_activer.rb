@@ -6,8 +6,8 @@ module Mutations
 
     argument :webhook, ID, "Identifiant du webhook.", required: true, loads: Types::WebhookType
 
-    field :webhook, Types::WebhookType, null: true
-    field :errors, [Types::ValidationErrorType], null: true
+    field :webhook, Types::WebhookType, "Webhook modifié. Nul en cas d’erreur.", null: true
+    field :errors, [Types::ValidationErrorType], "Erreurs qui ont empêché la mutation. Nul si elle a réussi.", null: true
 
     def resolve(webhook:)
       # a url saved before the check passes it to be enabled again

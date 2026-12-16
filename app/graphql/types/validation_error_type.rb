@@ -2,9 +2,9 @@
 
 module Types
   class ValidationErrorType < Types::BaseObject
-    description "Éreur de validation"
+    description "Erreur de validation."
 
-    field :message, String, "A description of the error", null: false
+    field :message, String, "Description de l’erreur.", null: false
 
     def message
       object

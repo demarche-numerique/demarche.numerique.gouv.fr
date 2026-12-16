@@ -3,18 +3,20 @@
 module Types
   class DeletedDossierType < Types::BaseObject
     class DeletedDossierReasonType < Types::BaseEnum
+      description "Motif de suppression d’un dossier."
+
       DeletedDossier.reasons.keys.each do |reason|
-        value(reason, value: reason)
+        value(reason, I18n.t!(reason, scope: [:activerecord, :attributes, :deleted_dossier, :reason], locale: :fr), value: reason)
       end
     end
 
-    description "Un dossier supprimé"
+    description "Dossier supprimé, ou en attente de suppression définitive."
 
-    global_id_field :id
-    field :number, Int, "Le numéro du dossier qui a été supprimé.", null: false
+    global_id_field :id, description: "Identifiant du dossier supprimé."
+    field :number, Int, "Numéro du dossier supprimé.", null: false
 
-    field :state, Types::DossierType::DossierState, "L’état du dossier supprimé.", null: false
-    field :reason, DeletedDossierReasonType, "La raison de la suppression du dossier.", null: false
+    field :state, Types::DossierType::DossierState, "État du dossier au moment de sa suppression.", null: false
+    field :reason, DeletedDossierReasonType, "Motif de la suppression.", null: false
 
     field :date_supression, GraphQL::Types::ISO8601DateTime, "Date de suppression.", null: false
 

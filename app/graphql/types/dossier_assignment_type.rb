@@ -3,13 +3,15 @@
 module Types
   class DossierAssignmentType < Types::BaseObject
     class DossierAssignmentMode < Types::BaseEnum
+      description "Origine d’une affectation."
+
       # i18n-tasks-use t('activerecord.attributes.dossier_assignment.modes.auto'), t('activerecord.attributes.dossier_assignment.modes.manual'), t('activerecord.attributes.dossier_assignment.modes.tech'), t('activerecord.attributes.dossier_assignment.modes.bulk_routing')
       DossierAssignment.modes.each_key do |mode|
         value(mode, I18n.t(mode, scope: [:activerecord, :attributes, :dossier_assignment, :modes]), value: mode)
       end
     end
 
-    description "Une affectation d’un dossier à un groupe instructeur"
+    description "Affectation d’un dossier à un groupe instructeur."
 
     field :mode, DossierAssignmentMode, "Origine de l’affectation.", null: false
     field :assigned_at, GraphQL::Types::ISO8601DateTime, "Date de l’affectation.", null: false

@@ -2,14 +2,14 @@
 
 module Mutations
   class DossierAjouterLabel < Mutations::BaseMutation
-    description "Ajouter un label à un dossier"
+    description "Ajouter un label à un dossier."
 
-    argument :dossier_id, ID, required: true, loads: Types::DossierType
-    argument :label_id, ID, "ID du label", required: true, loads: Types::LabelType
+    argument :dossier_id, ID, "Identifiant du dossier.", required: true, loads: Types::DossierType
+    argument :label_id, ID, "Identifiant du label.", required: true, loads: Types::LabelType
 
-    field :dossier, Types::DossierType, null: true
-    field :label, Types::LabelType, null: true
-    field :errors, [Types::ValidationErrorType], null: true
+    field :dossier, Types::DossierType, "Dossier modifié. Nul en cas d’erreur.", null: true
+    field :label, Types::LabelType, "Label ajouté.", null: true
+    field :errors, [Types::ValidationErrorType], "Erreurs qui ont empêché la mutation. Nul si elle a réussi.", null: true
 
     def resolve(dossier:, label:)
       dossier_label = dossier.add_label(label)
