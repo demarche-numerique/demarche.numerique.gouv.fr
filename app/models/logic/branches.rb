@@ -8,10 +8,12 @@
 # is a champ as an comparison reads it, its value or one of its columns; within a
 # cluster, every source is split into the regions its comparisons tell apart (see
 # Logic::PossibleValues#regions), plus blank when the champ can be left so; a branch
-# is a choice of one region per source, and lists the champs it displays. A champ
-# is displayed when its condition holds, a comparison on a champ that is itself
-# hidden, blank or gone from the form being false, as is one Logic::PossibleValues
-# cannot interpret (still being written, or comparing two champs).
+# is a choice of one region per displayed source, and lists the champs it displays.
+# A champ is displayed when its condition holds, a comparison on a champ that is
+# itself hidden, blank or gone from the form being false, as is one
+# Logic::PossibleValues cannot interpret (still being written, or comparing two
+# champs). The form unfolds as a tree: a hidden source is not split, since every
+# comparison on it is false.
 #
 # A champ in a repeatable block is read by the champs of its row only, any
 # other comparison on it being false, and is displayed only with its block.
@@ -21,9 +23,14 @@
 # their cluster, along with its block.
 #
 # A cluster with more branches than MAX_BRANCHES is left unenumerated
-# (`branches` is nil): callers fall back to bounds.
+# (`branches` is nil): callers fall back to bounds. So is one whose sources
+# cross into more than MAX_BRANCHES combinations and that takes more than
+# MAX_EVALUATIONS steps to unfold.
 class Logic::Branches
   MAX_BRANCHES = 10_000
+  # About 150 ms: counted in steps rather than time, for the same form to get
+  # the same estimate on every server.
+  MAX_EVALUATIONS = 150_000
 
   # `term` is the Logic::ChampValue or Logic::ChampColumnValue the comparisons use.
   Source = Data.define(:type_de_champ, :term) do
@@ -37,7 +44,7 @@ class Logic::Branches
     def libelle = term.to_s([type_de_champ])
   end
 
-  # `regions` maps every source term of the cluster to a region.
+  # `regions` maps the source terms the branch displays to a region.
   Branch = Data.define(:regions, :visible)
 
   # `block` is the repeatable block within the rows of which the cluster
@@ -127,9 +134,52 @@ class Logic::Branches
   # Regions are bounded before being built: a multiple choice has one per
   # subset of its mentioned options.
   def branches(sources, members, block)
-    return if sources.map { max_regions_of(it, members) }.reduce(1, :*) > MAX_BRANCHES
+    return if sources.any? { max_regions_of(it, members) > MAX_BRANCHES }
 
-    enumerate(sources.to_h { [it.term, regions_of(it, members)] }, members, block)
+    # few enough crossed, the unfolding is bound by MAX_BRANCHES already
+    budget = sources.map { max_regions_of(it, members) }.reduce(1, :*) > MAX_BRANCHES ? MAX_EVALUATIONS : Float::INFINITY
+    # building the regions narrows each by every comparison on its source
+    spent = sources.sum { max_regions_of(it, members) * values_and_comparisons(it, members).last.size }
+    return if spent > budget
+
+    sources = unfolding_order(sources, members)
+    index = sources.each_with_index.to_h { |source, i| [source.term, i] }
+    by_stable_id = members.index_by(&:stable_id)
+    due = {}
+    members.each { due_at(it, index, by_stable_id, due) }
+
+    Unfolding.new(
+      sources:,
+      regions: sources.map { regions_of(it, members) },
+      due:,
+      weights: members.to_h { [it.stable_id, comparisons_of(it).size + 1] },
+      conditional: @conditional,
+      spent:,
+      budget:,
+      decide: -> (member, assignment, visible) { in_displayed_block?(member, block, visible) && holds?(member.condition, member, assignment, visible) }
+    ).branches(members)
+  end
+
+  # The unconditional sources first, then the others in the order their
+  # champs are decided, so that a source is hidden by the time it is reached.
+  def unfolding_order(sources, members)
+    rank = members.each_with_index.to_h { |member, i| [member.stable_id, i + 1] }
+
+    sources.each_with_index.sort_by { |source, i| [rank.fetch(source.type_de_champ.stable_id, 0), i] }.map(&:first)
+  end
+
+  # The depth at which a member is decided: past the sources it reads, and
+  # not before the members its display depends on.
+  def due_at(member, index, by_stable_id, due)
+    return due[member.stable_id] if due.key?(member.stable_id)
+
+    # members targeting each other are decided in form order
+    due[member.stable_id] = 0
+    # a champ gone from the form is no source
+    read = comparisons_of(member).filter_map { index[it.left]&.succ }
+    depending = dependencies(member).filter_map { by_stable_id[it] }.map { due_at(it, index, by_stable_id, due) }
+
+    due[member.stable_id] = [*read, *depending, 0].max
   end
 
   def max_regions_of(source, members)
@@ -173,16 +223,6 @@ class Logic::Branches
 
   def operator_and_value(comparison) = [comparison.class, comparison.right.value]
 
-  def enumerate(regions, members, block)
-    terms = regions.keys
-    choices = terms.empty? ? [[]] : regions.values.first.product(*regions.values.drop(1))
-
-    choices.map do |choice|
-      assignment = terms.zip(choice).to_h
-      Branch.new(regions: assignment, visible: visible_in(assignment, members, block))
-    end
-  end
-
   # Members with the conditional champs they target before them, so that a
   # source is decided before its dependents whatever the form order (a draft
   # may have a source moved below them); members targeting each other keep
@@ -200,13 +240,6 @@ class Logic::Branches
     end
 
     ordered
-  end
-
-  # A source is displayed when unconditional or already found visible.
-  def visible_in(assignment, members, block)
-    members.each_with_object(Set.new) do |member, visible|
-      visible << member.stable_id if in_displayed_block?(member, block, visible) && holds?(member.condition, member, assignment, visible)
-    end
   end
 
   # Within the rows of the cluster's block, the block is taken as displayed.
@@ -231,4 +264,88 @@ class Logic::Branches
   end
 
   def holds_in?(comparison, region) = @holding.fetch(comparison.left).fetch(region).include?(comparison)
+
+  # Walks the sources in turn, splitting each into its regions where it is
+  # displayed and leaving it whole where hidden; a member is decided at its
+  # due depth. One assignment and one visible set are walked, undone on the
+  # way back.
+  class Unfolding
+    def initialize(sources:, regions:, due:, weights:, conditional:, spent:, budget:, decide:)
+      @sources = sources
+      @regions = regions
+      @due = due
+      @weights = weights
+      @conditional = conditional
+      @decide = decide
+      @assignment = {}
+      @visible = Set.new
+      @found = []
+      @evaluations = spent
+      @budget = budget
+    end
+
+    # nil past MAX_BRANCHES branches or the budget.
+    def branches(members)
+      @due_members = members.group_by { @due.fetch(it.stable_id) }
+
+      catch(:capped) do
+        walk(0)
+        @found
+      end
+    end
+
+    private
+
+    # Members due together are decided in order, each seeing the ones before
+    # (a block before its children).
+    def walk(depth)
+      shown = []
+      @due_members.fetch(depth, []).each do |member|
+        next if !decide(member)
+
+        @visible << member.stable_id
+        shown << member.stable_id
+      end
+
+      depth == @sources.size ? leaf : split(depth)
+
+      @visible.subtract(shown)
+    end
+
+    # A step per comparison the member's condition reads, and one for itself
+    def decide(member)
+      throw :capped if (@evaluations += @weights.fetch(member.stable_id)) > @budget
+
+      @decide.(member, @assignment, @visible)
+    end
+
+    def split(depth)
+      source = @sources[depth]
+
+      return walk(depth + 1) if hidden?(source.type_de_champ.stable_id, depth)
+
+      @regions[depth].each do |region|
+        @assignment[source.term] = region
+        walk(depth + 1)
+      end
+      @assignment.delete(source.term)
+    end
+
+    # Decided by now, and not displayed
+    def hidden?(stable_id, depth)
+      return false if !@conditional.include?(stable_id)
+
+      due = @due[stable_id]
+      (due.nil? || due <= depth) && !@visible.include?(stable_id)
+    end
+
+    # A step per champ displayed, which callers go through
+    def leaf
+      throw :capped if (@evaluations += @visible.size + 1) > @budget
+
+      @found << Branch.new(regions: @assignment.dup, visible: @visible.dup)
+
+      throw :capped if @found.size > MAX_BRANCHES
+    end
+  end
 end

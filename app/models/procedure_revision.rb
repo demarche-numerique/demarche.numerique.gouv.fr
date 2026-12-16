@@ -239,13 +239,15 @@ class ProcedureRevision < ApplicationRecord
     member_durations = cluster.members.map { [it.stable_id, durations.fetch(it.stable_id)] }
     return 0..member_durations.sum { it.last.end } if cluster.capped?
 
-    bounds = cluster.branches.map do |branch|
-      visible = member_durations.filter_map { |stable_id, duration| duration if branch.visible.include?(stable_id) }
+    # in seconds: summing durations over thousands of branches would cost more
+    # than unfolding them
+    low = member_durations.to_h { |stable_id, duration| [stable_id, duration.begin.to_f] }
+    high = member_durations.to_h { |stable_id, duration| [stable_id, duration.end.to_f] }
 
-      sum_ranges(visible)
-    end
+    shortest = cluster.branches.map { |branch| branch.visible.sum { low.fetch(it) } }.min
+    longest = cluster.branches.map { |branch| branch.visible.sum { high.fetch(it) } }.max
 
-    bounds.map(&:begin).min..bounds.map(&:end).max
+    shortest.seconds..longest.seconds
   end
 
   # The duration of every public champ by stable id, as a range

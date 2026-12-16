@@ -128,8 +128,8 @@ describe Logic::Branches do
 
       expect(sources(cluster)).to eq([yes_no, if_yes])
       expect(cluster.members).to eq([if_yes, nested, either])
-      # yes_no × if_yes: (true, true) (true, false) (false, true) (false, false)
-      expect(visible_sets(cluster)).to contain_exactly([3, 8], [3, 9], [9], [9])
+      # yes_no false hides if_yes, which is not split
+      expect(visible_sets(cluster)).to contain_exactly([3, 8], [3, 9], [9])
     end
   end
 
@@ -140,7 +140,7 @@ describe Logic::Branches do
 
     it 'decides the source first' do
       expect(clusters.first.members).to eq([if_yes, nested])
-      expect(visible_sets(clusters.first)).to contain_exactly([3, 8], [3], [], [])
+      expect(visible_sets(clusters.first)).to contain_exactly([3, 8], [3], [])
     end
   end
 
@@ -208,6 +208,37 @@ describe Logic::Branches do
 
     it 'leaves the cluster unenumerated' do
       expect(clusters.first).to be_capped
+    end
+  end
+
+  context 'with a chain of questions longer than the cap allows crossed' do
+    let(:type_de_champs) do
+      (1..20).map do |id|
+        condition = ds_eq(champ_value(id - 1), constant(true)) if id > 1
+        build(:type_de_champ_yes_no, stable_id: id, mandatory: true, condition:)
+      end
+    end
+
+    it 'splits each question only where it is displayed' do
+      # 2^19 crossed; unfolded: a no at one of them, or yes to all
+      expect(clusters.first.branches.size).to eq(20)
+      expect(visible_sets(clusters.first).map(&:size)).to match_array(0..19)
+    end
+
+    it 'leaves the cluster unenumerated past the steps allowed' do
+      stub_const('Logic::Branches::MAX_EVALUATIONS', 100)
+
+      expect(clusters.first).to be_capped
+    end
+  end
+
+  context 'with few enough combinations crossed' do
+    let(:type_de_champs) { [yes_no, if_yes, if_no] }
+
+    it 'is not bound by the steps allowed' do
+      stub_const('Logic::Branches::MAX_EVALUATIONS', 1)
+
+      expect(clusters.first).not_to be_capped
     end
   end
 
@@ -294,6 +325,14 @@ describe Logic::Branches do
         it 'is displayed only with its block' do
           expect(clusters.map { members(it) }).to eq([[10, 12]])
           expect(visible_sets(clusters.first)).to contain_exactly([10], [])
+        end
+
+        context 'on the same answer' do
+          let(:children) { [{ type: :text, stable_id: 12, condition: ds_eq(champ_value(1), constant(true)) }] }
+
+          it 'is displayed with its block' do
+            expect(visible_sets(clusters.first)).to contain_exactly([10, 12], [])
+          end
         end
       end
     end
