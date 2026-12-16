@@ -158,6 +158,8 @@ module Administrateurs
 
     def retrieve_type_de_champ
       @type_de_champ = @procedure.draft_revision.find_and_ensure_exclusive_use(params[:stable_id])
+      # une page de configuration restée ouverte vise un champ dont le type a changé depuis
+      raise ActiveRecord::RecordNotFound if !@type_de_champ.referentiel?
     end
 
     def retrieve_referentiel
