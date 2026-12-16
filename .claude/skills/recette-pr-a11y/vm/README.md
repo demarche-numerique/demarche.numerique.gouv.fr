@@ -15,7 +15,7 @@ Puis :
 
 ```bash
 V=.claude/skills/recette-pr-a11y/vm/vm.sh
-$V creer         # clone a11y-base en a11y-voiceover, dépose une clé SSH dédiée
+$V creer         # clone a11y-base en a11y-voiceover
 $V configurer    # français, Node, Playwright, Guidepup, ffmpeg, sox, son virtuel, VoiceOver pilotable
 ```
 

@@ -2,7 +2,7 @@
 # VM macOS (Tart) où tournent les passes au lecteur d'écran : rien ne se configure sur l'hôte.
 # Une VM par cas : RECETTE_VM=<nom du cas> choisit le clone (défaut : « defaut »). Deux au plus à la fois.
 # Usage (revue.sh s'en sert ; à la main pour installer ou retoucher l'image, voir README.md) :
-#   vm.sh creer                 clone a11y-base en a11y-voiceover, règle l'écran, dépose la clé SSH
+#   vm.sh creer                 clone a11y-base en a11y-voiceover et règle l'écran
 #   vm.sh retoucher             clone l'image figée en a11y-voiceover et la démarre, pour la reconfigurer
 #   vm.sh configurer            joue configurer-invite.sh dans la VM de travail
 #   vm.sh figer                 arrête a11y-voiceover et la clone en a11y-voiceover-pret
@@ -14,6 +14,10 @@
 #   vm.sh arreter               arrête la VM du cas et supprime son clone jetable
 set -euo pipefail
 
+# SSH s'authentifie avec le mot de passe de l'image (VM locale, rien à protéger) : ssh rappelle ce script pour le lire.
+MDP="${RECETTE_VM_MDP:-admin}"
+[ -z "${RECETTE_VM_ASKPASS:-}" ] || { echo "$MDP"; exit 0; }
+
 BASE="${RECETTE_VM_BASE:-a11y-base}"
 TRAVAIL="a11y-voiceover"
 PRET="a11y-voiceover-pret"
@@ -22,16 +26,16 @@ RUN="a11y-run-$NOM"                                  # clone jetable : chaque re
 SKILLS="$(cd "$(dirname "$0")/../.." && pwd)"
 DEPOT="$(cd "$SKILLS/../.." && pwd)"                 # tmp/ du dépôt du skill : ignoré par git
 PARTAGE="${RECETTE_VM_PARTAGE:-$DEPOT/tmp/vm/$NOM}"    # visible dans l'invité sous /Volumes/My Shared Files/recette
-CLE="${RECETTE_VM_CLE:-$DEPOT/tmp/vm-cle/id_ed25519}"   # clé dédiée, hors du dossier partagé
 ETAT="${TMPDIR:-/tmp}/recette-vm-$NOM"
 
 en_cours() { cat "$ETAT" 2>/dev/null || { echo "✗ aucune VM démarrée par vm.sh pour « $NOM »" >&2; exit 1; }; }
 actives() { tart list --format json | tr -d '\n ' | grep -o '{[^}]*}' | grep '"Running":true' | sed 's/.*"Name":"\([^"]*\)".*/\1/' || true; }
 tourne() { actives | grep -qx "$1"; }
-dans_vm() {  # IdentitiesOnly : sans lui l'agent SSH propose toutes ses clés et la VM coupe avant la bonne
-  ssh -i "$CLE" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=no \
-      -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR "admin@$(tart ip "$(en_cours)")" "$@"
-}
+# Sans PubkeyAuthentication=no, l'agent SSH propose toutes ses clés et la VM coupe avant le mot de passe.
+SSH=(env SSH_ASKPASS="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")" SSH_ASKPASS_REQUIRE=force RECETTE_VM_ASKPASS=1 ssh -o PubkeyAuthentication=no
+  -o PreferredAuthentications=password,keyboard-interactive -o NumberOfPasswordPrompts=1
+  -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR)
+dans_vm() { "${SSH[@]}" "admin@$(tart ip "$(en_cours)")" "$@"; }
 attendre() { for _ in $(seq 1 60); do dans_vm true 2>/dev/null && return 0; sleep 3; done; echo "✗ la VM ne répond pas en SSH" >&2; exit 1; }
 # macOS n'autorise que deux VM macOS à la fois : pas de file d'attente ici, c'est l'agent qui orchestre.
 place_libre() {
@@ -50,16 +54,12 @@ lancer() {
 
 case "${1:-}" in
   creer)
-    mkdir -p "$(dirname "$CLE")"; [ -f "$CLE" ] || ssh-keygen -q -t ed25519 -N '' -C recette-vm -f "$CLE"
     place_libre
     tart clone "$BASE" "$TRAVAIL"
     tart set "$TRAVAIL" --cpu 4 --memory 8192 --display 1600x1000
     mkdir -p "$PARTAGE"; echo "$TRAVAIL" > "$ETAT"
     nohup tart run "$TRAVAIL" --no-audio --dir="recette:$PARTAGE" --dir="skills:$SKILLS:ro" >/dev/null 2>&1 &
-    # Premier contact par l'agent invité de Tart, le temps de déposer la clé ; tout le reste passe par SSH,
-    # seul client auquel Guidepup donne le droit de piloter VoiceOver.
-    for _ in $(seq 1 60); do tart exec "$TRAVAIL" true 2>/dev/null && break; sleep 3; done
-    tart exec "$TRAVAIL" /bin/zsh -c "mkdir -p ~/.ssh && chmod 700 ~/.ssh && echo '$(cat "$CLE.pub")' >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys && sync"
+    # Tout passe par SSH, seul client auquel Guidepup donne le droit de piloter VoiceOver.
     attendre; echo "✓ $TRAVAIL démarrée ; suite : vm.sh configurer" ;;
   retoucher)
     # Repart de l'image figée : les autorisations déjà accordées dans la VM sont conservées.
@@ -93,8 +93,7 @@ case "${1:-}" in
     # Les scripts de l'invité partent par SSH : le dossier partagé ne montre pas toujours un fichier remplacé sur l'hôte.
     dans_vm 'mkdir -p ~/a11y/vm' </dev/null   # sans quoi il avalerait la première commande destinée au serveur
     for f in voix-serveur.mjs filmer.sh; do dans_vm "cat > ~/a11y/vm/$f" < "$(dirname "$0")/$f"; done
-    exec ssh -i "$CLE" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
-      -o LogLevel=ERROR -o ExitOnForwardFailure=yes "${tunnels[@]}" "admin@$(tart ip "$(en_cours)")" \
+    exec "${SSH[@]}" -o ExitOnForwardFailure=yes "${tunnels[@]}" "admin@$(tart ip "$(en_cours)")" \
       'zsh -lc "cd ~/a11y && exec node vm/voix-serveur.mjs"' ;;
   ssh) shift; dans_vm "zsh -lc $(printf '%q' "$*")" ;;
   filmer)
