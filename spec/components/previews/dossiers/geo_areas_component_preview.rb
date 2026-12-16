@@ -39,6 +39,6 @@ class Dossiers::GeoAreasComponentPreview < ViewComponent::Preview
   end
 
   def mock_geo_area(id, label, description)
-    Struct.new(:id, :label, :description).new(id, label, description)
+    Struct.new(:id, :uuid, :label, :description).new(id, SecureRandom.uuid, label, description)
   end
 end
