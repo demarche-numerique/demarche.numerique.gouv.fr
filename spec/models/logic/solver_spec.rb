@@ -274,4 +274,62 @@ describe Logic::Solver do
       it { is_expected.to be_empty }
     end
   end
+
+  describe 'within a repeatable block' do
+    let(:block_condition) { greater_than(n, constant(10)) }
+    let(:block) { build(:type_de_champ_repetition, stable_id: 10, condition: block_condition) }
+
+    subject(:errors) { described_class.new(type_de_champs, block:).errors(condition) }
+
+    context 'when the condition holds while the block is displayed' do
+      let(:condition) { greater_than(n, constant(20)) }
+
+      it { is_expected.to be_empty }
+    end
+
+    context 'when the condition never holds while the block is displayed' do
+      let(:condition) { ds_and([less_than(n, constant(5)), ds_eq(c, constant('a'))]) }
+
+      it { is_expected.to eq([{ type: :hidden_block, stable_id: block.stable_id }]) }
+    end
+
+    context 'when a branch never holds while the block is displayed' do
+      let(:condition) { ds_or([less_than(n, constant(5)), ds_eq(c, constant('a'))]) }
+
+      it { is_expected.to eq([dead_branch({ type: :hidden_block, stable_id: block.stable_id })]) }
+    end
+
+    context 'when the block is displayed under a conditional champ' do
+      let(:hidden) { build(:type_de_champ_yes_no, stable_id: 4, condition: greater_than(n, constant(10))) }
+      let(:type_de_champs) { super() + [hidden] }
+      let(:block_condition) { ds_eq(champ_value(4), constant(true)) }
+      let(:condition) { less_than(n, constant(5)) }
+
+      it { is_expected.to eq([{ type: :hidden_block, stable_id: block.stable_id }]) }
+    end
+
+    context 'when the condition contradicts itself' do
+      let(:condition) { ds_and([less_than(n, constant(5)), greater_than(n, constant(6))]) }
+
+      it 'reports the contradiction only' do
+        expect(errors).to eq([contradiction(n, [less_than(n, constant(5)), greater_than(n, constant(6))])])
+      end
+    end
+
+    context 'when the block is itself never displayed' do
+      let(:block_condition) { ds_and([less_than(n, constant(5)), greater_than(n, constant(6))]) }
+      let(:condition) { greater_than(n, constant(20)) }
+
+      it 'leaves the error to the block' do
+        expect(errors).to be_empty
+      end
+    end
+
+    context 'when the block is not conditional' do
+      let(:block_condition) { nil }
+      let(:condition) { less_than(n, constant(5)) }
+
+      it { is_expected.to be_empty }
+    end
+  end
 end
