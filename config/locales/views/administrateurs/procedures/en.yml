@@ -86,6 +86,12 @@ en:
           more_information_html: More information on the %{link}, visible to applicants.
           applicants_notified: Applicants were notified by email on %{date}
       preview_unavailable: Preview is unavailable due to procedure misconfiguration
+      champs:
+        parcours: See the possible paths
+      parcours:
+        title: Possible paths through the form
+        back: Form fields
+        intro: Depending on the user’s answers, conditions display or hide fields. Each block below details, for a group of linked fields, what is displayed for which answers.
       modifications:
         page_title: Changes
         title: Form change history
