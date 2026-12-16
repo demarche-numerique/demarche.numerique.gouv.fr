@@ -79,7 +79,7 @@
           .fr-table__wrapper
             .fr-table__container
               .fr-table__content
-                %table#table-dossiers.dossiers-table
+                %table#table-dossiers.dossiers-table{ 'aria-label': t(".table_label.#{@statut}") }
                   %thead
                     %tr
                       - if batch_operation_component.render?
