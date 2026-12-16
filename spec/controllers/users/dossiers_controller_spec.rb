@@ -1234,11 +1234,12 @@ describe Users::DossiersController, type: :controller do
         sign_in(user, login_method: :france_connect_plus, france_connect_information: identity)
       end
 
-      it 'binds it to their identity' do
+      it 'binds it to their identity, whose names replace the ones typed before' do
         get :show, params: { id: dossier.id }
 
         expect(response).to have_http_status(:ok)
         expect(dossier.reload.france_connect_plus_sub).to eq('owner_sub')
+        expect(dossier.individual).to have_attributes(nom: 'DUBOIS', prenom: 'Angela Claire Louise')
       end
     end
 
