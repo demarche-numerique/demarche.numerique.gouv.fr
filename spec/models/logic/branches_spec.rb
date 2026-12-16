@@ -246,4 +246,77 @@ describe Logic::Branches do
       end
     end
   end
+
+  describe 'with repeatable blocks' do
+    let(:procedure) { create(:procedure, public_type_de_champs:) }
+    let(:type_de_champs) { procedure.draft_revision.public_flat_type_de_champs.to_a }
+    let(:block_condition) { nil }
+    let(:children) { [] }
+    let(:public_type_de_champs) do
+      [
+        { type: :yes_no, stable_id: 1, mandatory: true },
+        { type: :repetition, stable_id: 10, condition: block_condition, children: },
+      ]
+    end
+
+    def members(cluster) = cluster.members.map(&:stable_id)
+
+    context 'with a champ reading its siblings only' do
+      let(:children) do
+        [
+          { type: :yes_no, stable_id: 11, mandatory: true },
+          { type: :text, stable_id: 12, condition: ds_eq(champ_value(11), constant(true)) },
+        ]
+      end
+      let(:block_condition) { ds_eq(champ_value(1), constant(true)) }
+
+      it 'is enumerated within the rows, the block taken as displayed' do
+        rows = clusters.find { it.block.present? }
+
+        expect(rows.block.stable_id).to eq(10)
+        expect(members(rows)).to eq([12])
+        expect(visible_sets(rows)).to contain_exactly([12], [])
+        expect(clusters.reject(&:block).map { members(it) }).to eq([[10]])
+      end
+    end
+
+    context 'with a champ reading a champ outside the block' do
+      let(:children) { [{ type: :text, stable_id: 12, condition: ds_eq(champ_value(1), constant(false)) }] }
+
+      it 'joins the cluster outside' do
+        expect(clusters.map { [it.block, members(it)] }).to eq([[nil, [12]]])
+        expect(visible_sets(clusters.first)).to contain_exactly([12], [])
+      end
+
+      context 'when the block is conditional' do
+        let(:block_condition) { ds_eq(champ_value(1), constant(true)) }
+
+        it 'is displayed only with its block' do
+          expect(clusters.map { members(it) }).to eq([[10, 12]])
+          expect(visible_sets(clusters.first)).to contain_exactly([10], [])
+        end
+      end
+    end
+
+    context 'with a champ outside the block reading a champ in it' do
+      let(:children) { [{ type: :yes_no, stable_id: 11, mandatory: true }] }
+      let(:public_type_de_champs) { super() + [{ type: :text, stable_id: 20, condition: ds_eq(champ_value(11), constant(true)) }] }
+
+      it 'is never displayed' do
+        expect(clusters.map { it.sources.size }).to eq([0])
+        expect(visible_sets(clusters.first)).to eq([[]])
+      end
+    end
+
+    context 'with a champ reading a champ of another block' do
+      let(:children) { [{ type: :yes_no, stable_id: 11, mandatory: true }] }
+      let(:public_type_de_champs) do
+        super() + [{ type: :repetition, stable_id: 30, children: [{ type: :text, stable_id: 31, condition: ds_eq(champ_value(11), constant(true)) }] }]
+      end
+
+      it 'is never displayed' do
+        expect(visible_sets(clusters.first)).to eq([[]])
+      end
+    end
+  end
 end
