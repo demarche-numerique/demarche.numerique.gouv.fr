@@ -19,7 +19,10 @@ RSpec.describe Dossiers::EditFooterComponent, type: :component do
 
       it 'renders submit button without disabled' do
         expect(subject).to have_selector('button', text: 'Déposer le dossier')
-        expect(I18n.with_locale(:en) { render_inline(component).to_html }).to have_selector('button', text: 'Submit the application')
+      end
+
+      it 'renders submit button in English' do
+        I18n.with_locale(:en) { expect(subject).to have_selector('button', text: 'Submit the application') }
       end
     end
 

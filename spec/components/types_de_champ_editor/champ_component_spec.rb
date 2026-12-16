@@ -317,7 +317,7 @@ describe TypesDeChampEditor::ChampComponent, type: :component do
 
       before do
         type_de_champ.update!(pj_limit_formats: true, pj_format_families: ['document_texte'])
-        render_inline(component)
+        render_inline(described_class.new(type_de_champ:))
       end
 
       it 'displays tooltip with trailing ellipsis' do
@@ -330,7 +330,7 @@ describe TypesDeChampEditor::ChampComponent, type: :component do
 
       before do
         type_de_champ.update!(nature: 'titre_identite')
-        render_inline(component)
+        render_inline(described_class.new(type_de_champ:))
       end
 
       it 'does not display multi-file mention' do
@@ -349,7 +349,7 @@ describe TypesDeChampEditor::ChampComponent, type: :component do
 
       before do
         type_de_champ.update!(nature: 'rib')
-        render_inline(component)
+        render_inline(described_class.new(type_de_champ:))
       end
 
       it 'does not display multi-file mention' do

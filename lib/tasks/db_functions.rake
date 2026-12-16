@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require_relative "../../db/migrate/20260402182757_recreate_search_terms_indexes_with_unaccent"
-require_relative "../../db/migrate/20261209120000_swap_champs_primary_key_to_bigint"
 
 namespace :db do
   namespace :schema do
@@ -27,30 +26,8 @@ namespace :db do
     ensure
       ActiveRecord::Base.establish_connection(Rails.env.to_sym)
     end
-
-    # schema.rb cannot represent a trigger, so a database built by db:schema:load
-    # has the champs table but not the trigger that mirrors champs.id into
-    # champs.id_int4. Unlike the text search configuration above, this one needs
-    # the table to already exist, so it runs *after* the load rather than as a
-    # prerequisite.
-    task create_triggers: :environment do
-      env_names = [Rails.env]
-      env_names << "test" if Rails.env.development?
-
-      env_names.each do |env_name|
-        ActiveRecord::Base.configurations.configs_for(env_name:).each do |db_config|
-          ActiveRecord::Base.establish_connection(db_config)
-          connection = ActiveRecord::Base.connection
-          next unless connection.table_exists?(:champs)
-
-          connection.execute(SwapChampsPrimaryKeyToBigint::CREATE_CHAMPS_MIRROR_ID_INT4_TRIGGER)
-        end
-      end
-    ensure
-      ActiveRecord::Base.establish_connection(Rails.env.to_sym)
-    end
   end
 end
 
-Rake::Task["db:schema:load"].enhance(["db:schema:create_functions"]) { Rake::Task["db:schema:create_triggers"].invoke }
-Rake::Task["db:test:load_schema"].enhance(["db:schema:create_functions"]) { Rake::Task["db:schema:create_triggers"].invoke }
+Rake::Task["db:schema:load"].enhance(["db:schema:create_functions"])
+Rake::Task["db:test:load_schema"].enhance(["db:schema:create_functions"])

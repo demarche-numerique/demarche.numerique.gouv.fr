@@ -3,24 +3,11 @@
 describe ChampData do
   include ActiveJob::TestHelper
 
-  # Guard rail: partial_inserts is false, so a process that knows id_int4 names
-  # it in every insert and breaks the moment the column is dropped.
-  describe 'the id_int4 rollback column' do
-    it 'is hidden from Active Record' do
+  # Guard rail: partial_inserts is false, so a process that loaded the schema
+  # before the drop would name id_int4 in every insert and break right after.
+  describe 'the dropped id_int4 column' do
+    it 'stays ignored for the release that drops it' do
       expect(ChampData.ignored_columns).to include('id_int4')
-      expect(ChampData.column_names).not_to include('id_int4')
-    end
-
-    it 'is hidden from the STI subclasses that write champs' do
-      expect(Champs::TextChamp.column_names).not_to include('id_int4')
-    end
-  end
-
-  # A process that booted before the swap still sees new_id: it must not name
-  # a column the swap renames away.
-  describe 'the new_id column renamed by the swap' do
-    it 'stays ignored for the release that runs the swap' do
-      expect(ChampData.ignored_columns).to include('new_id')
     end
   end
 
