@@ -230,16 +230,27 @@ describe Users::CommencerController, type: :controller do
       let(:user) { create(:user) }
 
       context "when the dossier does not exists yet" do
-        subject { get :commencer, params: { path: path, "champ_#{type_de_champ_text.to_typed_id}" => "blabla", "identite_nom" => "Dupont" } }
+        let(:dossier) { published_procedure.dossiers.last }
+        let(:extra_params) { {} }
+
+        subject { get :commencer, params: { path: path, "champ_#{type_de_champ_text.to_typed_id}" => "blabla", "identite_nom" => "Dupont", **extra_params } }
+
+        def load_final_page
+          get :commencer, params: { path:, prefill_token: dossier.prefill_token }
+        end
 
         shared_examples 'a prefilled brouillon dossier creator' do
-          it 'creates a dossier' do
+          it 'creates an orphan dossier, then redirects to its prefill_token, which can be reloaded' do
             expect { subject }.to change { published_procedure.dossiers.count }.by(1)
-            dossier = published_procedure.dossiers.last
-            expect(session[:prefill_token]).to eq(dossier.prefill_token)
-            expect(session[:prefill_params_digest]).to eq(PrefillChamps.digest({ "champ_#{type_de_champ_text.to_typed_id}" => "blabla" }))
             expect(dossier.champ_data.where(stable_id: type_de_champ_text.stable_id).first.value).to eq("blabla")
             expect(dossier.individual.nom).to eq("Dupont")
+            expect(dossier.user).to be_nil
+
+            expect(response).to have_http_status(:found)
+            expect(response).to redirect_to(commencer_path(path, prefill_token: dossier.prefill_token))
+
+            expect { 2.times { load_final_page } }.not_to change(Dossier, :count)
+            expect(assigns(:prefilled_dossier)).to eq(dossier)
           end
         end
 
@@ -252,17 +263,37 @@ describe Users::CommencerController, type: :controller do
 
           it_behaves_like 'a prefilled brouillon dossier creator'
 
-          it { expect { subject }.to change { published_procedure.dossiers.last&.user }.from(nil).to(user) }
-
-          it 'sends the notify_new_draft email and enqueues AMI notification' do
+          it 'attaches the dossier and notifies the user once, on the final page' do
             allow(Ami::CreateNotificationService).to receive(:call)
-            expect { perform_enqueued_jobs { subject } }.to change { ActionMailer::Base.deliveries.count }.by(1)
 
-            dossier = Dossier.last
-            mail = ActionMailer::Base.deliveries.last
-            expect(mail.subject).to eq("Retrouvez votre brouillon pour la démarche « #{dossier.procedure.libelle} »")
-            expect(mail.html_part.body).to include(dossier_path(dossier))
-            expect(Ami::CreateNotificationService).to have_received(:call).with(dossier:)
+            expect { perform_enqueued_jobs { subject } }.not_to change { ActionMailer::Base.deliveries.count }
+            expect(Ami::CreateNotificationService).not_to have_received(:call)
+
+            expect { perform_enqueued_jobs { 2.times { load_final_page } } }.to change { ActionMailer::Base.deliveries.count }.by(1)
+            expect(dossier.reload.user).to eq(user)
+            expect(Ami::CreateNotificationService).to have_received(:call).with(dossier:).once
+          end
+        end
+
+        context 'when testing the draft revision' do
+          let(:extra_params) { { test: true } }
+
+          it 'keeps the test param' do
+            expect(subject).to redirect_to(commencer_path(path, test: true, prefill_token: dossier.prefill_token))
+            expect(dossier.revision).to eq(published_procedure.draft_revision)
+          end
+        end
+
+        context 'when the dossier cannot be saved' do
+          before do
+            sign_in user
+            allow_any_instance_of(Dossier).to receive(:save).and_return(false)
+          end
+
+          it 'renders the procedure page without a prefilled dossier' do
+            expect { subject }.not_to change(Dossier, :count)
+            expect(response).to have_http_status(:ok)
+            expect(assigns(:prefilled_dossier)).to be_nil
           end
         end
       end
@@ -279,28 +310,6 @@ describe Users::CommencerController, type: :controller do
             expect(assigns(:prefilled_dossier)).to eq(dossier)
           end
         end
-        context "when the associated dossier does not exists" do
-          it { expect { subject }.to raise_error(ActiveRecord::RecordNotFound) }
-        end
-      end
-
-      context "when session params exists" do
-        subject { get :commencer, params: { path: path, "champ_#{type_de_champ_text.to_typed_id}" => "blabla" } }
-
-        before do
-          session[:prefill_token] = "token"
-          session[:prefill_params_digest] = PrefillChamps.digest({ "champ_#{type_de_champ_text.to_typed_id}" => "blabla" })
-        end
-
-        context "when the associated dossier exists" do
-          let!(:dossier) { create(:dossier, :prefilled, prefill_token: "token") }
-
-          it "does not create a new dossier" do
-            expect { subject }.not_to change(Dossier, :count)
-            expect(assigns(:prefilled_dossier)).to eq(dossier)
-          end
-        end
-
         context "when the associated dossier does not exists" do
           it { expect { subject }.to raise_error(ActiveRecord::RecordNotFound) }
         end

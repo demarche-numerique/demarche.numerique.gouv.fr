@@ -16,10 +16,11 @@ module Users
 
       @revision = params[:test] ? @procedure.draft_revision : @procedure.active_revision
 
-      if params[:prefill_token].present? || commencer_page_is_reloaded?
-        retrieve_prefilled_dossier(params[:prefill_token] || session[:prefill_token])
+      if params[:prefill_token].present?
+        retrieve_prefilled_dossier(params[:prefill_token])
       elsif prefill_params_present?
-        build_prefilled_dossier
+        dossier = create_prefilled_dossier
+        return redirect_to commencer_path(@procedure.path, **extra_query_params.merge(prefill_token: dossier.prefill_token)) if dossier
       end
 
       if user_signed_in?
@@ -121,10 +122,6 @@ module Users
 
     private
 
-    def commencer_page_is_reloaded?
-      session[:prefill_token].present? && session[:prefill_params_digest] == PrefillChamps.digest(params)
-    end
-
     def prefill_params_present?
       params.keys.find { ['champ', 'identite'].include?(_1.split('_').first) }
     end
@@ -137,18 +134,17 @@ module Users
       Procedure.publiees.or(Procedure.brouillons).or(Procedure.closes).with_active_revision.order(published_at: :desc).find_with_path(params[:path]).first
     end
 
-    def build_prefilled_dossier
-      @prefilled_dossier = Dossier.new(
+    def create_prefilled_dossier
+      dossier = Dossier.new(
         revision: @revision,
         state: Dossier.states.fetch(:brouillon),
         prefilled: true
       )
-      @prefilled_dossier.build_default_values
-      if @prefilled_dossier.save
-        @prefilled_dossier.prefill!(PrefillChamps.new(@prefilled_dossier, params.to_unsafe_h).to_a, PrefillIdentity.new(@prefilled_dossier, params.to_unsafe_h).to_h)
-      end
-      session[:prefill_token] = @prefilled_dossier.prefill_token
-      session[:prefill_params_digest] = PrefillChamps.digest(params)
+      dossier.build_default_values
+      return unless dossier.save
+
+      dossier.prefill!(PrefillChamps.new(dossier, params.to_unsafe_h).to_a, PrefillIdentity.new(dossier, params.to_unsafe_h).to_h)
+      dossier
     end
 
     def retrieve_prefilled_dossier(prefill_token)
