@@ -3,14 +3,6 @@
 describe ChampData do
   include ActiveJob::TestHelper
 
-  # Guard rail: partial_inserts is false, so a process that loaded the schema
-  # before the drop would name id_int4 in every insert and break right after.
-  describe 'the dropped id_int4 column' do
-    it 'stays ignored for the release that drops it' do
-      expect(ChampData.ignored_columns).to include('id_int4')
-    end
-  end
-
   describe 'mandatory_blank?' do
     let(:type_de_champ) { build(:type_de_champ, mandatory: mandatory) }
     let(:champ) { Champs::TextChamp.new(value: value) }

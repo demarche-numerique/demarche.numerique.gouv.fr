@@ -1,10 +1,6 @@
 # frozen_string_literal: true
 
 class ChampData < ApplicationRecord
-  # id_int4 is dropped by this release: a process that loads the schema before
-  # the drop must not name it in its inserts. Remove in the next release.
-  self.ignored_columns += [:id_int4] # rubocop:disable Rails/UnusedIgnoredColumns
-
   include ChampConditionalConcern
   include ChampValidateConcern
   include ChampRevisionConcern
