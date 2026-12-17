@@ -78,6 +78,12 @@ describe 'shared/dossiers/demande', type: :view do
         expect(subject).to include(individual.nom)
         expect(subject).not_to have_css('#edit_requester_identity')
       end
+
+      it 'keeps the edit link during a pending correction, which the identity form resolves' do
+        create(:dossier_correction, dossier:)
+
+        expect(subject).to have_css('#edit_requester_identity')
+      end
     end
   end
 

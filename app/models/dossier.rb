@@ -478,10 +478,12 @@ class Dossier < ApplicationRecord
 
   # Under FranceConnect+, the identity page has nothing left to change once the identity comes
   # whole from FranceConnect+: no one else to apply for, no birthdate to give, and the dossier
-  # already holds that identity -- not one typed or inherited from a previous owner.
+  # already holds that identity -- not one typed or inherited from a previous owner. A pending
+  # correction keeps the page open: submitting it resolves the correction without changing a champ.
   def identity_locked_by_france_connect_plus?
     return false if !france_connect_plus_guarded? || france_connect_plus_sub.blank? || for_tiers?
     return false if procedure.for_tiers_enabled? || procedure.ask_birthday? || !identity_from_fc?
+    return false if pending_correction?
 
     expected = Individual.from_france_connect(identity_france_connect_information)
     fields = procedure.no_gender? ? [:nom, :prenom] : [:nom, :prenom, :gender]
