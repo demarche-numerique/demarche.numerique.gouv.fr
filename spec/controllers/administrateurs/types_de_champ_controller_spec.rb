@@ -61,13 +61,13 @@ describe Administrateurs::TypesDeChampController, type: :controller do
       let(:type_champ) { TypeDeChamp.type_champs.fetch(:text) }
 
       # l1, l2, l3 => l1, l1.5, l2, l3
-      # created: (l1.5, [l1]), morphed: (l2, [l1, l1.5]), (l3, [l1, l1.5, l2])
+      # created: (l1.5, [l1]); none below shows it (Administrateurs::TypesDeChampDependents)
       it do
         is_expected.to have_http_status(:ok)
         expect(flash.alert).to eq(nil)
         expect(siblings).to eq(['l1', 'l1.5', 'l2', 'l3'])
         expect(extract_libelle(assigns(:created))).to eq(['l1.5', ['l1']])
-        expect(morpheds).to eq([['l2', ['l1', 'l1.5']], ['l3', ['l1', 'l1.5', 'l2']]])
+        expect(morpheds).to eq([])
       end
     end
 
@@ -121,14 +121,14 @@ describe Administrateurs::TypesDeChampController, type: :controller do
     subject { post :update, params: params, format: :turbo_stream }
 
     # l1, l2, l3 => l1, updated, l3
-    # morphed: (updated, [l1]), (l3, [l1, updated])
+    # morphed: (updated, [l1]); none below names it (Administrateurs::TypesDeChampDependents)
     it do
       is_expected.to have_http_status(:ok)
       expect(flash.alert).to eq(nil)
       expect(second_type_de_champ.libelle).to eq('updated')
 
       expect(siblings).to eq(['l1', 'updated', 'l3'])
-      expect(morpheds).to eq([['updated', ['l1']], ['l3', ['l1', 'updated']]])
+      expect(morpheds).to eq([['updated', ['l1']]])
     end
 
     context 'when the champ was already removed (replayed autosave)' do
@@ -802,7 +802,7 @@ describe Administrateurs::TypesDeChampController, type: :controller do
   end
 
   # l1, l2, l3 => l1, l3
-  # destroyed: l2, morphed: (l3, [l1])
+  # destroyed: l2; none below showed it (Administrateurs::TypesDeChampDependents)
   describe '#destroy' do
     let(:params) do
       { procedure_id: procedure.id, stable_id: second_type_de_champ.stable_id }
@@ -815,7 +815,7 @@ describe Administrateurs::TypesDeChampController, type: :controller do
       expect(flash.alert).to eq(nil)
       expect(siblings).to eq(['l1', 'l3'])
       expect(assigns(:destroyed).libelle).to eq('l2')
-      expect(morpheds).to eq([['l3', ['l1']]])
+      expect(morpheds).to eq([])
     end
 
     context 'when the champ was already removed (replayed double click)' do
@@ -930,11 +930,12 @@ describe Administrateurs::TypesDeChampController, type: :controller do
     end
   end
 
+  # on the private side, where a stream renders every card below
   describe 'the files the editor shows' do
     render_views
 
     let(:procedure) do
-      create(:procedure, public_type_de_champs: [
+      create(:procedure, private_type_de_champs: [
         { type: :text, libelle: 'first' },
         { type: :piece_justificative },
         { type: :piece_justificative },
@@ -951,7 +952,7 @@ describe Administrateurs::TypesDeChampController, type: :controller do
     end
 
     it 'are loaded at once for the types de champ a stream renders' do
-      params = { procedure_id: procedure.id, stable_id: first_type_de_champ.stable_id, type_de_champ: { libelle: 'updated' } }
+      params = { procedure_id: procedure.id, stable_id: procedure.draft_revision.private_root_type_de_champs.first.stable_id, type_de_champ: { libelle: 'updated' } }
 
       queries = count_type_de_champ_attachment_queries { post :update, params:, format: :turbo_stream }
 
