@@ -33,26 +33,28 @@ describe Administrateurs::ReferentielsController, type: :controller do
     let(:public_type_de_champs) { [{ type: :text, stable_id: }] }
     let(:type_de_champ) { procedure.draft_revision.type_de_champs.first }
 
-    it 'does not render the configuration form' do
-      expect {
-        get :edit, params: { procedure_id: procedure.id, stable_id: }
-      }.to raise_error(ActiveRecord::RecordNotFound)
+    it 'redirects to the fields list with an error instead of rendering the form' do
+      get :edit, params: { procedure_id: procedure.id, stable_id: }
+
+      expect(response).to redirect_to(champs_admin_procedure_path(procedure))
+      expect(flash.alert).to eq(I18n.t('administrateurs.referentiels.not_a_referentiel'))
     end
 
     it 'does not build a referentiel on update' do
-      expect {
-        patch :update, params: { procedure_id: procedure.id, stable_id:, referentiel: { type: 'Referentiels::APIReferentiel', hint: 'indice' } }, format: :turbo_stream
-      }.to raise_error(ActiveRecord::RecordNotFound)
+      patch :update, params: { procedure_id: procedure.id, stable_id:, referentiel: { type: 'Referentiels::APIReferentiel', hint: 'indice' } }, format: :turbo_stream
+
+      expect(response).to redirect_to(champs_admin_procedure_path(procedure))
       expect(type_de_champ.reload.referentiel_id).to be_nil
     end
 
     context 'already holding a referentiel' do
-      before { create(:api_referentiel, :exact_match, type_de_champs: [type_de_champ]) }
+      let!(:referentiel) { create(:api_referentiel, :exact_match, type_de_champs: [type_de_champ]) }
 
       it 'does not write to it on update' do
-        expect {
-          patch :update, params: { procedure_id: procedure.id, stable_id:, referentiel: { hint: 'indice' } }, format: :turbo_stream
-        }.to raise_error(ActiveRecord::RecordNotFound)
+        patch :update, params: { procedure_id: procedure.id, stable_id:, referentiel: { hint: 'indice' } }, format: :turbo_stream
+
+        expect(response).to redirect_to(champs_admin_procedure_path(procedure))
+        expect(referentiel.reload.hint).not_to eq('indice')
       end
     end
   end
