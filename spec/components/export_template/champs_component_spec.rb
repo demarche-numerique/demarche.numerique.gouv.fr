@@ -3,7 +3,7 @@
 describe ExportTemplate::ChampsComponent, type: :component do
   let(:groupe_instructeur) { create(:groupe_instructeur, procedure:) }
   let(:export_template) { build(:export_template, kind: 'csv', groupe_instructeur:) }
-  let(:procedure) { create(:procedure_with_dossiers, :published, public_type_de_champs:, for_individual:) }
+  let(:procedure) { create(:procedure, :published, public_type_de_champs:, for_individual:) }
   let(:for_individual) { true }
   let(:public_type_de_champs) do
     [
@@ -14,7 +14,7 @@ describe ExportTemplate::ChampsComponent, type: :component do
     ]
   end
   let(:component) { described_class.new("Champs publics", export_template, procedure.aggregated_type_de_champs.public_root_type_de_champs) }
-  before { render_inline(component).to_html }
+  before { render_inline(component.with_content('Une notice')) }
 
   it 'renders champs within fieldset' do
     procedure
@@ -22,6 +22,18 @@ describe ExportTemplate::ChampsComponent, type: :component do
     expect(page).to have_unchecked_field "Commune"
     expect(page).to have_unchecked_field "Siret"
     expect(page).to have_unchecked_field "(Bloc répétable Amis) – Prénom"
+  end
+
+  it 'renders the legend, the content and a select-all checkbox' do
+    expect(page).to have_css('fieldset#champs-publics-fieldset[data-controller="checkbox-select-all"] > legend', text: 'Champs publics')
+    expect(page).to have_text('Une notice')
+    expect(page).to have_unchecked_field('Tout sélectionner', id: 'champs-publics-select-all')
+  end
+
+  it 'groups the columns of a champ exported in several columns' do
+    expect(page).to have_css('.fieldset-bordered .fr-checkbox-group', minimum: 2)
+    expect(page).to have_css('.fr-px-4w > .fr-checkbox-group', text: 'Ca va ?')
+    expect(page).to have_no_css('.fieldset-bordered', text: 'Ca va ?')
   end
 
   context 'with header sections' do
@@ -40,6 +52,11 @@ describe ExportTemplate::ChampsComponent, type: :component do
       sections = component.sections.map { [it[:libelle], it[:columns].flatten.map(&:libelle)] }
 
       expect(sections).to eq([['Première partie', ['a', 'b']], ['Seconde partie', ['c']]])
+    end
+
+    it 'renders a heading per section, spaced from the previous one' do
+      expect(page).to have_css('div.fr-text--bold:not(.fr-pt-1w)', exact_text: 'Première partie')
+      expect(page).to have_css('div.fr-text--bold.fr-pt-1w', exact_text: 'Seconde partie')
     end
   end
 
