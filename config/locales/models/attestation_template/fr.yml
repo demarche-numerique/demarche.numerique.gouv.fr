@@ -22,3 +22,6 @@ fr:
               format: Le champ « Contenu de l’attestation » %{message}
             json_body:
               format: Le champ « Contenu de l’attestation » %{message}
+            label_logo:
+              format: '%{message}'
+              blank: Renseignez l’intitulé de votre institution pour pouvoir publier.

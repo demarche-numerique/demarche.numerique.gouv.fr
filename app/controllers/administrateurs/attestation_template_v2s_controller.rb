@@ -61,7 +61,7 @@ module Administrateurs
       ]
 
       @preview_dossiers = @attestation_template.preview_dossiers
-      @attestation_template.validate
+      @attestation_template.validate(@attestation_template.persisted? ? :publication : nil)
     end
 
     def update
@@ -71,7 +71,7 @@ module Administrateurs
       # toggle activation
       if @attestation_template.persisted? && @attestation_template.activated? != cast_bool(attestation_params[:activated])
         @procedure.attestation_templates_v2_for(attestation_kind).update_all(activated: attestation_params[:activated])
-        render :update
+        render_update
         return
       end
 
@@ -82,12 +82,13 @@ module Administrateurs
       end
 
       @attestation_template.assign_attributes(attestation_params)
+      publishing_draft = @attestation_template.published? && should_edit_draft?
 
-      if @attestation_template.invalid?
+      if @attestation_template.invalid?(publishing_draft ? :publication : nil)
         flash.alert = "L’attestation contient des erreurs et n’a pas pu être enregistrée. Corriger les erreurs."
+        render_update
       else
-        # - draft just published
-        if @attestation_template.published? && should_edit_draft?
+        if publishing_draft
           published_template_v2 = @procedure.attestation_templates_v2_for(attestation_kind).published
           template_v1 = @procedure.attestation_template_v1
 
@@ -103,7 +104,7 @@ module Administrateurs
           # - draft updated
           # - or, attestation already published, without need for publication (draft procedure)
           @attestation_template.save!
-          render :update
+          render_update
         end
       end
     end
@@ -118,6 +119,11 @@ module Administrateurs
     end
 
     private
+
+    def render_update
+      @attestation_template.validate(:publication)
+      render :update
+    end
 
     def retrieve_attestation_template
       attestation_kind = params[:attestation_kind]

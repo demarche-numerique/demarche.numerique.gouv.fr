@@ -1,4 +1,4 @@
-<%= form_for attestation_template, url: admin_procedure_attestation_template_v2_path(procedure, attestation_kind:), html: { multipart: true, id: "attestation-template" }, data: { turbo: "true", controller: "autosubmit attestation", autosubmit_debounce_delay_value: 1000, attestation_logo_attachment_official_label_value: AttestationTemplate.human_attribute_name(:logo_additional), attestation_logo_attachment_free_label_value: AttestationTemplate.human_attribute_name(:logo) } do |f| %>
+<%= form_for attestation_template, url: admin_procedure_attestation_template_v2_path(procedure, attestation_kind:), html: { multipart: true, id: "attestation-template", novalidate: true }, data: { turbo: "true", controller: "autosubmit attestation", autosubmit_debounce_delay_value: 1000, attestation_logo_attachment_official_label_value: AttestationTemplate.human_attribute_name(:logo_additional), attestation_logo_attachment_free_label_value: AttestationTemplate.human_attribute_name(:logo) } do |f| %>
   <div
     class="fr-container fr-my-4w"
     id="attestation-edit"
@@ -87,12 +87,19 @@
 
           <div
             class="fr-fieldset__element <%= class_names("hidden" => !attestation_template.official_layout?) %>"
+            id="attestation-template-label-logo"
             data-attestation-target="logoMarianneLabelFieldset"
           >
-            <%= render Dsfr::InputComponent.new(form: f, attribute: :label_logo, input_type: :text_area, required: attestation_template.official_layout?, opts: { rows: 3, data: { controller: :textarea, textarea_max_rows_value: 5 } }) do |c| %>
-              <% c.with_hint { "Exemple: Ministère de la Mer. 5 lignes maximum" } %>
-            <% end %>
+            <%= render "label_logo", form: f %>
           </div>
+
+          <div
+            class="fr-sr-only"
+            id="attestation-template-label-logo-aria-live"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+          ></div>
 
           <div
             class="fr-fieldset__element"

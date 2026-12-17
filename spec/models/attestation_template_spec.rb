@@ -26,6 +26,20 @@ describe AttestationTemplate, type: :model do
     end
   end
 
+  describe 'institution label at publication' do
+    it 'is required on the official layout of a v2 attestation only' do
+      attestation_template = build(:attestation_template, :v2, label_logo: '')
+      expect(attestation_template.validate).to be(true)
+
+      attestation_template.validate(:publication)
+      expect(attestation_template.errors).to be_of_kind(:label_logo, :blank)
+
+      v1 = build(:attestation_template, label_logo: '')
+      v1.validate(:publication)
+      expect(v1.errors).not_to include(:label_logo)
+    end
+  end
+
   describe 'dup' do
     let(:attestation_template) { create(:attestation_template, attributes) }
     subject { attestation_template.dup }
