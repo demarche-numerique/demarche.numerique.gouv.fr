@@ -55,11 +55,16 @@ fr:
         submitting: Création des groupes…
         submit: Créer les groupes
       routing_alert_sticky_header:
-        routing_alert_html: "Il y a <strong>%{count} dossiers</strong> déposés et en attente de traitement sur cette démarche. Ces dossiers n’ont <strong>pas été routés selon le routage configuré</strong>. Vous devez lancer le routage pour les répartir dans les différents groupes."
-        routing_alert_with_invalid_rules_html: "Il y a <strong>%{count} dossiers</strong> déposés et en attente de traitement sur cette démarche. Ces dossiers n’ont <strong>pas encore été routés</strong>. Une fois que vous aurez configuré vos règles de routage, vous devrez lancer le routage pour les répartir dans les différents groupes."
+        routing_alert_html: "Le routage a changé alors que <strong>%{count} dossiers</strong> sont déposés et en attente de traitement sur cette démarche. Vous devez lancer le routage pour les répartir dans les groupes selon les règles de routage actuelles."
+        routing_alert_with_invalid_rules_html: "Le routage a changé alors que <strong>%{count} dossiers</strong> sont déposés et en attente de traitement sur cette démarche. Ils n’ont <strong>pas encore été routés</strong> selon les nouvelles règles. Une fois ces règles configurées, vous devrez lancer le routage pour les répartir dans les groupes."
+        groupes_with_invalid_rule_html: "Règle manquante ou invalide pour\u00A0: %{groupes}."
+        other_groupes:
+          one: "%{count} autre groupe"
+          other: "%{count} autres groupes"
         bulk_route: Lancer le routage
         bulk_routing_in_progress: Routage en cours…
-        bulk_routing_confirm: "Êtes-vous sûr de vouloir lancer le routage pour les dossiers déposés et en attente de traitement ?"
+        bulk_routing_confirm: "Tous les dossiers déposés et en attente de traitement, y compris ceux en instruction et ceux réaffectés manuellement, seront répartis selon les règles de routage. Voulez-vous lancer le routage\u00A0?"
+        bulk_routing_confirm_with_closed_groupes: "Tous les dossiers déposés et en attente de traitement, y compris ceux en instruction et ceux réaffectés manuellement, seront répartis selon les règles de routage. Les dossiers des groupes fermés seront eux aussi redistribués dans les groupes ouverts. Voulez-vous lancer le routage\u00A0?"
       update_self_management_restricted_to_email_domain:
         restricted: "Les instructeurs ne peuvent ajouter que des adresses de leur domaine."
         unrestricted: "Les instructeurs peuvent ajouter des adresses électroniques d’un autre domaine."

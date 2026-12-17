@@ -1,20 +1,27 @@
+<% groupes_blocking_bulk_routing = @procedure.groupes_blocking_bulk_routing %>
+<% dossiers_count = @procedure.dossiers.state_en_construction_ou_instruction.count %>
+
 <div class="sticky-header sticky-header-warning">
   <div class="fr-container">
     <div class="flex justify-between align-center fr-text-default--warning">
       <span>
         <%= dsfr_icon("fr-icon-warning-fill fr-mr-1v") %>
 
-        <% if @procedure.groupe_instructeurs.any?(&:invalid_rule?) %>
-          <%= t('.routing_alert_with_invalid_rules_html', count: @procedure.dossiers.state_en_construction_ou_instruction.count) %>
+        <% if groupes_blocking_bulk_routing.any? %>
+          <%= t('.routing_alert_with_invalid_rules_html', count: dossiers_count) %>
+          <% groupe_links = groupes_blocking_bulk_routing.first(3).map { link_to(it.label, admin_procedure_groupe_instructeur_path(@procedure, it)) } %>
+          <% other_groupes_count = groupes_blocking_bulk_routing.size - groupe_links.size %>
+          <% groupe_links << t('.other_groupes', count: other_groupes_count) if other_groupes_count.positive? %>
+          <%= t('.groupes_with_invalid_rule_html', groupes: to_sentence(groupe_links)) %>
         <% else %>
-          <%= t('.routing_alert_html', count: @procedure.dossiers.state_en_construction_ou_instruction.count) %>
+          <%= t('.routing_alert_html', count: dossiers_count) %>
         <% end %>
       </span>
 
       <%= button_to t('.bulk_route'), bulk_route_admin_procedure_groupe_instructeurs_path(@procedure),
         class: 'fr-btn no-wrap',
-        disabled: @procedure.groupe_instructeurs.any?(&:invalid_rule?),
-        data: { turbo_submits_with: t('.bulk_routing_in_progress'), turbo_confirm: t('.bulk_routing_confirm') },
+        disabled: groupes_blocking_bulk_routing.any?,
+        data: { turbo_submits_with: t('.bulk_routing_in_progress'), turbo_confirm: @procedure.groupe_instructeurs.any?(&:closed?) ? t('.bulk_routing_confirm_with_closed_groupes') : t('.bulk_routing_confirm') },
         form: { data: { turbo: true } } %>
     </div>
   </div>
