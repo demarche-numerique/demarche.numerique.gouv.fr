@@ -590,6 +590,31 @@ describe Administrateurs::ReferentielsController, type: :controller do
       end
     end
 
+    context 'when the stored mapping holds a property missing from the form' do
+      let(:initial_mapping) do
+        {
+          "$.records" => { type: "string", display_usager: "1" },
+          "$.records[0].id" => { type: "integer_number", prefill: "1", prefill_stable_id: "42" },
+        }
+      end
+      let(:payload_referentiel_mapping) do
+        {
+          "$.records{0}.id" => { type: "integer_number", prefill: "1" },
+          "$.records{0}.fields.Nom" => { type: "string" },
+        }
+      end
+
+      it 'drops that property and keeps the prefill of the submitted ones' do
+        subject
+
+        expect(type_de_champ.reload.referentiel_mapping).to eq(
+          "$.records[0].id" => { "type" => "integer_number", "prefill" => "1", "prefill_stable_id" => "42" },
+          "$.records[0].fields.Nom" => { "type" => "string" }
+        )
+        expect(referentiel.reload.result_path).to eq("$.records[0]")
+      end
+    end
+
     context 'when the mapping targets the first element of a collection' do
       let(:initial_mapping) { {} }
       let(:payload_referentiel_mapping) do
