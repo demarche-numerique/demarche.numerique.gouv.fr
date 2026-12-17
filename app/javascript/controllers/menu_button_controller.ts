@@ -61,10 +61,27 @@ export class MenuButtonController extends ApplicationController {
       if (this.buttonTarget == target) {
         this.onButtonKeydown(event);
       } else if (
-        this.isMenu &&
-        (this.menuTarget == target || this.menuTarget.contains(target))
+        this.menuTarget == target ||
+        this.menuTarget.contains(target)
       ) {
-        this.onMenuKeydown(event);
+        if (this.isMenu) {
+          this.onMenuKeydown(event);
+        } else {
+          this.onRegionKeydown(event);
+        }
+      }
+    });
+
+    // a region keeps the natural tab order: once the focus has left it, the open panel would hide the focused element
+    this.on('focusout', (event: FocusEvent) => {
+      const next = event.relatedTarget;
+      if (
+        !this.isMenu &&
+        this.isOpen &&
+        next instanceof Element &&
+        !this.isInside(next)
+      ) {
+        this.collapse();
       }
     });
 
@@ -78,9 +95,13 @@ export class MenuButtonController extends ApplicationController {
   }
 
   close() {
+    this.collapse();
+    this.setFocusToMenuitem(null);
+  }
+
+  private collapse() {
     this.buttonTarget.setAttribute('aria-expanded', 'false');
     this.menuTarget.parentElement?.classList.remove('open');
-    this.setFocusToMenuitem(null);
   }
 
   private open(focusMenuItem: 'first' | 'last' = 'first') {
@@ -104,10 +125,16 @@ export class MenuButtonController extends ApplicationController {
     return (
       target.isConnected &&
       target != document.body &&
-      !this.element.contains(target) &&
-      !target.closest('reach-portal') &&
-      !target.closest('#rac-portal') &&
+      !this.isInside(target) &&
       this.isOpen
+    );
+  }
+
+  // a combobox renders its list in a portal, outside of the menu
+  private isInside(target: Element) {
+    return (
+      this.element.contains(target) ||
+      target.closest('reach-portal, #rac-portal') != null
     );
   }
 
@@ -207,6 +234,16 @@ export class MenuButtonController extends ApplicationController {
     }
 
     if (stopPropagation) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
+  }
+
+  // a widget inside the region (an open listbox, a dialog) may have handled Escape already
+  private onRegionKeydown(event: KeyboardEvent) {
+    if (event.defaultPrevented || !this.isOpen) return;
+    if (event.key == 'Escape' || event.key == 'Esc') {
+      this.close();
       event.stopPropagation();
       event.preventDefault();
     }
