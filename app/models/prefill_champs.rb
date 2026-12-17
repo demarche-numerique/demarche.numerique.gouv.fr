@@ -12,10 +12,6 @@ class PrefillChamps
     build_prefill_values.filter(&:prefillable?).flat_map(&:champs_with_attributes)
   end
 
-  def self.digest(params)
-    Digest::SHA256.hexdigest(params.reject { |(key, _)| key.split('_').first != "champ" }.to_json)
-  end
-
   private
 
   def build_prefill_values

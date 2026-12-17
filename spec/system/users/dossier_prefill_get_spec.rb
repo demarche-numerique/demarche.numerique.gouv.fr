@@ -100,36 +100,27 @@ describe 'Prefilling a dossier (with a GET request):', js: true do
     end
   end
 
-  context 'when authenticated with existing dossier and session params (ie: reload the page)' do
+  context 'when the page is reloaded' do
     let(:user) { create(:user, password: password) }
-    let(:dossier) { create(:dossier, :prefilled, :with_individual, procedure:, prefill_token: "token", user: nil) }
     let(:public_type_de_champs) { [{}] }
+    let(:entry_path) { commencer_path(path: procedure.path, "champ_#{type_de_champ_text.to_typed_id}" => text_value) }
+    let(:final_path) { commencer_path(path: procedure.path, prefill_token: dossier.prefill_token) }
 
-    before do
-      dossier.champ_data.first.update(value: text_value)
-      page.set_rack_session(prefill_token: "token")
-      page.set_rack_session(prefill_params_digest: PrefillChamps.digest({ "champ_#{type_de_champ_text.to_typed_id}" => text_value }))
+    scenario "the user keeps the same dossier, before and after the sign in" do
+      visit entry_path
+      expect(page).to have_current_path(final_path)
 
-      visit "/users/sign_in"
+      page.refresh
+      expect(page).to have_current_path(final_path)
+
+      click_on "J’ai déjà un compte"
       sign_in_with user.email, password
+      expect(page).to have_content("Vous avez un dossier prérempli")
+      expect(page).to have_current_path(final_path)
 
-      visit commencer_path(
-        path: procedure.path,
-        "champ_#{type_de_champ_text.to_typed_id}" => text_value
-      )
-
-      click_on "Poursuivre mon dossier prérempli"
-    end
-
-    it "should not create a new dossier" do
-      expect(procedure.dossiers.count).to eq(1)
-      expect(dossier.reload.user).to eq(user)
-
-      expect(page).to have_current_path(brouillon_dossier_path(dossier))
-      expect(page).to have_field(type_de_champ_text.libelle, with: text_value)
-
-      expect(page.get_rack_session[:prefill_token]).to be_nil
-      expect(page.get_rack_session[:prefill_params_digest]).to be_nil
+      page.refresh
+      expect(page).to have_content("Vous avez un dossier prérempli")
+      expect(procedure.dossiers).to contain_exactly(have_attributes(id: dossier.id, user:))
     end
   end
 

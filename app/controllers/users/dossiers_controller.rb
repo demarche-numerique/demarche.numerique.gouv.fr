@@ -263,8 +263,6 @@ module Users
     end
 
     def brouillon
-      session.delete(:prefill_token)
-      session.delete(:prefill_params)
       @dossier = dossier_with_champs
       @dossier.validate(:champs_public_value)
     end
