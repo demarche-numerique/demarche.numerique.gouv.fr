@@ -6,8 +6,8 @@
       - if @champ.remaining_characters == 0
         = t('.character_limit_reached')
       - else
-        = t('.remaining_characters', remaining_words: @champ.remaining_characters)
+        = t('.remaining_characters', count: @champ.remaining_characters)
 
   - if @champ.character_limit_warning?
     %p.fr-icon--sm.fr-mt-4v.fr-mb-0.fr-hint-text.fr-icon-warning-fill.fr-text-default--warning
-      = t('.excess_characters', excess_words: @champ.excess_characters)
+      = t('.excess_characters', count: @champ.excess_characters, limit: @champ.character_limit_base)

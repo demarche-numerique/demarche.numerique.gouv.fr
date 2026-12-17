@@ -24,7 +24,8 @@ class Champs::TextareaChamp < Champs::TextChamp
   private
 
   def character_count
-    return value&.bytesize
+    # browsers submit line breaks as \r\n: count them as one character
+    value&.gsub("\r\n", "\n")&.length
   end
 
   def character_limit_threshold_75
