@@ -52,9 +52,40 @@ describe Administrateurs::GroupeInstructeursController, type: :controller do
         get :index, params: { procedure_id: procedure.id }
       end
 
-      it 'asks to configure the rules before routing' do
+      it 'asks to configure the rules of the open groups before routing' do
         expect(response.body).to include('pas encore été routés')
-        expect(response.parsed_body.at_css('button[disabled]', text: 'Lancer le routage')).to be_present
+        expect(response.parsed_body.css('.sticky-header a').map(&:text)).to eq([gi_1_2.label])
+        expect(response.parsed_body.at_css('.sticky-header button')).to have_attribute('disabled')
+        expect(response.parsed_body.at_css('.sticky-header button')['data-turbo-confirm']).not_to include('groupes fermés')
+      end
+    end
+
+    context 'when the routing alert is on and more than three open groups have no rule' do
+      before do
+        ['groupe A', 'groupe B', 'groupe C'].each { procedure.groupe_instructeurs.create!(label: it) }
+        procedure.update!(routing_alert: true)
+        get :index, params: { procedure_id: procedure.id }
+      end
+
+      it 'names three of them and counts the others' do
+        expect(response.parsed_body.css('.sticky-header a').map(&:text)).to eq([gi_1_2.label, 'groupe A', 'groupe B'])
+        expect(response.parsed_body.at_css('.sticky-header span').text).to include('groupe B et 1 autre groupe.')
+      end
+    end
+
+    context 'when the routing alert is on and only the default group and a closed group have no rule' do
+      before do
+        gi_1_2.update!(routing_rule: ds_eq(constant(true), constant(true)))
+        procedure.groupe_instructeurs.create!(label: 'groupe fermé', closed: true)
+        procedure.update!(routing_alert: true)
+        get :index, params: { procedure_id: procedure.id }
+      end
+
+      it 'lets the admin launch the routing' do
+        expect(response.parsed_body.at_css('.sticky-header span').text).to include('selon les règles de routage actuelles')
+        expect(response.parsed_body.css('.sticky-header a')).to be_empty
+        expect(response.parsed_body.at_css('.sticky-header button')).not_to have_attribute('disabled')
+        expect(response.parsed_body.at_css('.sticky-header button')['data-turbo-confirm']).to include('groupes fermés seront eux aussi redistribués')
       end
     end
 

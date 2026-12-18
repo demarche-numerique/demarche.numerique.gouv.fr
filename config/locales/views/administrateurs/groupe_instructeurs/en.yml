@@ -55,11 +55,16 @@ en:
           one: "The reviewer %{emails} was assigned to the review group ‘%{groupe}’."
           other: "The reviewers %{emails} were assigned to the review group ‘%{groupe}’."
       routing_alert_sticky_header:
-        routing_alert_html: "<strong>%{count} applications</strong> have been submitted and are awaiting a decision in this procedure. These applications have <strong>not been routed according to the configured routing</strong>. You must launch the routing to distribute them to the different review groups."
-        routing_alert_with_invalid_rules_html: "<strong>%{count} applications</strong> have been submitted and are awaiting a decision in this procedure. These applications have <strong>not yet been routed</strong>. Once you have configured your routing rules, you will need to launch the routing to distribute them to the different review groups."
+        routing_alert_html: "The routing changed while <strong>%{count} applications</strong> are submitted and awaiting a decision in this procedure. You must launch the routing to distribute them to the review groups according to the current routing rules."
+        routing_alert_with_invalid_rules_html: "The routing changed while <strong>%{count} applications</strong> are submitted and awaiting a decision in this procedure. They have <strong>not yet been routed</strong> according to the new rules. Once these rules are configured, you will need to launch the routing to distribute them to the review groups."
+        groupes_with_invalid_rule_html: "Missing or invalid rule for: %{groupes}."
+        other_groupes:
+          one: "%{count} other group"
+          other: "%{count} other groups"
         bulk_route: Launch routing
         bulk_routing_in_progress: Routing in progress…
-        bulk_routing_confirm: "Are you sure you want to launch the routing for the submitted applications awaiting a decision?"
+        bulk_routing_confirm: "All applications awaiting a decision, including those under review and those reassigned manually, will be distributed according to the routing rules. Do you want to launch the routing?"
+        bulk_routing_confirm_with_closed_groupes: "All applications awaiting a decision, including those under review and those reassigned manually, will be distributed according to the routing rules. Applications in closed groups will also be redistributed to the open groups. Do you want to launch the routing?"
       update_self_management_restricted_to_email_domain:
         restricted: "Reviewers can only add addresses from their own domain."
         unrestricted: "Reviewers can add email addresses from another domain."

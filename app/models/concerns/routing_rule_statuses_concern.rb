@@ -34,6 +34,12 @@ module RoutingRuleStatusesConcern
     self.groupe_instructeurs.where(id: duplicate_ids).update_all(unique_routing_rule: false)
   end
 
+  def groupes_blocking_bulk_routing
+    groupe_instructeurs
+      .reject { it.closed? || it.id == defaut_groupe_instructeur_id }
+      .filter(&:invalid_rule?)
+  end
+
   def update_all_groupes_rule_statuses
     update_all_groupes_rule_validity_status
     update_all_groupes_rule_unicity_status
