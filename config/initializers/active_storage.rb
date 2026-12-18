@@ -127,11 +127,12 @@ end
 
 # Forward the `procedure_id` (sent by the web direct upload URL) down to
 # `create_before_direct_upload!` so it can pick the storage service.
+# Client metadata is dropped: the server alone writes this hash.
 module DirectUploadsProcedureScope
   private
 
   def blob_args
-    super.merge(procedure_id: params[:procedure_id])
+    super.except(:metadata).merge(procedure_id: params[:procedure_id])
   end
 end
 
