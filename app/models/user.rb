@@ -6,6 +6,7 @@ class User < ApplicationRecord
   # migration.
   self.ignored_columns += [:remember_created_at]
 
+  include AccountSelfDeletionConcern
   include BrevoBlockableConcern
   include DomainMigratableConcern
   include EmailSanitizableConcern

@@ -644,4 +644,54 @@ describe Users::ProfilController, type: :controller do
       end
     end
   end
+
+  describe 'DELETE #destroy' do
+    subject { delete :destroy }
+
+    it 'deletes the account, signs out and goes home' do
+      subject
+
+      expect(User.find_by(id: user.id)).to be_nil
+      expect(controller.current_user).to be_nil
+      expect(flash.notice).to eq('Votre compte a bien été supprimé')
+      expect(response).to redirect_to(root_path)
+    end
+
+    context 'with a dossier under review' do
+      before { create(:dossier, :en_instruction, user:) }
+
+      it 'deletes nothing' do
+        subject
+
+        expect(User.find_by(id: user.id)).to be_present
+        expect(flash.alert).to eq('Votre compte n’a pas été supprimé.')
+        expect(response).to redirect_to(profil_path)
+      end
+    end
+
+    context 'when signed in with FranceConnect' do
+      let(:id_token) { JSON::JWT.new(sub: 'sub').to_s }
+
+      before do
+        allow(FranceConnectConfig).to receive(:client_config).and_return({ end_session_endpoint: 'https://logout.franceconnect.gouv.fr' })
+        cookies.encrypted[FranceConnectController::ID_TOKEN_COOKIE_NAME] = id_token
+        cookies.encrypted[FranceConnectController::STATE_COOKIE_NAME] = 'state'
+      end
+
+      it 'signs out of FranceConnect too' do
+        subject
+
+        expect(response).to redirect_to("https://logout.franceconnect.gouv.fr?id_token_hint=#{id_token}&post_logout_redirect_uri=http%3A%2F%2Ftest.host%2F&state=state")
+      end
+    end
+  end
+
+  describe 'GET #france_connect_plus' do
+    it 'comes back to the profile after signing in with FranceConnect+' do
+      get :france_connect_plus
+
+      expect(response).to redirect_to(france_connect_plus_path)
+      expect(controller.stored_location_for(:user)).to eq(profil_path)
+    end
+  end
 end

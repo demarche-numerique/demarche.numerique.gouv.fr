@@ -157,6 +157,18 @@ class UserMailer < ApplicationMailer
     mail(to: user.email, subject: @subject)
   end
 
+  # The account is gone by the time the job runs: BalancerDeliveryMethod would
+  # drop a mail to an address no account holds.
+  def account_deleted(email)
+    use_recipient_locale(email, requested_by_recipient: true)
+    @email = email
+    @subject = default_i18n_subject
+
+    bypass_unverified_mail_protection!
+
+    mail(to: email, subject: @subject)
+  end
+
   def self.critical_email?(action_name)
     [
       'france_connect_merge_confirmation',

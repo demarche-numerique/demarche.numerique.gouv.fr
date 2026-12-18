@@ -20,6 +20,12 @@
   .email-address {
     font-weight: bold;
   }
+
+  // The DSFR has no destructive button: its error tokens keep the contrast, in both themes.
+  .account-deletion-button {
+    color: var(--text-default-error);
+    box-shadow: inset 0 0 0 1px var(--border-plain-error);
+  }
 }
 // Fixed widths: "Mes jetons" and the expired tokens line up, and a badge never widens its column.
 // Below 48rem the table scrolls instead of squeezing its columns.

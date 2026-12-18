@@ -82,6 +82,11 @@ fr:
       subject: "Clôture d’une démarche sur %{application_name}"
     password_changed:
       subject: Le mot de passe de votre compte a été modifié
+    account_deleted:
+      subject: Votre compte a été supprimé
+      deleted_html: "Votre compte %{application_name} associé à l’adresse <strong>%{email}</strong> a été supprimé à votre demande."
+      dossiers: "Vos brouillons ont été supprimés. Vos dossiers traités sont conservés par l’administration jusqu’à la fin de leur durée de conservation, mais vous n’y avez plus accès."
+      come_back: Vous pouvez à tout moment créer un nouveau compte avec la même adresse.
     account_reactivated:
       subject: Votre compte a été réactivé
       reactivated_html: "Votre compte %{application_name} associé à l’adresse <strong>%{email}</strong> a été réactivé par un administrateur."

@@ -313,4 +313,15 @@ RSpec.describe UserMailer, type: :mailer do
       expect(described_class.critical_email?('password_changed')).to be true
     end
   end
+
+  describe '.account_deleted' do
+    subject { described_class.account_deleted('parti@exemple.fr') }
+
+    it 'tells the former account holder what became of their dossiers' do
+      expect(subject.to).to eq(['parti@exemple.fr'])
+      expect(subject.subject).to eq('Votre compte a été supprimé')
+      expect(subject.body).to include('jusqu’à la fin de leur durée de conservation')
+      expect(subject[BalancerDeliveryMethod::BYPASS_UNVERIFIED_MAIL_PROTECTION]).to be_present
+    end
+  end
 end

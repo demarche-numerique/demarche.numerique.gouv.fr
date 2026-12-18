@@ -1,0 +1,13 @@
+en:
+  title: Delete your account
+  warning_html: "<strong>Warning:</strong> this cannot be undone."
+  delete: Delete my account
+  blocked_by_dossiers_html: "You cannot delete your account while it still has applications that are submitted or under review, including those in the <a href='%{url}'>trash</a>."
+  blocked_by_another_identity: "Some of your applications are bound to another FranceConnect+ identity than the one you signed in with: sign out, then sign in with FranceConnect+ as that identity to delete your account."
+  blocked_by_france_connect_plus_html: "Some of your applications belong to a procedure that requires FranceConnect+. <a href='%{url}'>Sign in with FranceConnect+</a>, with the identity of these applications, to delete your account."
+  modal_title: Delete your account
+  alert_title: "Warning: this cannot be undone"
+  alert_body: "If you delete your account, your drafts will be deleted and you will no longer have access to your decided applications: the administration keeps them until the end of their retention period."
+  alert_question: Are you sure you want to delete your account?
+  cancel: Cancel
+  confirm: Confirm the deletion of my account

@@ -12,6 +12,27 @@ module Users
       @france_connect_informations = FranceConnectInformation.where(user: current_user)
     end
 
+    def destroy
+      if !current_user.delete_own_account(Current.user_session)
+        flash.alert = t('.not_deleted')
+        return redirect_to profil_path
+      end
+
+      sign_out(:user)
+      flash.notice = t('.deleted')
+
+      if france_connect_id_token?
+        redirect_to france_connect_logout_url(callback: root_url), allow_other_host: true
+      else
+        redirect_to root_path
+      end
+    end
+
+    def france_connect_plus
+      store_location_for(:user, profil_path)
+      redirect_to france_connect_plus_path
+    end
+
     def update_email
       requested_user = User.find_by(email: requested_email)
       if requested_user.present? && dossiers_unreachable_from_session?
