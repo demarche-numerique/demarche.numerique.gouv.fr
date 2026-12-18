@@ -66,6 +66,49 @@ describe 'dossiers/show/header', type: :view do
       end
     end
 
+    context "when the identity comes whole from the FranceConnect+ identity bound to the dossier" do
+      let(:procedure) { create(:procedure, :for_individual, :published, france_connect_plus_required: true, for_tiers_enabled: false) }
+      let(:user) { create(:user) }
+      let(:individual) { Individual.from_france_connect(build(:france_connect_information)) }
+      let(:dossier) do
+        create(:france_connect_information, user:, france_connect_particulier_id: 'fc_sub', family_name: 'MARTIN')
+        create(:france_connect_information, user:, france_connect_particulier_id: 'fc_plus_sub')
+        create(:dossier, user:, procedure:, individual:, france_connect_plus_sub: 'fc_plus_sub')
+      end
+
+      it "displays the identity without an edit link" do
+        expect(rendered).to have_text(/Nom\s+DUBOIS/)
+        expect(rendered).not_to have_link("Modifier l’identité")
+      end
+
+      context "when the dossier holds another identity, typed or from a previous owner" do
+        let(:individual) { build(:individual, nom: 'MARTIN') }
+
+        it { expect(rendered).to have_link("Modifier l’identité") }
+      end
+
+      context "when the dossier is not bound to a FranceConnect+ identity yet, as after a transfer" do
+        let(:dossier) do
+          create(:france_connect_information, user:, france_connect_particulier_id: 'fc_plus_sub')
+          create(:dossier, user:, procedure:, individual:)
+        end
+
+        it { expect(rendered).to have_link("Modifier l’identité") }
+      end
+
+      context "when the procedure asks for the birthdate" do
+        let(:procedure) { create(:procedure, :for_individual, :published, france_connect_plus_required: true, for_tiers_enabled: false, ask_birthday: true) }
+
+        it { expect(rendered).to have_link("Modifier l’identité") }
+      end
+
+      context "when the procedure lets the usager apply for someone else" do
+        let(:procedure) { create(:procedure, :for_individual, :published, france_connect_plus_required: true) }
+
+        it { expect(rendered).to have_link("Modifier l’identité") }
+      end
+    end
+
     context "when the identity is an enterprise" do
       let(:procedure) { create(:procedure, for_individual: false) }
       let(:dossier) { create(:dossier, :with_entreprise, state: "brouillon", procedure: procedure) }

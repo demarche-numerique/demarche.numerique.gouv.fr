@@ -433,7 +433,9 @@ en:
           edit_siret: "Edit SIRET"
           unverified_siret: "SIRET %{siret} (data linked to the SIRET pending retrieval)"
           edit_identity: "Edit identity data"
-          edit_identity_html: 'Edit identity <span aria-hidden="true"> data<span>'
+          edit_identity_html: 'Edit identity <span aria-hidden="true"> data</span>'
+          not_original_version: "This is not the original version submitted by the applicant:"
+          show_original_version: "Show the original version"
           accuse_lecture: This procedure is subject to a reading receipt.
           accuse_lecture_with_agreement: The user has read the decision taken on his file on %{agreement}.
           accuse_lecture_without_agreement: The user has not yet learned of the decision on their file.
