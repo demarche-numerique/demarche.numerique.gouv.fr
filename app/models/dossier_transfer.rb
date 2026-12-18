@@ -36,6 +36,7 @@ class DossierTransfer < ApplicationRecord
         }
       end)
       # A new owner, a new identity: the first FranceConnect+ session of theirs to open it binds it
+      ChampSuggestion.purge_for(transfer.dossiers.select(:id))
       transfer.dossiers.update_all(user_id: current_user.id, france_connect_plus_sub: nil)
       transfer.destroy_and_nullify
     end

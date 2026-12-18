@@ -372,6 +372,7 @@ class User < ApplicationRecord
   def merge(old_user)
     raise "Merging same user, no way" if old_user.id == self.id
     transaction do
+      ChampSuggestion.purge_for(old_user.dossiers.select(:id))
       old_user.dossiers.update_all(user_id: id)
       old_user.invites.update_all(user_id: id)
       old_user.merge_logs.update_all(user_id: id)

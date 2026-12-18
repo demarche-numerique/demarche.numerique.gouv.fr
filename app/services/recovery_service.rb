@@ -36,6 +36,7 @@ class RecoveryService
       }
     end.then { |array| DossierTransferLog.create(array) }
 
+    ChampSuggestion.purge_for(dossiers.select(:id))
     dossiers.update_all(user_id: next_user.id)
   end
 end

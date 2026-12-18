@@ -3,8 +3,9 @@
 class EditableChamp::EditableChampComponent < ApplicationComponent
   include ChampAriaLabelledbyHelper
 
-  def initialize(form:, champ:, seen_at: nil, row_number: nil)
-    @form, @champ, @seen_at, @row_number = form, champ, seen_at, row_number
+  # force_server_value: the morph keeps what the usager typed in an input, unless the server just wrote the value itself.
+  def initialize(form:, champ:, seen_at: nil, row_number: nil, force_server_value: false)
+    @form, @champ, @seen_at, @row_number, @force_server_value = form, champ, seen_at, row_number, force_server_value
     @attribute = :value
   end
 
@@ -75,7 +76,7 @@ class EditableChamp::EditableChampComponent < ApplicationComponent
       id: @champ.input_group_id,
       "hidden": !@champ.visible?,
     }
-    if @champ.prefilled?
+    if @champ.prefilled? || @force_server_value
       attributes[:data] = { turbo_force: :server }
     end
     attributes

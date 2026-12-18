@@ -210,6 +210,18 @@ RSpec.describe DossierStateConcern do
       dossier.reload
     end
 
+    it 'finalizes nothing without champ suggestions' do
+      expect { passer_en_construction }.not_to have_enqueued_job(FinalizeChampSuggestionsJob)
+    end
+
+    context 'when the dossier has champ suggestions' do
+      before { create(:champ_suggestion, dossier:, source_dossier: dossiers.en_construction) }
+
+      it 'finalizes them, even with the champ matching disabled since' do
+        expect { passer_en_construction }.to have_enqueued_job(FinalizeChampSuggestionsJob).with(dossier)
+      end
+    end
+
     it 'deposits the dossier' do
       passer_en_construction
 

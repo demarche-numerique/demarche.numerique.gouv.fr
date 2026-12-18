@@ -16,7 +16,18 @@ class EditableChamp::ChampLabelComponent < ApplicationComponent
   def describedby_present?
     return false if !@champ.html_label? && !@champ.legend_label?
 
-    @champ.description.present? || expression_reguliere_indications.present? || referentiel_hint.present? || hints_for_champ.any?
+    description_present? || hints_for_champ.any?
+  end
+
+  def description_present?
+    @champ.description.present? || expression_reguliere_indications.present? || referentiel_hint.present?
+  end
+
+  # With suggestions, the zone sits between the description and the automatic hints, each under its own id.
+  def suggestions?
+    return @suggestions if defined?(@suggestions)
+
+    @suggestions = EditableChamp::SuggestionsComponent.displayed?(@champ) { current_user }
   end
 
   def expression_reguliere_indications

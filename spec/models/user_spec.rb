@@ -740,6 +740,23 @@ describe User, type: :model do
       end
     end
 
+    context 'and the old account dossiers carry suggestions' do
+      let!(:dossier) { create(:dossier, user: old_user) }
+      let!(:other_dossier) { create(:dossier, user: targeted_user) }
+
+      before do
+        create(:champ_suggestion, dossier:, source_dossier: other_dossier)
+        create(:champ_suggestion, dossier: other_dossier, source_dossier: dossier)
+      end
+
+      it 'deletes them on the target and the source side' do
+        subject
+
+        expect(ChampSuggestion.where(dossier_id: [dossier.id, other_dossier.id])).to be_empty
+        expect(ChampSuggestion.where(source_dossier_id: [dossier.id, other_dossier.id])).to be_empty
+      end
+    end
+
     context 'and the old account belongs to an instructeur, expert and administrateur' do
       let!(:expert) { create(:expert, user: old_user) }
       let!(:administrateur) { create(:administrateur, user: old_user) }
