@@ -1,0 +1,122 @@
+<div
+  class="type-de-champ-card"
+  id="<%= dom_id(type_de_champ, :editor_error) %>"
+>
+  <div class="type-de-champ-card__header">
+    <p class="type-de-champ-card__type">
+      <% if type_de_champ.class.icon %>
+        <span
+          class="<%= type_de_champ.class.icon %> fr-icon--sm"
+          aria-hidden="true"
+        ></span>
+      <% end %>
+
+      <%= type_label %>
+    </p>
+
+    <%= render TypesDeChampEditor::CardBadgesComponent.new(type_de_champ:) %>
+  </div>
+
+  <div class="type-de-champ-card__body">
+    <%= render TypesDeChampEditor::PreviewComponent.new(type_de_champ:) %>
+
+    <% infos.each do |info| %>
+      <p class="fr-message fr-message--info"><span><%= info %></span></p>
+    <% end %>
+
+    <% warnings.each do |warning| %>
+      <p class="fr-message fr-message--warning"><span><%= warning %></span></p>
+    <% end %>
+
+    <% if modal_buttons.present? %>
+      <ul
+        class="
+          fr-btns-group fr-btns-group--inline fr-btns-group--sm
+          fr-btns-group--icon-left fr-mt-1w
+        "
+      >
+        <% modal_buttons.each do |(label, src)| %>
+          <li><%= tag.button(label, **modal_button_options(src)) %></li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <div class="type-de-champ-card__errors" id="<%= errors_dom_id %>">
+      <%= render TypesDeChampEditor::CardErrorsComponent.new(messages: error_messages) %>
+    </div>
+  </div>
+
+  <% if type_de_champ.repetition? %>
+    <div
+      class="type-de-champ-card__children"
+      data-controller="expand"
+      data-action="click@document->expand#reveal"
+    >
+      <div class="type-de-champ-card__fold">
+        <button
+          type="button"
+          class="fr-btn fr-btn--tertiary-no-outline fr-btn--sm"
+          aria-expanded="true"
+          aria-controls="<%= dom_id(type_de_champ, :children) %>"
+          data-action="expand#toggle"
+        >
+          <span
+            class="fr-icon-arrow-up-s-line fr-icon--sm"
+            aria-hidden="true"
+            data-expand-target="icon"
+          ></span>
+
+          <%= t('.fold') %>
+
+          <span class="fr-sr-only">
+            <%= t('.fold_of', libelle: type_de_champ.libelle.presence || type_label) %>
+          </span>
+        </button>
+
+        <%= render TypesDeChampEditor::ChildrenCountComponent.new(repetition: type_de_champ) %>
+      </div>
+
+      <div
+        id="<%= dom_id(type_de_champ, :children) %>"
+        data-expand-target="content"
+      >
+        <%= render TypesDeChampEditor::BlockComponent.new(block: type_de_champ, type_de_champs: type_de_champ.flat_children, editor_errors: @editor_errors) %>
+
+        <div
+          class="type-de-champ-add-button <%= class_names(hidden: type_de_champ.children.any?) %>"
+          id="<%= dom_id(type_de_champ, :type_de_champ_add_button) %>"
+        >
+          <%= render TypesDeChampEditor::AddChampButtonComponent.new(revision:, parent: type_de_champ, is_annotation: type_de_champ.private?) %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="type-de-champ-card__footer">
+    <span class="type-de-champ-card__position">
+      <span class="fr-sr-only"><%= t('.position') %></span>
+      <%= index + 1 %>
+    </span>
+
+    <div class="type-de-champ-card__moves">
+      <%= move_button(:up) %>
+      <%= move_button(:down) %>
+    </div>
+
+    <%= render TypesDeChampEditor::SelectChampPositionComponent.new(type_de_champ:) %>
+
+    <% if !type_de_champ.type_champ_locked? %>
+      <%= button_to admin_procedure_type_de_champ_path(procedure, type_de_champ.stable_id), class: 'fr-btn fr-btn--tertiary-no-outline fr-icon-delete-line', title: t('.delete_title'), method: :delete, form: { data: { turbo_confirm: } } do %>
+        <span class="fr-sr-only"><%= t('.delete_label') %></span>
+      <% end %>
+    <% end %>
+
+    <%= tag.button(**properties_button_options) do %>
+      <%= t('.properties') %>
+
+      <span class="fr-sr-only">
+        <%= t('.properties_of', libelle: type_de_champ.libelle.presence || type_label) %>
+      </span>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,9 @@
+en:
+  no_libelle: "No label"
+  mandatory: "required"
+  other: "Other"
+  choices:
+    one: "One option in a dropdown menu"
+    other: "%{count} options in a dropdown menu"
+  file: "Browse…"
+  automatic: "Filled in automatically with the data of the applicant signed in through FranceConnect"

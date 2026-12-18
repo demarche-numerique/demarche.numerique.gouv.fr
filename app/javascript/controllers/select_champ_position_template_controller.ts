@@ -41,6 +41,13 @@ export class SelectChampPositionTemplateController extends ApplicationController
       const fragment = template.cloneNode(true) as HTMLSelectElement;
 
       const options = Array.from(fragment.querySelectorAll('option'));
+      const current = options.findIndex(
+        (option) => option.value == focusedSelectStableId
+      );
+      // after the one above is where it is already
+      if (current > 0) {
+        options.splice(current - 1, 1);
+      }
       options.map((option) => {
         // can't move current element after current element
         if (option.value == focusedSelectStableId) {

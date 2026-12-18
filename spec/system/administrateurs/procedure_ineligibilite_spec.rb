@@ -22,8 +22,11 @@ describe 'Administrateurs can edit procedures', js: true do
     # setup a compatible champ
     expect(page).to have_content('Champs du formulaire')
     click_on 'Ajouter un champ'
+    open_champ_properties
     select "Oui/Non"
     fill_in "Libellé du champ", with: "Un champ oui non"
+    wait_until { procedure.reload.draft_revision.type_de_champs.first&.libelle == "Un champ oui non" }
+    close_champ_properties
     click_on "Revenir à l’écran de gestion"
     procedure.reload
     first_tdc = procedure.draft_revision.type_de_champs.first

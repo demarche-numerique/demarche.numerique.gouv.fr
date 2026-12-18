@@ -140,4 +140,24 @@ describe Procedure::ErrorsSummary, type: :component do
       expect(page).to have_text("n’est pas valide", count: 1)
     end
   end
+
+  describe '#type_de_champ_messages' do
+    let(:procedure) { create(:procedure, public_type_de_champs: [{ type: :text, libelle: 'Votre nom' }, { type: :text, libelle: 'Ville' }]) }
+    let(:ville) { procedure.draft_revision.public_root_type_de_champs.second }
+    let(:summary) { described_class.new(procedure:, validation_context: :public_type_de_champs_editor) }
+
+    before { ville.update_column(:libelle, '') }
+
+    it 'tells what stands against each type de champ, whatever was asked of it first' do
+      expect(summary.type_de_champ_messages.keys).to eq([ville.stable_id])
+      expect(render_inline(summary)).to have_css('#errors-summary a')
+    end
+
+    it 'keeps what it validated when the procedure is validated again' do
+      render_inline(summary)
+      procedure.validate(:private_type_de_champs_editor)
+
+      expect(summary.type_de_champ_messages.keys).to eq([ville.stable_id])
+    end
+  end
 end

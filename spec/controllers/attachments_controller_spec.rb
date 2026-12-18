@@ -96,6 +96,14 @@ describe AttachmentsController, type: :controller do
           expect(response.body).to include('Déposer les modifications')
           expect(response.body).not_to include('disabled')
         end
+
+        it 'answers the removal of an attachment already removed' do
+          2.times do
+            delete :destroy, params: { id: attachment.id, signed_id:, dossier_id: dossier.id, stable_id: champ.stable_id }, format: :turbo_stream
+
+            expect(response).to have_http_status(200)
+          end
+        end
       end
 
       context 'and the dossier can no longer be updated by the user' do

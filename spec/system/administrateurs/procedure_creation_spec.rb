@@ -38,6 +38,7 @@ describe 'Creating a new procedure', js: true do
       add_champ
       hide_autonotice_message
 
+      open_champ_properties
       fill_in 'Libellé du champ', with: 'libelle de champ'
       blur
       expect(page).to have_content('Formulaire enregistré')
@@ -46,11 +47,12 @@ describe 'Creating a new procedure', js: true do
       expect(page).to have_css('.select-popover .dropdown-section-header', text: 'Structure du formulaire')
       expect(page).to have_css('.select-popover [role="option"]', text: 'Titre de section')
       find('.select-popover input').send_keys(:escape)
+      close_champ_properties
 
       within(find('.type-de-champ-add-button', match: :first)) {
         add_champ
       }
-      expect(page).to have_selector('.type-de-champ', count: 1)
+      expect(page).to have_selector('.type-de-champ-card', count: 2)
     end
 
     scenario 'a warning is displayed when creating an invalid procedure' do
@@ -59,10 +61,12 @@ describe 'Creating a new procedure', js: true do
       # Add an empty repetition type de champ
       add_champ
       hide_autonotice_message
+      open_champ_properties
       select_type_de_champ('Bloc répétable')
       fill_in 'Libellé du champ', with: 'libellé de champ'
       blur
       expect(page).to have_content('Formulaire enregistré')
+      close_champ_properties
 
       click_link procedure.libelle
       expect(page).to have_current_path(admin_procedure_path(procedure))

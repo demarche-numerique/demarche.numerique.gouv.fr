@@ -1,0 +1,3 @@
+<%= turbo_frame_tag TypesDeChampEditor::DrawerComponent::FRAME_ID do %>
+  <%= render TypesDeChampEditor::PropertiesComponent.new(type_de_champ: @type_de_champ) %>
+<% end %>

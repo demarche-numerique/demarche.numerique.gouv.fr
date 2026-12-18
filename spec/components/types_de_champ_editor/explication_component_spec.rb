@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-describe TypesDeChampEditor::ChampComponent, type: :component do
+describe TypesDeChampEditor::PropertiesComponent, type: :component do
   describe 'render by type' do
     context 'explication' do
       let(:procedure) { create(:procedure, public_type_de_champs: [{ type: :explication }]) }
@@ -9,8 +9,7 @@ describe TypesDeChampEditor::ChampComponent, type: :component do
 
       context 'not enabled' do
         before do
-          allow(component).to receive(:current_user).and_return(procedure.administrateurs.first)
-          render_inline(component)
+          with_controller_class(Administrateurs::TypesDeChampController) { render_inline(component) }
         end
 
         it 'renders only collapsible_explanation_enabled checkbox' do
@@ -22,8 +21,7 @@ describe TypesDeChampEditor::ChampComponent, type: :component do
       context 'enabled' do
         before do
           tdc.update!(collapsible_explanation_enabled: "1")
-          allow(component).to receive(:current_user).and_return(procedure.administrateurs.first)
-          render_inline(component)
+          with_controller_class(Administrateurs::TypesDeChampController) { render_inline(component) }
         end
 
         it 'renders both fields' do
