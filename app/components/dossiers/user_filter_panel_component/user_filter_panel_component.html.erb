@@ -1,43 +1,13 @@
-<dialog
-  id="dossiers-filter-modal"
-  class="fr-modal user-filter-panel"
-  aria-labelledby="dossiers-filter-title"
-  role="dialog"
->
-  <div class="fr-container fr-container--fluid fr-container-md">
-    <div class="fr-grid-row fr-grid-row--center">
-      <div class="fr-col-12 fr-col-md-4 user-filter-panel__content">
-        <div class="fr-modal__body">
-          <div class="fr-modal__header">
-            <button
-              type="button"
-              class="fr-btn--close fr-btn"
-              aria-controls="dossiers-filter-modal"
-            >
-              <%= t('.close') %>
-            </button>
-          </div>
+<%= render Dsfr::SidePanelComponent.new(id: 'dossiers-filter-modal', class: 'user-filter-panel') do |panel| %>
+  <% panel.with_title { t('.title') } %>
 
-          <div class="fr-modal__content">
-            <h2
-              id="dossiers-filter-title"
-              class="fr-modal__title fr-icon-arrow-right-line"
-            >
-              <%= t('.title') %>
-            </h2>
-
-            <turbo-frame id="<%= FRAME_ID %>">
-              <% if render_content %>
-                <%= render Dossiers::UserFilterPanelFormComponent.new(filter: filter, filter_params: filter_params, procedures_for_select: procedures_for_select, has_invites: has_invites) %>
-              <% else %>
-                <p class="fr-mb-0" aria-busy="true">
-                  <%= t('.loading') %>
-                </p>
-              <% end %>
-            </turbo-frame>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</dialog>
+  <turbo-frame id="<%= FRAME_ID %>">
+    <% if render_content %>
+      <%= render Dossiers::UserFilterPanelFormComponent.new(filter: filter, filter_params: filter_params, procedures_for_select: procedures_for_select, has_invites: has_invites) %>
+    <% else %>
+      <p class="fr-mb-0" aria-busy="true">
+        <%= t('.loading') %>
+      </p>
+    <% end %>
+  </turbo-frame>
+<% end %>

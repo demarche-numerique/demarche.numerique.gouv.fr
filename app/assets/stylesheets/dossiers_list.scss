@@ -121,11 +121,6 @@
     }
   }
 
-  &__content {
-    max-height: 100vh;
-    overflow-y: auto;
-  }
-
   &__count {
     margin-left: 0.25rem;
     color: var(--text-action-high-blue-france);
@@ -181,27 +176,8 @@
       white-space: nowrap;
     }
   }
-
-  @media (min-width: 768px) {
-    .user-filter-panel__content {
-      position: fixed;
-      inset: 0 0 0 auto;
-      width: 420px;
-      max-width: 90vw;
-      height: 100vh;
-      overflow: hidden;
-    }
-
-    .fr-modal__body {
-      height: 100vh;
-      max-height: 100vh;
-      overflow-y: auto;
-      border-radius: 0;
-    }
-  }
 }
 
-.user-filter-panel,
 .user-search-panel {
   @media (max-width: 767px) {
     .fr-modal__body {

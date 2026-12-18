@@ -1,0 +1,72 @@
+fr:
+  header_section_hint: "Nous numérotons automatiquement les titres lorsqu’aucun de vos titres ne commence par un chiffre."
+  character_limit_label: "Spécifier un nombre maximal conseillé de caractères :"
+  collapsible_explanation_label: "Afficher un texte complémentaire affichable au clic"
+  collapsible_explanation_text_label: "Texte complémentaire"
+  notice_explicative_label: "Notice explicative"
+  format_accepted_legend: "Format accepté"
+  numeric_type_champ_label: "Ce nombre peut comprendre des chiffres après la virgule (décimal)"
+  temporal_type_champ_label: "Cette date comprend aussi un horaire (date et heure)"
+  positive_number_label: "Ce nombre doit être positif"
+  range_number_label: "Ce nombre doit être compris entre des valeurs limites"
+  min_number_label: "valeur minimale"
+  max_number_label: "valeur maximale"
+  birthdate_label: "Ce champ est une date de naissance"
+  birthdate_hint: "La date devra être comprise entre le 1er janvier 1900 et aujourd’hui"
+  prefill_fc_birthdate_label: "Préremplir avec la date de naissance FranceConnect"
+  prefill_fc_locked_hint: "Un autre champ date utilise déjà cette option. Il ne peut y avoir qu’un seul champ date prérempli par FranceConnect par démarche."
+  prefill_fc_hint: "Le champ sera prérempli avec la date de naissance de l’usager connecté via FranceConnect qui crée le dossier. La valeur reste modifiable."
+  date_in_past_label: "Cette date doit être dans le passé"
+  range_date_label: "Cette date doit être comprise entre des dates limites"
+  start_date_label: "date de début"
+  end_date_label: "date de fin"
+  procedures_limit_label: "Limiter à certaines démarches"
+  procedures_limit_notice_html: "Seuls les dossiers <strong>déposés par l’usager lui-même</strong> seront proposés, y compris ses dossiers expirés (ses « brouillon » et ceux qu’il a supprimés ne le seront pas)."
+  limit_repetitions_legend: "Limiter le nombre d’éléments"
+  limit_repetitions_label: "Limiter le nombre d’éléments que l’usager peut ajouter"
+  min_repetitions_label: "Nombre d’éléments minimum"
+  max_repetitions_label: "Nombre d’éléments maximum"
+  repetitions_hint: "Veuillez indiquer le nombre minimum et / ou maximum d’éléments requis. Une valeur vide correspond à une absence de limite."
+  drop_down_options_label: "Options de la liste"
+  drop_down_choice_legend: "Liste de choix"
+  drop_down_other_label: "Proposer une option « autre » avec un texte libre"
+  secondary_libelle_label: "Libellé du champ secondaire"
+  secondary_description_label: "Description du champ secondaire (optionnel)"
+  formatted_legend: "Spécifier le format requis"
+  layers:
+    cadastres: Cadastres
+    rpg: RPG
+    unesco: UNESCO
+    arretes_protection: Arrêtés de protection
+    conservatoire_littoral: Conservatoire du Littoral
+    reserves_chasse_faune_sauvage: Réserves nationales de chasse et de faune sauvage
+    reserves_biologiques: Réserves biologiques
+    reserves_naturelles: Réserves naturelles
+    natura_2000: Natura 2000
+    zones_humides: Zones humides d’importance internationale
+    znieff: ZNIEFF
+  character_limit:
+    unlimited: Pas de limite de caractères
+    limit: Limité à %{limit} caractères
+  drop_down_list:
+    labels:
+      simple: Manuelle
+      advanced: Import référentiel
+  kind:
+    labels:
+      simple: 'Mode simple'
+      advanced: 'Mode avancé'
+  pre_rempli:
+    notice_title: "Vous pouvez utiliser ce champ dans votre formulaire uniquement si :"
+    notice_referentiel_html: "Le formulaire usager ou celui des annotations privées comporte un champ %{link}."
+    notice_referentiel_link: "Référentiel configurable (avancé)"
+    notice_prefill_html: "(ou) Vous avez créé un dossier prérempli en brouillon pour les usagers via l’%{link}."
+    notice_prefill_link: "API de préremplissage"
+    options_label: "Valeurs du référentiel à utiliser pour le conditionnel"
+    hidden_label: "Masquer ce champ dans le formulaire usager"
+  france_connect:
+    quotient_familial: "Ce champ permet de récupérer automatiquement et de façon fiable les données d’identité, le quotient familial CAF ou MSA et la composition familiale de l’usager connecté via FranceConnect"
+    etudiant_boursier: "Ce champ permet de récupérer automatiquement et de façon fiable les données du statut et de l’échelon boursier d’un étudiant connecté via FranceConnect"
+    aah: "Ce champ permet de récupérer automatiquement et de façon fiable les données du statut de bénéficiaire de l’allocation adulte handicapé (AAH) de l’usager connecté via FranceConnect"
+    aeeh: "Ce champ permet de récupérer automatiquement et de façon fiable les données du statut de bénéficiaire de l’allocation d’éducation de l’enfant handicapé (AEEH) de l’usager connecté via FranceConnect"
+    ars: "Ce champ permet de récupérer automatiquement et de façon fiable les données du statut de bénéficiaire de l’allocation de rentrée scolaire (ARS) de l’usager connecté via FranceConnect"
