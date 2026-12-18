@@ -32,6 +32,31 @@ describe Users::ConfirmationsController, type: :controller do
       end
     end
 
+    context 'when the link carries a procedure without its prefill_token' do
+      let(:procedure) { procedures.individual }
+      let(:dossier) { create(:dossier, :prefilled, user: nil, procedure:) }
+      let(:stored_email) { user.email }
+
+      before do
+        controller.store_location_for(:user, commencer_path(path: procedure.path, prefill_token: dossier.prefill_token))
+        controller.tie_stored_location_to_email(:user, stored_email)
+
+        get :show, params: { confirmation_token:, procedure_id: procedure.id }
+      end
+
+      it 'takes it from the stored location' do
+        expect(response).to redirect_to(commencer_path(path: procedure.path, prefill_token: dossier.prefill_token))
+      end
+
+      context 'when the stored location is tied to another email' do
+        let(:stored_email) { 'someone-else@example.com' }
+
+        it 'leaves it out' do
+          expect(response).to redirect_to(commencer_path(path: procedure.path))
+        end
+      end
+    end
+
     context 'when the user is an administrateur who must use ProConnect' do
       before do
         allow(ProConnectService).to receive(:enabled?).and_return(true)

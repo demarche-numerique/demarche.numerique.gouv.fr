@@ -36,6 +36,15 @@ module ProcedureContextConcern
     Rack::Utils.parse_nested_query(uri.query)["prefill_token"]
   end
 
+  # The links of our emails to existing accounts carry no prefill_token: while the
+  # prefilled dossier has no owner, take it from the location stored for this procedure.
+  def unclaimed_prefill_token_for(procedure)
+    return if stored_location_email_for(:user).blank? || !has_stored_procedure_path?
+
+    prefill_token = find_prefill_token_in_context
+    prefill_token if prefill_token.present? && procedure.dossiers.prefilled_orphan.state_brouillon.exists?(prefill_token:)
+  end
+
   def invalid_procedure_context
     clear_stored_location_for(:user)
     flash.alert = t('errors.messages.procedure_not_found')

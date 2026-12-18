@@ -340,6 +340,58 @@ describe Users::CommencerController, type: :controller do
 
         it_behaves_like 'a prefill token storage'
       end
+
+      context 'when a prefilled dossier was already stored' do
+        let(:dossier) { create(:dossier, :prefilled, user: nil, procedure: stored_procedure) }
+        let(:stored_procedure) { published_procedure }
+        let(:stored_path) { commencer_path(path: stored_procedure.path, prefill_token: dossier.prefill_token) }
+
+        before { controller.store_location_for(:user, stored_path) }
+
+        context 'for a known email' do
+          before { controller.tie_stored_location_to_email(:user, users.usager.email) }
+
+          it 'keeps it, for this email only' do
+            subject
+            expect(controller.get_stored_location_for(:user)).to eq(stored_path)
+            expect(controller.stored_location_email_for(:user)).to eq(users.usager.email)
+          end
+
+          context 'when the dossier already has an owner' do
+            before { dossier.update!(user: users.usager) }
+
+            it 'replaces it' do
+              subject
+              expect(controller.get_stored_location_for(:user)).to eq(commencer_path(path: published_procedure.path))
+            end
+          end
+
+          context 'when it belongs to another procedure' do
+            let(:stored_procedure) { draft_procedure }
+
+            it 'replaces it' do
+              subject
+              expect(controller.get_stored_location_for(:user)).to eq(commencer_path(path: published_procedure.path))
+            end
+          end
+
+          context 'when a newer prefill token is given' do
+            subject { get :sign_in, params: { path: published_procedure.path, prefill_token: 'newer' } }
+
+            it 'replaces it' do
+              subject
+              expect(controller.get_stored_location_for(:user)).to eq(commencer_path(path: published_procedure.path, prefill_token: 'newer'))
+            end
+          end
+        end
+
+        context 'for no known email' do
+          it 'replaces it' do
+            subject
+            expect(controller.get_stored_location_for(:user)).to eq(commencer_path(path: published_procedure.path))
+          end
+        end
+      end
     end
 
     context 'for a draft procedure' do

@@ -37,6 +37,7 @@ class Users::RegistrationsController < Devise::RegistrationsController
       else
         existing_user.resend_confirmation_instructions
       end
+      tie_stored_location_to_email(:user, existing_user.email)
       return redirect_to after_inactive_sign_up_path_for(existing_user)
     end
 

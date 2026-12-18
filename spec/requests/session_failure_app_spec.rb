@@ -184,6 +184,7 @@ describe 'the session failure app', type: :request do
       post user_session_path, params: { user: { email: "  #{unconfirmed.email.upcase} ", password: SECURE_PASSWORD } }
 
       expect(decrypted_email).to eq(unconfirmed.email)
+      expect(session['user_return_to_email']).to eq(unconfirmed.email)
     end
 
     it 'leaves a wrong password on the sign in form' do

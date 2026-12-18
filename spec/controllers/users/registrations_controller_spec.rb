@@ -106,6 +106,10 @@ describe Users::RegistrationsController, type: :controller do
           expect(UserMailer).to have_received(:new_account_warning)
         end
 
+        it 'ties the stored location to this email' do
+          expect(controller.stored_location_email_for(:user)).to eq(existing_user.email)
+        end
+
         it 'redirects to confirmation page with signed email in url' do
           email_param = Rack::Utils.parse_nested_query(URI.parse(response.location).query)['email']
           decrypted_email = controller.message_encryptor_service.decrypt_and_verify(email_param, purpose: :email_confirmation)
