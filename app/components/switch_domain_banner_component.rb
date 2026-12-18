@@ -32,11 +32,27 @@ class SwitchDomainBannerComponent < ApplicationComponent
     helpers.url_for(url_options)
   end
 
-  def requested_from_new_domain?
-    Current.host == ApplicationHelper::APP_HOST
+  # Built in Ruby: template indentation would add a leading space after the notice icon
+  def notice_title
+    detail = if manual_switch?
+      t(".follow_link")
+    elsif auto_switch?
+      tag.span(t(".detected_error"), id: "banner_auto_switch_error", class: "hidden")
+    end
+
+    safe_join([t(".message_new_domain"), " ", helpers.link_to("demarche.numerique.gouv.fr", new_host_url), ". ", detail]) # rubocop:disable DS/ApplicationName
+  end
+
+  # json_escape: the stored location must not close the inline </script>
+  def new_host_url_js
+    ERB::Util.json_escape(new_host_url.to_json).html_safe # rubocop:disable Rails/OutputSafety
   end
 
   private
+
+  def requested_from_new_domain?
+    Current.host == ApplicationHelper::APP_HOST
+  end
 
   def url_options
     { params: request.query_parameters.except(:switch_domain) }.merge(host: ApplicationHelper::APP_HOST)

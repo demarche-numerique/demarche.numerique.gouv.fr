@@ -2,4 +2,4 @@
 en:
   message_new_domain: "demarches-simplifiees.fr is now called"
   follow_link: Follow this link to connect to the new address.
-  detected_error: We have detected a network error in your access. Contact your IT department to authorize connection to demarche.numerique.gouv.fr.
+  detected_error: We have detected a network error that prevents us from redirecting you there. Contact your IT department to allow access to demarche.numerique.gouv.fr.
