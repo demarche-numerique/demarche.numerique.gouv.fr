@@ -28,6 +28,18 @@ describe "ActiveStorage direct uploads", type: :request do
     end
   end
 
+  context "when the client sends metadata" do
+    let(:url) { rails_direct_uploads_path }
+
+    before { blob_params[:blob][:metadata] = { virus_scan_result: "safe", processed: true } }
+
+    it "ignores it" do
+      expect(created_blob.virus_scan_result).to eq(ActiveStorage::VirusScanner::PENDING)
+      expect(created_blob.metadata).not_to include("virus_scan_result", "processed")
+      expect(created_blob).not_to be_processed
+    end
+  end
+
   context "without procedure scoping" do
     let(:url) { rails_direct_uploads_path }
 
