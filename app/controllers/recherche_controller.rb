@@ -43,6 +43,7 @@ class RechercheController < ApplicationController
       .per(ITEMS_PER_PAGE)
 
     @projected_dossiers = DossierProjectionService.project(@paginated_ids, PROJECTIONS).map(&:dossier)
+    Current.user_session.count_seen_dossiers!(@paginated_ids)
 
     @dossiers_count = matching_dossiers_ids.count
     @followed_dossiers_id = current_instructeur&.followed_dossiers&.where(id: @paginated_ids)&.ids || []

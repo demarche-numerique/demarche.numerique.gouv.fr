@@ -115,6 +115,7 @@ module Instructeurs
     def display_notifications
       if params[:display] == 'true'
         notifications = DossierNotification.notifications_for_instructeur_procedure(groupe_instructeur_ids, current_instructeur)
+        Current.user_session.count_seen_dossiers!(notifications.values.flat_map(&:values).flatten.map(&:id))
       end
 
       respond_to do |format|
@@ -196,6 +197,7 @@ module Instructeurs
       @displayed_columns = procedure_presentation.effective_displayed_columns
 
       @projected_dossiers = DossierProjectionService.project(@filtered_sorted_paginated_ids, @displayed_columns)
+      Current.user_session.count_seen_dossiers!(@filtered_sorted_paginated_ids)
 
       # Reprend le scope de `Instructeur#follow?`, que les opérations de masse
       # appelaient par ligne : plus large que @followed_dossiers_id, qui ne retient

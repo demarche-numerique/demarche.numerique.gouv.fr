@@ -90,6 +90,7 @@ module Instructeurs
       @preview_dossier = @procedure.preview_dossier(params[:dossier_id], groupe_instructeur_ids:) ||
         @preview_dossiers.values.first&.first ||
         @procedure.dossiers.where(for_procedure_preview: true, user: current_user).first
+      Current.user_session.count_seen_dossiers!([*@preview_dossiers.values.flatten, @preview_dossier].compact.map(&:id))
     end
 
     def set_procedure_and_groupe_instructeurs

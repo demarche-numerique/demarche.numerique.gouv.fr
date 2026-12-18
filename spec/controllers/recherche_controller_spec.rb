@@ -28,6 +28,12 @@ describe RechercheController, type: :controller do
           is_expected.to have_http_status(200)
           expect(assigns(:projected_dossiers)).to match_array([dossier])
         end
+
+        it 'counts the result among the dossiers the session has seen' do
+          subject
+
+          expect(user.user_sessions.sole.seen_dossiers_count).to eq(1)
+        end
       end
 
       context 'when expert own the dossier' do
