@@ -128,7 +128,7 @@
 <% else %>
   <% if filter.present? && filter.active? %>
     <div class="blank-tab">
-      <h2 class="empty-text">
+      <h2 class="empty-text" <%= focus_attributes %>>
         <%= t('views.users.dossiers.dossiers_list.no_result_title') %>
       </h2>
 
@@ -138,7 +138,7 @@
     </div>
   <% elsif search %>
     <div class="no-result-search fr-my-4w">
-      <h2 class="fr-h6 fr-mb-2w">
+      <h2 class="fr-h6 fr-mb-2w" <%= focus_attributes %>>
         <%= t('views.users.dossiers.dossiers_list.no_result_search_title') %>
       </h2>
 
@@ -151,7 +151,7 @@
           <%= t('views.users.dossiers.dossiers_list.no_result_search_modify') %>
 
           <div class="fr-hidden-md fr-mt-2w fr-mb-2w no-result-search__form">
-            <%= form_with url: dossiers_path, method: :get do %>
+            <%= form_with url: dossiers_path, method: :get, data: { turbo_frame: "dossiers_list", turbo_action: "advance" } do %>
               <%= render partial: 'search_input', locals: { search_terms: params[:search], input_id: 'search-no-result' } %>
             <% end %>
           </div>
