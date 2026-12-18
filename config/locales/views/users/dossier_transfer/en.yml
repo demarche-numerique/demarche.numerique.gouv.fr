@@ -5,7 +5,7 @@ en:
       transferer:
         title: Transfer your application
         detail: "You are about to transfer application #%{number} created by %{demandeur} on %{created_at} to another applicant’s account."
-        irrevocable_html: Once the transfer offer is accepted, the application will be associated with the recipient’s account and <strong>you will no longer be able to access it</strong>.
+        irrevocable_html: Once the transfer offer is accepted, the application will be associated with the recipient’s account and <strong>you will no longer be able to access it</strong>, unless you are a guest on it. Guests keep their access until the new owner revokes it.
         email_label: Email of the recipient account
         submit: Send transfer offer
         notice_sent: The transfer offer has been sent.
