@@ -52,14 +52,19 @@ describe Administrateurs::ExportsController, type: :controller do
       end
 
       context 'when the turbo_stream format is used' do
+        render_views
+
         before do
           post :download,
             params: { export_format: :csv, procedure_id: procedure.id },
             format: :turbo_stream
         end
 
-        it 'responds in the correct format' do
+        it 'renders the pending notice as a turbo stream' do
           expect(response).to have_http_status(:ok)
+          expect(response.media_type).to eq('text/vnd.turbo-stream.html')
+          expect(response.body).to include('target="flash_messages"')
+          expect(response.body).to include(I18n.t('administrateurs.exports.export_pending'))
         end
       end
     end
