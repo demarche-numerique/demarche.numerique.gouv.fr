@@ -67,6 +67,20 @@ RSpec.describe Referentiels::NewFormComponent, type: :component do
           expect(page).to have_button('Valeur saisie par l’usager')
           expect(page).to have_button('Numéro du dossier')
         end
+
+        it 'offers the demandeur SIRET and SIREN tags on a procedure for entreprises' do
+          expect(page).to have_button('SIRET du demandeur')
+          expect(page).to have_button('SIREN du demandeur')
+        end
+
+        context 'on a procedure for individuals' do
+          let(:procedure) { create(:procedure, :for_individual, public_type_de_champs:) }
+
+          it 'does not offer the demandeur SIRET and SIREN tags' do
+            expect(page).not_to have_button('SIRET du demandeur')
+            expect(page).not_to have_button('SIREN du demandeur')
+          end
+        end
       end
 
       context 'with api was selected on a referentiel inside a repetition, after a pre_rempli champ' do

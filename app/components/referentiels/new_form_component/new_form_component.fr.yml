@@ -17,3 +17,5 @@ fr:
   change_header_value: "Changer la valeur de l’en-tête"
   cancel: Annuler
   next_step: Étape suivante
+  demandeur_siret_tag: SIRET du demandeur
+  demandeur_siren_tag: SIREN du demandeur

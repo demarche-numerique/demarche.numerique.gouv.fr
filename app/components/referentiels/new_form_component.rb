@@ -73,6 +73,17 @@ class Referentiels::NewFormComponent < Referentiels::MappingFormBase
     query_tag = { id: ReferentielService::USAGER_INPUT_TAG, libelle: "Valeur saisie par l’usager", highlight: true }
     dossier_number_tag = { id: ReferentielService::DOSSIER_NUMBER_TAG, libelle: "Numéro du dossier", highlight: true }
 
-    { url_tags: [query_tag, dossier_number_tag] + field_tags }
+    { url_tags: [query_tag, dossier_number_tag] + demandeur_tags + field_tags }
+  end
+
+  private
+
+  def demandeur_tags
+    return [] if @procedure.for_individual?
+
+    [
+      { id: ReferentielService::DEMANDEUR_SIRET_TAG, libelle: t(".demandeur_siret_tag"), highlight: true },
+      { id: ReferentielService::DEMANDEUR_SIREN_TAG, libelle: t(".demandeur_siren_tag"), highlight: true },
+    ]
   end
 end
