@@ -296,18 +296,18 @@ module DossierHelper
   end
 
   def france_connect_informations(user_information)
-    if user_information.full_name.empty?
-      t("shared.dossiers.france_connect_informations.details_no_name")
-    else
+    if user_information&.full_name.present?
       t("shared.dossiers.france_connect_informations.details", name: user_information.full_name)
+    else
+      t("shared.dossiers.france_connect_informations.details_no_name")
     end
   end
 
   def pro_connect_informations(user_information)
-    if user_information.full_name.empty?
-      t("shared.dossiers.pro_connect_informations.details_no_name")
-    else
+    if user_information&.full_name.present?
       t("shared.dossiers.pro_connect_informations.details", name: user_information.full_name)
+    else
+      t("shared.dossiers.pro_connect_informations.details_no_name")
     end
   end
 
