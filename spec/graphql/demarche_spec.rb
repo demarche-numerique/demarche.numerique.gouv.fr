@@ -90,6 +90,36 @@ RSpec.describe Types::DemarcheType, type: :graphql do
     end
   end
 
+  describe 'revisions sharing a repetition' do
+    let(:procedure) do
+      create(:procedure, :published, administrateurs: [admin], public_type_de_champs: [
+        { type: :repetition, children: [{ libelle: 'Nom' }, { libelle: 'Prénom' }] },
+      ])
+    end
+    let(:variables) { { number: procedure.id } }
+    let(:query) do
+      <<~GRAPHQL
+        query($number: Int!) {
+          demarche(number: $number) {
+            revisions {
+              champDescriptors {
+                ... on RepetitionChampDescriptor { champDescriptors { label } }
+              }
+            }
+          }
+        }
+      GRAPHQL
+    end
+
+    it 'lists the children of each revision in order' do
+      draft = procedure.draft_revision
+      draft.remove_type_de_champ(draft.public_root_type_de_champs.first.children.last.stable_id)
+
+      expect(data[:demarche][:revisions].map { it[:champDescriptors].first[:champDescriptors].pluck(:label) })
+        .to eq([['Nom', 'Prénom'], ['Nom']])
+    end
+  end
+
   describe 'add administrateur' do
     let(:procedure) { create(:procedure, public_type_de_champs: [{ type: :yes_no }], administrateurs: [admin]) }
     let(:query) { ADD_ADMINISTRATEUR_DEMARCHE_QUERY }
