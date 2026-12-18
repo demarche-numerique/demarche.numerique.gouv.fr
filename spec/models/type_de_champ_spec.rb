@@ -942,6 +942,38 @@ describe TypeDeChamp do
     end
   end
 
+  describe '#alternate_headings' do
+    include Logic
+
+    let_it_be(:procedure) do
+      condition = ds_eq(constant(true), constant(true))
+      create(:procedure, public_type_de_champs: [
+        { type: :header_section, level: 1, libelle: 'h0' },
+        { type: :header_section, level: 1, libelle: 'h1', condition: },
+        { type: :header_section, level: 1, libelle: 'h2', condition: },
+        { type: :text, libelle: 't' },
+        { type: :header_section, level: 1, libelle: 'h3', condition: },
+        { type: :header_section, level: 1, libelle: 'h4', condition: },
+      ])
+    end
+
+    def type_de_champ(libelle) = procedure.draft_revision.type_de_champs.find { it.libelle == libelle }
+
+    it 'takes the empty header sections under a condition right before a section' do
+      expect(type_de_champ('h2').alternate_headings.map(&:libelle)).to eq(['h1'])
+      expect(type_de_champ('h1').alternate_heading_for.libelle).to eq('h2')
+    end
+
+    it 'stops at a header section without condition' do
+      expect(type_de_champ('h0').alternate_heading_for).to be_nil
+    end
+
+    it 'leaves out the ones before a section holding nothing' do
+      expect(type_de_champ('h3').alternate_heading_for).to be_nil
+      expect(type_de_champ('h4').alternate_headings).to be_empty
+    end
+  end
+
   describe '#condition_source_type_de_champs' do
     let(:procedure) do
       create(:procedure,

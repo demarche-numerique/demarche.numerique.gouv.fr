@@ -1,7 +1,9 @@
 - if render_within_fieldset?
-  .fr-fieldset__element{ class: class_names("fr-my-0" => render_within_fieldset?) }
+  .fr-fieldset__element.fr-my-0{ id: header_section.section_group_id, class: class_names(hidden: !header_section.section_visible?) }
     %fieldset.fr-fieldset.fr-my-0{ class: "reset-#{tag_for_depth}" }
       %legend.fr-fieldset__legend
+        - header_section.alternate_headings.each do |alternate_heading|
+          = render EditableChamp::HeaderSectionComponent.new(champ: alternate_heading)
         = render EditableChamp::HeaderSectionComponent.new(champ: header_section)
       - @champs.each do |champ|
         - if champ.header_section?
