@@ -1,16 +1,5 @@
 en:
   header_section_type: "%{label} (level %{level})"
-  position: "Position"
-  properties: "Properties"
-  properties_of: "of the field ‘%{libelle}’"
-  fold: "Block content"
-  fold_of: "‘%{libelle}’"
-  move_up_title: "Move the field up"
-  move_down_title: "Move the field down"
-  confirm_prefilled_removal: "You have configured a prefilling of this field from the referential data of the field ‘%{libelle}’. Are you sure you want to delete it?"
-  confirm_removal: "Are you sure you want to delete this field?"
-  delete_title: "Delete the field"
-  delete_label: "Delete"
   infos:
     decimal_number: "This number may include digits after the decimal point (decimal)"
     datetime: "This date also includes a time (date and time)"

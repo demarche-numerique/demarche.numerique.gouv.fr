@@ -12,26 +12,26 @@ describe TypesDeChampEditor::CardComponent, type: :component do
   subject(:card) { render_inline(described_class.new(type_de_champ:, **options)) }
 
   it 'says what the type de champ is, and previews it' do
-    expect(card).to have_css("#editor_error_type_de_champ_#{type_de_champ.stable_id}.type-de-champ-card")
+    expect(card).to have_css("#editor_error_type_de_champ_#{type_de_champ.stable_id}.type-de-champ-card__face")
     expect(card).to have_css('.type-de-champ-card__type', text: 'Texte court')
     expect(card).to have_css('.type-de-champ-preview__libelle', text: 'Votre nom')
     expect(card).to have_no_css('.fr-badge')
     expect(card).to have_no_css('form[action$="/types_de_champ/' + type_de_champ.stable_id.to_s + '"] input[name="type_de_champ[libelle]"]')
   end
 
-  it 'moves, removes and opens the properties of the type de champ' do
-    expect(card).to have_css('.type-de-champ-card__position', text: '1')
-    expect(card).to have_button('Déplacer le champ vers le haut')
-    expect(card).to have_button('Déplacer le champ vers le bas')
-    expect(card).to have_css("select[aria-label='Déplacer le champ à une autre position']")
-    expect(card).to have_button('Supprimer')
-    expect(card).to have_css("button[aria-controls='type-de-champ-drawer'][data-type-de-champ-drawer-url-param$='/types_de_champ/#{type_de_champ.stable_id}/edit']", text: /Propriétés\s+du champ «\u00a0Votre nom\u00a0»/)
-  end
-
   context 'with a header section' do
     let(:public_type_de_champs) { [{ type: :header_section, libelle: 'Identité' }] }
 
     it { expect(card).to have_css('.type-de-champ-card__type', text: 'Titre de section (niveau 1)') }
+
+    context 'held by another' do
+      let(:public_type_de_champs) { [{ type: :header_section, libelle: 'Identité', children: [{ type: :header_section, libelle: 'État civil' }] }] }
+      let(:type_de_champ) { draft.public_root_type_de_champs.second }
+
+      it 'tells its level by where it sits' do
+        expect(card).to have_css('.type-de-champ-card__type', text: 'Titre de section (niveau 2)')
+      end
+    end
   end
 
   context 'with a condition' do
@@ -142,24 +142,10 @@ describe TypesDeChampEditor::CardComponent, type: :component do
     context 'with a limited repetition' do
       let(:public_type_de_champs) { [{ type: :repetition, libelle: 'Enfants', limit_repetitions: '1', min_repetitions: '1', max_repetitions: '3', children: [{ type: :text, libelle: 'Prénom' }] }] }
 
-      it 'spells the limits, and holds the cards of its types de champ' do
+      it 'spells the limits, and leaves what it holds to its list item' do
         expect(card).to have_css('.fr-message--info', text: 'L’usager doit ajouter entre 1 et 3 éléments')
-        expect(card).to have_css('.type-de-champ-card__children .type-de-champ-card', text: 'Prénom')
+        expect(card).to have_no_text('Prénom')
       end
-
-      it 'folds them, counted' do
-        content_id = "children_type_de_champ_#{type_de_champ.stable_id}"
-
-        expect(card).to have_css("##{content_id}[data-expand-target='content'] .type-de-champ-card", text: 'Prénom')
-        expect(card).to have_css("button[aria-expanded='true'][aria-controls='#{content_id}']", text: /Contenu du bloc\s+«\u00a0Enfants\u00a0»/)
-        expect(card).to have_css('.type-de-champ-card__count', text: '1 champ')
-      end
-    end
-
-    context 'with an empty repetition' do
-      let(:public_type_de_champs) { [{ type: :repetition, libelle: 'Enfants', children: [] }] }
-
-      it { expect(card).to have_css('.type-de-champ-card__count', text: 'Aucun champ') }
     end
 
     context 'with a carte offering layers' do

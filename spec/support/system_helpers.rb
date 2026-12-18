@@ -72,9 +72,18 @@ module SystemHelpers
     visit reset_password_url
   end
 
-  # Add a new type de champ in the procedure editor
-  def add_champ
-    click_on 'Ajouter un champ'
+  # Add a new type de champ in the procedure editor, picked in the menu of the
+  # button: on the annotations, `add_champ(to: "Ajouter\u00a0une\u00a0annotation")`
+  def add_champ(type = 'Texte court', to: "Ajouter\u00a0un\u00a0champ")
+    # the menu comes with the JavaScript of the editor: a click before it is lost
+    expect(page.document).to have_css('[data-dropdown-menu-ready]', visible: :all)
+    click_on to
+    add_champ_menu_item(type).click
+  end
+
+  # the menu is portaled to the body, out of any `within` scope
+  def add_champ_menu_item(type, **options)
+    page.document.find('[role=menuitem]', exact_text: type, visible: true, **options)
   end
 
   # The editor shows each type de champ as a card, and edits its properties in

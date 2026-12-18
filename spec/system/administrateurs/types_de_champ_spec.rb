@@ -443,52 +443,11 @@ describe 'As an administrateur I can edit types de champ', js: true do
     end
   end
 
-  context 'header section' do
-    scenario 'with public tdc, having invalid order, it pops up errors summary' do
-      add_champ
-      open_champ_properties
-      select_type_de_champ('Titre de section')
-      wait_until { procedure.reload.active_revision.public_root_type_de_champs.first&.type_champ == TypeDeChamp.type_champs.fetch(:header_section) }
-      first_header = procedure.active_revision.public_root_type_de_champs.first
-      open_champ_properties_tab('Options')
-      select('Titre de niveau 1', from: dom_id(first_header, :header_section_level))
-      close_champ_properties
-
-      within(find('.type-de-champ-add-button', match: :first)) {
-        add_champ
-      }
-
-      wait_until { procedure.reload.active_revision.public_root_type_de_champs.count == 2 }
-      second_header = procedure.active_revision.public_root_type_de_champs.last
-      open_champ_properties(at: 2)
-      select_type_de_champ('Titre de section')
-      wait_until { procedure.reload.active_revision.public_root_type_de_champs.last&.type_champ == TypeDeChamp.type_champs.fetch(:header_section) }
-      open_champ_properties_tab('Options')
-      select('Titre de niveau 2', from: dom_id(second_header, :header_section_level))
-      wait_until { procedure.reload.active_revision.public_root_type_de_champs.last.header_section_level_value == 2 }
-      close_champ_properties
-
-      within(".types-de-champ-block li:first-child") do
-        accept_alert do
-          click_on 'Supprimer'
-        end
-      end
-      expect(page).to have_content("devrait être précédé d’un titre de niveau 1")
-
-      # check summary refresh
-      procedure.reload.active_revision.private_root_type_de_champs.each do |header_section|
-        expect(page).to have_link(header_section.libelle)
-      end
-    end
-  end
-
   context 'with header sections' do
     let(:procedure) do
       create(:procedure, public_type_de_champs: [
-        { type: :header_section, level: 1, libelle: 'Identité' },
-        { type: :text, libelle: 'Nom' },
-        { type: :header_section, level: 1, libelle: 'Projet' },
-        { type: :header_section, level: 2, libelle: 'Budget' },
+        { type: :header_section, libelle: 'Identité', children: [] },
+        { type: :header_section, libelle: 'Projet', children: [{ type: :header_section, libelle: 'Budget', children: [] }] },
       ])
     end
 
@@ -498,9 +457,9 @@ describe 'As an administrateur I can edit types de champ', js: true do
       expect(page).to have_css('.type-de-champ-preview__title', exact_text: '2.1. Budget')
 
       # so do the places a type de champ moves to
-      move_select = "##{dom_id(procedure.draft_revision.public_root_type_de_champs.second, :move_and_morph)}"
+      move_select = "##{dom_id(procedure.draft_revision.public_root_type_de_champs.first, :move_to_place)}"
       find(move_select).click
-      expect(find(move_select).all('option').map(&:text)).to eq(['2 - Nom', '----- 2. Projet -----', '----- 2.1. Budget -----'])
+      expect(find(move_select).all('option').map(&:text)).to eq(['Déplacer la section', 'Après « 2. Projet » (2)', 'Au début de « 2. Projet » (2)', 'Après « 2.1. Budget » (3)', 'Au début de « 2.1. Budget » (3)'])
 
       # a number of its own on one of them: the form numbers none
       open_champ_properties('Budget')
@@ -534,26 +493,26 @@ describe 'As an administrateur I can edit types de champ', js: true do
           { type: :text, libelle: 'last_tdc' },
         ]
       end
-      let(:initial_first_selector) { "##{ActionView::RecordIdentifier.dom_id(initial_first_type_de_champ, :move_and_morph)}" }
+      let(:initial_first_selector) { "##{ActionView::RecordIdentifier.dom_id(initial_first_type_de_champ, :move_to_place)}" }
 
       scenario 'root select is empty by default' do
         # at first, select only contains the current type de champ
         expect(page).to have_selector("#{initial_first_selector} option", count: 1)
-        expect(page.find(initial_first_selector).all("option").first.value.to_s).to eq(initial_first_type_de_champ.stable_id.to_s)
+        expect(page.find(initial_first_selector).all("option").first.value.to_s).to eq("after:#{initial_first_type_de_champ.stable_id}")
       end
 
       scenario 'when select is focused, it seeds its options' do
         # once clicked, the select is updated with root champs options only, preselected on the current one and have nice libelles
         page.find(initial_first_selector).click
         expect(page).to have_selector("#{initial_first_selector} option", count: 3)
-        expect(page.find(initial_first_selector).find("option[selected]").value.to_s).to eq(initial_first_type_de_champ.stable_id.to_s)
-        expect(page.find(initial_first_selector).all("option").map(&:text)).to match_array(['1 - first_tdc', '2 - middle_tdc', '3 - last_tdc'])
+        expect(page.find(initial_first_selector).find("option[selected]").value.to_s).to eq("after:#{initial_first_type_de_champ.stable_id}")
+        expect(page.find(initial_first_selector).all("option").map(&:text)).to eq(['Déplacer le champ', 'Après « middle_tdc » (2)', 'Après « last_tdc » (3)'])
 
         # after the one above is where it is already: not listed
-        middle_selector = "##{ActionView::RecordIdentifier.dom_id(initial_second_type_de_champ, :move_and_morph)}"
+        middle_selector = "##{ActionView::RecordIdentifier.dom_id(initial_second_type_de_champ, :move_to_place)}"
         page.find(middle_selector).click
-        expect(page).to have_selector("#{middle_selector} option", count: 2)
-        expect(page.find(middle_selector).all("option").map(&:text)).to eq(['2 - middle_tdc', '3 - last_tdc'])
+        expect(page).to have_selector("#{middle_selector} option", count: 3)
+        expect(page.find(middle_selector).all("option").map(&:text)).to eq(['Au début', 'Déplacer le champ', 'Après « last_tdc » (3)'])
 
         # renaming a tdc renames it's option
         open_champ_properties('first_tdc')
@@ -562,14 +521,15 @@ describe 'As an administrateur I can edit types de champ', js: true do
         # wait until turbo response
         expect(page).to have_text('Formulaire enregistré')
         close_champ_properties
-        page.find(initial_first_selector).click
-        expect(page).to have_css("#{initial_first_selector} option", count: 3)
-        expect(page.find(initial_first_selector).all("option").map(&:text)).to match_array(['1 - renamed', '2 - middle_tdc', '3 - last_tdc'])
+        last_selector = "##{ActionView::RecordIdentifier.dom_id(initial_third_type_de_champ, :move_to_place)}"
+        page.find(last_selector).click
+        expect(page).to have_css("#{last_selector} option", count: 3)
+        expect(page.find(last_selector).all("option").map(&:text)).to eq(['Au début', 'Après « renamed » (1)', 'Déplacer le champ'])
       end
 
       scenario 'when select is changed, it moves the type de champ' do
         page.find(initial_first_selector).click # seeds
-        page.find(initial_first_selector).select(initial_third_type_de_champ.libelle)
+        page.find(initial_first_selector).select("Après «\u00a0#{initial_third_type_de_champ.libelle}\u00a0» (3)")
         wait_until do
           procedure.reload.draft_revision.public_root_type_de_champs.last.libelle == initial_first_type_de_champ.libelle
         end
@@ -603,11 +563,11 @@ describe 'As an administrateur I can edit types de champ', js: true do
         ]
       end
       let(:children) { procedure.draft_revision.type_de_champs.filter(&:in_repetition?) }
-      let(:first_child_selector) { "##{ActionView::RecordIdentifier.dom_id(children.first, :move_and_morph)}" }
+      let(:first_child_selector) { "##{ActionView::RecordIdentifier.dom_id(children.first, :move_to_place)}" }
 
       scenario 'first child of repetition select is empty by default' do
         expect(page).to have_selector("#{first_child_selector} option", count: 1)
-        expect(page.find(first_child_selector).all("option").first.value.to_s).to eq(children.first.stable_id.to_s)
+        expect(page.find(first_child_selector).all("option").first.value.to_s).to eq("after:#{children.first.stable_id}")
       end
 
       scenario 'when first child select is focused, seed with repetition only tdcs' do
@@ -615,13 +575,13 @@ describe 'As an administrateur I can edit types de champ', js: true do
         expect(page).to have_selector("#{first_child_selector} option", count: 2)
 
         opts = page.find(first_child_selector).all("option").map(&:text)
-        expect(opts).to match_array(children.map { "#{_1.position + 1} - #{_1.libelle}" })
+        expect(opts).to eq(['Déplacer le champ', "Après « #{children.last.libelle} » (2)"])
       end
 
       scenario 'when first child select is changed, move champ in repetition' do
         page.find(first_child_selector).click
         expect(children.first.position).to eq(0)
-        page.find(first_child_selector).select(children.last.libelle)
+        page.find(first_child_selector).select("Après «\u00a0#{children.last.libelle}\u00a0» (2)")
         # check reorder works on backend
         wait_until do
           procedure.reload.draft_revision.type_de_champ(children.first.stable_id).position == 1
@@ -673,7 +633,7 @@ describe 'As an administrateur I can edit types de champ', js: true do
       expect(page).not_to have_selector('.sticky-header.sticky-header-warning')
 
       # Ajouter le premier champ
-      find('.fr-btn.fr-btn--secondary.fr-btn--icon-left.fr-icon-add-line', match: :first).click
+      add_champ
       open_champ_properties
       fill_in 'Libellé du champ', with: 'Premier champ'
       expect(page).to have_selector('.sticky-header.sticky-header-warning')
@@ -684,7 +644,7 @@ describe 'As an administrateur I can edit types de champ', js: true do
       expect(page).to have_css('.type-de-champ-preview__libelle', text: 'Premier champ')
 
       # Ajouter le deuxième champ
-      find('.fr-btn.fr-btn--secondary.fr-btn--icon-left.fr-icon-add-line', match: :first).click
+      within('.types-de-champ-editor > ul > li:first-child') { add_champ }
 
       expect(page).to have_selector('.type-de-champ-card', count: 2, wait: 5)
 
@@ -718,7 +678,7 @@ describe 'As an administrateur I can edit types de champ', js: true do
       unpublished_procedure = create(:procedure)
       visit champs_admin_procedure_path(unpublished_procedure)
 
-      find('.fr-btn.fr-btn--secondary.fr-btn--icon-left.fr-icon-add-line', match: :first).click
+      add_champ
       open_champ_properties
       fill_in 'Libellé du champ', with: 'Nouveau champ'
       expect(page).to have_content('Formulaire enregistré')

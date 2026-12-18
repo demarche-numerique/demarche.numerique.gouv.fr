@@ -57,7 +57,7 @@ class TypesDeChampEditor::PreviewComponent < ApplicationComponent
 
   # a level reads at a glance: a quarter of a rem apart, down to just above a libellé
   def title_class
-    { 1 => 'fr-h3', 2 => 'fr-h4' }.fetch(type_de_champ.header_section_level_value, 'fr-h6')
+    { 1 => 'fr-h3', 2 => 'fr-h4' }.fetch(type_de_champ.block_level, 'fr-h6')
   end
 
   # a single choice is made among radios, several among checkboxes
