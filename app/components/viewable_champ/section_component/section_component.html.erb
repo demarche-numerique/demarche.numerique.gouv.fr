@@ -4,7 +4,11 @@
 >
   <% if header_section %>
     <div class="<%= class_names(flex: true, "top-bordered" => first_level?) %>">
-      <%= render EditableChamp::HeaderSectionComponent.new(champ: header_section, with_visual_heading: false,html_class: { 'fr-m-0 fr-text--md fr-px-4v flex-grow': true, "fr-text-action-high--blue-france fr-py-2w": first_level?, 'fr-py-1v': !first_level? }) %>
+      <div class="flex-grow">
+        <% headings.each do |heading| %>
+          <%= render EditableChamp::HeaderSectionComponent.new(champ: heading, with_visual_heading: false, html_class: { 'fr-m-0 fr-text--md fr-px-4v': true, "fr-text-action-high--blue-france fr-py-2w": first_level?, 'fr-py-1v': !first_level? }) %>
+        <% end %>
+      </div>
 
       <% if @champs.any? && first_level? %>
         <button
@@ -22,7 +26,7 @@
           ></i>
 
           <span class="fr-sr-only">
-            <%= t('.toggle_section', section: header_section.libelle) %>
+            <%= t('.toggle_section', section: shown_heading.libelle) %>
           </span>
         </button>
       <% end %>

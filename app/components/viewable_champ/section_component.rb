@@ -1,17 +1,29 @@
 # frozen_string_literal: true
 
 # The champs at the top of a form, of a repetition row or of a header section:
-# each header section among them is a section of its own.
+# each header section among them is a section of its own, but the ones standing
+# in for the title of a later section, which show above it.
 class ViewableChamp::SectionComponent < ApplicationComponent
   include ApplicationHelper
 
   def initialize(champs:, header_section: nil, demande_seen_at:, profile:)
-    @champs, @header_section, @demande_seen_at, @profile = champs, header_section, demande_seen_at, profile
+    @champs = champs.reject { it.header_section? && it.alternate_heading? }
+    @header_section, @demande_seen_at, @profile = header_section, demande_seen_at, profile
   end
 
   private
 
   attr_reader :header_section
+
+  # its title, after the ones standing in for it (TypeDeChamp#alternate_headings)
+  def headings
+    [*header_section.alternate_headings, header_section]
+  end
+
+  # its own title, or else the one standing in for it
+  def shown_heading
+    [header_section, *header_section.alternate_headings].find(&:visible?) || header_section
+  end
 
   def section_id
     @section_id ||= header_section ? dom_id(header_section, :content) : SecureRandom.uuid
