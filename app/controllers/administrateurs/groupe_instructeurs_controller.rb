@@ -110,6 +110,12 @@ module Administrateurs
     end
 
     def destroy_all_groups_but_defaut
+      groupe_in_reaffectation = procedure.groupe_instructeurs.find(&:reaffectation_in_progress?)
+      if groupe_in_reaffectation.present?
+        flash.alert = t('administrateurs.groupe_instructeurs.reaffectation.destroy_in_progress', group_label: groupe_in_reaffectation.label)
+        return redirect_to admin_procedure_groupe_instructeurs_path(procedure)
+      end
+
       reaffecter_all_dossiers_to_defaut_groupe
       procedure.groupe_instructeurs_but_defaut.each(&:destroy!)
       procedure.update!(routing_enabled: false, routing_alert: false)
@@ -180,7 +186,9 @@ module Administrateurs
     def destroy
       @groupe_instructeur = groupe_instructeur
 
-      if @groupe_instructeur.dossiers.present?
+      if @groupe_instructeur.reaffectation_in_progress?
+        flash[:alert] = t('administrateurs.groupe_instructeurs.reaffectation.destroy_in_progress', group_label: @groupe_instructeur.label)
+      elsif @groupe_instructeur.dossiers.present?
         flash[:alert] = "Impossible de supprimer un groupe avec des dossiers. Il faut le réaffecter avant"
       elsif procedure.groupe_instructeurs.one?
         flash[:alert] = "Suppression impossible : il doit y avoir au moins un groupe instructeur sur chaque procédure"
@@ -213,16 +221,17 @@ module Administrateurs
     def reaffecter
       target_group = procedure.groupe_instructeurs.find_by(id: params[:target_group])
 
-      if target_group.present?
-        groupe_instructeur.dossiers.find_each do |dossier|
-          dossier.assign_to_groupe_instructeur(target_group, DossierAssignment.modes.fetch(:manual), current_administrateur)
-        end
-
-        flash[:notice] = t('administrateurs.groupe_instructeurs.reaffectation.success', group_label: groupe_instructeur.label, target_group_label: target_group.label)
-        redirect_to admin_procedure_groupe_instructeurs_path(procedure)
-      else
+      if target_group.nil?
         flash[:alert] = t('administrateurs.groupe_instructeurs.reaffectation.error')
         redirect_to reaffecter_dossiers_admin_procedure_groupe_instructeur_path(procedure, groupe_instructeur)
+      elsif groupe_instructeur.start_reaffectation_to!(target_group)
+        ReaffecterDossiersJob.perform_later(groupe_instructeur, target_group, current_administrateur)
+
+        flash[:notice] = t('administrateurs.groupe_instructeurs.reaffectation.success', group_label: groupe_instructeur.label, target_group_label: target_group.label)
+        redirect_to admin_procedure_groupe_instructeur_path(procedure, groupe_instructeur)
+      else
+        flash[:alert] = t('administrateurs.groupe_instructeurs.reaffectation.in_progress', group_label: groupe_instructeur.label, target_group_label: target_group.label)
+        redirect_to admin_procedure_groupe_instructeur_path(procedure, groupe_instructeur)
       end
     end
 
