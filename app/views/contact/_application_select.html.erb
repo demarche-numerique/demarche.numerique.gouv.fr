@@ -1,0 +1,43 @@
+<% contact_informations = {} %>
+
+<% application_options = form.selectable_applications.map do |application|
+  messaging_open = application.messaging_open_for?(Current.user_session)
+  contact_information = application.service_or_contact_information unless messaging_open
+  contact_informations[dom_id(contact_information)] = contact_information if contact_information
+  [
+    t('.application_option', id: application.id, procedure: application.procedure.libelle),
+    application.id,
+    { data: { messaging_available: messaging_open, contact_information: contact_information && dom_id(contact_information) } },
+  ]
+end %>
+
+<div class="fr-select-group">
+  <%= f.label :dossier_id, class: 'fr-label' %>
+  <%= f.select :dossier_id, application_options, { include_blank: t('.blank') }, class: 'fr-select', required: form.question_type == ContactForm::TYPE_INSTRUCTION, aria: { describedby: 'contact-application-not-found' }, data: { 'contact-target': 'applicationSelect' } %>
+
+  <p class="fr-text--sm fr-mt-1w fr-mb-0" id="contact-application-not-found">
+    <%= t('.not_found') %>
+    <%= link_to t('.not_found_link'), dossiers_path, class: 'fr-link fr-link--sm' %>
+  </p>
+</div>
+
+<div class="fr-mb-3w hidden" data-contact-target="messagingUnavailable">
+  <%= render Dsfr::AlertComponent.new(state: :info, title: t('.messaging_unavailable'), heading_level: 'p') do |c| %>
+    <% c.with_body do %>
+      <p data-contact-target="contactInformationFallback">
+        <%= t('.contact_information_fallback') %>
+      </p>
+
+      <% contact_informations.each do |key, contact_information| %>
+        <div
+          class="hidden"
+          data-contact-target="contactInformation"
+          data-key="<%= key %>"
+        >
+          <p class="fr-mb-1w"><%= t('.contact_information') %></p>
+          <%= render Procedure::ServiceListContactComponent.new(service_or_contact_information: contact_information, dossier: nil) %>
+        </div>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>
