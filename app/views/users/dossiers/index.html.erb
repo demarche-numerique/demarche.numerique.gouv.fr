@@ -5,52 +5,56 @@
 <% end %>
 
 <% if !@filter_panel_request %>
-  <turbo-frame id="dossiers_list" target="_top">
-    <section class="dossiers-headers sub-header">
-      <div class="fr-container">
-        <% if params[:search].present? %>
-          <p class="fr-mb-3w">
-            <%= link_to t('views.users.dossiers.index.search.back_to_list'), dossiers_path, class: 'fr-link fr-icon-arrow-left-line fr-link--icon-left' %>
-          </p>
-          <h1 class="fr-h3">
-            <%= t('views.users.dossiers.index.search.result_title', search_terms: params[:search]) %>
-          </h1>
-        <% else %>
-          <%= render partial: 'index_header', locals: { corbeille_count: @corbeille_count, show_personnalisation_link: @show_personnalisation_link } %>
-          <% if @pending_transfers_count.positive? %>
-            <div class="fr-my-3w">
-              <%= render Dossiers::PendingTransfersBannerComponent.new(count: @pending_transfers_count) %>
-            </div>
+  <div data-controller="lazy-modal">
+    <turbo-frame id="dossiers_list" target="_top">
+      <section class="dossiers-headers sub-header">
+        <div class="fr-container">
+          <% if params[:search].present? %>
+            <p class="fr-mb-3w">
+              <%= link_to t('views.users.dossiers.index.search.back_to_list'), dossiers_path, class: 'fr-link fr-icon-arrow-left-line fr-link--icon-left' %>
+            </p>
+            <h1 class="fr-h3">
+              <%= t('views.users.dossiers.index.search.result_title', search_terms: params[:search]) %>
+            </h1>
+          <% else %>
+            <%= render partial: 'index_header', locals: { corbeille_count: @corbeille_count, show_personnalisation_link: @show_personnalisation_link } %>
+            <% if @pending_transfers_count.positive? %>
+              <div class="fr-my-3w">
+                <%= render Dossiers::PendingTransfersBannerComponent.new(count: @pending_transfers_count) %>
+              </div>
+            <% end %>
           <% end %>
-        <% end %>
 
-        <% if !@show_simple_list %>
-          <%= render Dossiers::UserSearchComponent.new(
+          <% if !@show_simple_list %>
+            <%= render Dossiers::UserSearchComponent.new(
               search_terms: params[:search],
               active_filter_count: @filter.active_filter_tags.count,
               filter_params: filter_params_slice
             ) %>
-        <% end %>
-      </div>
-    </section>
+          <% end %>
+        </div>
+      </section>
 
-    <div class="fr-container">
-      <% if @show_simple_list %>
-        <%= render partial: 'dossiers_list', locals: { dossiers: @dossiers, filter: nil, search: false, statut: nil } %>
-      <% else %>
-        <% if @filter.active? %>
-          <%= render Dossiers::UserActiveFiltersComponent.new(
+      <div class="fr-container">
+        <% if @show_simple_list %>
+          <%= render partial: 'dossiers_list', locals: { dossiers: @dossiers, filter: nil, search: false, statut: nil } %>
+        <% else %>
+          <% if @filter.active? %>
+            <%= render Dossiers::UserActiveFiltersComponent.new(
               tags: @filter.active_filter_tags,
               current_filter_params: filter_params_slice
             ) %>
+          <% end %>
+          <% if @dossiers.any? %>
+            <h2 class="fr-h6 fr-my-2w"><%= page_entries_info @dossiers %></h2>
+          <% end %>
+          <%= render partial: 'dossiers_list', locals: { dossiers: @dossiers, filter: @filter, search: params[:search].present?, statut: nil } %>
         <% end %>
-        <% if @dossiers.any? %>
-          <h2 class="fr-h6 fr-my-2w"><%= page_entries_info @dossiers %></h2>
-        <% end %>
-        <%= render partial: 'dossiers_list', locals: { dossiers: @dossiers, filter: @filter, search: params[:search].present?, statut: nil } %>
-      <% end %>
-    </div>
-  </turbo-frame>
+      </div>
+    </turbo-frame>
+
+    <%= render 'actions_panel_modal' %>
+  </div>
 <% end %>
 
 <% if !@show_simple_list %>

@@ -378,6 +378,37 @@ describe Users::DossiersController, type: :controller do
     end
   end
 
+  describe '#actions_panel' do
+    let(:dossier) { dossiers.en_construction }
+
+    before { sign_in(signed_in_user) }
+
+    subject { get(:actions_panel, params: { id: dossier.id }) }
+
+    context 'as the owner' do
+      let(:signed_in_user) { user }
+
+      it 'renders the panel without layout' do
+        expect(subject).to have_http_status(:ok)
+        expect(subject).to render_template(:actions_panel, layout: false)
+      end
+    end
+
+    context 'as an invited user' do
+      let(:signed_in_user) { users.instructeur }
+
+      before { create(:invite, dossier:, user: signed_in_user) }
+
+      it { expect(subject).to have_http_status(:ok) }
+    end
+
+    context 'as another user' do
+      let(:signed_in_user) { users.instructeur }
+
+      it { expect(subject).to redirect_to(root_path) }
+    end
+  end
+
   describe '#show' do
     before do
       sign_in(user)
