@@ -86,5 +86,6 @@ fr:
         select: Sélectionner
         submit: Réaffecter les dossiers à ce groupe
         confirm: "Êtes-vous sûr de vouloir réaffecter les dossiers du groupe « %{label} » au groupe « %{target_label} » ?"
-        success: "Les dossiers du groupe « %{group_label} » ont été réaffectés au groupe « %{target_group_label} »"
+        success: "La réaffectation des dossiers du groupe « %{group_label} » vers le groupe « %{target_group_label} » est lancée. Elle peut prendre quelques minutes."
+        in_progress: "La réaffectation des dossiers du groupe « %{group_label} » est déjà en cours."
         error: "Veuillez sélectionner un groupe instructeur dans la liste ci-dessous"

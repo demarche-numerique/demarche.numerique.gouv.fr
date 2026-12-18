@@ -43,7 +43,9 @@
     .flex.justify-between.align-center.fr-btns-group--sm.fr-btns-group--icon-left
       %span.fr-icon.fr-icon-folder-2-line.fr-mr-2w
         = t('.number_of_files', count: @groupe_instructeur.dossiers.visible_by_administration.size)
-      - if !@groupe_instructeur.can_delete?
+      - if @groupe_instructeur.reaffectation_in_progress?
+        %p.fr-mb-0= t('.reaffectation_in_progress')
+      - elsif !@groupe_instructeur.can_delete?
         = button_to reaffecter_dossiers_admin_procedure_groupe_instructeur_path(@procedure, @groupe_instructeur),
         class: 'fr-btn fr-btn--tertiary fr-icon-folder-2-line',
         title: t('.move_files_confirmation'),

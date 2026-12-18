@@ -9,7 +9,10 @@ describe 'Reassign the dossiers of a groupe instructeur', js: true do
   let(:autre_groupe) { procedure.groupe_instructeurs.find_by!(label: 'deuxième groupe') }
   let!(:dossiers) { create_list(:dossier, 2, :en_construction, :with_individual, procedure:, groupe_instructeur: groupe) }
 
-  before { login_as administrateur.user, scope: :user }
+  before do
+    groupe.end_reaffectation!
+    login_as administrateur.user, scope: :user
+  end
 
   scenario 'the administrateur picks the target group and confirms' do
     visit reaffecter_dossiers_admin_procedure_groupe_instructeur_path(procedure, groupe)
@@ -23,7 +26,11 @@ describe 'Reassign the dossiers of a groupe instructeur', js: true do
 
     accept_confirm(/au groupe «[[:space:]]deuxième groupe[[:space:]]»/) { click_on 'Réaffecter les dossiers à ce groupe' }
 
-    expect(page).to have_content("Les dossiers du groupe « #{groupe.label} » ont été réaffectés au groupe « deuxième groupe »")
+    expect(page).to have_content("La réaffectation des dossiers du groupe « #{groupe.label} » vers le groupe « deuxième groupe » est lancée")
+    expect(page).to have_content('La réaffectation des dossiers de ce groupe est en cours')
+
+    perform_enqueued_jobs(only: ReaffecterDossiersJob)
+
     expect(dossiers.map { it.reload.groupe_instructeur }).to all(eq(autre_groupe))
   end
 end

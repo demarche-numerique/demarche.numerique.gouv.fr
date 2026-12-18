@@ -19,6 +19,10 @@ class GroupeInstructeur < ApplicationRecord
 
   has_one_attached :signature
 
+  kredis_flag :reaffectation_in_progress_flag
+
+  REAFFECTATION_MAX_DURATION = 2.hours
+
   SIGNATURE_MAX_SIZE = 1.megabyte
   validates :signature, content_type: ['image/png', 'image/jpeg'], size: { less_than: SIGNATURE_MAX_SIZE }, empty_file: true
 
@@ -93,6 +97,18 @@ class GroupeInstructeur < ApplicationRecord
     id != procedure.defaut_groupe_instructeur_id &&
       dossiers.empty? &&
       (procedure.groupe_instructeurs.active.many? || (procedure.groupe_instructeurs.active.one? && closed))
+  end
+
+  def start_reaffectation!
+    reaffectation_in_progress_flag.mark(expires_in: REAFFECTATION_MAX_DURATION, force: false) != false
+  end
+
+  def reaffectation_in_progress?
+    reaffectation_in_progress_flag.marked?
+  end
+
+  def end_reaffectation!
+    reaffectation_in_progress_flag.remove
   end
 
   def can_close?
