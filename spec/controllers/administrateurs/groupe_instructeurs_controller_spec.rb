@@ -185,6 +185,18 @@ describe Administrateurs::GroupeInstructeursController, type: :controller do
       end
     end
 
+    context 'of a group in a reaffectation' do
+      before { gi_1_2.start_reaffectation! }
+      after { gi_1_2.end_reaffectation! }
+
+      it 'keeps the group' do
+        delete_group gi_1_2
+
+        expect(flash.alert).to eq("Une réaffectation de dossiers est en cours sur le groupe « #{gi_1_2.label} ». Réessayez quand elle sera terminée.")
+        expect(GroupeInstructeur.exists?(gi_1_2.id)).to be(true)
+      end
+    end
+
     context 'with many groups' do
       context 'of a group that can be deleted' do
         before { delete_group gi_1_2 }
@@ -242,23 +254,24 @@ describe Administrateurs::GroupeInstructeursController, type: :controller do
           }
       end
 
-      before { gi_1_1.end_reaffectation! }
-      after { gi_1_1.end_reaffectation! }
+      before { [gi_1_1, gi_1_2].each(&:end_reaffectation!) }
+      after { [gi_1_1, gi_1_2].each(&:end_reaffectation!) }
 
-      it 'enqueues the reaffectation and marks it in progress' do
+      it 'enqueues the reaffectation and marks both groups in progress' do
         expect { subject }.to have_enqueued_job(ReaffecterDossiersJob).with(gi_1_1, gi_1_2, admin)
         expect(response).to redirect_to(admin_procedure_groupe_instructeur_path(procedure, gi_1_1))
-        expect(gi_1_1.reaffectation_in_progress?).to be(true)
+        expect([gi_1_1, gi_1_2].map(&:reaffectation_in_progress?)).to eq([true, true])
         expect(dossier12.reload.groupe_instructeur).to eq(gi_1_1)
       end
 
-      context 'when a reaffectation of the group is already in progress' do
-        before { gi_1_1.start_reaffectation! }
+      context 'when the target group is already in a reaffectation' do
+        before { gi_1_2.start_reaffectation! }
 
-        it 'refuses to enqueue another one' do
+        it 'refuses to enqueue another one and leaves the source group free' do
           expect { subject }.not_to have_enqueued_job(ReaffecterDossiersJob)
           expect(response).to redirect_to(admin_procedure_groupe_instructeur_path(procedure, gi_1_1))
-          expect(flash.alert).to eq("La réaffectation des dossiers du groupe « #{gi_1_1.label} » est déjà en cours.")
+          expect(flash.alert).to eq("Une réaffectation de dossiers est déjà en cours sur le groupe « #{gi_1_1.label} » ou sur le groupe « #{gi_1_2.label} ». Réessayez quand elle sera terminée.")
+          expect(gi_1_1.reaffectation_in_progress?).to be(false)
         end
       end
     end
@@ -289,26 +302,41 @@ describe Administrateurs::GroupeInstructeursController, type: :controller do
     let!(:dossierA) { create(:dossier, :en_construction, :with_individual, procedure: procedure, groupe_instructeur: gi_1_2) }
     let!(:dossierB) { create(:dossier, :en_construction, :with_individual, procedure: procedure, groupe_instructeur: gi_1_2) }
 
-    before do
-      post :destroy_all_groups_but_defaut,
-           params: {
-             procedure_id: procedure.id,
-           }
-      dossierA.reload
-      dossierB.reload
+    context 'when no group is in a reaffectation' do
+      before do
+        post :destroy_all_groups_but_defaut,
+             params: {
+               procedure_id: procedure.id,
+             }
+        dossierA.reload
+        dossierB.reload
+      end
+
+      it do
+        expect(dossierA.groupe_instructeur.id).to be(procedure.defaut_groupe_instructeur.id)
+        expect(dossierB.groupe_instructeur.id).to be(procedure.defaut_groupe_instructeur.id)
+        expect(dossierA.dossier_assignment.dossier_id).to be(dossierA.id)
+        expect(dossierB.dossier_assignment.dossier_id).to be(dossierB.id)
+        expect(dossierA.dossier_assignment.groupe_instructeur_id).to be(procedure.defaut_groupe_instructeur.id)
+        expect(dossierB.dossier_assignment.groupe_instructeur_id).to be(procedure.defaut_groupe_instructeur.id)
+        expect(dossierA.dossier_assignment.assigned_by).to eq(admin.email)
+        expect(dossierB.dossier_assignment.assigned_by).to eq(admin.email)
+      end
     end
 
-    it do
-      expect(dossierA.groupe_instructeur.id).to be(procedure.defaut_groupe_instructeur.id)
-      expect(dossierB.groupe_instructeur.id).to be(procedure.defaut_groupe_instructeur.id)
-      expect(dossierA.dossier_assignment.dossier_id).to be(dossierA.id)
-      expect(dossierB.dossier_assignment.dossier_id).to be(dossierB.id)
-      expect(dossierA.dossier_assignment.groupe_instructeur_id).to be(procedure.defaut_groupe_instructeur.id)
-      expect(dossierB.dossier_assignment.groupe_instructeur_id).to be(procedure.defaut_groupe_instructeur.id)
-      expect(dossierA.dossier_assignment.assigned_by).to eq(admin.email)
-      expect(dossierB.dossier_assignment.assigned_by).to eq(admin.email)
+    context 'when a group is in a reaffectation' do
+      before { gi_1_2.start_reaffectation! }
+      after { gi_1_2.end_reaffectation! }
+
+      it 'keeps the groups' do
+        post :destroy_all_groups_but_defaut, params: { procedure_id: procedure.id }
+
+        expect(flash.alert).to eq("Une réaffectation de dossiers est en cours sur le groupe « #{gi_1_2.label} ». Réessayez quand elle sera terminée.")
+        expect(GroupeInstructeur.exists?(gi_1_2.id)).to be(true)
+      end
     end
   end
+
   describe '#update' do
     let(:new_name) { 'nouveau nom du groupe' }
     let!(:procedure_non_routee) { create(:procedure, :published, :for_individual, administrateurs: [admin]) }

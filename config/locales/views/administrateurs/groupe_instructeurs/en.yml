@@ -87,5 +87,6 @@ en:
         submit: Reassign applications to this review group
         confirm: "Are you sure you want to reassign the applications from review group ‘%{label}’ to review group ‘%{target_label}’?"
         success: "The applications from review group ‘%{group_label}’ are being reassigned to review group ‘%{target_group_label}’. This may take a few minutes."
-        in_progress: "The applications from review group ‘%{group_label}’ are already being reassigned."
+        in_progress: "Applications are already being reassigned in review group ‘%{group_label}’ or ‘%{target_group_label}’. Try again once it is finished."
+        destroy_in_progress: "Applications are being reassigned in review group ‘%{group_label}’. Try again once it is finished."
         error: "Please select a review group from the list below"

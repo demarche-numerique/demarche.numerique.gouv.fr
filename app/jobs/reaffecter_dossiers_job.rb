@@ -3,15 +3,27 @@
 class ReaffecterDossiersJob < ApplicationJob
   queue_as :critical
 
+  discard_on ActiveJob::DeserializationError
+
+  BATCH_SIZE = 500
+
   def perform(groupe_instructeur, target_group, administrateur)
-    groupe_instructeur.dossiers.find_each do |dossier|
-      dossier.with_lock do
-        next if dossier.groupe_instructeur_id != groupe_instructeur.id
+    groupes = [groupe_instructeur, target_group]
 
-        dossier.assign_to_groupe_instructeur(target_group, DossierAssignment.modes.fetch(:manual), administrateur)
-      end
+    groupe_instructeur.dossiers.ids.each_slice(BATCH_SIZE) do |dossier_ids|
+      groupes.each(&:keep_reaffectation_in_progress!)
+      dossier_ids.each { reaffecter(it, groupe_instructeur, target_group, administrateur) }
     end
+  ensure
+    groupes&.each(&:end_reaffectation!)
+  end
 
-    groupe_instructeur.end_reaffectation!
+  private
+
+  def reaffecter(dossier_id, groupe_instructeur, target_group, administrateur)
+    Dossier.transaction do
+      dossier = Dossier.lock.find_by(id: dossier_id, groupe_instructeur:)
+      dossier&.assign_to_groupe_instructeur(target_group, DossierAssignment.modes.fetch(:manual), administrateur)
+    end
   end
 end
