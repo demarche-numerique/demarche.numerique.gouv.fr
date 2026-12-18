@@ -31,6 +31,29 @@ RSpec.describe TypeDeChamps::ConditionValidator do
     end
   end
 
+  context 'when a condition references a repetition child of the opposite visibility' do
+    let(:repetition) { { type: :repetition, stable_id: 1, children: [{ type: :yes_no, stable_id: 2 }] } }
+    let(:conditional) { { type: :text, stable_id: 3, condition: ds_eq(champ_value(2), constant(true)) } }
+
+    it 'rejects a public champ conditioned on a repeated annotation' do
+      procedure = create(:procedure, public_type_de_champs: [conditional], private_type_de_champs: [repetition])
+
+      procedure.validate(:publication)
+
+      expect(procedure.errors.messages_for(:public_draft_type_de_champs)).to include(invalid_condition_message)
+    end
+
+    it 'rejects an annotation conditioned on a repeated public champ' do
+      procedure = create(:procedure, public_type_de_champs: [repetition], private_type_de_champs: [conditional])
+
+      procedure.validate(:publication)
+
+      expect(procedure.errors.messages_for(:private_draft_type_de_champs)).to include(
+        I18n.t('activerecord.errors.models.procedure.attributes.private_draft_type_de_champs.invalid_condition')
+      )
+    end
+  end
+
   context 'when a repetition itself has an invalid condition' do
     let(:public_type_de_champs) do
       [
