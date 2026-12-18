@@ -1,5 +1,5 @@
 <div class="fr-background-alt--blue-france fr-p-2w fr-mb-n2w">
-  <div class="batch-operation flex align-center">
+  <div class="batch-operation flex align-center" data-controller="batch-labels">
     <span class="fr-mr-1w" data-batch-operation-target="checkboxCount">
       <%= t(".zero_selected") %>
     </span>
@@ -10,10 +10,17 @@
           <%= render Dossiers::BatchOperationInlineButtonsComponent.new(opt:, icons:, form:, procedure:) %>
         <% end -%>
       <% end %>
+      <% if labels_menu? -%>
+        <%= render Dossiers::BatchLabelsMenuComponent.new %>
+      <% end -%>
     <% else -%>
       <%= form_for(BatchOperation.new, url: instructeur_batch_operations_path(procedure_id: procedure.id), method: :post, html: { class: 'form flex', id: dom_id(BatchOperation.new) }, data: { turbo: true, turbo_confirm: t('.operations.confirm') }) do |form| %>
         <% available_operations[:options][0, 2].each do |opt| -%>
           <%= render Dossiers::BatchOperationInlineButtonsComponent.new(opt:, icons:, form:, procedure:) %>
+        <% end -%>
+
+        <% if labels_menu? -%>
+          <%= render Dossiers::BatchLabelsMenuComponent.new %>
         <% end -%>
 
         <%= render Dropdown::MenuComponent.new(wrapper: :div, button_options: { class: ['fr-btn--sm', 'fr-btn--secondary', 'fr-ml-1w'], disabled: true, data: { batch_operation_target: 'dropdown' } }, menu_options: { id: 'state-menu', class: ['no-wrap'] }) do |menu| %>
@@ -76,6 +83,11 @@
 
     <% if available_operations[:options].any? { it[:operation] == BatchOperation.operations.fetch(:archiver) } -%>
       <%= render Instructeurs::ArchiveModalComponent.new(procedure_id: procedure.id) %>
+    <% end -%>
+
+    <% if labels_menu? -%>
+      <%= form_with(url: batch_labels_menu_instructeur_batch_operations_path(procedure_id: procedure.id), method: :post, id: 'batch-labels-load-form', data: { turbo: true, batch_operation_target: 'labelsForm', batch_labels_target: 'loadForm', action: 'turbo:submit-end->batch-labels#loadEnded' }) { } %>
+      <%= form_with(url: create_batch_labels_instructeur_batch_operations_path(procedure_id: procedure.id), method: :post, id: Dossiers::BatchLabelsFormComponent::FORM_ID, data: { turbo: true }) { } %>
     <% end -%>
   </div>
 </div>

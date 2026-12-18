@@ -234,4 +234,115 @@ describe Instructeurs::BatchOperationsController, type: :controller do
       end
     end
   end
+
+  describe 'batch labels' do
+    render_views
+
+    let(:d1) { dossiers.en_construction }
+    let(:d2) { dossiers.en_instruction }
+    let!(:urgent) { create(:label, procedure:, name: 'Urgent') }
+    let!(:relancer) { create(:label, procedure:, name: 'Relancer') }
+    let!(:signer) { create(:label, procedure:, name: 'Signer') }
+    let(:foreign_label) { create(:label, procedure: create(:procedure), name: 'Autre') }
+
+    before do
+      sign_in(instructeur.user)
+      d1.add_label(urgent)
+      d1.add_label(relancer)
+      d2.add_label(urgent)
+    end
+
+    describe '#POST batch_labels_menu' do
+      it 'renders the label states of the selection' do
+        post :batch_labels_menu, params: { procedure_id: procedure.id, batch_operation: { dossier_ids: ["#{d1.id},#{d2.id}"] } }, format: :turbo_stream
+        expect(response.body).to include('batch-labels-menu-content')
+        expect(response.body).to include("Ajouter un label sur les 2 dossiers sélectionnés")
+      end
+
+      it 'refuses more than 500 dossiers' do
+        post :batch_labels_menu, params: { procedure_id: procedure.id, batch_operation: { dossier_ids: (1..501).to_a } }, format: :turbo_stream
+        expect(response.body).to include('batch-labels-menu-content')
+        expect(response.body).to include("limité à 500 dossiers")
+        expect(response.body).not_to include('batch_operation[labels]')
+      end
+
+      it 'rejects a procedure of another instructeur' do
+        post :batch_labels_menu, params: { procedure_id: create(:procedure).id, batch_operation: { dossier_ids: [d1.id] } }, format: :turbo_stream
+        expect(response).to redirect_to(root_path)
+        expect(flash.alert).to eq("Vous n’avez pas accès à cette démarche")
+      end
+    end
+
+    describe '#POST create_batch_labels' do
+      let(:dossier_ids) { [d1.id, d2.id] }
+      let(:labels) { { signer.id => '1', urgent.id => '0', relancer.id => '0' } }
+      let(:params) { { procedure_id: procedure.id, batch_operation: { dossier_ids:, labels: } } }
+
+      subject { post :create_batch_labels, params: }
+
+      def update_labels_batches
+        BatchOperation.where(instructeur:, operation: :update_labels)
+      end
+
+      it 'creates the batch with what to add and what to remove' do
+        expect { subject }.to change { update_labels_batches.count }.by(1)
+        batch = update_labels_batches.last
+        expect(batch.label_ids_to_add).to eq([signer.id])
+        expect(batch.label_ids_to_remove).to contain_exactly(urgent.id, relancer.id)
+        expect(batch.dossiers).to contain_exactly(d1, d2)
+      end
+
+      context 'when nothing changes' do
+        let(:labels) { nil }
+
+        it 'creates nothing and says nothing' do
+          expect { subject }.not_to change { update_labels_batches.count }
+          expect(flash.alert).to be_nil
+          expect(flash.notice).to be_nil
+        end
+      end
+
+      context 'when the dossiers are held by another batch' do
+        before { [d1, d2].each { it.update!(batch_operation: create(:batch_operation, operation: :follow, instructeur:)) } }
+
+        it 'creates nothing and says so' do
+          expect { subject }.not_to change { update_labels_batches.count }
+          expect(flash.alert).to eq("Les labels n’ont pas été modifiés. Vérifiez que l’action demandée est possible pour les dossiers sélectionnés")
+        end
+      end
+
+      context 'with a label of another procedure' do
+        let(:labels) { { urgent.id => '1', foreign_label.id => '1' } }
+
+        it 'ignores it' do
+          expect { subject }.not_to change { update_labels_batches.count }
+        end
+      end
+
+      context 'with more than 500 dossiers' do
+        let(:dossier_ids) { (1..501).to_a }
+
+        it 'refuses and creates nothing' do
+          expect { subject }.not_to change { update_labels_batches.count }
+          expect(flash.alert).to eq("L’ajout de labels en masse est limité à 500 dossiers. Veuillez restreindre le nombre de dossiers sélectionnés")
+        end
+      end
+
+      it 'creates a single batch when submitted twice in a row' do
+        expect { 2.times { post :create_batch_labels, params: } }
+          .to change { update_labels_batches.count }.by(1)
+        expect(response).to be_redirect
+      end
+
+      context 'when the procedure does not belong to the instructeur' do
+        let(:params) { { procedure_id: create(:procedure).id, batch_operation: { dossier_ids: } } }
+
+        it 'redirects with an alert' do
+          expect { subject }.not_to change { update_labels_batches.count }
+          expect(response).to redirect_to(root_path)
+          expect(flash.alert).to eq("Vous n’avez pas accès à cette démarche")
+        end
+      end
+    end
+  end
 end
