@@ -13,6 +13,8 @@ class ReferentielService
 
   USAGER_INPUT_TAG = "{query}"
   DOSSIER_NUMBER_TAG = "{dossier_number}"
+  DEMANDEUR_SIRET_TAG = "{demandeur_siret}"
+  DEMANDEUR_SIREN_TAG = "{demandeur_siren}"
 
   attr_reader :referentiel, :service
 
@@ -118,7 +120,11 @@ class ReferentielService
       values_source[tag_id]
     else
       # Le numéro de dossier ne vient pas d'un champ : il se lit sur le dossier lui-même.
-      return values_source.id&.to_s if tag_id == DOSSIER_NUMBER_TAG
+      case tag_id
+      when DOSSIER_NUMBER_TAG then return values_source.id&.to_s
+      when DEMANDEUR_SIRET_TAG then return values_source.etablissement&.siret
+      when DEMANDEUR_SIREN_TAG then return values_source.etablissement&.siren
+      end
 
       stable_id = tag_id.delete_prefix("tdc").to_i
       champ_for_tag(values_source, stable_id, row_id)&.value

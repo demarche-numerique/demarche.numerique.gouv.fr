@@ -369,4 +369,34 @@ RSpec.describe ReferentielService, type: :service do
       it { expect(service.test_url).to be_nil }
     end
   end
+
+  describe '#url with the demandeur SIRET and SIREN tags' do
+    let(:url_tiptap) { url_tiptap_for(tag, "/etablissement/") }
+    let(:test_data_tiptap) { { "{query}" => "search", tag => "12345678900011" } }
+    let(:api_referentiel) { build(:api_referentiel, :exact_match, url_tiptap:, test_data_tiptap:) }
+    let(:service) { described_class.new(referentiel: api_referentiel) }
+    let(:dossier) { dossiers.avec_siret }
+
+    context 'with the {demandeur_siret} tag' do
+      let(:tag) { described_class::DEMANDEUR_SIRET_TAG }
+
+      it 'resolves the tag from the dossier, or from the admin test data' do
+        expect(service.url("search", dossier:)).to eq("https://api.gouv.fr/search/etablissement/44011762001530")
+        expect(service.test_url).to eq("https://api.gouv.fr/search/etablissement/12345678900011")
+      end
+    end
+
+    context 'with the {demandeur_siren} tag' do
+      let(:tag) { described_class::DEMANDEUR_SIREN_TAG }
+
+      it { expect(service.url("search", dossier:)).to eq("https://api.gouv.fr/search/etablissement/440117620") }
+    end
+
+    context 'on a dossier without etablissement' do
+      let(:tag) { described_class::DEMANDEUR_SIRET_TAG }
+      let(:dossier) { dossiers.en_construction }
+
+      it { expect(service.url("search", dossier:)).to be_nil }
+    end
+  end
 end
