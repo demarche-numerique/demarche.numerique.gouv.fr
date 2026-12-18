@@ -330,6 +330,27 @@ describe Instructeurs::ProceduresController, type: :controller do
       end
     end
 
+    describe 'name of the dossiers table' do
+      render_views
+
+      let!(:dossier) { create(:dossier, :en_construction, procedure:) }
+
+      before do
+        sign_in(instructeur.user)
+        subject
+      end
+
+      it 'names the table after the active tab' do
+        expect(response.body).to have_css('table#table-dossiers[aria-label="Dossiers à suivre"]')
+      end
+
+      context 'on the tab of all the dossiers' do
+        let(:statut) { 'tous' }
+
+        it { expect(response.body).to have_css('table#table-dossiers[aria-label="Tous les dossiers"]') }
+      end
+    end
+
     describe 'access to groupes_instructeur' do
       render_views
       let(:procedure) { create(:procedure, instructeurs_self_management_enabled:, instructeurs: [instructeur]) }
