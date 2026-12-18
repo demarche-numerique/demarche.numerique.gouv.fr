@@ -10,7 +10,7 @@
         <% end %>
       </div>
 
-      <% if @champs.any? && first_level? %>
+      <% if content? && first_level? %>
         <button
           type="button"
           aria-controls="<%= section_id %>"
