@@ -29,6 +29,36 @@ describe Administrateurs::ReferentielsController, type: :controller do
     end
   end
 
+  describe 'on a type de champ that is not a referentiel' do
+    let(:public_type_de_champs) { [{ type: :text, stable_id: }] }
+    let(:type_de_champ) { procedure.draft_revision.type_de_champs.first }
+
+    it 'redirects to the fields list with an error instead of rendering the form' do
+      get :edit, params: { procedure_id: procedure.id, stable_id: }
+
+      expect(response).to redirect_to(champs_admin_procedure_path(procedure))
+      expect(flash.alert).to eq(I18n.t('administrateurs.referentiels.not_a_referentiel'))
+    end
+
+    it 'does not build a referentiel on update' do
+      patch :update, params: { procedure_id: procedure.id, stable_id:, referentiel: { type: 'Referentiels::APIReferentiel', hint: 'indice' } }, format: :turbo_stream
+
+      expect(response).to redirect_to(champs_admin_procedure_path(procedure))
+      expect(type_de_champ.reload.referentiel_id).to be_nil
+    end
+
+    context 'already holding a referentiel' do
+      let!(:referentiel) { create(:api_referentiel, :exact_match, type_de_champs: [type_de_champ]) }
+
+      it 'does not write to it on update' do
+        patch :update, params: { procedure_id: procedure.id, stable_id:, referentiel: { hint: 'indice' } }, format: :turbo_stream
+
+        expect(response).to redirect_to(champs_admin_procedure_path(procedure))
+        expect(referentiel.reload.hint).not_to eq('indice')
+      end
+    end
+  end
+
   describe '#edit without referentiel' do
     it 'renders the form for a referentiel to build' do
       get :edit, params: { procedure_id: procedure.id, stable_id: }

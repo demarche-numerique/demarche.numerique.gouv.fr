@@ -1,0 +1,5 @@
+---
+en:
+  administrateurs:
+    referentiels:
+      not_a_referentiel: This field no longer uses a reference dataset, so it can no longer be set up.
