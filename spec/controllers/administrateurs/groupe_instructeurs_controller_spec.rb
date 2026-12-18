@@ -192,7 +192,7 @@ describe Administrateurs::GroupeInstructeursController, type: :controller do
       it 'keeps the group' do
         delete_group gi_1_2
 
-        expect(flash.alert).to eq("Une réaffectation de dossiers est en cours sur le groupe « #{gi_1_2.label} ». Réessayez quand elle sera terminée.")
+        expect(flash.alert).to eq("Une réaffectation de dossiers est en cours sur le groupe « #{gi_1_2.label} ». Réessayez quand elle sera terminée.")
         expect(GroupeInstructeur.exists?(gi_1_2.id)).to be(true)
       end
     end
@@ -270,7 +270,7 @@ describe Administrateurs::GroupeInstructeursController, type: :controller do
         it 'refuses to enqueue another one and leaves the source group free' do
           expect { subject }.not_to have_enqueued_job(ReaffecterDossiersJob)
           expect(response).to redirect_to(admin_procedure_groupe_instructeur_path(procedure, gi_1_1))
-          expect(flash.alert).to eq("Une réaffectation de dossiers est déjà en cours sur le groupe « #{gi_1_1.label} » ou sur le groupe « #{gi_1_2.label} ». Réessayez quand elle sera terminée.")
+          expect(flash.alert).to eq("Une réaffectation de dossiers est déjà en cours sur le groupe « #{gi_1_1.label} » ou sur le groupe « #{gi_1_2.label} ». Réessayez quand elle sera terminée.")
           expect(gi_1_1.reaffectation_in_progress?).to be(false)
         end
       end
@@ -331,7 +331,7 @@ describe Administrateurs::GroupeInstructeursController, type: :controller do
       it 'keeps the groups' do
         post :destroy_all_groups_but_defaut, params: { procedure_id: procedure.id }
 
-        expect(flash.alert).to eq("Une réaffectation de dossiers est en cours sur le groupe « #{gi_1_2.label} ». Réessayez quand elle sera terminée.")
+        expect(flash.alert).to eq("Une réaffectation de dossiers est en cours sur le groupe « #{gi_1_2.label} ». Réessayez quand elle sera terminée.")
         expect(GroupeInstructeur.exists?(gi_1_2.id)).to be(true)
       end
     end

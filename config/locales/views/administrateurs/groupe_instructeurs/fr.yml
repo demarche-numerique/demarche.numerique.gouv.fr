@@ -86,7 +86,7 @@ fr:
         select: Sélectionner
         submit: Réaffecter les dossiers à ce groupe
         confirm: "Êtes-vous sûr de vouloir réaffecter les dossiers du groupe « %{label} » au groupe « %{target_label} » ?"
-        success: "La réaffectation des dossiers du groupe « %{group_label} » vers le groupe « %{target_group_label} » est lancée. Elle peut prendre quelques minutes."
-        in_progress: "Une réaffectation de dossiers est déjà en cours sur le groupe « %{group_label} » ou sur le groupe « %{target_group_label} ». Réessayez quand elle sera terminée."
-        destroy_in_progress: "Une réaffectation de dossiers est en cours sur le groupe « %{group_label} ». Réessayez quand elle sera terminée."
+        success: "La réaffectation des dossiers du groupe « %{group_label} » vers le groupe « %{target_group_label} » est lancée. Elle peut prendre quelques minutes."
+        in_progress: "Une réaffectation de dossiers est déjà en cours sur le groupe « %{group_label} » ou sur le groupe « %{target_group_label} ». Réessayez quand elle sera terminée."
+        destroy_in_progress: "Une réaffectation de dossiers est en cours sur le groupe « %{group_label} ». Réessayez quand elle sera terminée."
         error: "Veuillez sélectionner un groupe instructeur dans la liste ci-dessous"
