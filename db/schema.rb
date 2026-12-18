@@ -637,6 +637,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_100100) do
     t.string "code_postal"
     t.string "complement_adresse"
     t.datetime "created_at", precision: nil
+    t.date "date_fermeture"
     t.boolean "diffusable_commercialement"
     t.integer "dossier_id"
     t.string "enseigne"
@@ -660,6 +661,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_100100) do
     t.string "entreprise_raison_sociale"
     t.string "entreprise_siren"
     t.string "entreprise_siret_siege_social"
+    t.string "etat_administratif"
     t.string "libelle_naf"
     t.string "libelle_naf_2025"
     t.string "localite"

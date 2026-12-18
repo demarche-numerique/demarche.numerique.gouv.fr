@@ -54,9 +54,9 @@
               <%= try_format_date(etablissement.entreprise.date_creation) %>
             </span>
 
-            <% if etablissement.entreprise_etat_administratif.present? %>
-              <span class="fr-badge fr-badge--sm <%= entreprise_etat_administratif_badge_class(etablissement) %>">
-                <%= humanized_entreprise_etat_administratif(etablissement) %>
+            <% if (etat_administratif = humanized_etat_administratif(etablissement)) %>
+              <span class="fr-badge fr-badge--sm <%= etat_administratif_badge_class(etablissement) %>">
+                <%= etat_administratif %>
               </span>
             <% end %>
 
