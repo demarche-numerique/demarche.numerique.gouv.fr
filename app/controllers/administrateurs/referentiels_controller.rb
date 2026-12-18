@@ -54,8 +54,12 @@ module Administrateurs
     def mapping_type_de_champ
     end
 
+    # The form submits every property of the last test response: keep only those, merged with
+    # their stored configuration (prefill and display of step 3).
     def update_mapping_type_de_champ
-      if save_mapping(@type_de_champ.safe_referentiel_mapping.deep_merge(referentiel_mapping_params))
+      submitted = referentiel_mapping_params
+
+      if save_mapping(@type_de_champ.safe_referentiel_mapping.deep_merge(submitted).slice(*submitted.keys))
         redirect_to prefill_and_display_admin_procedure_referentiel_path(@procedure, @type_de_champ.stable_id), flash: { notice: "La configuration du mapping a bien été enregistrée" }
       else
         redirect_to mapping_type_de_champ_admin_procedure_referentiel_path(@procedure, @type_de_champ.stable_id), flash: { alert: "Une erreur est survenue" }
