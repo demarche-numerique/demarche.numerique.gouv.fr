@@ -80,7 +80,7 @@ class Champs::RNAChamp < ChampData
   end
 
   def read_association
-    APIEntreprise::RNAAdapter.new(rna_id, procedure_id).to_params
+    APIEntreprise::AssociationAdapter.for(procedure:, identifier: rna_id).to_params
       .fmap { it.present? ? { data: it, value_json: extract_value_json(data: it) } : {} }
   rescue StandardError => e
     # The API answered, we could not read it. Without this the exception escapes

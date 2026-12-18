@@ -8,6 +8,8 @@ class APIEntreprise::Status
     infogreffe_rcs: "Extrait Kbis (Infogreffe)",
     dgfip_numero_tva: "Numéro de TVA (DGFIP)",
     djepva_association: "Associations (DJEPVA)",
+    siaf_associations: "Associations (SIAF)",
+    siaf_associations_dossiers: "Journal des démarches des associations (SIAF)",
     dgfip_chiffre_affaires: "Chiffre d'affaires (DGFIP)",
     dgfip_attestation_fiscale: "Attestation fiscale (DGFIP)",
     gip_mds_effectifs: "Effectifs (GIP-MDS)",
