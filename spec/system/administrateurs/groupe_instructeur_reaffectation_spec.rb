@@ -26,7 +26,7 @@ describe 'Reassign the dossiers of a groupe instructeur', js: true do
 
     accept_confirm(/au groupe «[[:space:]]deuxième groupe[[:space:]]»/) { click_on 'Réaffecter les dossiers à ce groupe' }
 
-    expect(page).to have_content("La réaffectation des dossiers du groupe « #{groupe.label} » vers le groupe « deuxième groupe » est lancée")
+    expect(page).to have_content("La réaffectation des dossiers du groupe « #{groupe.label} » vers le groupe « deuxième groupe » est lancée")
     expect(page).to have_content('Une réaffectation de dossiers concernant ce groupe est en cours')
 
     perform_enqueued_jobs(only: ReaffecterDossiersJob)
