@@ -2,20 +2,28 @@
 
 # Un champ public conditionné sur une annotation (#14251) rend constructible un cycle
 # public ↔ privé, invisible pour ConditionValidator qui ne voit qu'une collection à la fois.
-# Un cycle fait récurser Champ#visible? indéfiniment.
+# Rien de ce que tient un cycle ne s'affiche (Champ#visible?).
 class TypeDeChamps::ConditionCycleValidator < ActiveModel::EachValidator
+  def self.libelles(cycle_tdcs) = [*cycle_tdcs, cycle_tdcs.first].map { it.libelle.truncate(50) }.join(' → ')
+
   def validate_each(procedure, attribute, tdcs)
+    cycle_tdcs = cycle(tdcs, section_conditions: procedure.section_conditions_enabled?)
+    return if cycle_tdcs.nil?
+
+    procedure.errors.add(attribute, :condition_cycle, type_de_champ: cycle_tdcs.first, libelles: self.class.libelles(cycle_tdcs))
+  end
+
+  # Les types de champ d'une boucle, nil s'il n'y en a pas. section_conditions : la condition
+  # d'un titre de section vaut pour toute sa section (Procedure#section_conditions_enabled).
+  def cycle(tdcs, section_conditions:)
     tdcs_by_stable_id = tdcs.index_by(&:stable_id)
-    edges = tdcs.filter(&:condition?).to_h do |tdc|
-      sources = tdc.condition.sources.filter { visible_from?(tdcs_by_stable_id[it], tdc) }
-      [tdc.stable_id, sources]
+    edges = tdcs.to_h do |tdc|
+      sources = tdc.condition? ? tdc.condition.sources.filter { visible_from?(tdcs_by_stable_id[it], tdc) } : []
+      [tdc.stable_id, [*sources, *hiders(tdc, section_conditions).map(&:stable_id)]]
     end
     cycle = find_cycle(edges)
-    return if cycle.nil?
 
-    cycle_tdcs = tdcs_by_stable_id.values_at(*cycle)
-    procedure.errors.add(attribute, :condition_cycle,
-      type_de_champ: cycle_tdcs.first, libelles: [*cycle_tdcs, cycle_tdcs.first].map { it.libelle.truncate(50) }.join(' → '))
+    tdcs_by_stable_id.values_at(*cycle) if cycle
   end
 
   private
@@ -27,6 +35,14 @@ class TypeDeChamps::ConditionCycleValidator < ActiveModel::EachValidator
     return true if !source.in_repetition?
 
     source.enclosing_repetition.stable_id == tdc.enclosing_repetition&.stable_id
+  end
+
+  # Comme Champ#visible? : ce qui contient un champ le masque avec lui, sa répétition et,
+  # si la condition d'un titre de section vaut pour toute sa section, ce titre et ceux qui
+  # le remplacent (TypeDeChamp#alternate_headings).
+  def hiders(tdc, section_conditions)
+    parent = section_conditions ? tdc.parent : tdc.enclosing_repetition
+    parent ? [parent, *parent.alternate_headings] : []
   end
 
   def find_cycle(edges)

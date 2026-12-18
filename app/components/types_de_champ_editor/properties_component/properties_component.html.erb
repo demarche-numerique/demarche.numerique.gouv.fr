@@ -86,6 +86,7 @@
 
     <% if condition.present? %>
       <%= tag.div(**panel_options(:condition)) do %>
+        <%= render TypesDeChampEditor::InheritedConditionsComponent.new(type_de_champ:) %>
         <%= condition %>
       <% end %>
     <% end %>

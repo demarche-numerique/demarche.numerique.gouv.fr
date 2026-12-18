@@ -9,6 +9,19 @@ class Conditions::ChampsConditionsComponent < Conditions::ConditionsComponent
 
   private
 
+  # what the condition of a header section hides, a laid out one
+  def section_hint
+    return t('.title_only') if !@procedure.section_conditions_enabled?
+
+    if (holder = @tdc.alternate_heading_for)
+      t('.alternate_heading', libelle: holder.libelle)
+    elsif (alternates = @tdc.alternate_headings).any?
+      t('.whole_section_with_alternates', libelles: alternates.map { "« #{it.libelle} »" }.to_sentence)
+    else
+      t('.whole_section')
+    end
+  end
+
   def logic_conditionnel_button
     html_class = 'fr-btn fr-btn--tertiary fr-btn--sm'
 

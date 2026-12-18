@@ -37,6 +37,50 @@ RSpec.describe TypeDeChamps::ConditionCycleValidator do
     end
   end
 
+  context 'when a header section and an annotation are conditioned on each other through what the section holds' do
+    let_it_be(:procedure) do
+      create(:procedure,
+        public_type_de_champs: [
+          { type: :header_section, libelle: 'S', stable_id: 1, level: 1, condition: condition_on(10) },
+          { type: :yes_no, libelle: 'P', stable_id: 2 },
+        ],
+        private_type_de_champs: [{ type: :yes_no, libelle: 'A', stable_id: 10, condition: condition_on(2) }])
+    end
+
+    it 'refuses the publication: the section hides what it holds' do
+      procedure.validate(:publication)
+
+      expect(procedure.errors).to be_of_kind(:draft_type_de_champs, :condition_cycle)
+      expect(cycle_error.options[:libelles]).to be_in(['S → A → P → S', 'A → P → S → A', 'P → S → A → P'])
+    end
+
+    context 'on a procedure where the condition of a header section hides its title only' do
+      before { procedure.section_conditions_enabled = false }
+
+      it 'has no cycle' do
+        procedure.validate(:publication)
+
+        expect(procedure.errors).not_to be_of_kind(:draft_type_de_champs, :condition_cycle)
+      end
+    end
+  end
+
+  context 'when a header section standing in for the title of a section reads what the section holds' do
+    let_it_be(:procedure) do
+      create(:procedure, public_type_de_champs: [
+        { type: :header_section, libelle: 'T', stable_id: 1, level: 1, condition: condition_on(3) },
+        { type: :header_section, libelle: 'S', stable_id: 2, level: 1, condition: ds_eq(constant(true), constant(false)) },
+        { type: :yes_no, libelle: 'P', stable_id: 3 },
+      ])
+    end
+
+    it 'refuses the publication: the title shows what the section holds' do
+      procedure.validate(:publication)
+
+      expect(cycle_error.options[:libelles]).to be_in(['T → P → T', 'P → T → P'])
+    end
+  end
+
   context 'when the cycle goes through several champs' do
     let_it_be(:procedure) do
       create(:procedure,

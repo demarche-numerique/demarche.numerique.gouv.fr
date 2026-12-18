@@ -1744,6 +1744,38 @@ describe Procedure do
     end
   end
 
+  describe '#enable_section_conditions' do
+    include Logic
+
+    let(:condition) { nil }
+    let(:procedure) do
+      create(:procedure,
+        public_type_de_champs: [
+          { type: :header_section, libelle: 'S', stable_id: 1, level: 1, condition: },
+          { type: :yes_no, libelle: 'P', stable_id: 2 },
+        ],
+        private_type_de_champs: [{ type: :yes_no, libelle: 'A', stable_id: 10, condition: ds_eq(champ_value(2), constant(true)) }])
+    end
+
+    before { procedure.update!(section_conditions_enabled: false) }
+
+    it 'has the condition of a header section apply to its whole section' do
+      expect(procedure.enable_section_conditions).to be true
+      expect(procedure.reload).to be_section_conditions_enabled
+    end
+
+    context 'when it would close a loop of conditions' do
+      let(:condition) { ds_eq(champ_value(10), constant(true)) }
+
+      it 'is refused' do
+        expect(procedure.enable_section_conditions).to be false
+        expect(procedure.errors).to be_of_kind(:base, :section_conditions_cycle)
+        expect(procedure.errors.full_messages.first).to include('S → A → P → S')
+        expect(procedure.reload).not_to be_section_conditions_enabled
+      end
+    end
+  end
+
   describe '#enable_pro_connect_restriction!' do
     let(:procedure) { procedures.brouillon }
 
