@@ -141,6 +141,9 @@ describe RevisionComparisonConcern do
         [:piece_justificative, { pj_limit_formats: '0' }, { pj_limit_formats: '1' }, update(:pj_limit_formats, false, true)],
         [:piece_justificative, { pj_limit_formats: '1' }, { pj_format_families: ['image'] }, update(:pj_format_families, [], ['image'])],
         [:piece_justificative, { pj_auto_purge: '0' }, { pj_auto_purge: '1' }, update(:pj_auto_purge, false, true)],
+        [:piece_justificative, { nature: 'rib' }, { rib_account_holder_match: '1' }, update(:rib_account_holder_match, nil, true)],
+        [:piece_justificative, { nature: 'rib', rib_account_holder_match: '1' }, { rib_account_holder_match: '0' }, update(:rib_account_holder_match, true, nil)],
+        [:piece_justificative, { nature: 'rib', rib_account_holder_match: '1' }, { nature: 'non_specifie' }, update(:nature, 'rib', 'non_specifie')],
       ])
     end
 
@@ -194,11 +197,18 @@ describe RevisionComparisonConcern do
       }
     end
 
+    # Options diffed only in some state of the type de champ.
+    let(:diffed_in) do
+      {
+        piece_justificative: { nature: 'rib' }, # rib_account_holder_match
+      }
+    end
+
     it 'covers every editable option of every type de champ' do
       aggregate_failures do
         TypeDeChamp.type_champs.each_key do |type_champ|
           klass = TypeDeChamp.find_sti_class(type_champ)
-          diffed = klass.new.revision_diff_attributes(nil).keys
+          diffed = klass.new(**diffed_in.fetch(type_champ.to_sym, {})).revision_diff_attributes(nil).keys
           expected = klass.option_keys - not_diffed.fetch(type_champ.to_sym, [])
 
           expect(expected - diffed).to be_empty, "#{type_champ} does not diff #{expected - diffed}"

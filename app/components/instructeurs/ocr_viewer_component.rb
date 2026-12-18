@@ -15,7 +15,9 @@ class Instructeurs::OCRViewerComponent < ApplicationComponent
     d = if doc.is_a?(RIB)
       h = doc.attributes.slice('account_holder', 'iban', 'bic', 'bank_name')
       h['account_holder'] = format_multiline(h['account_holder'])
-      h.map { |k, v| [k, v || processing_error_message, copy: v.present?] }
+      rows = h.map { |k, v| [k, v || processing_error_message, copy: v.present?] }
+      rows.insert(1, ['account_holder_match', account_holder_match_badge, copy: false]) if account_holder_match?
+      rows
 
     elsif doc.is_a?(JustificatifDomicile)
       h = doc.attributes.slice('beneficiary', 'label', 'issue_date')
@@ -40,6 +42,15 @@ class Instructeurs::OCRViewerComponent < ApplicationComponent
   private
 
   def format_multiline(text) = sanitize(text&.split("\n")&.join('<br>'))
+
+  def account_holder_match? = champ.type_de_champ.rib_account_holder_match? && champ.value_json&.key?('account_holder_match')
+
+  def account_holder_match_badge
+    value = champ.value_json['account_holder_match']
+    severity = { 'matches' => 'fr-badge--success', 'differs' => 'fr-badge--warning' }[value]
+
+    tag.span(t(value, scope: 'activemodel.attributes.rib.account_holder_match_values'), class: ['fr-badge fr-badge--sm', severity])
+  end
 
   def processing_error_message
     content_tag(:span, class: "fr-hint-text fr-text-default--warning font-weight-normal") do

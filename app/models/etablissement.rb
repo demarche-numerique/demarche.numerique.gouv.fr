@@ -60,6 +60,10 @@ class Etablissement < ApplicationRecord
   }, prefix: true
 
   after_commit -> { dossier&.index_search_terms_later }
+  # The raison sociale of an entreprise individuelle is its nom and prenom.
+  after_save -> { dossier&.rematch_rib_account_holders },
+    if: -> { saved_changes.keys.intersect?(%w[dossier_id entreprise_raison_sociale entreprise_nom entreprise_prenom]) }
+  after_destroy -> { dossier&.rematch_rib_account_holders }, unless: :destroyed_by_association
 
   alias_attribute :code_naf, :naf
 

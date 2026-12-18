@@ -291,6 +291,17 @@ describe Etablissement do
     end
   end
 
+  describe 'an etablissement whose dossier is gone' do
+    let(:etablissement) { create(:etablissement).tap { it.update_columns(dossier_id: -1) } }
+
+    it 'is still updated and destroyed' do
+      etablissement.update!(entreprise_raison_sociale: 'ACME')
+      etablissement.destroy!
+
+      expect(Etablissement.where(id: etablissement.id)).to be_empty
+    end
+  end
+
   describe '#champ_value_json' do
     let(:etablissement) { create(:etablissement) }
     let(:address_data) do

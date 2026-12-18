@@ -1,6 +1,25 @@
 # frozen_string_literal: true
 
 describe Procedure::RevisionChangesComponent, type: :component do
+  describe 'rib account holder match changes' do
+    def render_change(from:, to:)
+      procedure = create(:procedure, :published, public_type_de_champs: [{ type: :piece_justificative, nature: 'rib', libelle: 'RIB', rib_account_holder_match: from }])
+      new_revision = procedure.create_new_revision
+      stable_id = procedure.active_revision.public_root_type_de_champs.first.stable_id
+      new_revision.find_and_ensure_exclusive_use(stable_id).update!(rib_account_holder_match: to)
+
+      render_inline(described_class.new(new_revision: new_revision.reload, previous_revision: procedure.active_revision))
+    end
+
+    it 'tells whether the holder is now compared' do
+      render_change(from: '0', to: '1')
+      expect(page).to have_text(/Le titulaire du RIB du champ\W+RIB\W+est désormais comparé à l’identité du demandeur\./)
+
+      render_change(from: '1', to: '0')
+      expect(page).to have_text(/Le titulaire du RIB du champ\W+RIB\W+n’est plus comparé à l’identité du demandeur\./)
+    end
+  end
+
   describe 'dossier_link changes' do
     let(:procedure) { create(:procedure, :published, public_type_de_champs: [{ type: :dossier_link, libelle: 'Dossier lié' }]) }
     let(:new_revision) { procedure.create_new_revision }

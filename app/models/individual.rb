@@ -25,6 +25,7 @@ class Individual < ApplicationRecord
   validate :email_different_from_mandataire, on: :update
 
   after_commit -> { dossier.index_search_terms_later }, if: -> { nom_previously_changed? || prenom_previously_changed? }
+  after_update -> { dossier.rematch_rib_account_holders }, if: -> { saved_change_to_nom? || saved_change_to_prenom? }
 
   def self.from_france_connect(fc_information)
     new(
