@@ -1,4 +1,8 @@
 fr:
-  remaining_characters: Il vous reste %{remaining_words} caractères.
+  remaining_characters:
+    one: Il vous reste %{count} caractère.
+    other: Il vous reste %{count} caractères.
   character_limit_reached: Vous avez atteint la taille maximale conseillée.
-  excess_characters: Vous avez dépassé la taille conseillée de %{excess_words} caractères. Veuillez réduire le nombre de caractères.
+  excess_characters:
+    one: Votre texte dépasse de %{count} caractère la taille conseillée (%{limit} caractères).
+    other: Votre texte dépasse de %{count} caractères la taille conseillée (%{limit} caractères).
