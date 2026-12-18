@@ -2,16 +2,18 @@
 
 module Types::Champs
   class CommuneChampType < Types::BaseObject
+    description "Champ « #{Types::TypeDeChampLabel[:communes]} »."
     implements Types::ChampType
 
     class CommuneType < Types::BaseObject
-      field :name, String, "Le nom de la commune", null: false
-      field :code, String, "Le code INSEE", null: false
-      field :postal_code, String, "Le code postal", null: true
+      description "Commune française."
+      field :name, String, "Nom de la commune.", null: false
+      field :code, String, "Code INSEE de la commune.", null: false
+      field :postal_code, String, "Code postal de la commune.", null: true
     end
 
-    field :commune, CommuneType, null: true
-    field :departement, Types::Champs::DepartementChampType::DepartementType, null: true
+    field :commune, CommuneType, "Commune choisie.", null: true
+    field :departement, Types::Champs::DepartementChampType::DepartementType, "Département de la commune.", null: true
 
     def commune
       object if object.code?
