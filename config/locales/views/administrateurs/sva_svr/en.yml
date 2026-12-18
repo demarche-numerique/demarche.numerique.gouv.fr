@@ -2,6 +2,17 @@ en:
   administrateurs:
     sva_svr:
       edit:
+        title: Automatic decision
+        heading: Automatic approval or rejection (SVA/SVR)
+        callout_title: How automatic decision (SVA/SVR) works
+        principle_html: "Automatic approval (SVA, ‘silence vaut accord’) or automatic rejection (SVR, ‘silence vaut rejet’) is a legal principle that defines what happens to a request when the administration remains silent: either the request is automatically approved (SVA), or it is automatically rejected (SVR). <strong>%{application_name}</strong> applies this principle to the procedures concerned."
+        silence: "In practice, silence means that no reviewer has reviewed an application by the end of the time limit. As soon as it is submitted, an application goes straight ‘under review’ (the applicant can no longer edit it) and the time limit starts the next day. At the end of the time limit, if no reviewer has reviewed the application, it is automatically approved or rejected, as if a reviewer had done it manually. All other features remain unchanged."
+        suspension_html: "The time limit is suspended when a reviewer <strong>requests changes</strong> or declares the <strong>application incomplete</strong> (<em>Request a correction</em> and <em>Request to complete</em> actions). The application then goes back to submitted. Once the changes are made, the applicant submits the application again. Depending on the procedure and on whether the application is complete, the time limit resumes or is reset to 0."
+        settings_html: "This page sets the parameters needed for automatic approval or rejection.<br><strong>These settings can no longer be changed once the procedure is published. Automatic approval or rejection can, however, be permanently disabled.</strong>"
+        legifrance_link: Text on Légifrance
+        legifrance_title: Learn more on Légifrance
+        service_public_link: List of procedures covered by this principle
+        service_public_title: Search for procedures with automatic approval on service-public.fr
         disabled_notice: "Automatic decision (%{rule}) has been disabled since %{date}: applications submitted since then get no automatic decision."
         pending_dossiers:
           one: "%{count} application submitted before remains under automatic decision (%{rule}): unless a reviewer decides it by then, it will be automatically %{outcome} on its due date."
