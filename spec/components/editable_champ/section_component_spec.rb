@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 describe EditableChamp::SectionComponent, type: :component do
+  include Logic
+
   let(:procedure) { create(:procedure, public_type_de_champs:) }
   let(:public_type_de_champs) { [] }
   let(:dossier) { create(:dossier, :with_populated_champs, procedure:) }
@@ -93,6 +95,27 @@ describe EditableChamp::SectionComponent, type: :component do
     it 'keeps the champ in the section opened last' do
       expect(page).to have_selector("fieldset fieldset input[type=text]", count: 1)
       expect(page).to have_selector("fieldset fieldset fieldset", count: 0)
+    end
+  end
+
+  context 'with a header section under a condition' do
+    let(:never) { ds_eq(constant(true), constant(false)) }
+    let(:public_type_de_champs) do
+      [
+        { type: :header_section, level: 1, stable_id: 10, condition: never },
+        { type: :text, stable_id: 11, condition: never },
+        { type: :header_section, level: 1, stable_id: 20, condition: never },
+        { type: :text, stable_id: 21 },
+      ]
+    end
+
+    it 'hides the section holding nothing that shows, keeping the id of the champ on its title' do
+      expect(page).to have_selector(".fr-fieldset__element.hidden#champ-10-section > fieldset > legend > h3.hidden#champ-10")
+    end
+
+    it 'keeps the section a champ shows in' do
+      expect(page).to have_selector(".fr-fieldset__element:not(.hidden)#champ-20-section h3.hidden#champ-20")
+      expect(page).to have_selector("#champ-20-section input[type=text]")
     end
   end
 

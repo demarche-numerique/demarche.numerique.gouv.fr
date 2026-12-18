@@ -661,10 +661,13 @@ describe 'The user', js: true do
         expect(page).to have_no_css('legend', text: 'permis de conduire', visible: true)
         expect(page).to have_no_css('legend', text: 'info voiture', visible: true)
         expect(page).to have_no_css('label', text: 'tonnage', visible: true)
+        # the section holding nothing that shows leaves no blank
+        expect(page).to have_no_css('.fr-fieldset__element[id$="-section"]', visible: true)
 
         fill_in('age du candidat', with: '18')
         expect(page).to have_css('legend', text: 'permis de conduire', visible: true)
         expect(page).to have_css('legend', text: 'info voiture', visible: true)
+        expect(page).to have_css('.fr-fieldset__element[id$="-section"]', count: 1, visible: true)
         expect(page).to have_no_css('label', text: 'tonnage', visible: true)
 
         page.find('label', text: 'Oui').click
@@ -681,6 +684,7 @@ describe 'The user', js: true do
         fill_in('age du candidat', with: '2')
         expect(page).to have_no_css('legend', text: 'permis de conduire', visible: true)
         expect(page).to have_no_css('label', text: 'tonnage', visible: true)
+        expect(page).to have_no_css('.fr-fieldset__element[id$="-section"]', visible: true)
 
         fill_in('age du candidat', with: '18')
         wait_for_autosave

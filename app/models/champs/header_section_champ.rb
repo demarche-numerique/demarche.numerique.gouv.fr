@@ -11,4 +11,15 @@ class Champs::HeaderSectionChamp < ChampData
   def children
     dossier.champ_layout.children(self)
   end
+
+  # Whether its section takes room in a form: a condition hides its title only,
+  # so the section shows as long as something it holds does.
+  def section_visible?
+    visible? || children.any? { it.header_section? ? it.section_visible? : it.visible? }
+  end
+
+  # its title keeps input_group_id
+  def section_group_id
+    "#{html_id}-section"
+  end
 end
