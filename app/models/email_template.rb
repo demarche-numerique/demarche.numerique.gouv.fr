@@ -27,7 +27,7 @@ class EmailTemplate < ApplicationRecord
       replace_tags(subject, dossier, escape: false)
     end
 
-    rendered.presence || replace_tags(self.class::DEFAULT_SUBJECT, dossier, escape: false)
+    (rendered.presence || replace_tags(self.class::DEFAULT_SUBJECT, dossier, escape: false)).squish
   end
 
   def body_for_dossier(dossier)
@@ -120,7 +120,7 @@ class EmailTemplate < ApplicationRecord
   end
 
   def dossier_tags
-    super + TagsSubstitutionConcern::DOSSIER_TAGS_FOR_MAIL
+    super + TagsSubstitutionConcern::DOSSIER_TAGS_FOR_MAIL + TagsSubstitutionConcern::SERVICE_CONTACT_TAGS
   end
 
   private
