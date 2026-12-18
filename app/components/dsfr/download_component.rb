@@ -10,7 +10,7 @@ class Dsfr::DownloadComponent < ApplicationComponent
   attr_reader :truncate
   attr_reader :has_name
 
-  def initialize(attachment:, name: nil, url: nil, ephemeral_link: false, virus_not_analyzed: false, new_tab: false, truncate: false, has_name: false)
+  def initialize(attachment:, name: nil, url: nil, ephemeral_link: false, virus_not_analyzed: false, new_tab: false, truncate: false, has_name: false, label_id: nil)
     @attachment = attachment
     @name = name || attachment.filename.to_s
     @url = url
@@ -19,6 +19,14 @@ class Dsfr::DownloadComponent < ApplicationComponent
     @new_tab = new_tab
     @truncate = truncate
     @has_name = has_name
+    @label_id = label_id
+  end
+
+  def link_attributes
+    return {} if @label_id.blank?
+
+    id = "#{@label_id}-download"
+    { id:, aria: { labelledby: token_list(@label_id, id) } }
   end
 
   def url
