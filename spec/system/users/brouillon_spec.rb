@@ -635,6 +635,37 @@ describe 'The user', js: true do
       end
     end
 
+    context 'with a header section standing in for the title of the next one' do
+      let(:stable_id) { 999 }
+      let(:procedure) do
+        create(:procedure, :published, :for_individual,
+          public_type_de_champs: [
+            { type: :yes_no, libelle: 'association', mandatory: false, stable_id: },
+            { type: :header_section, libelle: 'L’association déclare', level: 1, condition: ds_eq(champ_value(stable_id), constant(true)) },
+            { type: :header_section, libelle: 'Le représentant légal déclare', level: 1, condition: ds_eq(champ_value(stable_id), constant(false)) },
+            { type: :text, libelle: 'engagement', mandatory: false },
+          ])
+      end
+
+      scenario 'the titles show in the legend of the fieldset holding the champ' do
+        log_in_fast(user, procedure)
+
+        expect(page).to have_no_css('legend h3', visible: true)
+        expect(page).to have_css('label', text: 'engagement', visible: true)
+
+        page.find('label', text: 'Oui').click
+        wait_for_autosave
+        expect(page).to have_css('legend h3', text: 'L’association déclare', visible: true)
+        expect(page).to have_no_css('h3', text: 'Le représentant légal déclare', visible: true)
+
+        page.find('label', text: 'Non', exact_text: true).click
+        wait_for_autosave
+        expect(page).to have_css('legend h3', text: 'Le représentant légal déclare', visible: true)
+        expect(page).to have_no_css('h3', text: 'L’association déclare', visible: true)
+        expect(page).to have_css('fieldset:has(legend h3 + h3) label', text: 'engagement', visible: true)
+      end
+    end
+
     context 'with a visibilite in cascade' do
       let(:age_stable_id) { 999 }
       let(:permis_stable_id) { 9999 }

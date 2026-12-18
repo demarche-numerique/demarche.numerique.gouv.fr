@@ -12,10 +12,21 @@ class Champs::HeaderSectionChamp < ChampData
     dossier.champ_layout.children(self)
   end
 
-  # Whether its section takes room in a form: a condition hides its title only,
-  # so the section shows as long as something it holds does.
+  # the titles shown in its legend ahead of its own (TypeDeChamp#alternate_headings)
+  def alternate_headings
+    type_de_champ.alternate_headings.map { dossier.champ(it.public_id(row_id)) }
+  end
+
+  # a title standing in for the one of a later section: it shows in the legend
+  # of that section, and heads no section of its own
+  def alternate_heading?
+    type_de_champ.alternate_heading_for.present?
+  end
+
+  # Whether its section takes room in a form: a title shows in its legend or,
+  # as a condition hides a title only, something it holds shows.
   def section_visible?
-    visible? || children.any? { it.header_section? ? it.section_visible? : it.visible? }
+    visible? || alternate_headings.any?(&:visible?) || children.any? { it.header_section? ? it.section_visible? : it.visible? }
   end
 
   # its title keeps input_group_id

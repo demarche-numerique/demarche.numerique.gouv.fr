@@ -119,6 +119,23 @@ describe EditableChamp::SectionComponent, type: :component do
     end
   end
 
+  context 'with header sections standing in for the title of a section' do
+    let(:public_type_de_champs) do
+      [
+        { type: :header_section, level: 1, stable_id: 10, condition: ds_eq(constant(true), constant(true)) },
+        { type: :header_section, level: 1, stable_id: 11, condition: ds_eq(constant(true), constant(false)) },
+        { type: :text, stable_id: 12 },
+      ]
+    end
+
+    it 'renders them in the legend of the section, which shows with one of them' do
+      expect(page).to have_selector("fieldset", count: 1)
+      expect(page).to have_selector(".fr-fieldset__element:not(.hidden)#champ-11-section > fieldset > legend > h3", count: 2)
+      expect(page).to have_selector("legend > h3:not(.hidden)#champ-10 + h3.hidden#champ-11")
+      expect(page).to have_selector("#champ-11-section input[type=text]")
+    end
+  end
+
   context 'with repetition' do
     let(:public_type_de_champs) do
       [

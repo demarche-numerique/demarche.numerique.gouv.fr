@@ -24,9 +24,9 @@ module TurboChampsConcern
   def champs_to_toggle(champs, to_update)
     conditional = champs.filter { it.conditional? || it.in_repetition? }
     champs_to_show, champs_to_hide = (conditional - to_update).partition(&:visible?)
-    # a section leaves the form once neither its title nor anything it holds shows
+    # a section leaves the form once none of its titles and nothing it holds shows
     sections_to_show, sections_to_hide = conditional
-      .filter(&:header_section?)
+      .filter { it.header_section? && !it.alternate_heading? }
       .partition(&:section_visible?)
 
     [
