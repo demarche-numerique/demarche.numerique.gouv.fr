@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 describe 'Piece justificative drag and drop', js: true do
-  let(:password) { SECURE_PASSWORD }
-  let!(:user) { create(:user, password: password) }
+  let(:user) { users.usager }
 
   context 'drag and drop UI and accessibility' do
     let(:public_type_de_champs) { [{ type: :piece_justificative, libelle: 'Document' }] }
@@ -283,6 +282,18 @@ describe 'Piece justificative drag and drop', js: true do
       fill_individual
       expect(page).to have_current_path(brouillon_dossier_path(dossier))
       visit brouillon_dossier_path(dossier)
+    end
+
+    scenario 'identifies each template download by its field label' do
+      page.driver.with_playwright_page do |browser|
+        ['All types', 'Données géo'].each do |label|
+          name = "#{label} obligatoire Télécharger le modèle TXT – 4 octets"
+          expect(browser.get_by_role('link', name:, exact: true).count).to eq(1)
+        end
+      end
+
+      links = all('.editable-champ-piece_justificative .fr-download__link[id]', count: 2)
+      expect(links.map { it[:id] }.uniq.size).to eq(2)
     end
 
     scenario 'manages multiple uploads, deletions and preserves dropzone visibility' do

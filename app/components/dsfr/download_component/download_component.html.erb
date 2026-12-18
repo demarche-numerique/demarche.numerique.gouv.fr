@@ -1,5 +1,5 @@
 <div class="fr-download">
-  <%= link_to url, {class: "fr-download__link", download: name} do %>
+  <%= link_to url, class: "fr-download__link", download: name, **link_attributes do %>
     <% if !has_name -%>
       <span class="fr-sr-only"><%= t('.action') %></span>
     <% end -%>
