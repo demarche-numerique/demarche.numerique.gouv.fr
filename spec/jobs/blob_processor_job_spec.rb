@@ -248,6 +248,21 @@ describe BlobProcessorJob, :external_deps, type: :job do
         expect(blob.reload.watermarked_at).to be_present
         expect(champ.reload.read_attribute(:value_updated_at)).to eq(stamp)
       end
+
+      context 'when it was uploaded under tmp/' do
+        let(:blob) do
+          champ.piece_justificative_file.attach(io: file, filename: 'cni.png', content_type: 'image/png', key: 'tmp/2026/12/02/ab/cni')
+          champ.piece_justificative_file.blobs.first
+        end
+
+        it 'stores the watermarked file under the regular key and deletes the unwatermarked one' do
+          described_class.perform_now(blob)
+
+          expect(blob.reload.key).to eq('2026/12/02/ab/cni')
+          expect(blob.service.exist?('2026/12/02/ab/cni')).to be(true)
+          expect(blob.service.exist?('tmp/2026/12/02/ab/cni')).to be(false)
+        end
+      end
     end
 
     # Refused as too large, the image is never watermarked, and the blob — processed all
