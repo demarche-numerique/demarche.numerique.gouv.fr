@@ -61,7 +61,7 @@ module DossierStateConcern
     procedure.compute_dossiers_count
 
     process_declarative!
-    process_sva_svr!
+    process_sva_svr!(initial_submission: true)
 
     debounce_index_search_terms_flag.remove
     index_search_terms_later
