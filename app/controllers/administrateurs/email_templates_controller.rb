@@ -32,7 +32,7 @@ module Administrateurs
         flash.now.alert = "L’email contient des erreurs et n’a pas pu être enregistré. Veuillez les corriger"
         @email_template = email_template
         assign_preview_dossiers
-        render :edit
+        render :edit, status: :unprocessable_content
       end
     end
 

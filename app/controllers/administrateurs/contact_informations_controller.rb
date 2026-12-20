@@ -16,7 +16,7 @@ module Administrateurs
           notice: t("shared.groupe_instructeurs.contact_information_flash.created")
       else
         flash.now[:alert] = @contact_information.errors.full_messages
-        render :new
+        render :new, status: :unprocessable_content
       end
     end
 
@@ -31,7 +31,7 @@ module Administrateurs
           notice: t("shared.groupe_instructeurs.contact_information_flash.updated")
       else
         flash.now[:alert] = @contact_information.errors.full_messages
-        render :edit
+        render :edit, status: :unprocessable_content
       end
     end
 
