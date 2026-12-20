@@ -31,6 +31,24 @@ RSpec.describe TypeDeChamps::ConditionValidator do
     end
   end
 
+  context 'when a child condition never holds while its repetition is displayed' do
+    let(:public_type_de_champs) do
+      [
+        { type: :yes_no, libelle: 'Booléen', stable_id: 1 },
+        {
+          type: :repetition, libelle: 'Bloc', stable_id: 10, condition: ds_eq(champ_value(1), constant(true)), children: [
+            { type: :text, libelle: 'Enfant', stable_id: 11, condition: ds_eq(champ_value(1), constant(false)) },
+          ],
+        },
+      ]
+    end
+
+    it 'adds an error on the child condition' do
+      expect(subject).to include(invalid_condition_message)
+      expect(procedure.errors.where(:public_draft_type_de_champs).map { it.options[:type_de_champ].stable_id }).to eq([11])
+    end
+  end
+
   context 'when a repetition itself has an invalid condition' do
     let(:public_type_de_champs) do
       [

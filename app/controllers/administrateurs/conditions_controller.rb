@@ -12,6 +12,7 @@ module Administrateurs
 
       @procedure.reload
       @condition_component = build_condition_component
+      @children_condition_components = build_children_condition_components
     end
 
     def add_row
@@ -20,6 +21,7 @@ module Administrateurs
 
       @procedure.reload
       @condition_component = build_condition_component
+      @children_condition_components = build_children_condition_components
     end
 
     def delete_row
@@ -28,6 +30,7 @@ module Administrateurs
 
       @procedure.reload
       @condition_component = build_condition_component
+      @children_condition_components = build_children_condition_components
     end
 
     def destroy
@@ -35,6 +38,7 @@ module Administrateurs
 
       @procedure.reload
       @condition_component = build_condition_component
+      @children_condition_components = build_children_condition_components
     end
 
     def change_targeted_champ
@@ -43,6 +47,7 @@ module Administrateurs
 
       @procedure.reload
       @condition_component = build_condition_component
+      @children_condition_components = build_children_condition_components
     end
 
     private
@@ -51,8 +56,19 @@ module Administrateurs
       Conditions::ChampsConditionsComponent.new(
         tdc: @tdc,
         upper_tdcs: @upper_tdcs,
-        procedure: @procedure
+        procedure: @procedure,
+        block: @tdc.enclosing_repetition
       )
+    end
+
+    # A block's condition decides whether the conditions of its children can
+    # hold (Logic::Solver): their errors are shown again.
+    def build_children_condition_components
+      return {} if !@tdc.repetition?
+
+      @tdc.flat_children.filter(&:condition?).index_with do |child|
+        Conditions::ChampsConditionsComponent.new(tdc: child, upper_tdcs: child.condition_source_type_de_champs, procedure: @procedure, block: @tdc)
+      end
     end
 
     def condition_form
