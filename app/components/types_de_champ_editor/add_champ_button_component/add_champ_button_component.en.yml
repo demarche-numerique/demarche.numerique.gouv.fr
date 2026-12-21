@@ -2,4 +2,7 @@
 en:
   add_champ: "Add a field"
   add_annotation: "Add an internal field"
+  add_section: "Add a section"
   annotation_libelle: "New internal field"
+  toggle_title: "Add"
+  toggle_label: "Add a field or a section here"

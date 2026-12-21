@@ -2,4 +2,7 @@
 fr:
   add_champ: "Ajouter un champ"
   add_annotation: "Ajouter une annotation"
+  add_section: "Ajouter une section"
   annotation_libelle: "Nouvelle annotation"
+  toggle_title: "Ajouter"
+  toggle_label: "Ajouter un champ ou une section ici"

@@ -1,9 +1,7 @@
 fr:
   title: "Propriétés du champ « %{type} »"
-  tabs_label: "Propriétés du champ"
-  general: "Général"
   options: "Options"
-  condition: "Logique conditionnelle"
+  condition: "Condition d’affichage"
   mandatory_label: "Champ obligatoire"
   libelle_label: "Libellé du champ"
   libelle_label_optionnal: "Libellé du champ (optionnel)"

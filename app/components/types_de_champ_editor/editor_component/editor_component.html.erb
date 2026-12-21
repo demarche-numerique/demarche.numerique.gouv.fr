@@ -11,7 +11,15 @@
 
   <%= render TypesDeChampEditor::AddChampMenuComponent.new(procedure: @revision.procedure, is_annotation: annotations?) %>
 
-  <%= tag.div(id: 'empty-coordinates', hidden: type_de_champs.present?) do %>
+  <%= tag.div(id: 'empty-coordinates', class: class_names('types-de-champ-empty', hidden: type_de_champs.present?)) do %>
+    <h2 class="fr-h6 fr-mb-1w">
+      <%= t(annotations? ? '.empty_annotations_title' : '.empty_title') %>
+    </h2>
+
+    <p class="types-de-champ-empty__text">
+      <%= t(annotations? ? '.empty_annotations_text' : '.empty_text') %>
+    </p>
+
     <%= render TypesDeChampEditor::AddChampButtonComponent.new(revision: @revision, is_annotation: annotations?) %>
   <% end %>
 

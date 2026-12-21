@@ -1,2 +1,12 @@
 fr:
   label: "Sommaire"
+  conditional: "(affichage conditionnel)"
+  champs_count:
+    zero: "aucun champ"
+    one: "%{count} champ"
+    other: "%{count} champs"
+  sections_count:
+    zero: "aucune section"
+    one: "%{count} section"
+    other: "%{count} sections"
+  empty: "Les sections que vous ajouterez apparaîtront ici."

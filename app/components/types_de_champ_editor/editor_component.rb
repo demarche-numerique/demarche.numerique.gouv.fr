@@ -15,7 +15,7 @@ class TypesDeChampEditor::EditorComponent < ApplicationComponent
   def root_options
     {
       id: dom_id(@revision, :types_de_champ_editor),
-      class: 'fr-pb-12w',
+      class: 'fr-pb-12w types-de-champ-editor-root',
       data: { turbo: 'true', controller: 'type-de-champ-drawer' },
     }
   end

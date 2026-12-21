@@ -1,13 +1,13 @@
 .flex.justify-start.section{ id: dom_id(@tdc, :condition), data: {turbo_force: :server} }
   = form_tag admin_procedure_condition_path(@procedure.id, @tdc.stable_id), method: :patch, class: 'form' do
-    .conditionnel.fr-mt-4v
-      .flex
-        %p
-          Logique conditionnelle
-          = logic_conditionnel_button
+    .conditionnel
+      - if @condition.present?
+        %p.fr-mb-1w= t(@tdc.header_section? ? '.display_section_if' : '.display_champ_if')
+      - else
+        = logic_conditionnel_button
 
       - if @tdc.header_section?
-        %p.fr-hint-text.fr-mb-0= section_hint
+        %p.fr-hint-text.fr-mt-1w.fr-mb-0= section_hint
 
       = render Conditions::ConditionsErrorsComponent.new(condition: @condition, source_tdcs: @source_tdcs)
 
@@ -15,7 +15,8 @@
         %table.condition-table.fr-mt-4v
           %thead
             %tr
-              %th.far-left
+              - if rows.size > 1
+                %th.far-left
               %th.target Champ Cible
               %th.operator Opérateur
               %th.value Valeur
@@ -23,10 +24,12 @@
           %tbody
             - rows.each.with_index do |(targeted_champ, operator_name, value), row_index|
               %tr
-                %td.far-left= far_left_tag(row_index)
+                - if rows.size > 1
+                  %td.far-left= far_left_tag(row_index)
                 %td.target= left_operand_tag(targeted_champ, row_index)
                 %td.operator= operator_tag(operator_name, targeted_champ, row_index)
                 %td.value= right_operand_tag(targeted_champ, value, row_index, operator_name)
                 %td.delete-column= delete_condition_tag(row_index)
 
-        .flex.justify-end.fr-mt-4v= add_condition_tag
+        .flex.fr-mt-4v
+          = add_condition_tag

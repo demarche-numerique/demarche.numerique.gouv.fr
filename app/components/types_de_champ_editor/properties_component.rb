@@ -35,7 +35,6 @@ class TypesDeChampEditor::PropertiesComponent < ApplicationComponent
     type_de_champ.fillable? && !type_de_champ.must_be_mandatory? && !type_de_champ.cannot_be_mandatory?
   end
 
-  # no tab without a panel: what its type adds, a referentiel being set up there
   def options?
     TypesDeChampEditor::OptionsComponent.options?(type_de_champ) || type_de_champ.referentiel?
   end
@@ -44,29 +43,19 @@ class TypesDeChampEditor::PropertiesComponent < ApplicationComponent
     Conditions::ChampsConditionsComponent.new(tdc: type_de_champ, upper_tdcs: type_de_champ.condition_source_type_de_champs, procedure:)
   end
 
-  def tab_id(name) = dom_id(type_de_champ, "properties_tab_#{name}")
-  def panel_id(name) = dom_id(type_de_champ, "properties_panel_#{name}")
+  def part_id(name) = dom_id(type_de_champ, "properties_#{name}")
+  def heading_id(name) = dom_id(type_de_champ, "properties_#{name}_title")
 
-  def tab_options(name, selected: false)
+  def part_options(name)
     {
-      type: 'button',
-      id: tab_id(name),
-      class: 'fr-tabs__tab',
-      tabindex: selected ? 0 : -1,
-      role: 'tab',
-      aria: { selected: selected.to_s, controls: panel_id(name) },
-      # as DSFR has it once rendered again: a morph would keep the selection, not the tabindex
-      data: { type_de_champ_drawer_target: 'tab', tab: name, turbo_force: :browser },
+      id: part_id(name),
+      class: 'type-de-champ-properties__part',
+      aria: { labelledby: (heading_id(name) unless name == :general) },
+      data: { type_de_champ_drawer_target: 'part', part: name },
     }
   end
 
-  def panel_options(name, selected: false)
-    {
-      id: panel_id(name),
-      class: class_names('fr-tabs__panel', 'fr-tabs__panel--selected': selected),
-      role: 'tabpanel',
-      tabindex: 0,
-      aria: { labelledby: tab_id(name) },
-    }
+  def heading_options(name)
+    { id: heading_id(name), class: 'fr-h6 fr-mb-2w', tabindex: -1 }
   end
 end

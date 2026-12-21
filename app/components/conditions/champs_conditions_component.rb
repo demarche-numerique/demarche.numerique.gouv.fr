@@ -23,22 +23,24 @@ class Conditions::ChampsConditionsComponent < Conditions::ConditionsComponent
   end
 
   def logic_conditionnel_button
-    html_class = 'fr-btn fr-btn--tertiary fr-btn--sm'
+    submit_tag(
+      t(enable_label),
+      formaction: add_condition_path,
+      class: 'fr-btn fr-btn--secondary fr-btn--sm fr-btn--icon-left fr-icon-add-line'
+    )
+  end
 
-    if @condition.nil?
-      submit_tag(
-        t('.enable_conditionnel'),
-        formaction: add_condition_path,
-        class: html_class
-      )
+  def far_left_tag(row_number)
+    super unless row_number.zero?
+  end
+
+  def enable_label
+    if @tdc.header_section?
+      '.enable_section_conditionnel'
+    elsif TypesDeChampEditor::InheritedConditionsComponent.new(type_de_champ: @tdc).render?
+      '.enable_own_conditionnel'
     else
-      submit_tag(
-        t('.disable_conditionnel'),
-        formmethod: 'delete',
-        formnovalidate: true,
-        data: { turbo_confirm: t('.disable_conditionnel_alert') },
-        class: html_class
-      )
+      '.enable_conditionnel'
     end
   end
 

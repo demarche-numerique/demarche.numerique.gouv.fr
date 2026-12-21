@@ -19,3 +19,8 @@ fr:
       'Logic::NotInDepartementOperator': N’est pas dans le département
       'Logic::InRegionOperator': Est dans la région
       'Logic::NotInRegionOperator': N’est pas dans la région
+    summary:
+      rule: "« %{champ} » %{operator} « %{value} »"
+      rules:
+        one: "%{count} règle"
+        other: "%{count} règles"

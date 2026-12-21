@@ -1,4 +1,4 @@
 en:
-  condition: "Conditional logic"
+  condition: "If %{condition}"
   ineligibilite: "Ineligibility"
   routing: "Routing"

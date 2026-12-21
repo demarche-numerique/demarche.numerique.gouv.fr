@@ -1,3 +1,5 @@
 en:
   title: "Field properties"
   loading: "Loading the properties…"
+  empty_title: "Properties"
+  empty_text: "Select a field or a section to edit its properties."

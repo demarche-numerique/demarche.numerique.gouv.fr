@@ -1,3 +1,5 @@
 fr:
   title: "Propriétés du champ"
   loading: "Chargement des propriétés…"
+  empty_title: "Propriétés"
+  empty_text: "Sélectionnez un champ ou une section pour modifier ses propriétés."

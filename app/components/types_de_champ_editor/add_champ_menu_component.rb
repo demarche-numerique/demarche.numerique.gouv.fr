@@ -27,6 +27,7 @@ class TypesDeChampEditor::AddChampMenuComponent < ApplicationComponent
 
   def types
     @types ||= selector.available_types(procedure: @procedure, private: @is_annotation, repetition: false)
+      .reject { it == TypesDeChamp::HeaderSectionTypeDeChamp }
   end
 
   def selector = TypesDeChampEditor::TypeDeChampSelectorComponent

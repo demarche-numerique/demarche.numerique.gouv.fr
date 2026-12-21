@@ -15,6 +15,8 @@ class TypesDeChampEditor::AddChampButtonComponent < ApplicationComponent
 
   private
 
+  def collapsed? = @after.present? || @parent.present?
+
   def annotations?
     @is_annotation
   end
@@ -26,15 +28,21 @@ class TypesDeChampEditor::AddChampButtonComponent < ApplicationComponent
   def button_options
     {
       type: 'button',
-      class: 'fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-add-line',
+      class: 'fr-btn fr-btn--secondary fr-btn--sm fr-btn--icon-left fr-icon-add-line',
       aria: { haspopup: 'menu', expanded: false },
       data: {
         dropdown_menu: TypesDeChampEditor::AddChampMenuComponent::ID,
         # what the menu leaves out there: what a repetition does not hold
         dropdown_menu_hidden: (not_in_repetition.join(' ') if in_repetition?),
-        # and greys out: a header section under the last level of them
-        dropdown_menu_disabled: (TypeDeChamp.type_champs.fetch(:header_section) if !section_fits?),
       }.compact,
+    }
+  end
+
+  def section_button_options
+    {
+      type: 'submit',
+      class: 'fr-btn fr-btn--tertiary fr-btn--sm fr-btn--icon-left fr-icon-add-line',
+      disabled: !section_fits?,
     }
   end
 

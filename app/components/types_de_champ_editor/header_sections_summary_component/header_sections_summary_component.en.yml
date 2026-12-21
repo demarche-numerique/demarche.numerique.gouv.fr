@@ -1,2 +1,12 @@
 en:
   label: "Outline"
+  conditional: "(conditional display)"
+  champs_count:
+    zero: "no field"
+    one: "%{count} field"
+    other: "%{count} fields"
+  sections_count:
+    zero: "no section"
+    one: "%{count} section"
+    other: "%{count} sections"
+  empty: "The sections you add will show up here."

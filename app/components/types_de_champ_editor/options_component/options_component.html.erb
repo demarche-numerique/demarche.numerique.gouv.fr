@@ -317,10 +317,9 @@
     <%= render TypesDeChampEditor::ChampDropDownAdvancedComponent.new(type_de_champ:, form:, procedure:) %>
 
     <% if type_de_champ.drop_down_list? %>
-      <div class="cell flex align-center">
-        <%= form.check_box :drop_down_other, class: "small-margin small", id: dom_id(type_de_champ, :drop_down_other) %>
-
-        <%= form.label :drop_down_other, t(".drop_down_other_label"), for: dom_id(type_de_champ, :drop_down_other) %>
+      <div class="fr-checkbox-group fr-mt-2w">
+        <%= form.check_box :drop_down_other, id: dom_id(type_de_champ, :drop_down_other) %>
+        <%= form.label :drop_down_other, t(".drop_down_other_label"), for: dom_id(type_de_champ, :drop_down_other), class: 'fr-label' %>
       </div>
     <% end %>
   </div>

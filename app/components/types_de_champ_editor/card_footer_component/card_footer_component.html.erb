@@ -4,7 +4,7 @@
 >
   <span class="type-de-champ-card__position">
     <span class="fr-sr-only"><%= t('.position') %></span>
-    <%= number %>
+    #<%= number %>
   </span>
 
   <div class="type-de-champ-card__moves">
@@ -14,17 +14,20 @@
 
   <%= render TypesDeChampEditor::SelectChampPositionComponent.new(type_de_champ:) %>
 
-  <% if !type_de_champ.type_champ_locked? %>
-    <%= button_to admin_procedure_type_de_champ_path(procedure, type_de_champ.stable_id), class: 'fr-btn fr-btn--tertiary-no-outline fr-icon-delete-line', title: t('.delete_title'), method: :delete, form: { data: { turbo_confirm: } } do %>
-      <span class="fr-sr-only"><%= t('.delete_label') %></span>
+  <div class="type-de-champ-card__actions">
+    <%= tag.button(**properties_button_options) do %>
+      <span class="fr-sr-only">
+        <%= t('.properties') %>
+        <%= t('.properties_of', libelle: type_de_champ.libelle.presence || type_label) %>
+      </span>
     <% end %>
-  <% end %>
 
-  <%= tag.button(**properties_button_options) do %>
-    <%= t('.properties') %>
+    <% if !type_de_champ.type_champ_locked? %>
+      <span class="type-de-champ-card__separator" aria-hidden="true"></span>
 
-    <span class="fr-sr-only">
-      <%= t('.properties_of', libelle: type_de_champ.libelle.presence || type_label) %>
-    </span>
-  <% end %>
+      <%= button_to admin_procedure_type_de_champ_path(procedure, type_de_champ.stable_id), class: 'fr-btn fr-btn--tertiary-no-outline fr-icon-delete-line', title: t('.delete_title'), method: :delete, form: { data: { turbo_confirm: } } do %>
+        <span class="fr-sr-only"><%= t('.delete_label') %></span>
+      <% end %>
+    <% end %>
+  </div>
 </div>

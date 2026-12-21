@@ -1,6 +1,5 @@
 ---
 en:
-  title: Inherited conditions
-  hint: "Only displayed when the conditions of what holds it are met."
-  parent_html: "%{type} %{link}: %{condition}"
-  alternate_html: "or the header section %{link}, standing in for it: %{condition}"
+  inherits_header_section_html: "Inherits from the section %{link}: shown only if %{condition}."
+  inherits_repetition_html: "Inherits from the repeatable block %{link}: shown only if %{condition}."
+  alternate_html: "Or if the header section %{link}, which stands in for it, shows: %{condition}."

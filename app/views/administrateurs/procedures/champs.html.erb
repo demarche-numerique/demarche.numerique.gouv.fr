@@ -5,24 +5,37 @@
 <% render_procedure_sticky_title(@procedure) %>
 <%= render partial: 'shared/breadcrumbs_section', locals: { steps: [[admin_procedures_back_label(@procedure), admin_procedures_back_path(@procedure)], [@procedure.libelle.truncate_words(10), admin_procedure_path(@procedure)], ['Champs du formulaire']] } %>
 
-<div class="fr-container">
-  <div class="flex justify-between align-center fr-mb-3w">
-    <h1 class="fr-h2">Champs du formulaire</h1>
-
-    <% if @procedure.revised? %>
-      <%= link_to "Voir l’historique des modifications du formulaire", modifications_admin_procedure_path(@procedure), class: 'fr-link' %>
-    <% end %>
-  </div>
-
-  <%= render Procedure::LegacySectionConditionsNoticeComponent.new(procedure: @procedure) %>
-
+<div class="fr-container types-de-champ-page">
   <%= render NestedForms::FormOwnerComponent.new %>
 
   <div class="fr-grid-row">
     <%= render TypesDeChampEditor::HeaderSectionsSummaryComponent.new(procedure: @procedure, is_private: false) %>
 
     <div class="fr-col" data-controller="lazy-modal">
-      <%= render Dsfr::CalloutComponent.new(title: nil) do |c| %>
+      <div class="flex justify-between align-center">
+        <h1 class="fr-h2">Champs du formulaire</h1>
+
+        <% if @procedure.revised? %>
+          <%= link_to "Voir l’historique des modifications du formulaire", modifications_admin_procedure_path(@procedure), class: 'fr-link' %>
+        <% end %>
+      </div>
+
+      <button
+        type="button"
+        class="type-de-champ-drawer-toggle fr-icon-arrow-left-s-line"
+        title="<%= t('.show_properties') %>"
+        aria-controls="<%= TypesDeChampEditor::DrawerComponent::ID %>"
+        aria-expanded="false"
+        data-type-de-champ-drawer-toggle
+        data-label-show="<%= t('.show_properties') %>"
+        data-label-hide="<%= t('.hide_properties') %>"
+      >
+        <span class="fr-sr-only"><%= t('.show_properties') %></span>
+      </button>
+
+      <%= render Procedure::LegacySectionConditionsNoticeComponent.new(procedure: @procedure) %>
+
+      <%= render Dsfr::CalloutComponent.new(title: nil, extra_class_names: 'types-de-champ-identity-callout') do |c| %>
         <% c.with_html_body do %>
           <% if @procedure.for_individual %>
             <p class="fr-callout__text">

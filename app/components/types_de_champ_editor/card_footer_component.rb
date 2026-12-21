@@ -52,14 +52,15 @@ class TypesDeChampEditor::CardFooterComponent < ApplicationComponent
   def properties_button_options
     {
       type: 'button',
-      class: 'fr-btn fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-settings-5-line',
-      aria: { controls: TypesDeChampEditor::DrawerComponent::ID, haspopup: 'dialog' },
+      class: 'fr-btn fr-btn--tertiary-no-outline fr-icon-settings-5-line',
+      title: t('.properties'),
+      aria: { controls: TypesDeChampEditor::DrawerComponent::ID, expanded: false },
       data: {
-        fr_opened: 'false',
         action: 'type-de-champ-drawer#load',
         type_de_champ_drawer_url_param: edit_admin_procedure_type_de_champ_path(procedure, type_de_champ.stable_id),
         type_de_champ_drawer_stable_id_param: type_de_champ.stable_id,
         controller: (@focused ? 'autofocus' : nil),
+        type_de_champ_drawer_target: (@focused ? 'created' : nil),
       }.compact,
     }
   end

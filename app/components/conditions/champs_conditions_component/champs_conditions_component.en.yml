@@ -1,14 +1,15 @@
 ---
 en:
-  display_if: Display if
-  enable_conditionnel: click to enable
-  disable_conditionnel: click to disable
-  disable_conditionnel_alert: "The conditional logic applied to this field will be disabled.\nDo you want to continue?"
+  enable_conditionnel: "Add a condition"
   select: Select
-  add_condition: Add a condition
-  remove_a_row: Remove the row
+  add_condition: "Add a rule"
+  remove_a_row: "Remove the rule"
   private_annotations_group: Private annotations
-  whole_section: "Applies to the whole section: its title and the fields it holds, subsections included."
+  whole_section: "If the condition is not met, the whole section is hidden: its title and the fields it holds, subsections included, are neither shown nor asked of the applicant."
   title_only: "Only hides the title of the section, not the fields of the section."
   whole_section_with_alternates: "Applies to the whole section: its title and the fields it holds, subsections included. Its fields also show when one of the empty header sections right before it shows: %{libelles}."
   alternate_heading: "This empty header section stands in for the title of the section ‘%{libelle}’ after it: when it shows, the fields of that section show too."
+  enable_section_conditionnel: "Add a condition to the section"
+  enable_own_conditionnel: "Add a condition of its own"
+  display_champ_if: "Show this field if:"
+  display_section_if: "Show this section if:"

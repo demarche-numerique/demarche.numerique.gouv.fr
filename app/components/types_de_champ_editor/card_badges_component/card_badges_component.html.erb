@@ -3,7 +3,10 @@
     <ul class="fr-badges-group type-de-champ-card__badges">
       <% badges.each do |(label, html_class)| %>
         <li>
-          <p class="fr-badge fr-badge--icon-left <%= html_class %>">
+          <p
+            class="fr-badge fr-badge--icon-left <%= html_class %>"
+            title="<%= label %>"
+          >
             <%= label %>
           </p>
         </li>

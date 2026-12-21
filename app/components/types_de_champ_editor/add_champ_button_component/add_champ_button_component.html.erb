@@ -1,14 +1,45 @@
-<%= form_with(url: admin_procedure_types_de_champ_path(procedure), data: { turbo: true }) do %>
-  <% fields.each do |name, value| %>
-    <%= hidden_field_tag "type_de_champ[#{name}]", value, id: nil %>
-  <% end %>
+<% buttons = capture do %>
+  <div class="flex flex-gap-2 type-de-champ-add__buttons">
+    <%= form_with(url: admin_procedure_types_de_champ_path(procedure), data: { turbo: true }) do %>
+      <% fields.each do |name, value| %>
+        <%= hidden_field_tag "type_de_champ[#{name}]", value, id: nil %>
+      <% end %>
 
-  <%= tag.button(**button_options) do %>
-    <%= annotations? ? t('.add_annotation') : t('.add_champ') %>
+      <%= tag.button(**button_options) do %>
+        <%= annotations? ? t('.add_annotation') : t('.add_champ') %>
 
-    <span
-      class="fr-icon-arrow-down-s-line fr-icon--sm fr-ml-1v"
-      aria-hidden="true"
-    ></span>
-  <% end %>
+        <span
+          class="fr-icon-arrow-down-s-line fr-icon--sm fr-ml-1v"
+          aria-hidden="true"
+        ></span>
+      <% end %>
+    <% end %>
+
+    <%= form_with(url: admin_procedure_types_de_champ_path(procedure), data: { turbo: true }) do %>
+      <% fields.merge(type_champ: TypeDeChamp.type_champs.fetch(:header_section)).each do |name, value| %>
+        <%= hidden_field_tag "type_de_champ[#{name}]", value, id: nil %>
+      <% end %>
+
+      <%= tag.button(t('.add_section'), **section_button_options) %>
+    <% end %>
+  </div>
+<% end %>
+
+<% if collapsed? %>
+  <details class="type-de-champ-add">
+    <summary
+      class="type-de-champ-add__toggle"
+      title="<%= t('.toggle_title') %>"
+    >
+      <span
+        class="type-de-champ-add__icon fr-icon-add-line"
+        aria-hidden="true"
+      ></span>
+      <span class="fr-sr-only"><%= t('.toggle_label') %></span>
+    </summary>
+
+    <%= buttons %>
+  </details>
+<% else %>
+  <%= buttons %>
 <% end %>

@@ -1,14 +1,15 @@
 ---
 fr:
-  display_if: Afficher si
-  enable_conditionnel: cliquer pour activer
-  disable_conditionnel: cliquer pour désactiver
-  disable_conditionnel_alert: "La logique conditionnelle appliquée à ce champ sera désactivée.\nVoulez-vous continuer ?"
+  enable_conditionnel: "Ajouter une condition"
   select: Sélectionner
-  add_condition: Ajouter une condition
-  remove_a_row: Supprimer la ligne
+  add_condition: "Ajouter une règle"
+  remove_a_row: "Supprimer la règle"
   private_annotations_group: Annotations privées
-  whole_section: "S’applique à toute la section : son titre et les champs qu’elle contient, sous-sections comprises."
+  whole_section: "Si la condition n’est pas remplie, toute la section est masquée : son titre et les champs qu’elle contient, sous-sections comprises, ne sont ni affichés ni demandés à l’usager."
   title_only: "Ne masque que le titre de section, pas les champs de sa section."
   whole_section_with_alternates: "S’applique à toute la section : son titre et les champs qu’elle contient, sous-sections comprises. Ses champs s’affichent aussi quand s’affiche l’un des titres sans contenu qui le précèdent : %{libelles}."
   alternate_heading: "Ce titre sans contenu remplace celui de la section « %{libelle} » qui le suit : quand il s’affiche, les champs de cette section s’affichent aussi."
+  enable_section_conditionnel: "Ajouter une condition à la section"
+  enable_own_conditionnel: "Ajouter une condition propre au champ"
+  display_champ_if: "Afficher ce champ si :"
+  display_section_if: "Afficher cette section si :"

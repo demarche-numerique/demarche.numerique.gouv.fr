@@ -190,6 +190,8 @@ en:
         enabled: The condition of a section now applies to the whole section.
       champs:
         api_champ_columns_button: List of retrieved information
+        show_properties: Show the properties
+        hide_properties: Hide the properties
       add_administrateur:
         wrong_address:
           one: "%{emails} is not a valid email address"

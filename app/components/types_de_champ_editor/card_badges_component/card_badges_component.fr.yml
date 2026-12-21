@@ -1,4 +1,4 @@
 fr:
-  condition: "Logique conditionnelle"
+  condition: "Si %{condition}"
   ineligibilite: "Inéligibilité"
   routing: "Routage"

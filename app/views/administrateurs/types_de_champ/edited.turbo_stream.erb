@@ -15,11 +15,6 @@
 
 <% unless flash.alert %>
   <%= render AutosaveNoticeTurboStreamComponent.new(success: !@refused) %>
-
-  <%# the drawer covers the page: it says so itself %>
-  <% if @properties %>
-    <%= render AutosaveNoticeTurboStreamComponent.new(success: !@refused, target: TypesDeChampEditor::DrawerComponent::NOTICE_ID) %>
-  <% end %>
 <% end %>
 
 <% if @changes %>

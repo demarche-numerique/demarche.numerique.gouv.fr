@@ -16,7 +16,7 @@
 <%# the card says whether the type de champ has a condition %>
 <% c = TypesDeChampEditor::CardBadgesComponent.new(type_de_champ: @procedure.draft_revision.type_de_champ(@tdc.stable_id)) %>
 <%= turbo_stream.replace c.id, render(c) %>
+<%= turbo_stream.replace 'summary', render(TypesDeChampEditor::HeaderSectionsSummaryComponent.new(procedure: @procedure, is_private: @tdc.private?)) %>
 <%= render partial: 'administrateurs/types_de_champ/card_errors', formats: :turbo_stream, locals: { errors_summary:, refused: {} } %>
-<%= render AutosaveNoticeTurboStreamComponent.new(target: TypesDeChampEditor::DrawerComponent::NOTICE_ID) %>
 
 <%= render AutosaveNoticeTurboStreamComponent.new %>

@@ -13,9 +13,13 @@ class TypesDeChampEditor::CardBadgesComponent < ApplicationComponent
 
   def badges
     [
-      ([t('.condition'), 'fr-badge--green-tilleul-verveine fr-icon-lightbulb-line'] if @type_de_champ.condition.present?),
+      ([t('.condition', condition: condition_summary), 'fr-badge--orange-terre-battue fr-icon-git-branch-line type-de-champ-card__condition'] if @type_de_champ.condition.present?),
       ([t('.ineligibilite'), 'fr-badge--orange-terre-battue fr-icon-close-circle-line'] if @type_de_champ.used_by_ineligibilite_rules?),
-      ([t('.routing'), 'fr-badge--brown-cafe-creme fr-icon-git-branch-line'] if @type_de_champ.used_by_routing_rules?),
+      ([t('.routing'), 'fr-badge--brown-cafe-creme fr-icon-road-map-line'] if @type_de_champ.used_by_routing_rules?),
     ].compact
+  end
+
+  def condition_summary
+    Logic::Summary.new(@type_de_champ.condition, @type_de_champ.revision.type_de_champs).to_s
   end
 end

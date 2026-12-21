@@ -1,0 +1,6 @@
+---
+en:
+  empty_title: "Your form is empty"
+  empty_text: "Add a first field to get started. You can also create a section to group several fields under one title and give them a shared condition."
+  empty_annotations_title: "No internal field yet"
+  empty_annotations_text: "Internal fields are filled in by reviewers and never shown to the applicant. Add one to get started."

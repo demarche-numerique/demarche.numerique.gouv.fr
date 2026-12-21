@@ -7,7 +7,6 @@
 class TypesDeChampEditor::DrawerComponent < ApplicationComponent
   ID = 'type-de-champ-drawer'
   FRAME_ID = 'type-de-champ-properties'
-  NOTICE_ID = 'type-de-champ-drawer-notice'
 
   def self.title_id = Dsfr::SidePanelComponent.title_id(ID)
 

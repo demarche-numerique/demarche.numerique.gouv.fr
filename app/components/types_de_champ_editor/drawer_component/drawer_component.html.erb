@@ -1,13 +1,30 @@
-<%= render Dsfr::SidePanelComponent.new(id: ID, size: :lg, class: 'type-de-champ-drawer', data: { controller: 'type-de-champ-editor' }) do %>
-  <div class="type-de-champ-drawer__notice" aria-live="polite">
-    <div class="hidden" id="<%= NOTICE_ID %>"></div>
+<%= tag.aside(id: ID, class: 'type-de-champ-drawer', hidden: true, aria: { labelledby: title_id }, data: { controller: 'type-de-champ-editor', type_de_champ_drawer_target: 'panel' }) do %>
+  <div class="type-de-champ-drawer__header">
+    <button
+      type="button"
+      class="fr-btn--close fr-btn"
+      data-action="type-de-champ-drawer#close"
+    >
+      <%= t('utils.modal_close') %>
+    </button>
   </div>
 
-  <turbo-frame id="<%= FRAME_ID %>" data-type-de-champ-drawer-target="frame">
-    <h2 id="<%= title_id %>" class="fr-modal__title fr-icon-arrow-right-line">
-      <%= t('.title') %>
-    </h2>
+  <div class="type-de-champ-drawer__content">
+    <div
+      class="type-de-champ-drawer__empty"
+      data-type-de-champ-drawer-target="empty"
+      hidden
+    >
+      <h2 class="fr-modal__title"><%= t('.empty_title') %></h2>
+      <p class="fr-mb-0"><%= t('.empty_text') %></p>
+    </div>
 
-    <p class="fr-mb-0" aria-busy="true"><%= t('.loading') %></p>
-  </turbo-frame>
+    <turbo-frame id="<%= FRAME_ID %>" data-type-de-champ-drawer-target="frame">
+      <h2 id="<%= title_id %>" class="fr-modal__title">
+        <%= t('.title') %>
+      </h2>
+
+      <p class="fr-mb-0" aria-busy="true"><%= t('.loading') %></p>
+    </turbo-frame>
+  </div>
 <% end %>

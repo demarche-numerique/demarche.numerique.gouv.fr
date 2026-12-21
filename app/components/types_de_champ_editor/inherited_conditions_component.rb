@@ -36,16 +36,15 @@ class TypesDeChampEditor::InheritedConditionsComponent < ApplicationComponent
     procedure.section_conditions_enabled? ? parent.alternate_headings : []
   end
 
-  def type_label(parent)
-    t(parent.type_champ, scope: 'activerecord.attributes.type_de_champ.type_champs')
+  def condition_text(parent)
+    Logic::Summary.new(parent.condition, revision.type_de_champs).to_s
   end
-
-  def condition_text(parent) = parent.condition.to_s(revision.type_de_champs)
 
   # The drawer shows the condition of the parent in place of this one
   # (type-de-champ-drawer#show). _top: opened elsewhere, it is a page.
   def condition_link(parent)
-    link_to parent.libelle, helpers.type_de_champ_properties_path(procedure, parent, tab: :condition),
+    libelle = parent.header_section? ? parent.numbered_libelle : parent.libelle
+    link_to libelle, helpers.type_de_champ_properties_path(procedure, parent, tab: :condition),
       class: 'fr-link', data: { turbo_frame: '_top', action: 'type-de-champ-drawer#show' }
   end
 end

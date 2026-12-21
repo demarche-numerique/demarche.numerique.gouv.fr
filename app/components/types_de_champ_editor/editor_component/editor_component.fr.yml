@@ -1,0 +1,6 @@
+---
+fr:
+  empty_title: "Votre formulaire est vide"
+  empty_text: "Ajoutez un premier champ pour commencer. Vous pouvez aussi créer une section pour regrouper plusieurs champs sous un même titre et leur appliquer une condition commune."
+  empty_annotations_title: "Aucune annotation privée"
+  empty_annotations_text: "Les annotations privées sont des champs remplis par les instructeurs, invisibles pour l’usager. Ajoutez-en une pour commencer."
