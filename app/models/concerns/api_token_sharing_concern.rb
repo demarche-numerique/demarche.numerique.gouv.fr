@@ -35,7 +35,7 @@ module APITokenSharingConcern
       .pluck(:administrateur_id)
 
     Administrateur.where(id: co_admin_ids)
-      .sort_by { [api_user_ids.include?(it.id) ? 0 : 1, -it.user.last_sign_in_at.to_i] }
+      .sort_by { [api_user_ids.include?(it.id) ? 0 : 1, -it.user.current_sign_in_at.to_i] }
       .first(EXPIRATION_CO_RECIPIENTS_MAX)
   end
 end

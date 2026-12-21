@@ -399,9 +399,10 @@ describe APIToken, type: :model do
     before do
       co_admins.each_with_index do |co_admin, i|
         procedure.administrateurs << co_admin
-        co_admin.user.update_column(:last_sign_in_at, i.days.ago)
+        co_admin.user.update_columns(current_sign_in_at: i.days.ago, last_sign_in_at: i.days.ago)
       end
-      token_holder.user.update_column(:last_sign_in_at, 1.year.ago)
+      co_admins.second.user.update_column(:last_sign_in_at, 1.year.ago)
+      token_holder.user.update_column(:current_sign_in_at, 1.year.ago)
       APIToken.generate(token_holder, allowed_procedure_ids: [procedure.id])
 
       APIToken.generate(co_admins.last).first.update_column(:expires_at, 1.day.ago.to_date)
@@ -409,10 +410,10 @@ describe APIToken, type: :model do
       APIToken.generate(co_admins.last, allowed_procedure_ids: [procedures.brouillon.id])
 
       AdministrateursProcedure.create!(procedure:, administrateur: support, manager: true)
-      support.user.update_column(:last_sign_in_at, Time.current)
+      support.user.update_column(:current_sign_in_at, Time.current)
 
       AdministrateursProcedure.create!(procedure: supported_procedure, administrateur: owner, manager: true)
-      stranger.user.update_column(:last_sign_in_at, Time.current)
+      stranger.user.update_column(:current_sign_in_at, Time.current)
     end
 
     it 'picks five co-administrateurs outside support, holders of a valid token on these procedures first, then the most recently signed in' do
