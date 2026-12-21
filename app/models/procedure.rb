@@ -613,8 +613,12 @@ class Procedure < ApplicationRecord
   def champ_value_in_condition?
     return @champ_value_in_condition if defined?(@champ_value_in_condition)
 
-    @champ_value_in_condition = draft_revision.champ_value_in_condition? ||
-      champ_value_in_routing_rule?
+    @champ_value_in_condition = champ_value_in_condition_now?
+  end
+
+  # read anew, as an edit of the draft may change it
+  def champ_value_in_condition_now?
+    draft_revision.champ_value_in_condition? || champ_value_in_routing_rule?
   end
 
   def dossiers_submitted_to_administration_count

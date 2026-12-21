@@ -4,6 +4,7 @@ module Administrateurs
   class TypesDeChampController < AdministrateurController
     include ActiveSupport::NumberHelper
     include CsvParsingConcern
+    include TypesDeChampDependents
 
     before_action :retrieve_procedure
 
@@ -15,7 +16,7 @@ module Administrateurs
       if type_de_champ.persisted?
         edited(type_de_champ)
         @created = champ_component_from(type_de_champ, focused: true)
-        @morphed = champ_components_from(siblings_starting_at(type_de_champ, 1))
+        @morphed = champ_components_from(created_dependents(type_de_champ))
       else
         flash.alert = type_de_champ.errors.full_messages
       end
@@ -25,7 +26,7 @@ module Administrateurs
       import_referentiel and return if referentiel_file.present?
 
       type_de_champ = draft.find_and_ensure_exclusive_use(params[:stable_id])
-      was_prefill_with_fc_information = type_de_champ.date? && type_de_champ.prefill_with_france_connect_information?
+      before = shown(type_de_champ)
       update_params = type_de_champ_update_params(type_de_champ)
 
       if type_de_champ.type_change_locked? && changing_of_type?(type_de_champ, update_params)
@@ -46,11 +47,7 @@ module Administrateurs
           # as the draft lays it out by now, of another type or not
           type_de_champ = draft.type_de_champ(params[:stable_id])
           edited(type_de_champ)
-          @morphed = if was_prefill_with_fc_information != (type_de_champ.date? && type_de_champ.prefill_with_france_connect_information?)
-            champ_components_from(draft.type_de_champs)
-          else
-            champ_components_from(type_de_champs_for(referentiel_url_stable_ids) + siblings_starting_at(type_de_champ))
-          end
+          @morphed = champ_components_from(type_de_champs_for(referentiel_url_stable_ids) + updated_cards(type_de_champ, before))
         else
           # as the draft has it: the one that failed to save may be of another type
           edited(draft.type_de_champ(params[:stable_id]))
@@ -131,12 +128,12 @@ module Administrateurs
       elsif type_de_champ.present?
         index = type_de_champ.flat_siblings.index(type_de_champ)
         referentiel_url_stable_ids = type_de_champ.stable_ids_used_in_referentiel_url
+        before = shown(type_de_champ)
         # nil in case of replay (double click, champ already removed)
         if draft.remove_type_de_champ(params[:stable_id]).present?
           edited(type_de_champ)
           @destroyed = type_de_champ
-          # the ones that followed it
-          @morphed = champ_components_from(type_de_champs_for(referentiel_url_stable_ids) + @siblings.drop(index))
+          @morphed = champ_components_from(type_de_champs_for(referentiel_url_stable_ids) + removed_dependents(type_de_champ, before, @siblings.drop(index)))
         end
       end
     end
