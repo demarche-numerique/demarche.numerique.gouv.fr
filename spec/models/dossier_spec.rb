@@ -1246,6 +1246,12 @@ describe Dossier, type: :model do
           it { expect(DossierMailer).not_to have_received(:notify_en_construction_deletion_to_administration) }
         end
 
+        context 'when the dossier was already in the trash' do
+          let(:dossier) { super().tap { it.update_columns(hidden_by_user_at: 1.day.ago) } }
+
+          it { expect(DossierMailer).not_to have_received(:notify_en_construction_deletion_to_administration) }
+        end
+
         context 'when the email cannot be enqueued' do
           let(:message_delivery) { double.tap { allow(it).to receive(:deliver_later).and_raise(RedisClient::ConnectionError) } }
 
