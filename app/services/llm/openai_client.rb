@@ -9,7 +9,7 @@ module LLM
     TIMEOUT = 180
 
     def self.enabled?
-      ENV['LLM_URI_BASE'].present?
+      ENV['LLM_ENABLED'] == 'enabled'
     end
 
     def self.instance
