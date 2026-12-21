@@ -10,6 +10,10 @@ class Dossiers::ChampsRowsShowComponent < ApplicationComponent
     @repetition_heading_level = repetition_heading_level.to_i.clamp(3, 6)
   end
 
+  def render?
+    @champs.any? { visible?(it) }
+  end
+
   def repetition_heading_tag
     "h#{@repetition_heading_level}"
   end
