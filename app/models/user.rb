@@ -415,6 +415,8 @@ class User < ApplicationRecord
 
   def unverified_email? = !email_verified_at?
 
+  def accepts_non_critical_mail? = !email_unsubscribed? && !unverified_email?
+
   def last_pro_connect_information
     pro_connect_informations.order(updated_at: :desc).first
   end
