@@ -18,6 +18,9 @@ class Champs::PieceJustificativeChamp < ChampData
   validate :validate_dynamic_piece_justificative_rules,
     if: -> { should_validate_in_current_context? && piece_justificative_file.attached? }
 
+  before_save :match_rib_account_holder,
+    if: -> { value_json_changed? && value_json.present? && type_de_champ.rib_account_holder_match? }
+
   def main_value_name
     :piece_justificative_file
   end
@@ -32,6 +35,13 @@ class Champs::PieceJustificativeChamp < ChampData
 
   def has_async_external_data? = ocr_compatible?
 
+  # The applicant's identity changed after the RIB was read: the champ itself
+  # was not edited, its updated_at stays.
+  def rematch_rib_account_holder!
+    match_rib_account_holder
+    update_columns(value_json:) if value_json_changed?
+  end
+
   def ocr_result
     return RIB.new(value_json&.dig('rib')) if rib? && (fetched? || external_error?)
     return nil if !fetched? || value_json.nil?
@@ -44,6 +54,23 @@ class Champs::PieceJustificativeChamp < ChampData
   end
 
   private
+
+  def match_rib_account_holder
+    value_json = self.value_json.deep_stringify_keys
+    # stored as the OCR service sent it, whatever keys it adds
+    rib = RIB.new(value_json['rib']&.slice(*RIB.attribute_names))
+    matches = rib.account_holder_matches?(**applicant)
+    value_json['account_holder_match'] = RIB::ACCOUNT_HOLDER_MATCH_VALUES.fetch(matches)
+    self.value_json = value_json
+  end
+
+  def applicant
+    if procedure.for_individual?
+      { first_name: dossier.individual&.prenom, last_name: dossier.individual&.nom }
+    else
+      { organisation_name: dossier.etablissement&.entreprise_raison_sociale }
+    end
+  end
 
   def fetch_external_data_later(wait: nil)
     nil # the job is already enqueued by the BlobProcessorJob when the blob is attached

@@ -22,6 +22,35 @@ describe TypesDeChamp::PieceJustificativeTypeDeChamp do
       expect(labels.any? { _1.include?('Nom de la Banque') }).to be true
     end
 
+    it 'adds the account holder match column only when the admin asked for the check' do
+      expect(create(:type_de_champ_piece_justificative, procedure:, nature: 'rib').columns(procedure_id: procedure.id).map(&:label))
+        .not_to include(end_with('Correspondance avec l’identité du demandeur'))
+    end
+
+    context 'when the admin asked for the account holder check' do
+      let_it_be(:procedure) { create(:procedure, :for_individual, public_type_de_champs: [{ type: :piece_justificative, nature: 'rib', rib_account_holder_match: '1', libelle: 'RIB' }]) }
+      let_it_be(:dossiers) do
+        ['M XAVIER JULIEN', 'MME MARIE DUPONT', nil].map do |account_holder|
+          create(:dossier, :with_individual, procedure:).tap { it.champ_data.first.update!(value_json: { rib: { account_holder: } }) }
+        end
+      end
+      let(:column) { dossiers.first.champ_data.first.type_de_champ.columns(procedure_id: procedure.id).find { it.label == 'RIB – Correspondance avec l’identité du demandeur' } }
+
+      it 'shows the match by its label' do
+        expect(column.type).to eq(:enum)
+        expect(column.options_for_select).to eq([['Correspond', 'matches'], ['Ne correspond pas', 'differs'], ['Non vérifiable', 'unknown']])
+        expect(ColumnValueFormatter.format(column:, raw_value: 'differs')).to eq('Ne correspond pas')
+      end
+
+      it 'filters on each value' do
+        matching, differing, unknown = dossiers
+
+        expect(column.filtered_ids(Dossier.where(id: dossiers), { value: ['matches'] })).to eq([matching.id])
+        expect(column.filtered_ids(Dossier.where(id: dossiers), { value: ['differs'] })).to eq([differing.id])
+        expect(column.filtered_ids(Dossier.where(id: dossiers), { value: ['unknown'] })).to eq([unknown.id])
+      end
+    end
+
     it 'adds justificatif de domicile columns with i18n labels' do
       tdc = create(:type_de_champ_piece_justificative, procedure:, nature: 'justificatif_domicile')
       cols = tdc.columns(procedure_id: procedure.id, displayable: true)
