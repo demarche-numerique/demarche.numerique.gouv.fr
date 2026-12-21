@@ -43,24 +43,61 @@ describe 'user dossiers list', js: true do
   end
 
   describe 'search result page' do
-    let!(:target_dossier) { create(:dossier, :en_construction, user: user) }
+    let(:user) { users.usager }
 
-    before { create_list(:dossier, 5, :en_construction, user: user) }
+    before { create(:dossier, :en_construction, user:) }
 
-    it 'shows result title and back link' do
-      visit dossiers_path(search: target_dossier.id.to_s)
+    def expect_search_title(terms)
+      expect(page).to have_title("Résultat de la recherche pour « #{terms} » · #{APPLICATION_NAME}")
+    end
+
+    it 'shows the result title and back link without moving focus on a direct visit' do
+      visit dossiers_path(search: dossiers.en_construction.id.to_s)
 
       expect(page).to have_content('Résultat de la recherche pour')
+      expect_search_title(dossiers.en_construction.id)
       expect(page).to have_link('Mes dossiers', href: dossiers_path)
+      expect(page).to have_no_css('h2:focus')
     end
-  end
 
-  describe 'mobile search panel' do
-    let!(:target_dossier) { create(:dossier, :en_construction, user: user) }
+    it 'focuses the result count after each keyboard search' do
+      visit dossiers_path
 
-    before { create_list(:dossier, 11, :en_construction, user: user) }
+      [dossiers.en_construction, dossiers.accepte].each do |dossier|
+        find('#search').set(dossier.id.to_s).send_keys(:enter)
 
-    it 'opens the panel and runs a search' do
+        expect(page).to have_css('h2[tabindex="-1"]:focus', exact_text: '1 dossier')
+        expect(page).to have_css("#dossier_#{dossier.id}")
+        expect_search_title(dossier.id)
+      end
+
+      find('#search').set('').send_keys(:enter)
+      expect(page).to have_title("Mes dossiers · #{APPLICATION_NAME}")
+    end
+
+    it 'restores the search title when navigating back and forward' do
+      visit dossiers_path(search: dossiers.en_construction.id)
+      find('#search').set('introuvable').send_keys(:enter)
+      expect_search_title('introuvable')
+      expect(page).to have_css('html:not([aria-busy]) #dossiers_list[complete]')
+
+      page.go_back
+      expect(page).to have_css("#dossier_#{dossiers.en_construction.id}")
+      expect_search_title(dossiers.en_construction.id)
+
+      page.go_forward
+      expect(page).to have_css('h2', text: 'Aucun dossier ne correspond à votre recherche')
+      expect_search_title('introuvable')
+    end
+
+    it 'focuses the empty state when a filter excludes the search result' do
+      visit dossiers_path(state: ['accepte'])
+      find('#search').set(dossiers.en_construction.id.to_s).send_keys(:enter)
+
+      expect(page).to have_css('h2:focus', exact_text: 'Aucun dossier')
+    end
+
+    it 'focuses the empty state and then the count when retrying a mobile search' do
       Capybara.page.current_window.resize_to(375, 812)
       visit dossiers_path
 
@@ -69,12 +106,18 @@ describe 'user dossiers list', js: true do
       find('.user-search-bar__search-trigger').click
 
       within('#dossiers-search-modal') do
-        fill_in 'search-mobile', with: target_dossier.id.to_s
+        fill_in 'search-mobile', with: 'introuvable'
         click_button('Rechercher')
       end
 
+      expect(page).to have_css('h2:focus', text: 'Aucun dossier ne correspond à votre recherche')
+      expect_search_title('introuvable')
+      find('#search-no-result').set(dossiers.en_construction.id.to_s).send_keys(:enter)
+
       expect(page).to have_content('Résultat de la recherche pour')
       expect(page).to have_link('Mes dossiers', href: dossiers_path)
+      expect(page).to have_css('h2:focus', text: '1 dossier')
+      expect_search_title(dossiers.en_construction.id)
     end
   end
 

@@ -1,19 +1,23 @@
-<% if params[:search].present? %>
-  <% content_for(:title, t('views.users.dossiers.index.search.result_title', search_terms: params[:search])) %>
+<% search = params[:search].present? %>
+
+<% if search %>
+  <% title = t('views.users.dossiers.index.search.result_title', search_terms: params[:search]) %>
 <% else %>
-  <% content_for(:title, t('views.users.dossiers.index.metas.title')) %>
+  <% title = t('views.users.dossiers.index.metas.title') %>
 <% end %>
+
+<% content_for(:title, title) %>
 
 <% if !@filter_panel_request %>
   <turbo-frame id="dossiers_list" target="_top">
     <section class="dossiers-headers sub-header">
       <div class="fr-container">
-        <% if params[:search].present? %>
+        <% if search %>
           <p class="fr-mb-3w">
             <%= link_to t('views.users.dossiers.index.search.back_to_list'), dossiers_path, class: 'fr-link fr-icon-arrow-left-line fr-link--icon-left' %>
           </p>
           <h1 class="fr-h3">
-            <%= t('views.users.dossiers.index.search.result_title', search_terms: params[:search]) %>
+            <%= title %>
           </h1>
         <% else %>
           <%= render partial: 'index_header', locals: { corbeille_count: @corbeille_count, show_personnalisation_link: @show_personnalisation_link } %>
@@ -34,6 +38,12 @@
       </div>
     </section>
 
+    <% if turbo_frame_request? %>
+      <dispatch-event type="document:title">
+        <%= tag.script(cdata_section({ title: "#{title} · #{Current.application_name}" }.to_json), type: 'application/json') %>
+      </dispatch-event>
+    <% end %>
+
     <div class="fr-container">
       <% if @show_simple_list %>
         <%= render partial: 'dossiers_list', locals: { dossiers: @dossiers, filter: nil, search: false, statut: nil } %>
@@ -44,10 +54,13 @@
               current_filter_params: filter_params_slice
             ) %>
         <% end %>
+        <% focus_attributes = tag.attributes(tabindex: -1, autofocus: true) if search && turbo_frame_request? %>
         <% if @dossiers.any? %>
-          <h2 class="fr-h6 fr-my-2w"><%= page_entries_info @dossiers %></h2>
+          <h2 class="fr-h6 fr-my-2w" <%= focus_attributes %>>
+            <%= page_entries_info @dossiers %>
+          </h2>
         <% end %>
-        <%= render partial: 'dossiers_list', locals: { dossiers: @dossiers, filter: @filter, search: params[:search].present?, statut: nil } %>
+        <%= render partial: 'dossiers_list', locals: { dossiers: @dossiers, filter: @filter, search:, focus_attributes:, statut: nil } %>
       <% end %>
     </div>
   </turbo-frame>

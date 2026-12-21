@@ -93,7 +93,9 @@ export class TurboController extends ApplicationController {
 
     // <title> sits outside the actions root: streams retitle the page with turbo_stream.dispatch
     this.onGlobal('document:title', (event: CustomEvent<{ title: string }>) => {
-      document.title = event.detail.title;
+      const title = document.createElement('title');
+      title.textContent = event.detail.title;
+      document.head.querySelector('title')?.replaceWith(title);
     });
 
     // see: https://turbo.hotwired.dev/handbook/streams#custom-actions
