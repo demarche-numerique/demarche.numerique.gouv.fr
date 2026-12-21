@@ -13,24 +13,12 @@ Sentry.init do |config|
   config.breadcrumbs_logger = [:active_support_logger]
   config.app_dirs_pattern = %r{#{Regexp.escape(Rails.root.to_s)}/(app|bin|config|db|lib)/}
 
-  config.traces_sampler = lambda do |sampling_context|
-    # if this is the continuation of a trace, just use that decision (rate controlled by the caller)
-    unless sampling_context[:parent_sampled].nil?
-      next sampling_context[:parent_sampled]
-    end
-
-    if sampling_context.dig(:env, "REQUEST_METHOD") == "GET"
-      0.001
-    else
-      0.01
-    end
-  end
-
-  # Lambdas so the app constants are resolved at send time, not at boot.
+  # Lambdas so the app constants are resolved at call time, not at boot.
+  config.traces_sampler = -> (sampling_context) { SentryTraces.sample_rate(sampling_context) }
   config.before_send = -> (event, hint) { SentryJobArguments.scrub(SentryFingerprint.call(event, hint)) }
   # A sampled job transaction carries the contexts of its scope, the Sidekiq
   # payload included, and never goes through before_send.
-  config.before_send_transaction = -> (event, _hint) { SentryJobArguments.scrub(event) }
+  config.before_send_transaction = -> (event, _hint) { SentryJobArguments.scrub(SentryTraces.drop_short_spans(event)) }
 
   # Note: sentry-ruby's :graphql patch is intentionally NOT enabled here.
   # It attaches GraphQL::Tracing::SentryTrace which wraps every field resolution
