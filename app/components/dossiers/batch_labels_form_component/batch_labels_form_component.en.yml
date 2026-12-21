@@ -1,0 +1,9 @@
+en:
+  title:
+    one: Add a label to the selected application
+    other: Add a label to the %{count} selected applications
+  need_more: Need other labels?
+  contact_html: Contact the %{link}
+  contact_link: procedure administrators
+  cancel: Cancel
+  submit: Confirm
