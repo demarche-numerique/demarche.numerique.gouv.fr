@@ -152,6 +152,15 @@ describe 'shared/dossiers/champs', type: :view do
         is_expected.to have_text("mais expiré le")
       end
     end
+
+    context "when the usager deleted the linked dossier while en construction" do
+      let(:linked_dossier) { create(:dossier, :en_construction, procedure: accessible_procedure, hidden_by_user_at: 1.day.ago) }
+
+      it "says it was deleted" do
+        is_expected.to have_no_css(".external-champ")
+        is_expected.to have_text("mais supprimé le")
+      end
+    end
   end
 
   context "with a dossier_link champ but without value" do
