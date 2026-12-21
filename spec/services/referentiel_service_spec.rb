@@ -422,5 +422,13 @@ RSpec.describe ReferentielService, type: :service do
 
       it { expect(service.url("search", dossier:)).to eq("https://api.gouv.fr/search/etablissement/440117620") }
     end
+
+    context 'on the procedure preview, which has no SIRET step' do
+      let(:tag) { described_class::DEMANDEUR_SIREN_TAG }
+      let(:test_data_tiptap) { { "{query}" => "search", tag => "123456789" } }
+      let(:dossier) { dossiers.en_construction.tap { it.for_procedure_preview = true } }
+
+      it { expect(service.url("search", dossier:)).to eq("https://api.gouv.fr/search/etablissement/123456789") }
+    end
   end
 end

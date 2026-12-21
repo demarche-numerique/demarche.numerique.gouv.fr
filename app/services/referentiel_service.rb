@@ -123,13 +123,18 @@ class ReferentielService
       # Le numéro de dossier ne vient pas d'un champ : il se lit sur le dossier lui-même.
       case tag_id
       when DOSSIER_NUMBER_TAG then return values_source.id&.to_s
-      when DEMANDEUR_SIRET_TAG then return values_source.siret
-      when DEMANDEUR_SIREN_TAG then return values_source.siret&.first(9)
+      when DEMANDEUR_SIRET_TAG, DEMANDEUR_SIREN_TAG then return demandeur_value(values_source, tag_id)
       end
 
       stable_id = tag_id.delete_prefix("tdc").to_i
       champ_for_tag(values_source, stable_id, row_id)&.value
     end
+  end
+
+  def demandeur_value(dossier, tag_id)
+    return referentiel.test_data_tiptap&.dig(tag_id) if dossier.for_procedure_preview?
+
+    tag_id == DEMANDEUR_SIRET_TAG ? dossier.siret : dossier.siret&.first(9)
   end
 
   # Le tag est résolu sur les champs que le champ référentiel appelant peut référencer :
