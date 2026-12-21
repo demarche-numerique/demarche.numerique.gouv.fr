@@ -133,6 +133,37 @@ describe Champs::ReferentielChamp, type: :model do
     end
   end
 
+  describe '#may_fetch_later? when the URL uses the demandeur SIRET' do
+    let(:url_tiptap) do
+      {
+        "type" => "doc",
+        "content" => [
+          {
+            "type" => "paragraph",
+            "content" => [
+              { "type" => "text", "text" => "https://api.gouv.fr/" },
+              { "type" => "mention", "attrs" => { "id" => ReferentielService::DEMANDEUR_SIRET_TAG, "label" => "SIRET" } },
+            ],
+          },
+        ],
+      }
+    end
+    let(:referentiel) { create(:api_referentiel, :exact_match, url_tiptap:, test_data_tiptap: { ReferentielService::DEMANDEUR_SIRET_TAG => "44011762001530" }) }
+    let(:procedure) { create(:procedure, for_individual: false, public_type_de_champs:) }
+
+    before { referentiel_champ.update!(external_id: "REF") }
+
+    context 'before the SIRET step' do
+      it { expect(referentiel_champ.may_fetch_later?).to be(false) }
+    end
+
+    context 'once the SIRET is known' do
+      let(:dossier) { create(:dossier, :with_entreprise, procedure:) }
+
+      it { expect(referentiel_champ.may_fetch_later?).to be(true) }
+    end
+  end
+
   describe '#fetch_external_data when the champ is inside a repetition' do
     include Dry::Monads[:result]
 

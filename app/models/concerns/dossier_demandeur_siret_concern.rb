@@ -9,6 +9,12 @@ module DossierDemandeurSiretConcern
 
   def siren = etablissement ? etablissement.siren : demandeur_siret&.siret&.first(9)
 
+  def fetch_referentiel_champs_awaiting_siret
+    champs.filter(&:referentiel?).each do |champ|
+      champ.fetch_later! if champ.has_async_external_data? && champ.may_fetch_later?
+    end
+  end
+
   def demandeur_siret_component_args(profile)
     {
       siret: demandeur_siret.siret,

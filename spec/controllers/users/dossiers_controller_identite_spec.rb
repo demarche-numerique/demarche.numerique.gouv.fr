@@ -575,6 +575,38 @@ describe Users::DossiersController, type: :controller do
         end
       end
 
+      context 'with a referentiel champ prefilled before the SIRET step' do
+        let(:url_tiptap) do
+          {
+            "type" => "doc",
+            "content" => [
+              {
+                "type" => "paragraph",
+                "content" => [
+                  { "type" => "text", "text" => "https://api.gouv.fr/" },
+                  { "type" => "mention", "attrs" => { "id" => ReferentielService::DEMANDEUR_SIRET_TAG, "label" => "SIRET" } },
+                ],
+              },
+            ],
+          }
+        end
+        let(:referentiel) { create(:api_referentiel, :exact_match, url_tiptap:, test_data_tiptap: { ReferentielService::DEMANDEUR_SIRET_TAG => siret }) }
+        let(:procedure) { create(:procedure, for_individual: false, public_type_de_champs: [{ type: :referentiel, referentiel: }]) }
+        let(:dossier) { create(:dossier, user:, procedure:).tap { it.champs.find(&:referentiel?).update!(external_id: "REF") } }
+
+        it 'fetches it once the SIRET is known' do
+          expect(dossier.reload.champs.find(&:referentiel?)).to be_waiting_for_job
+        end
+
+        context 'When API-Entreprise is ponctually down' do
+          let(:api_etablissement_status) { 502 }
+
+          it 'fetches it with the unverified SIRET' do
+            expect(dossier.reload.champs.find(&:referentiel?)).to be_waiting_for_job
+          end
+        end
+      end
+
       context 'when API-Entreprise doesn’t know this SIRET' do
         let(:api_etablissement_status) { 404 }
 

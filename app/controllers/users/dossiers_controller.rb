@@ -241,6 +241,7 @@ module Users
       in :verified | :unverified
         current_user.update!(siret: sanitized_siret)
         @dossier.update!(autorisation_donnees: true, last_champ_updated_at: Time.zone.now)
+        @dossier.fetch_referentiel_champs_awaiting_siret
         @dossier.index_search_terms_later
         redirect_to etablissement_dossier_path
       in 404
