@@ -1,0 +1,5 @@
+---
+fr:
+  administrateurs:
+    referentiels:
+      not_a_referentiel: Ce champ n’est plus de type référentiel, il ne peut plus être configuré.
