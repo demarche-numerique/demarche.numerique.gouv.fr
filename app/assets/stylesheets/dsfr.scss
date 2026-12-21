@@ -189,17 +189,29 @@ trix-editor.fr-input {
   }
 }
 
+.fr-menu .fr-collapse .fr-nav__link:focus-visible {
+  outline-offset: -2px;
+}
+
 // We want labels to be centered inside dossiers table
 .fr-table .fr-tags-group .fr-tag {
   margin-top: 0.5rem;
 }
 
 // Improve tabs alignment because we are not displaying the border around the page content
+nav.fr-tabs {
+  margin-left: -0.25rem;
+
+  .fr-tabs__list {
+    scroll-padding-inline: 50%;
+  }
+}
+
 .fr-tabs__list {
   padding-left: 0;
 }
 
-.fr-tabs__list li:first-child .fr-tabs__tab {
+.fr-tabs__list[role='tablist'] li:first-child .fr-tabs__tab {
   margin-left: 0;
 }
 
