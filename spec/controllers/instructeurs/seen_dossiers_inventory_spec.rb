@@ -28,7 +28,10 @@ describe 'the seen dossiers inventory of the instructeur routes' do
     # redirects, or an action on a dossier that is already open.
     nothing_new: {
       'instructeurs/avis' => %w[remind revoquer],
-      'instructeurs/batch_operations' => %w[batch_instruction_modal create create_batch_avis create_batch_commentaire],
+      'instructeurs/batch_operations' => %w[
+        batch_instruction_modal batch_labels_menu create create_batch_avis create_batch_commentaire
+        create_batch_labels
+      ],
       'instructeurs/commentaires' => %w[cancel_correction destroy],
       'instructeurs/contact_informations' => %w[create destroy edit new update],
       'instructeurs/dossiers' => %w[next previous reaffecter restore],
