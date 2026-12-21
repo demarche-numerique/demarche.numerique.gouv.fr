@@ -122,8 +122,8 @@ class ReferentielService
       # Le numéro de dossier ne vient pas d'un champ : il se lit sur le dossier lui-même.
       case tag_id
       when DOSSIER_NUMBER_TAG then return values_source.id&.to_s
-      when DEMANDEUR_SIRET_TAG then return values_source.etablissement&.siret
-      when DEMANDEUR_SIREN_TAG then return values_source.etablissement&.siren
+      when DEMANDEUR_SIRET_TAG then return values_source.siret
+      when DEMANDEUR_SIREN_TAG then return values_source.siret&.first(9)
       end
 
       stable_id = tag_id.delete_prefix("tdc").to_i

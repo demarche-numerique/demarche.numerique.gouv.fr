@@ -398,5 +398,29 @@ RSpec.describe ReferentielService, type: :service do
 
       it { expect(service.url("search", dossier:)).to be_nil }
     end
+
+    context 'when API Entreprise was down and only the demandeur SIRET was kept' do
+      let(:tag) { described_class::DEMANDEUR_SIRET_TAG }
+
+      before do
+        dossier.etablissement.destroy!
+        dossier.reload.create_demandeur_siret!(siret: "30613890001294", external_state: "degraded")
+      end
+
+      it 'resolves both tags from the demandeur SIRET' do
+        expect(service.url("search", dossier:)).to eq("https://api.gouv.fr/search/etablissement/30613890001294")
+
+        siren_service = described_class.new(referentiel: build(:api_referentiel, :exact_match, url_tiptap: url_tiptap_for(described_class::DEMANDEUR_SIREN_TAG, "/etablissement/")))
+        expect(siren_service.url("search", dossier:)).to eq("https://api.gouv.fr/search/etablissement/306138900")
+      end
+    end
+
+    context 'on a partial etablissement, without entreprise_siren' do
+      let(:tag) { described_class::DEMANDEUR_SIREN_TAG }
+
+      before { dossier.etablissement.update!(entreprise_siren: nil) }
+
+      it { expect(service.url("search", dossier:)).to eq("https://api.gouv.fr/search/etablissement/440117620") }
+    end
   end
 end
