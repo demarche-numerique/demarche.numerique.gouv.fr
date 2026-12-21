@@ -15,7 +15,12 @@ describe APIEntreprise::AssociationAdapter do
   end
 
   context 'with the :siaf_associations flag' do
-    before { Flipper.enable(:siaf_associations, procedure) }
+    let(:siaf_scope) { true }
+
+    before do
+      Flipper.enable(:siaf_associations, procedure)
+      allow_any_instance_of(APIEntrepriseToken).to receive(:can_fetch_siaf_associations?).and_return(siaf_scope)
+    end
 
     context 'for an association' do
       let(:forme_juridique_code) { '9220' }
@@ -35,6 +40,15 @@ describe APIEntreprise::AssociationAdapter do
       let(:forme_juridique_code) { '9300' }
 
       it 'falls back to the RNA adapter' do
+        expect(subject).to be_an_instance_of(APIEntreprise::RNAAdapter)
+      end
+    end
+
+    context 'when the token lacks the associations_mi_siaf scope' do
+      let(:forme_juridique_code) { '9220' }
+      let(:siaf_scope) { false }
+
+      it 'falls back to the RNA adapter without calling SIAF' do
         expect(subject).to be_an_instance_of(APIEntreprise::RNAAdapter)
       end
     end

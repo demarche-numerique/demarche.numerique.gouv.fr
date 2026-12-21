@@ -110,7 +110,7 @@ describe APIEntrepriseService do
     end
 
     context 'with the :siaf_associations flag' do
-      let(:roles) { [] }
+      let(:roles) { ['associations_mi_siaf'] }
 
       before do
         Flipper.enable(:siaf_associations, procedures.entreprise)

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
-# SIAF pour les démarches flaggées, djepva sinon : fondations (93xx) hors SIAF, et pannes SIAF.
+# SIAF pour les démarches flaggées dont le jeton a le scope associations_mi_siaf ;
+# djepva sinon : fondations (93xx) hors SIAF, et pannes SIAF.
 class APIEntreprise::AssociationAdapter
   include Dry::Monads[:result]
 
@@ -15,7 +16,9 @@ class APIEntreprise::AssociationAdapter
   end
 
   def self.siaf?(procedure:, forme_juridique_code: nil)
-    procedure.feature_enabled?(:siaf_associations) && !fondation?(forme_juridique_code)
+    procedure.feature_enabled?(:siaf_associations) &&
+      procedure.api_entreprise_token.can_fetch_siaf_associations? &&
+      !fondation?(forme_juridique_code)
   end
 
   def self.siaf_down? = SIAF_PROVIDERS.any? { !APIEntreprise::HealthChecker.provider_up?(it) }

@@ -19,6 +19,7 @@ RSpec.describe APIEntreprise::AssociationSiafJob, type: :job do
     stub_request(:get, /https:\/\/entreprise.api.gouv.fr\/v4\/djepva\/api-association\/associations\/open_data\/#{siren}\?/)
       .to_return(body: File.read('spec/fixtures/files/api_entreprise/associations.json'), status: 200)
     allow_any_instance_of(APIEntrepriseToken).to receive(:expired?).and_return(false)
+    allow_any_instance_of(APIEntrepriseToken).to receive(:can_fetch_siaf_associations?).and_return(true)
   end
 
   subject { described_class.perform_now(etablissement.id, procedure_id) }

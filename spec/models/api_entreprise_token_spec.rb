@@ -25,6 +25,28 @@ describe APIEntrepriseToken, type: :model do
     end
   end
 
+  describe "#can_fetch_siaf_associations?" do
+    subject { api_entreprise_token.can_fetch_siaf_associations? }
+
+    context "with the associations_mi_siaf scope" do
+      let(:token) { JWT.encode({ scopes: ["associations", "associations_mi_siaf"] }, nil, "none") }
+
+      it { is_expected.to eq(true) }
+    end
+
+    context "with the djepva scope only" do
+      let(:token) { JWT.encode({ scopes: ["associations", "documents_association"] }, nil, "none") }
+
+      it { is_expected.to eq(false) }
+    end
+
+    context "with a nil token" do
+      let(:token) { nil }
+
+      it { is_expected.to eq(false) }
+    end
+  end
+
   describe "#expired?" do
     subject { api_entreprise_token.expired? }
 

@@ -61,6 +61,7 @@ describe Champs::RNAChamp do
 
       before do
         Flipper.enable(:siaf_associations, procedure)
+        allow_any_instance_of(APIEntrepriseToken).to receive(:can_fetch_siaf_associations?).and_return(true)
         allow(APIEntreprise::SiafAdapter).to receive(:new).and_return(adapter)
       end
 
