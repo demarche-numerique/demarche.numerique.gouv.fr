@@ -1,3 +1,22 @@
+.fr-header .account-btn {
+  flex-wrap: nowrap;
+
+  .account-email {
+    overflow-wrap: anywhere;
+    hyphens: manual;
+  }
+}
+
+@media (min-width: 62em) {
+  .fr-header__tools:has(.account-btn) {
+    flex-shrink: 1;
+
+    .fr-btns-group {
+      flex-wrap: nowrap;
+    }
+  }
+}
+
 // Target mobile version
 .fr-header__menu.fr-modal {
   // Avoid overflow due to button width

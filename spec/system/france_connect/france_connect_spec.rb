@@ -187,6 +187,30 @@ describe 'FranceConnect Connexion' do
           scenario 'the updated_at date is well updated' do
             expect(france_connect_information.reload.updated_at).not_to eq(france_connect_information.created_at)
           end
+
+          context 'with a long email address' do
+            let(:fc_email) { 'camille.martin-dupont-lariviere@messagerie.example.org' }
+
+            scenario 'the desktop header fits within the viewport', js: true do
+              page.current_window.resize_to(1183, 900)
+
+              account = find('.fr-header__tools .account-btn', visible: true)
+              email = account.find('span', exact_text: fc_email)
+              connection = account.find('span', exact_text: 'via FranceConnect')
+              badge = account.find('.fr-badge', visible: true)
+
+              header_width, viewport_width = page.evaluate_script(
+                "[document.querySelector('.fr-header__body').scrollWidth, document.documentElement.clientWidth]"
+              )
+              expect(header_width).to be <= viewport_width
+
+              email_box, connection_box, badge_box = page.evaluate_script(
+                'Array.from(arguments, element => element.getBoundingClientRect().toJSON())', email, connection, badge
+              )
+              expect(connection_box['top']).to be >= email_box['bottom']
+              expect(badge_box['top']).to be_between(connection_box['top'], connection_box['bottom'])
+            end
+          end
         end
       end
 
