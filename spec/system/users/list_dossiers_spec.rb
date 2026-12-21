@@ -75,6 +75,21 @@ describe 'user dossiers list', js: true do
       expect(page).to have_title("Mes dossiers · #{APPLICATION_NAME}")
     end
 
+    it 'restores the search title when navigating back and forward' do
+      visit dossiers_path(search: dossiers.en_construction.id)
+      find('#search').set('introuvable').send_keys(:enter)
+      expect_search_title('introuvable')
+      expect(page).to have_css('html:not([aria-busy]) #dossiers_list[complete]')
+
+      page.go_back
+      expect(page).to have_css("#dossier_#{dossiers.en_construction.id}")
+      expect_search_title(dossiers.en_construction.id)
+
+      page.go_forward
+      expect(page).to have_css('h2', text: 'Aucun dossier ne correspond à votre recherche')
+      expect_search_title('introuvable')
+    end
+
     it 'focuses the empty state when a filter excludes the search result' do
       visit dossiers_path(state: ['accepte'])
       find('#search').set(dossiers.en_construction.id.to_s).send_keys(:enter)
