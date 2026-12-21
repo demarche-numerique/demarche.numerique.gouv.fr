@@ -47,10 +47,15 @@ describe 'user dossiers list', js: true do
 
     before { create(:dossier, :en_construction, user:) }
 
+    def expect_search_title(terms)
+      expect(page).to have_title("Résultat de la recherche pour « #{terms} » · #{APPLICATION_NAME}")
+    end
+
     it 'shows the result title and back link without moving focus on a direct visit' do
       visit dossiers_path(search: dossiers.en_construction.id.to_s)
 
       expect(page).to have_content('Résultat de la recherche pour')
+      expect_search_title(dossiers.en_construction.id)
       expect(page).to have_link('Mes dossiers', href: dossiers_path)
       expect(page).to have_no_css('h2:focus')
     end
@@ -63,7 +68,11 @@ describe 'user dossiers list', js: true do
 
         expect(page).to have_css('h2[tabindex="-1"]:focus', exact_text: '1 dossier')
         expect(page).to have_css("#dossier_#{dossier.id}")
+        expect_search_title(dossier.id)
       end
+
+      find('#search').set('').send_keys(:enter)
+      expect(page).to have_title("Mes dossiers · #{APPLICATION_NAME}")
     end
 
     it 'focuses the empty state when a filter excludes the search result' do
@@ -87,11 +96,13 @@ describe 'user dossiers list', js: true do
       end
 
       expect(page).to have_css('h2:focus', text: 'Aucun dossier ne correspond à votre recherche')
+      expect_search_title('introuvable')
       find('#search-no-result').set(dossiers.en_construction.id.to_s).send_keys(:enter)
 
       expect(page).to have_content('Résultat de la recherche pour')
       expect(page).to have_link('Mes dossiers', href: dossiers_path)
       expect(page).to have_css('h2:focus', text: '1 dossier')
+      expect_search_title(dossiers.en_construction.id)
     end
   end
 

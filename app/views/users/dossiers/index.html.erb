@@ -1,10 +1,12 @@
 <% search = params[:search].present? %>
 
 <% if search %>
-  <% content_for(:title, t('views.users.dossiers.index.search.result_title', search_terms: params[:search])) %>
+  <% title = t('views.users.dossiers.index.search.result_title', search_terms: params[:search]) %>
 <% else %>
-  <% content_for(:title, t('views.users.dossiers.index.metas.title')) %>
+  <% title = t('views.users.dossiers.index.metas.title') %>
 <% end %>
+
+<% content_for(:title, title) %>
 
 <% if !@filter_panel_request %>
   <turbo-frame id="dossiers_list" target="_top">
@@ -15,7 +17,7 @@
             <%= link_to t('views.users.dossiers.index.search.back_to_list'), dossiers_path, class: 'fr-link fr-icon-arrow-left-line fr-link--icon-left' %>
           </p>
           <h1 class="fr-h3">
-            <%= t('views.users.dossiers.index.search.result_title', search_terms: params[:search]) %>
+            <%= title %>
           </h1>
         <% else %>
           <%= render partial: 'index_header', locals: { corbeille_count: @corbeille_count, show_personnalisation_link: @show_personnalisation_link } %>
@@ -35,6 +37,12 @@
         <% end %>
       </div>
     </section>
+
+    <% if turbo_frame_request? %>
+      <dispatch-event type="document:title">
+        <%= tag.script(cdata_section({ title: "#{title} · #{Current.application_name}" }.to_json), type: 'application/json') %>
+      </dispatch-event>
+    <% end %>
 
     <div class="fr-container">
       <% if @show_simple_list %>
