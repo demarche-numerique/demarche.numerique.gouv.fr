@@ -15,6 +15,7 @@ class ReferentielService
   DOSSIER_NUMBER_TAG = "{dossier_number}"
   DEMANDEUR_SIRET_TAG = "{demandeur_siret}"
   DEMANDEUR_SIREN_TAG = "{demandeur_siren}"
+  ENTREPRISE_TAGS = [DEMANDEUR_SIRET_TAG, DEMANDEUR_SIREN_TAG].freeze
 
   attr_reader :referentiel, :service
 
