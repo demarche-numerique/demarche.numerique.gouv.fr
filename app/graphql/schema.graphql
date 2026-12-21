@@ -2539,7 +2539,7 @@ type DossierLinkChamp implements Champ {
   columns: [Column!]!
 
   """
-  Le dossier lié, s’il est visible par l’administration.
+  Le dossier lié, s’il est visible par l’administration et que le jeton donne accès à sa démarche.
   """
   dossier: Dossier
   id: ID!
