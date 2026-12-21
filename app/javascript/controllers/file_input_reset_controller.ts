@@ -67,6 +67,8 @@ export class FileInputResetController extends ApplicationController {
 
       this.fileListTarget.appendChild(container);
     });
+
+    this.dispatch('change');
   }
 
   createSizeError(message: string) {

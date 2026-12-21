@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 describe 'shared/dossiers/messages/_form', type: :view do
-  let(:dossier) { create(:dossier, :en_construction) }
+  let(:dossier) { dossiers.en_construction }
   let(:commentaire) { Commentaire.new }
 
   subject(:rendered_form) do
@@ -13,6 +13,20 @@ describe 'shared/dossiers/messages/_form', type: :view do
     allow(view).to receive(:instructeur_signed_in?).and_return(false)
     allow(view).to receive(:administrateur_signed_in?).and_return(false)
     allow(view).to receive(:expert_signed_in?).and_return(false)
+  end
+
+  it 'ne marque ni le message ni la pièce jointe comme obligatoires' do
+    form = Nokogiri::HTML.fragment(rendered_form)
+    expect(form.at_css('label[for="commentaire_body"]').text.strip).to eq('Votre message')
+    expect(form.css('[required]')).to be_empty
+  end
+
+  it 'conserve le message obligatoire pour les groupes gestionnaires sans pièce jointe' do
+    allow(view).to receive(:current_user).and_return(users.usager)
+    render partial: 'shared/dossiers/messages/form', locals: { commentaire: CommentaireGroupeGestionnaire.new, form_url: '/commentaires' }
+
+    expect(rendered).to include('Votre message (obligatoire)')
+    expect(rendered).to have_css('textarea[required]')
   end
 
   it 'annonce la taille maximale par fichier et la possibilité d’en joindre plusieurs' do
