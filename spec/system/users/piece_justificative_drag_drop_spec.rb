@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 describe 'Piece justificative drag and drop', js: true do
-  let(:password) { SECURE_PASSWORD }
-  let!(:user) { create(:user, password: password) }
+  let(:user) { users.usager }
 
   context 'drag and drop UI and accessibility' do
     let(:public_type_de_champs) { [{ type: :piece_justificative, libelle: 'Document' }] }
@@ -283,6 +282,35 @@ describe 'Piece justificative drag and drop', js: true do
       fill_individual
       expect(page).to have_current_path(brouillon_dossier_path(dossier))
       visit brouillon_dossier_path(dossier)
+    end
+
+    scenario 'identifies each template download by its field label' do
+      page.driver.with_playwright_page do |browser|
+        ['All types', 'Données géo'].each do |label|
+          name = "#{label} obligatoire Télécharger le modèle TXT – 4 octets"
+          expect(browser.get_by_role('link', name:, exact: true).count).to eq(1)
+        end
+      end
+
+      links = all('.editable-champ-piece_justificative .fr-download__link[id]', count: 2)
+      expect(links.map { it[:id] }.uniq.size).to eq(2)
+    end
+
+    context 'in a repetition with several fields per row' do
+      let(:public_type_de_champs) { [{ type: :repetition, libelle: 'Pièces', mandatory: true, children: [{ type: :piece_justificative, libelle: 'Document' }, { libelle: 'Commentaire' }] }] }
+
+      scenario 'identifies each template download by its row' do
+        click_on 'Ajouter un élément à'
+        expect(page).to have_selector('.repetition-row', count: 2)
+
+        page.driver.with_playwright_page do |browser|
+          [1, 2].each do |row|
+            name = "[#{row}] Pièces Document obligatoire Télécharger le modèle TXT – 4 octets"
+            # a row's accordion may be collapsed, which hides its link from the accessibility tree
+            expect(browser.get_by_role('link', name:, exact: true, includeHidden: true).count).to eq(1)
+          end
+        end
+      end
     end
 
     scenario 'manages multiple uploads, deletions and preserves dropzone visibility' do
