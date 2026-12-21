@@ -1,35 +1,46 @@
 = render NestedForms::FormOwnerComponent.new
-= form_for(commentaire, url: form_url, html: { multipart: local_assigns.has_key?(:dossier), data: { turbo: true, controller: 'persisted-form', persisted_form_key_value: dom_id(local_assigns.fetch(:dossier, local_assigns.fetch(:last_commentaire, current_user))) } }) do |f|
+- with_attachments = local_assigns.has_key?(:dossier)
+- form_data = { turbo: true, controller: token_list('persisted-form', 'enable-submit-if-filled' => with_attachments), persisted_form_key_value: dom_id(local_assigns.fetch(:dossier, local_assigns.fetch(:last_commentaire, current_user))) }
+- submit_options = {}
+- if with_attachments
+  - form_data[:action] = 'input->enable-submit-if-filled#fill file-input-reset:change->enable-submit-if-filled#fill'
+  - submit_options = { disabled: true, data: { enable_submit_if_filled_target: 'submit' } }
+= form_for(commentaire, url: form_url, html: { multipart: with_attachments, data: form_data }) do |f|
   - placeholder = t('views.shared.dossiers.messages.form.write_message_to_administration_placeholder')
   - if local_assigns.has_key?(:last_commentaire)
     = f.hidden_field :last_commentaire, value: last_commentaire.id, name: :id
-  - elsif local_assigns.has_key?(:dossier) &&  instructeur_signed_in? || administrateur_signed_in? || expert_signed_in?
+  - elsif with_attachments && instructeur_signed_in? || administrateur_signed_in? || expert_signed_in?
     - placeholder = t('views.shared.dossiers.messages.form.write_message_placeholder')
 
-  - if local_assigns.has_key?(:dossier)
+  - body_data = { 'hide-target-target': 'focus' }
+  - if with_attachments
     - pj_input_id = dom_id(commentaire, :piece_jointe)
     - pj_hint_id = "#{pj_input_id}-hint"
     - pj_error_id = "#{pj_input_id}-error"
     - pj_error = commentaire.errors.messages_for(:piece_jointe).first
     - pj_describedby_id = token_list(pj_hint_id, pj_error_id => pj_error.present?)
     - pj_field = Attachment::FileFieldComponent.new(context: Attachment::Context.new(attached_file: commentaire.piece_jointe, parent_hint_id: pj_describedby_id), drop_zone: :none, hidden: true, id: pj_input_id)
-    - drop_zone_attrs = Attachment::DropZoneDecorator.new(mode: :remote, input_selector: "##{pj_input_id}").data_attributes
+    - body_data.merge!(Attachment::DropZoneDecorator.new(mode: :remote, input_selector: "##{pj_input_id}").data_attributes)
+    - body_data[:enable_submit_if_filled_target] = 'input'
 
   .fr-input-group{ class: class_names("fr-input-group--error" => commentaire.errors.include?(:body)) }
-    = f.label :body, class: "fr-label" do
-      = t('views.shared.dossiers.messages.form.message_label_mandatory')
-      = render EditableChamp::AsteriskMandatoryComponent.new
-    = f.text_area :body, rows: '5', placeholder: placeholder, title: placeholder, required: true, class: class_names('fr-input message-textarea', 'fr-input--error' => commentaire.errors.include?(:body)), aria: { describedby: commentaire.errors.include?(:body) ? 'commentaire-body-error' : nil, invalid: commentaire.errors.include?(:body) ? 'true' : nil }, data: local_assigns.has_key?(:dossier) ? { 'hide-target-target': 'focus' }.merge(drop_zone_attrs) : { 'hide-target-target': 'focus' }
+    - if with_attachments
+      = f.label :body, class: "fr-label"
+    - else
+      = f.label :body, class: "fr-label" do
+        = t('views.shared.dossiers.messages.form.message_label_mandatory')
+        = render EditableChamp::AsteriskMandatoryComponent.new
+    = f.text_area :body, rows: '5', placeholder: placeholder, title: placeholder, required: !with_attachments, class: class_names('fr-input message-textarea', 'fr-input--error' => commentaire.errors.include?(:body)), aria: { describedby: commentaire.errors.include?(:body) ? 'commentaire-body-error' : nil, invalid: commentaire.errors.include?(:body) ? 'true' : nil }, data: body_data
     - if commentaire.errors.include?(:body)
       %p#commentaire-body-error.fr-error-text= commentaire.errors.full_messages_for(:body).first
 
-  - if local_assigns.has_key?(:dossier)
+  - if with_attachments
     .fr-mt-3w.fr-input-group{ class: class_names("fr-input-group--error" => pj_error.present?) }
       = f.label :piece_jointe, class: "fr-label", for: pj_input_id
       = render Attachment::HintsComponent.new(champ: nil, attached_file: commentaire.piece_jointe, html_id: pj_hint_id, max: pj_field.max)
       %div{ data: { controller: "file-input-reset", delete_label: t('views.shared.messages.remove_file') } }
         = render pj_field
-        %ul{ data: { 'file-input-reset-target': 'fileList' } }
+        %ul{ data: { file_input_reset_target: 'fileList', enable_submit_if_filled_target: 'fileList' } }
       - if pj_error.present?
         %p.fr-error-text{ id: pj_error_id }= pj_error
 
@@ -42,14 +53,14 @@
           - has_pending_response = local_assigns[:dossier]&.pending_response?
           - if has_pending_response
             %li
-              = button_tag t('views.shared.dossiers.messages.form.send_message'), type: 'submit', class: 'fr-btn', name: 'mark_as_pending_response', value: 'false'
+              = button_tag t('views.shared.dossiers.messages.form.send_message'), type: 'submit', class: 'fr-btn', name: 'mark_as_pending_response', value: 'false', **submit_options
           - else
             %li.split-button-wrapper
-              = button_tag t('views.shared.dossiers.messages.form.send_message'), type: 'submit', class: 'fr-btn fr-mr-0', name: 'mark_as_pending_response', value: 'false'
-              = render Dropdown::MenuComponent.new(wrapper: :div, button_options: { class: "fr-ml-0 split-button-toggle" }, menu_options: { class: "split-button-dropdown fr-mb-1v" }) do |menu|
+              = button_tag t('views.shared.dossiers.messages.form.send_message'), type: 'submit', class: 'fr-btn fr-mr-0', name: 'mark_as_pending_response', value: 'false', **submit_options
+              = render Dropdown::MenuComponent.new(wrapper: :div, button_options: { class: "fr-ml-0 split-button-toggle", title: t('views.shared.dossiers.messages.form.send_message_and_mark'), **submit_options }, menu_options: { class: "split-button-dropdown fr-mb-1v" }) do |menu|
                 - menu.with_item(class: "fr-px-0 fr-py-0") do
-                  = button_tag type: 'submit', class: 'fr-btn fr-btn--tertiary-no-outline fr-mx-0 fr-my-0 fr-py-1w', name: 'mark_as_pending_response', value: 'true', role: 'menuitem' do
+                  = button_tag type: 'submit', class: 'fr-btn fr-btn--tertiary-no-outline fr-mx-0 fr-my-0 fr-py-1w', name: 'mark_as_pending_response', value: 'true', role: 'menuitem', **submit_options do
                     = t('views.shared.dossiers.messages.form.send_message_and_mark')
                     %span.fr-badge.fr-badge--sm.fr-ml-1w= t('views.shared.dossiers.messages.form.pending_response_badge')
         - else
-          = f.submit t('views.shared.dossiers.messages.form.send_message'), class: 'fr-btn'
+          = f.submit t('views.shared.dossiers.messages.form.send_message'), class: 'fr-btn', **submit_options
