@@ -9,18 +9,33 @@ fr:
         text: Message
         dossier_id: Numéro de dossier
         hints:
-          email: 'Exemple: adresse@mail.com'
+          email: 'Exemple : adresse@mail.com'
     errors:
       models:
         contact_form:
           invalid_email_format: 'est invalide. Saisissez une adresse électronique valide. Exemple : adresse@mail.com'
+          attributes:
+            question_type:
+              format: '%{message}'
+              inclusion: Choisissez le sujet de votre question dans la liste.
+              exclusion: Votre question n’a pas été envoyée. Pour une question sur l’instruction de votre dossier, choisissez un de vos dossiers dont la messagerie est disponible.
   contact:
     form:
       your_question: Votre question
       our_answer: Notre réponse
       notice_pj_product: Une capture d’écran peut nous aider à identifier plus facilement l’endroit à améliorer.
       notice_pj_other: Une capture d’écran peut nous aider à identifier plus facilement le problème.
+      submit_disabled: Le bouton « %{button} » est désactivé. Utilisez la messagerie de votre dossier pour poser votre question.
       notice_upload_group: 'Taille maximale autorisée : 200 Mo. Formats supportés : jpg, png, pdf.'
+      submit_disabled_messagerie_unavailable: Le bouton « %{button} » est désactivé, car la messagerie de ce dossier n’est pas disponible.
+    application_select:
+      application_option: N° %{id} – %{procedure}
+      blank: Sélectionnez un dossier
+      not_found: Vous ne trouvez pas votre dossier ?
+      not_found_link: Le chercher dans la liste de mes dossiers
+      messaging_unavailable: La messagerie de ce dossier n’est pas disponible
+      contact_information: 'Contactez l’administration en charge de votre dossier :'
+      contact_information_fallback: Nous vous invitons à consulter les informations de contact situées en bas de la page de votre démarche.
     index:
       contact: Contacter %{app_name}
       intro_html:
@@ -29,13 +44,15 @@ fr:
       procedure_info:
         question: J’ai un problème lors du remplissage de mon dossier
         answer_html:
-          '<p>Avez-vous bien vérifié que tous les champs obligatoires (<span class= mandatory> * </span>) sont remplis ?
+          '<p>Avez-vous bien vérifié que tous les champs obligatoires (<span class= mandatory> * </span>) sont remplis ?</p>
           <p>Si vous avez des questions sur les informations à saisir, <a href="%{link_procedure_info}">contactez les services en charge de la démarche (FAQ)</a>.</p>'
       instruction_info:
         question: J’ai une question sur l’instruction de mon dossier
         answer_html:
-          '<p>Si vous avez des questions sur l’instruction de votre dossier (par exemple sur les délais), nous vous invitons à <a href="%{link_instruction_info}">contacter directement les services qui instruisent votre dossier par votre messagerie (FAQ)</a>.</p>
-          <p>Si vous souhaitez poser une question pour un problème technique sur le site, utilisez le formulaire ci-dessous. Nous ne pourrons pas vous renseigner sur l’instruction de votre dossier.</p>'
+          '<p>Pour contacter votre interlocuteur administratif, ou transmettre des pièces justificatives, utilisez la messagerie de votre dossier. Pour cela, cliquez sur votre dossier dans le tableau de bord, puis sur l’onglet « Messagerie ».</p>
+          <p>Si la messagerie est désactivée, nous vous invitons à consulter les informations de contact situées en bas de la page de votre démarche.</p>
+          <p><a class="fr-btn" href="%{link_instruction_info}">Accéder à mes dossiers</a></p>'
+        answer_signed_in_html: '<p>Choisissez votre dossier dans la liste ci-dessous : votre message et ses pièces jointes seront envoyés dans la messagerie de ce dossier, à votre interlocuteur administratif.</p>'
       product:
         question: J’ai une idée d’amélioration pour votre site
         dashboard_link: consulter notre tableau de bord des améliorations
@@ -53,7 +70,7 @@ fr:
 
     admin:
       admin_intro_html:
-        '<p>En tant qu’administration, vous pouvez nous contactez via ce formulaire. Nous vous répondrons dans les plus brefs délais, par email ou par téléphone.</p>
+        '<p>En tant qu’administration, vous pouvez nous contacter via ce formulaire. Nous vous répondrons dans les plus brefs délais, par email ou par téléphone.</p>
         <p><strong>Attention, ce formulaire est réservé uniquement aux organismes publics.</strong>
         Il ne concerne ni les particuliers, ni les entreprises, ni les associations (sauf celles reconnues d’utilité publique). Si c''est votre cas, rendez-vous sur notre
         <a href="%{contact_path}">formulaire de contact public</a>.</p>'

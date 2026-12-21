@@ -723,6 +723,10 @@ class Dossier < ApplicationRecord
     visible_by_administration? && !hidden_by_user? && !user_deleted? && !archived
   end
 
+  def messaging_open_for?(user_session)
+    messagerie_available? && !france_connect_plus_missing?(user_session)
+  end
+
   def expirable?
     brouillon? || termine?
   end

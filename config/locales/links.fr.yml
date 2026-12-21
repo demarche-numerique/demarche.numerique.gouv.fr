@@ -12,7 +12,6 @@ fr:
         confirmer_compte_chaque_connexion_url: "/faq/instructeur/je-dois-confirmer-mon-compte-a-chaque-connexion"
         contacter_service_en_charge_url: "/faq/usager/je-veux-contacter-le-service-en-charge-de-ma-demarche"
         erreur_siret_url: "/faq/usager/erreur-siret-lors-d-un-depot-de-dossier"
-        ou_en_est_mon_dossier_url: "/faq/usager/je-veux-savoir-ou-en-est-l-instruction-de-ma-demarche"
     footer:
       top_labels:
         hidden_title: Liens pratiques
