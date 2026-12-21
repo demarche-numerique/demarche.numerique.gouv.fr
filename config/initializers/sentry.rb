@@ -30,7 +30,7 @@ Sentry.init do |config|
   config.before_send = -> (event, hint) { SentryJobArguments.scrub(SentryFingerprint.call(event, hint)) }
   # A sampled job transaction carries the contexts of its scope, the Sidekiq
   # payload included, and never goes through before_send.
-  config.before_send_transaction = -> (event, _hint) { SentryJobArguments.scrub(event) }
+  config.before_send_transaction = -> (event, _hint) { SentryJobArguments.scrub(SentryTraces.drop_short_spans(event)) }
 
   # Note: sentry-ruby's :graphql patch is intentionally NOT enabled here.
   # It attaches GraphQL::Tracing::SentryTrace which wraps every field resolution
