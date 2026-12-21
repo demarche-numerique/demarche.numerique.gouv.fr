@@ -1168,9 +1168,11 @@ describe Dossier, type: :model do
     let(:user) { dossier.user }
     let(:last_operation) { dossier.dossier_operation_logs.last }
     let(:reason) { :user_request }
+    let(:message_delivery) { double(deliver_later: nil) }
 
     before do
-      allow(DossierMailer).to receive(:notify_en_construction_deletion_to_administration).and_return(double(deliver_later: nil))
+      allow(DossierMailer).to receive(:notify_en_construction_deletion_to_administration).and_return(message_delivery)
+      allow(Sentry).to receive(:capture_exception)
     end
 
     subject! { dossier.hide_and_keep_track!(user, reason) }
@@ -1218,45 +1220,50 @@ describe Dossier, type: :model do
 
       context 'notifications to administration (en_construction)' do
         let(:procedure) { procedures.individual }
-        let(:dossier) { dossiers.en_construction }
         let(:instructeur) { create(:instructeur, groupe_instructeurs: [procedure.defaut_groupe_instructeur]) }
+        let(:follower) { true }
+        let(:instant_email_dossier_deletion) { true }
+        let(:dossier) do
+          dossiers.en_construction.tap do |dossier|
+            create(:instructeurs_procedure, instructeur:, procedure:, instant_email_dossier_deletion:)
+            dossier.followers_instructeurs << instructeur if follower
+          end
+        end
+
+        it 'notifies the instructeur following the dossier' do
+          expect(DossierMailer).to have_received(:notify_en_construction_deletion_to_administration).with(dossier.id, procedure.libelle, instructeur.email)
+        end
 
         context 'when the instructeur is not follower' do
-          let!(:ip) { create(:instructeurs_procedure, instructeur:, procedure:, instant_email_dossier_deletion: true) }
+          let(:follower) { false }
 
-          it "does not notify the instructeur" do
-            dossier.hide_and_keep_track!(dossier.user, :user_request)
+          it { expect(DossierMailer).not_to have_received(:notify_en_construction_deletion_to_administration) }
+        end
 
-            expect(DossierMailer).not_to have_received(:notify_en_construction_deletion_to_administration).with(kind_of(Dossier), instructeur.email)
+        context 'when the instructeur follower does not want to be notified' do
+          let(:instant_email_dossier_deletion) { false }
+
+          it { expect(DossierMailer).not_to have_received(:notify_en_construction_deletion_to_administration) }
+        end
+
+        context 'when the email cannot be enqueued' do
+          let(:message_delivery) { double.tap { allow(it).to receive(:deliver_later).and_raise(RedisClient::ConnectionError) } }
+
+          it 'reports the failure without failing a deletion already committed' do
+            expect(dossier.reload).to be_hidden_by_user
+            expect(Sentry).to have_received(:capture_exception).with(kind_of(RedisClient::ConnectionError), tags: { dossier: dossier.id })
           end
         end
 
-        context 'when the instructeur is follower and want to be notified' do
-          let!(:ip) { create(:instructeurs_procedure, instructeur:, procedure:, instant_email_dossier_deletion: true) }
-
-          before do
-            dossier.followers_instructeurs << instructeur
+        context 'when the deletion is rolled back' do
+          subject! do
+            Dossier.transaction do
+              dossier.hide_and_keep_track!(user, reason)
+              raise ActiveRecord::Rollback
+            end
           end
 
-          it "notify the instructeur" do
-            dossier.hide_and_keep_track!(dossier.user, :user_request)
-
-            expect(DossierMailer).to have_received(:notify_en_construction_deletion_to_administration).with(kind_of(Dossier), instructeur.email)
-          end
-        end
-
-        context "when an instructeur follower does not want to be notified" do
-          let!(:ip) { create(:instructeurs_procedure, instructeur:, procedure:, instant_email_dossier_deletion: false) }
-
-          before do
-            dossier.followers_instructeurs << instructeur
-          end
-
-          it "does not notify the instructeur" do
-            dossier.hide_and_keep_track!(dossier.user, :user_request)
-
-            expect(DossierMailer).not_to have_received(:notify_en_construction_deletion_to_administration).with(kind_of(Dossier), instructeur.email)
-          end
+          it { expect(DossierMailer).not_to have_received(:notify_en_construction_deletion_to_administration) }
         end
       end
     end

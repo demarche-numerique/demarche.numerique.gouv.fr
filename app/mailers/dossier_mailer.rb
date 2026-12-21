@@ -101,10 +101,11 @@ class DossierMailer < ApplicationMailer
     mail(to: to_email, subject: @subject)
   end
 
-  def notify_en_construction_deletion_to_administration(dossier, to_email)
+  def notify_en_construction_deletion_to_administration(dossier_id, procedure_libelle, to_email)
     use_recipient_locale(to_email)
-    @subject = default_i18n_subject(dossier_id: dossier.id)
-    @dossier = dossier
+    @subject = default_i18n_subject(dossier_id:)
+    @dossier_id = dossier_id
+    @procedure_libelle = procedure_libelle
 
     mail(to: to_email, subject: @subject)
   end

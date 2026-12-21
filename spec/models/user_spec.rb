@@ -602,6 +602,23 @@ describe User, type: :model do
       end
     end
 
+    context 'with a submitted dossier followed by an instructeur' do
+      let!(:dossier) { create(:dossier, :en_construction, user:) }
+      let(:instructeur) { create(:instructeur, groupe_instructeurs: [dossier.procedure.defaut_groupe_instructeur]) }
+
+      before do
+        create(:instructeurs_procedure, instructeur:, procedure: dossier.procedure, instant_email_dossier_deletion: true)
+        dossier.followers_instructeurs << instructeur
+      end
+
+      it 'tells the instructeur that the dossier was deleted' do
+        user.delete_and_keep_track_dossiers_also_delete_user(super_admin, reason:)
+        perform_enqueued_jobs
+
+        expect(ActionMailer::Base.deliveries.map(&:to)).to include([instructeur.email])
+      end
+    end
+
     context 'with a submitted dossier invalid at rest, whose purge fails' do
       let!(:dossier) { create(:dossier, :en_construction, :with_individual, user:) }
 

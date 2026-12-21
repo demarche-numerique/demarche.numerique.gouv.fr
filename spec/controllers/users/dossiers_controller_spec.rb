@@ -691,7 +691,7 @@ describe Users::DossiersController, type: :controller do
       end
 
       it "notifies the instructeur of the deletion" do
-        expect(DossierMailer).to receive(:notify_en_construction_deletion_to_administration).with(kind_of(Dossier), instructeur.email).and_return(double(deliver_later: nil))
+        expect(DossierMailer).to receive(:notify_en_construction_deletion_to_administration).with(dossier.id, dossier.procedure.libelle, instructeur.email).and_return(double(deliver_later: nil))
         subject
       end
 

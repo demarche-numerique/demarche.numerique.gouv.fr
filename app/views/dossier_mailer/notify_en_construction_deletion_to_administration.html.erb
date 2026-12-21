@@ -3,7 +3,7 @@
 <p><%= t(:hello, scope: [:views, :shared, :greetings]) %></p>
 
 <p>
-  <%= t('.body', dossier_id: @dossier.id, procedure: @dossier.procedure.libelle) %>
+  <%= t('.body', dossier_id: @dossier_id, procedure: @procedure_libelle) %>
 </p>
 
 <%= render partial: "layouts/mailers/signature" %>

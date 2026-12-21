@@ -1049,9 +1049,15 @@ class Dossier < ApplicationRecord
 
     if en_construction? && !hidden_by_administration?
       followers_to_notify_emails = followers_instructeurs.with_instant_email_dossier_deletion(procedure).pluck(:email)
+      procedure_libelle = procedure.libelle
 
-      followers_to_notify_emails.each do |email|
-        DossierMailer.notify_en_construction_deletion_to_administration(self, email).deliver_later
+      # The dossier may be purged in the same transaction, as when its user's account is deleted
+      ActiveRecord.after_all_transactions_commit do
+        followers_to_notify_emails.each do |email|
+          DossierMailer.notify_en_construction_deletion_to_administration(id, procedure_libelle, email).deliver_later
+        rescue StandardError => e
+          Sentry.capture_exception(e, tags: { dossier: id })
+        end
       end
     end
   end

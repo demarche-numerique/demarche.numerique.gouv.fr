@@ -58,7 +58,7 @@ class DossierMailerPreview < ActionMailer::Preview
   end
 
   def notify_en_construction_deletion_to_administration
-    DossierMailer.notify_en_construction_deletion_to_administration(dossier, administration_email)
+    DossierMailer.notify_en_construction_deletion_to_administration(dossier.id, dossier.procedure.libelle, administration_email)
   end
 
   def notify_automatic_deletion_to_user
