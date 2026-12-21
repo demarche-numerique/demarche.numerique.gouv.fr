@@ -165,6 +165,7 @@ class Columns::JSONPathColumn < Columns::ChampColumn
   def latest_dossiers_sql(groupe_instructeur_ids)
     per_group = [SUGGESTIONS_SAMPLE_SIZE / groupe_instructeur_ids.size, SUGGESTIONS_MIN_PER_GROUP].max
     latest = Dossier.visible_by_administration
+      .where.not(depose_at: nil)
       .where('dossiers.groupe_instructeur_id = groupes.id')
       .order(depose_at: :desc)
       .limit(per_group)
