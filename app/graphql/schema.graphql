@@ -2520,6 +2520,9 @@ type DossierEnvoyerMessagePayload {
   message: Message
 }
 
+"""
+Champ lien vers un dossier : sa valeur est le numéro du dossier lié.
+"""
 type DossierLinkChamp implements Champ {
   """
   L’identifiant du champDescriptor de ce champ
@@ -2527,11 +2530,17 @@ type DossierLinkChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Les données du dossier lié, dans cet ordre : son numéro (TextColumn), sa date
+  de dépôt (DateColumn), l’intitulé et le service porteur de sa démarche
+  (TextColumn). Elles sont enregistrées au moment où le dossier est lié : un
+  renommage ultérieur de la démarche ou du service n’y est pas reporté. Elles
+  restent disponibles quand le dossier lié a été supprimé.
   """
   columns: [Column!]!
+
+  """
+  Le dossier lié, s’il est visible par l’administration.
+  """
   dossier: Dossier
   id: ID!
 

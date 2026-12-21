@@ -222,8 +222,6 @@ DossierEnvoyerMessageInput.dossierId
 DossierEnvoyerMessageInput.instructeurId
 DossierEnvoyerMessagePayload.errors
 DossierEnvoyerMessagePayload.message
-DossierLinkChamp
-DossierLinkChamp.dossier
 DossierLinkChamp.id
 DossierLinkChamp.prefilled
 DossierLinkChamp.prefilledValueModified
