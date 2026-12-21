@@ -274,11 +274,17 @@ describe Administrateur, type: :model do
     let(:unused_admin) { create(:administrateur, :with_api_token) }
 
     before do
-      new_admin.user.update(last_sign_in_at: (6.months - 1.day).ago)
-      unused_admin.user.update(last_sign_in_at: (6.months + 1.day).ago)
+      new_admin.user.update(current_sign_in_at: (6.months - 1.day).ago)
+      unused_admin.user.update(current_sign_in_at: (6.months + 1.day).ago)
     end
 
     it { is_expected.to match([unused_admin]) }
+
+    context 'when the admin came back after more than six months' do
+      before { unused_admin.user.update(last_sign_in_at: 7.months.ago, current_sign_in_at: 1.day.ago) }
+
+      it { is_expected.to be_empty }
+    end
 
     context 'with a hidden procedure' do
       let(:procedure) { create(:procedure, hidden_at: 1.month.ago) }
