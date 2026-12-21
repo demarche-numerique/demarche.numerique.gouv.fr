@@ -338,6 +338,13 @@ describe Columns::JSONPathColumn do
       expect(column.filter_options([])).to eq([])
     end
 
+    it 'skips the dossiers the administration no longer sees' do
+      dossier_in('Lille').update_columns(hidden_by_user_at: Time.current)
+      dossier_in('Nice', state: :accepte).update_columns(hidden_by_user_at: Time.current)
+
+      expect(column.filter_options([groupe.id])).to eq(['Lyon', 'Annecy', 'Nice'])
+    end
+
     it 'only reads the latest submitted dossiers' do
       stub_const('Columns::JSONPathColumn::SUGGESTIONS_SAMPLE_SIZE', 3)
       stub_const('Columns::JSONPathColumn::SUGGESTIONS_MIN_PER_GROUP', 1)
