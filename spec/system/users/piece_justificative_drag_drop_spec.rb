@@ -296,6 +296,23 @@ describe 'Piece justificative drag and drop', js: true do
       expect(links.map { it[:id] }.uniq.size).to eq(2)
     end
 
+    context 'in a repetition with several fields per row' do
+      let(:public_type_de_champs) { [{ type: :repetition, libelle: 'Pièces', mandatory: true, children: [{ type: :piece_justificative, libelle: 'Document' }, { libelle: 'Commentaire' }] }] }
+
+      scenario 'identifies each template download by its row' do
+        click_on 'Ajouter un élément à'
+        expect(page).to have_selector('.repetition-row', count: 2)
+
+        page.driver.with_playwright_page do |browser|
+          [1, 2].each do |row|
+            name = "[#{row}] Pièces Document obligatoire Télécharger le modèle TXT – 4 octets"
+            # a row's accordion may be collapsed, which hides its link from the accessibility tree
+            expect(browser.get_by_role('link', name:, exact: true, includeHidden: true).count).to eq(1)
+          end
+        end
+      end
+    end
+
     scenario 'manages multiple uploads, deletions and preserves dropzone visibility' do
       within find('.editable-champ', text: 'All types') do
         # Drop zone visible initially
