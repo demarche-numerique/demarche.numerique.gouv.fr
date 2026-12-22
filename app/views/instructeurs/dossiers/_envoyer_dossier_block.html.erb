@@ -5,7 +5,7 @@
     <%= t('.only_instructeur') %>
   </p>
 <% else %>
-  <p class="tab-paragrah fr-mb-2v">
+  <p class="fr-mb-2v">
     <%= t('.hint') %>
   </p>
   <%= form_for dossier, url: send_to_instructeurs_instructeur_dossier_path(dossier.procedure, dossier), method: :post, html: { class: 'form recipients-form fr-mb-4w' } do |f| %>
