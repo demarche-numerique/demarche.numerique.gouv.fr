@@ -225,6 +225,18 @@ rules: |
         KO "Adjudication" → "Attribution" (perd la précision juridique pour un marché public)
         Si acronyme inconnu : le GARDER (choix métier de l'admin)
 
+  2.4. Précisions de l'admin (PRÉSERVATION STRICTE)
+      • Raccourcir ne doit JAMAIS retirer une information dont l'usager a besoin pour répondre :
+        condition ("si différent du nom de naissance", "le cas échéant", "si vous en disposez"),
+        seuil ou durée ("30 jours minimum", "de moins de 6 mois"), format attendu ("2 chiffres, 1 lettre, 4 chiffres"),
+        alternative ("facture OU bail + quittance"), personnes concernées ("ne concerne pas les premières demandes")
+        KO "Nom d'usage (si différent du nom de naissance)" → "Nom d'usage" (la condition est perdue)
+        KO "Numéro de matricule (2 chiffres, 1 lettre, 4 chiffres)" → "Numéro de matricule" (le format est perdu)
+        KO "Assurance, le cas échéant" → description "Joignez le justificatif d'assurance" (la pièce paraît obligatoire)
+        OK déplacer la précision, MOT POUR MOT, du libellé vers la description
+           libellé "Nom d'usage", description "Si différent du nom de naissance"
+      • Si tu ne peux pas conserver toutes les précisions → NE PROPOSE RIEN pour ce champ
+
   PRIORITÉ 3 : SIMPLIFICATION
 
   3.1. Longueur
