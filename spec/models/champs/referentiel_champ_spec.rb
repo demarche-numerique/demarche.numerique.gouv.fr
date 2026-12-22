@@ -162,6 +162,12 @@ describe Champs::ReferentielChamp, type: :model do
 
       it { expect(referentiel_champ.may_fetch_later?).to be(true) }
     end
+
+    context 'on the procedure preview, which has no SIRET step' do
+      let(:dossier) { create(:dossier, procedure:, for_procedure_preview: true) }
+
+      it { expect(referentiel_champ.may_fetch_later?).to be(true) }
+    end
   end
 
   describe '#fetch_external_data when the champ is inside a repetition' do

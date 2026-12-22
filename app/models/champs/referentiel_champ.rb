@@ -155,7 +155,11 @@ class Champs::ReferentielChamp < ChampData
   private
 
   def ready_for_external_call?
-    external_id.present? && (!referentiel.try(:uses_entreprise_tags?) || dossier.siret.present?)
+    external_id.present? && !awaiting_demandeur_siret?
+  end
+
+  def awaiting_demandeur_siret?
+    referentiel.try(:uses_entreprise_tags?) && dossier.siret.blank? && !dossier.for_procedure_preview?
   end
 
   # Une annotation écrit sur le buffer instructeur, où l'usager ne voit rien avant
