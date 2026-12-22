@@ -164,15 +164,16 @@ class Columns::JSONPathColumn < Columns::ChampColumn
   # procedure's dossiers: one LATERAL per group reads its own index instead.
   def latest_dossiers_sql(groupe_instructeur_ids)
     per_group = [SUGGESTIONS_SAMPLE_SIZE / groupe_instructeur_ids.size, SUGGESTIONS_MIN_PER_GROUP].max
+    latest = Dossier.visible_by_administration
+      .where.not(depose_at: nil)
+      .where('dossiers.groupe_instructeur_id = groupes.id')
+      .order(depose_at: :desc)
+      .limit(per_group)
+      .select(:id, :depose_at)
 
-    ActiveRecord::Base.sanitize_sql_array([<<~SQL.squish, groupe_instructeur_ids, per_group, SUGGESTIONS_SAMPLE_SIZE])
+    ActiveRecord::Base.sanitize_sql_array([<<~SQL.squish, groupe_instructeur_ids, SUGGESTIONS_SAMPLE_SIZE])
       SELECT latest.id FROM unnest(ARRAY[?]::bigint[]) AS groupes(id)
-      CROSS JOIN LATERAL (
-        SELECT dossiers.id, dossiers.depose_at FROM dossiers
-        WHERE dossiers.groupe_instructeur_id = groupes.id AND dossiers.depose_at IS NOT NULL
-          AND dossiers.hidden_by_administration_at IS NULL AND dossiers.hidden_by_expired_at IS NULL
-        ORDER BY dossiers.depose_at DESC LIMIT ?
-      ) latest
+      CROSS JOIN LATERAL (#{latest.to_sql}) latest
       ORDER BY latest.depose_at DESC LIMIT ?
     SQL
   end
