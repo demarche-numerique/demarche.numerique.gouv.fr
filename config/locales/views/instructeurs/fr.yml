@@ -21,6 +21,12 @@ fr:
       submit:
         success: "Vos modifications sur le dossier ont bien été enregistrées et l’usager a été notifié."
     dossiers:
+      envoyer_dossier_block:
+        title: Envoyer ce dossier à un autre instructeur
+        only_instructeur: Vous êtes le seul instructeur assigné sur cette démarche
+        hint: Le destinataire suivra automatiquement le dossier
+        recipients: Emails
+        submit: Envoyer
       submitted_revision:
         download: "Télécharger le dossier (PDF)"
         badge: "VERSION D’ORIGINE DÉPOSÉE PAR L’USAGER"

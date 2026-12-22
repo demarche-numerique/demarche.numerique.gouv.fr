@@ -1,0 +1,24 @@
+<div class="tab-title"><%= t('.title') %></div>
+
+<% if potential_recipients.empty? %>
+  <p class="tab-paragraph">
+    <%= t('.only_instructeur') %>
+  </p>
+<% else %>
+  <p class="fr-mb-2v">
+    <%= t('.hint') %>
+  </p>
+  <%= form_for dossier, url: send_to_instructeurs_instructeur_dossier_path(dossier.procedure, dossier), method: :post, html: { class: 'form recipients-form fr-mb-4w' } do |f| %>
+    <div class="fr-grid-row fr-grid-row--gutters fr-grid-row--top">
+      <div class="fr-col-8">
+        <react-fragment>
+          <%= render ReactComponent.new "Select/MultipleSelect", items: potential_recipients.map { [_1.email, _1.id] }, name: 'recipients[]', 'aria-label': t('.recipients') %>
+        </react-fragment>
+      </div>
+
+      <div class="fr-col-4">
+        <%= f.submit t('.submit'), class: "fr-btn" %>
+      </div>
+    </div>
+  <% end %>
+<% end %>
