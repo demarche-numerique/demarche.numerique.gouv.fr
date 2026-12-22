@@ -4,6 +4,8 @@ module DossierFranceConnectPrefillConcern
   extend ActiveSupport::Concern
 
   def assign_for_tiers(will_be_for_tiers, identity_source: IdentityPrefillSource.new(dossier: self))
+    # A dossier already saved for someone else before the procedure stopped allowing it stays so
+    will_be_for_tiers &&= procedure.for_tiers_enabled? || for_tiers_in_database
     self.for_tiers = will_be_for_tiers
 
     return if identity_source.none?
