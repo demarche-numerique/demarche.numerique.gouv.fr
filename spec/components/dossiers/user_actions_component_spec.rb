@@ -45,13 +45,24 @@ RSpec.describe Dossiers::UserActionsComponent, type: :component do
   context 'when the dossier is a brouillon' do
     let(:dossier) { dossiers.brouillon }
 
-    it 'leaves the edition to the card button' do
-      expect(component).to have_attributes(edit?: false, duplicate?: true, transfer?: true, destroy?: true)
+    it 'offers to continue filling it first' do
+      expect(component).to have_attributes(continue_draft?: true, edit?: false, duplicate?: true, transfer?: true, destroy?: true)
+      expect(component.groups).to eq([[:continue_draft, :duplicate, :transfer], [:destroy]])
+    end
+
+    it 'links to the draft' do
+      expect(render_inline(component)).to have_link('Continuer à remplir', href: brouillon_dossier_path(dossier))
     end
 
     it 'has no page to open yet' do
       expect(component).to have_attributes(progress_page?: false, application_page?: false, messaging_page?: false)
     end
+  end
+
+  context 'when the dossier is a brouillon on a closed procedure' do
+    let(:dossier) { create(:dossier, :brouillon, procedure: procedures.close) }
+
+    it { expect(component.continue_draft?).to be(false) }
   end
 
   context 'when the dossier is en instruction' do

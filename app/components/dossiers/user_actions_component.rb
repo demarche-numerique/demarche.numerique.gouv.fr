@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Dossiers::UserActionsComponent < ApplicationComponent
-  GROUPS = [[:progress_page, :application_page, :messaging_page], [:edit, :duplicate, :transfer], [:destroy]].freeze
+  GROUPS = [[:progress_page, :application_page, :messaging_page], [:continue_draft, :edit, :duplicate, :transfer], [:destroy]].freeze
 
   def initialize(dossier:, user:)
     @dossier = dossier
@@ -19,6 +19,8 @@ class Dossiers::UserActionsComponent < ApplicationComponent
   def application_page? = submitted?
 
   def messaging_page? = submitted?
+
+  def continue_draft? = dossier.editable_draft?
 
   def edit? = dossier.en_construction? && !dossier.read_only?
 
