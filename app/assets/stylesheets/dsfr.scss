@@ -62,9 +62,12 @@ trix-editor.fr-input {
   }
 }
 
+.fr-btn.danger {
+  color: var(--text-default-error);
+}
+
 .fr-btn.fr-btn--secondary.danger {
-  color: $light-red;
-  box-shadow: inset 0 0 0 1px $light-red;
+  box-shadow: inset 0 0 0 1px var(--border-plain-error);
 }
 
 // on utilise le dropdown de sélecteur de langue pour un autre usage donc on veut retirer l’icone
