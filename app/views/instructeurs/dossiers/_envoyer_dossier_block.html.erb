@@ -1,0 +1,18 @@
+<div class="tab-title">Envoyer ce dossier à un autre instructeur</div>
+
+<% if potential_recipients.empty? %>
+  <p class="tab-paragraph">
+    Vous êtes le seul instructeur assigné sur cette démarche
+  </p>
+<% else %>
+  <p class="tab-paragrah fr-mb-2v">
+    Le destinataire suivra automatiquement le dossier
+  </p>
+  <%= form_for dossier, url: send_to_instructeurs_instructeur_dossier_path(dossier.procedure, dossier), method: :post, html: { class: 'form recipients-form fr-mb-4w' } do |f| %>
+    <react-fragment>
+      <%= render ReactComponent.new "Select/MultipleSelect", items: potential_recipients.map { [_1.email, _1.id] }, name: 'recipients[]', 'aria-label': 'Emails' %>
+    </react-fragment>
+
+    <%= f.submit "Envoyer", class: "fr-btn fr-mt-2w" %>
+  <% end %>
+<% end %>
