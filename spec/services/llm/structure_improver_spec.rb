@@ -103,4 +103,37 @@ RSpec.describe LLM::StructureImprover do
       end
     end
   end
+
+  describe 'allowed positions' do
+    let(:public_type_de_champs) do
+      [
+        { type: :text, stable_id: 1, libelle: 'nom' },
+        { type: :text, stable_id: 2, libelle: 'prenom' },
+        { type: :text, stable_id: 3, libelle: 'email' },
+        { type: :header_section, stable_id: 4, libelle: 'Projet' },
+        { type: :text, stable_id: 5, libelle: 'titre' },
+        { type: :text, stable_id: 6, libelle: 'objet' },
+        { type: :text, stable_id: 7, libelle: 'montant' },
+      ]
+    end
+    let(:service) { described_class.new }
+    let(:messages) { service.send(:propose_messages_for_procedure, procedure.draft_revision) }
+
+    it 'gives the model the places a version computes them for' do
+      service.prompt = LLM::Prompt.load(rule, 'v2')
+
+      expect(messages.last[:content]).to include('nouvelle section : [null]', 'sous-section, de niveau plus profond que le titre qu\'elle suit : [4]')
+    end
+
+    it 'offers no subsection under a title of the deepest level' do
+      schema = [{ type: 'header_section', stable_id: 4, header_section_level: 3 }] + [5, 6, 7].map { { type: 'text', stable_id: it } }
+
+      expect(service.send(:allowed_positions, schema)).to eq([[], []])
+      expect(service.send(:allowed_positions, schema.map { it.merge(header_section_level: 2) })).to eq([[], [4]])
+    end
+
+    it 'leaves them out of a version that does not use them' do
+      expect(messages.map { it[:content] }.join).not_to include('POSITIONS AUTORISÉES')
+    end
+  end
 end

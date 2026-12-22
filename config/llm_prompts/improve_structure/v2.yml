@@ -205,6 +205,15 @@ rules: |
   Génère des generated_stable_id négatifs uniques (e.g., -1, -2, -3).
 
   >> RAPPEL CRITIQUE : Il vaut mieux ne faire AUCUNE proposition que de proposer quelque chose violant PRIORITÉ 1.
+allowed_positions: |
+  ## POSITIONS AUTORISÉES (calculées automatiquement, à respecter strictement)
+
+  Valeurs possibles de after_stable_id pour une nouvelle section : {{sections}}
+  Valeurs possibles de after_stable_id pour une sous-section, de niveau plus profond que le titre qu'elle suit : {{subsections}}
+
+  Partout ailleurs, la section serait collée à un titre existant, ou l'un de ses 3 premiers champs ne serait pas toujours visible.
+  N'utilise AUCUNE autre valeur de after_stable_id. Si les deux listes sont vides, ne propose rien.
+  Une position autorisée n'est pas une position à remplir : ne propose une section que si elle regroupe des champs qui vont réellement ensemble.
 tool:
   type: function
   function:
