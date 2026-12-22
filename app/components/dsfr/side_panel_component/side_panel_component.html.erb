@@ -1,0 +1,32 @@
+<%= tag.dialog(**dialog_attributes) do %>
+  <div class="fr-container fr-container--fluid fr-container-md">
+    <div class="fr-grid-row fr-grid-row--center">
+      <div class="<%= column_class %>">
+        <div class="fr-modal__body">
+          <div class="fr-modal__header">
+            <button
+              type="button"
+              class="fr-btn--close fr-btn"
+              aria-controls="<%= id %>"
+            >
+              <%= t('utils.modal_close') %>
+            </button>
+          </div>
+
+          <div class="fr-modal__content">
+            <% if title? %>
+              <h2
+                id="<%= title_id %>"
+                class="fr-modal__title fr-icon-arrow-right-line"
+              >
+                <%= title %>
+              </h2>
+            <% end %>
+
+            <%= content %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+<% end %>

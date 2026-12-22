@@ -1,0 +1,14 @@
+<% c = TypesDeChampEditor::SelectChampTemplatePositionComponent.new(block: @block, type_de_champs: @type_de_champs) %>
+
+<ul
+  class="fr-mt-0 types-de-champ-block"
+  id="<%= block_id %>"
+  data-controller="select-champ-position-template"
+  data-select-champ-position-template-template-id-value="<%= c.block_id %>"
+>
+  <% @type_de_champs.each do |type_de_champ| %>
+    <%= render TypesDeChampEditor::NodeComponent.new(type_de_champ:) %>
+  <% end %>
+
+  <li class="hidden"><%= render c %></li>
+</ul>
