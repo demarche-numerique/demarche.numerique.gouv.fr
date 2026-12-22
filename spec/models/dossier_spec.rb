@@ -2587,6 +2587,7 @@ describe Dossier, type: :model do
     it 'binds the owner identity on its first FranceConnect+ session, then opens to it only' do
       dossier.bind_france_connect_plus!(session_of(owner, sub: 'owner_sub'))
 
+      expect(dossier.france_connect_plus_sub).to eq('owner_sub')
       expect(dossier.reload.france_connect_plus_sub).to eq('owner_sub')
       expect(dossier.france_connect_plus_missing?(session_of(owner, sub: 'owner_sub'))).to be(false)
       expect(dossier.france_connect_plus_missing?(session_of(owner, sub: 'another_sub'))).to be(true)
@@ -2598,7 +2599,8 @@ describe Dossier, type: :model do
 
       dossier.bind_france_connect_plus!(session_of(owner, sub: 'second_sub'))
 
-      expect(dossier.reload.france_connect_plus_sub).to eq('first_sub')
+      expect(dossier.france_connect_plus_sub).to eq('first_sub')
+      expect(dossier).not_to be_changed
     end
 
     it 'is not bound by an invite, who needs a FranceConnect+ session of their own' do

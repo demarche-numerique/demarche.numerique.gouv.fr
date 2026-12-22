@@ -324,6 +324,26 @@ describe Users::DossiersController, type: :controller do
       end
     end
 
+    context 'when the procedure requires FranceConnect+ and the account has had several FranceConnect identities' do
+      let(:procedure) { create(:procedure, :for_individual, :published, france_connect_plus_required: true) }
+      let(:user) { create(:user) }
+      let(:dossier) { create(:dossier, :with_individual, user:, procedure:) }
+
+      before do
+        create(:france_connect_information, user:, france_connect_particulier_id: 'fc_sub', given_name: 'Paul', family_name: 'MARTIN', gender: 'male')
+        france_connect_plus_identity = create(:france_connect_information, user:, france_connect_particulier_id: 'fc_plus_sub', given_name: 'Jeanne', family_name: 'DUPONT', gender: 'female')
+        sign_in(user, login_method: :france_connect_plus, france_connect_information: france_connect_plus_identity)
+      end
+
+      it 'keeps the identity of the FranceConnect+ session that opens the dossier' do
+        post :update_identite, params: { id: dossier.id, dossier: { individual_attributes: { gender: Individual::GENDER_MALE, nom: 'Hacker', prenom: 'Evil' } } }
+
+        dossier.reload
+        expect(dossier.france_connect_plus_sub).to eq('fc_plus_sub')
+        expect(dossier.individual).to have_attributes(gender: Individual::GENDER_FEMALE, nom: 'DUPONT', prenom: 'Jeanne')
+      end
+    end
+
     context 'when the session is connected via ProConnect' do
       let(:user) { create(:user, :with_pci) }
 

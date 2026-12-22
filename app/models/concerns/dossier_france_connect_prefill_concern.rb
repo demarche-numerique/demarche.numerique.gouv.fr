@@ -34,10 +34,8 @@ module DossierFranceConnectPrefillConcern
 
   def prefill_champs_from_france_connect(updated_by:)
     return if for_tiers?
-    return if !france_connected_with_one_identity?
-
-    fc_info = user.france_connect_informations.first
-    return if fc_info.birthdate.blank?
+    fc_info = identity_france_connect_information
+    return if fc_info&.birthdate.blank?
 
     revision.public_root_type_de_champs.each do |tdc|
       next if !tdc.date?
