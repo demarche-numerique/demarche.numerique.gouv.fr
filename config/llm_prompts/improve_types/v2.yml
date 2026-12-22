@@ -227,6 +227,7 @@ rules: |
     KO "Nom" → NE JAMAIS utiliser formatted pour texte libre
     KO "Description" → NE JAMAIS utiliser formatted
     KO "Titre" → NE JAMAIS utiliser formatted
+    KO "Matricule", "Code RH", "Numéro d'agrément", "Numéro de bureau", "Numéro de dossier" → garder le type actuel (code interne à une administration : son format ne t'est pas connu)
 
     IMPORTANT : Au moins une option *_accepted doit être true
     Options: letters_accepted, numbers_accepted, special_characters_accepted, min_character_length, max_character_length
@@ -257,6 +258,7 @@ rules: |
 
   - NE PAS transformer si le type actuel est déjà approprié
   - NE PAS utiliser "formatted" pour limiter la longueur de texte libre
+  - NE PAS utiliser "formatted" pour un code ou un numéro propre à une administration ou à un organisme : seuls les formats nationaux que tu connais avec certitude (code postal, immatriculation de véhicule, numéro de sécurité sociale) le justifient. N'invente jamais une longueur ou un jeu de caractères
   - NE PAS utiliser "integer_number" pour des codes/numéros métier sans validation numérique
   - NE PAS utiliser "pays" pour pays de naissance ou nationalité (manque pays historiques)
   - NE PAS transformer "address" en "communes" si l'adresse complète est nécessaire
