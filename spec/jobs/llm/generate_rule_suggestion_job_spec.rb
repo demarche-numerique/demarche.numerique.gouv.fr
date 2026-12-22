@@ -19,13 +19,37 @@ RSpec.describe LLM::GenerateRuleSuggestionJob, type: :job do
     expect { subject }.to change { suggestion.reload.state }.from('queued').to('completed')
   end
 
+  it 'replaces the items and records the version of the prompt that generated them' do
+    suggestion.update!(prompt_version: 'v0')
+    old_item = create(:llm_rule_suggestion_item, llm_rule_suggestion: suggestion)
+    items = [{ op_kind: 'update', stable_id: 1, payload: { 'stable_id' => 1, 'libelle' => 'Libellé 1' } }]
+    allow_any_instance_of(LLM::LabelImprover).to receive(:generate_for).and_return([items, token_usage])
+
+    subject
+
+    expect(suggestion.reload.prompt_version).to eq('v1')
+    expect(suggestion.llm_rule_suggestion_items.map(&:stable_id)).to eq([1])
+    expect(LLMRuleSuggestionItem.exists?(old_item.id)).to be(false)
+  end
+
+  it 'keeps the version of the items an empty run leaves in place' do
+    suggestion.update!(prompt_version: 'v0')
+    item = create(:llm_rule_suggestion_item, llm_rule_suggestion: suggestion)
+    allow_any_instance_of(LLM::LabelImprover).to receive(:generate_for).and_return([[], token_usage])
+
+    subject
+
+    expect(suggestion.reload.prompt_version).to eq('v0')
+    expect(suggestion.llm_rule_suggestion_items).to eq([item])
+  end
+
   it 'persists returned items and marks completed' do
     items = [
       { op_kind: 'update', stable_id: 1, payload: { 'stable_id' => 1, 'libelle' => 'Libellé 1' } },
       { op_kind: 'update', stable_id: 2, payload: { 'stable_id' => 2, 'libelle' => 'Libellé 2' } },
     ]
 
-    service = instance_double(LLM::LabelImprover, generate_for: [items, token_usage])
+    service = instance_double(LLM::LabelImprover, generate_for: [items, token_usage], prompt: LLM::Prompt.load('improve_label'))
     allow(LLM::LabelImprover).to receive(:new).and_return(service)
 
     subject
@@ -40,7 +64,7 @@ RSpec.describe LLM::GenerateRuleSuggestionJob, type: :job do
   end
 
   it 'marks the suggestion as failed when the service raises' do
-    service = instance_double(LLM::LabelImprover)
+    service = instance_double(LLM::LabelImprover, prompt: LLM::Prompt.load('improve_label'))
     allow(LLM::LabelImprover).to receive(:new).and_return(service)
     allow(service).to receive(:generate_for).and_raise(StandardError.new('Test error'))
 
