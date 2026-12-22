@@ -30,6 +30,8 @@ describe Columns::ChampColumn do
             Date.new(1990, 4, 24),
             "Transports par conduites",
             nil,
+            nil,
+            nil,
             "92270",
             "Bois-Colombes",
             "92",

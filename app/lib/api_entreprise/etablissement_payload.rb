@@ -14,6 +14,8 @@ module APIEntreprise::EtablissementPayload
     params[:libelle_naf_2025] = raw_data.dig(:activite_principale, :libelle)
     params[:naf] = raw_data.dig(:activite_principale_naf_rev2, :code)
     params[:libelle_naf] = raw_data.dig(:activite_principale_naf_rev2, :libelle)
+    params[:etat_administratif] = map_etat_administratif(raw_data[:etat_administratif])
+    params[:date_fermeture] = Time.zone.at(raw_data[:date_fermeture]).to_date if params[:etat_administratif] == 'fermé' && raw_data[:date_fermeture].present?
 
     adresse_line = raw_data[:adresse][:acheminement_postal].slice(*ADDRESS_LINES_TO_FETCH).values.compact.join("\r\n")
     params.merge!(params[:adresse].slice(*ADDRESS_ATTR_TO_FETCH))

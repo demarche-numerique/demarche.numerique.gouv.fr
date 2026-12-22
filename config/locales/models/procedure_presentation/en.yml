@@ -54,6 +54,8 @@ en:
           etablissement:
             entreprise_etat_administratif: 'Entreprise état administratif'
             entreprise_date_creation: Entreprise date de création
+            etat_administratif: "Establishment administrative status"
+            date_fermeture: "Establishment closing date"
             siret: Établissement SIRET
             libelle_naf: Libellé NAF
             libelle_naf_2025: Libellé NAF 2025
