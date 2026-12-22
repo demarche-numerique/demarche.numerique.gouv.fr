@@ -1254,7 +1254,8 @@ class Dossier < ApplicationRecord
 
   def user_from_france_connect?
     return false if user_deleted?
-    user.france_connected_with_one_identity?
+
+    identity_france_connect_information.present?
   end
 
   def has_annotations?

@@ -507,8 +507,8 @@ prawn_document(page_size: "A4") do |pdf|
 
   add_title(pdf, t('.applicant_identity'))
 
-  if @dossier.france_connected_with_one_identity?
-    format_in_2_columns(pdf, t('.france_connect'), france_connect_informations(@dossier.user.france_connect_informations.first))
+  if (france_connect_information = @dossier.identity_france_connect_information)
+    format_in_2_columns(pdf, t('.france_connect'), france_connect_informations(france_connect_information))
   end
 
   format_in_2_columns(pdf, t('.email'), @dossier.user_email_for(:display))

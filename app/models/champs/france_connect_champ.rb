@@ -24,7 +24,7 @@ class Champs::FranceConnectChamp < ChampData
   end
 
   def fetch_external_data
-    fci = dossier.user.france_connect_informations.first
+    fci = dossier.identity_france_connect_information
     api = APIParticulier::API.new(procedure, type_champ)
     api.call_with_fci(fci)
   end

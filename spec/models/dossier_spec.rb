@@ -2729,4 +2729,28 @@ describe Dossier, type: :model do
       expect(dossiers.reachable_from_session(session_of(owner, sub: 'owner_sub'))).to contain_exactly(dossier, test_dossier)
     end
   end
+
+  describe '#user_from_france_connect?' do
+    let(:user) { create(:user) }
+    let(:france_connect_plus_required) { true }
+    let(:procedure) { create(:procedure, :for_individual, :published, france_connect_plus_required:) }
+    let(:dossier) { create(:dossier, procedure:, user:, france_connect_plus_sub: 'fc_plus_sub') }
+
+    before do
+      create(:france_connect_information, user:, france_connect_particulier_id: 'fc_sub')
+      create(:france_connect_information, user:, france_connect_particulier_id: 'fc_plus_sub')
+    end
+
+    it 'is true under FranceConnect+, from the identity bound to the dossier' do
+      expect(dossier.user_from_france_connect?).to be(true)
+    end
+
+    context 'without FranceConnect+' do
+      let(:france_connect_plus_required) { false }
+
+      it 'is false, no identity of the account being the usager one' do
+        expect(dossier.user_from_france_connect?).to be(false)
+      end
+    end
+  end
 end

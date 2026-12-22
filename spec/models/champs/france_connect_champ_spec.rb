@@ -52,6 +52,26 @@ describe Champs::FranceConnectChamp, type: :model do
     end
   end
 
+  describe '#fetch_external_data' do
+    let(:procedure) { create(:procedure, :published, public_type_de_champs: [{ type: :quotient_familial }], for_individual: true, france_connect_plus_required: true) }
+    let(:user) { create(:user) }
+    let(:dossier) { create(:dossier, procedure:, user:, for_tiers: false, france_connect_plus_sub: 'fc_plus_sub') }
+    let(:champ) { dossier.champ_data.first }
+    let(:api) { instance_double(APIParticulier::API, call_with_fci: {}) }
+
+    before do
+      create(:france_connect_information, user:, france_connect_particulier_id: 'fc_sub')
+      create(:france_connect_information, user:, france_connect_particulier_id: 'fc_plus_sub')
+      allow(APIParticulier::API).to receive(:new).and_return(api)
+    end
+
+    it 'asks for the data of the FranceConnect+ identity bound to the dossier' do
+      expect(champ).to be_ready_for_external_call
+      champ.fetch_external_data
+      expect(api).to have_received(:call_with_fci).with(have_attributes(france_connect_particulier_id: 'fc_plus_sub'))
+    end
+  end
+
   describe '#fc_data_not_found?' do
     let(:procedure) { create(:procedure, public_type_de_champs: [{ type: :aah }], for_individual: true) }
     let(:dossier) { create(:dossier, procedure:) }
