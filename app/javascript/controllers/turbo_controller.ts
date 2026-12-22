@@ -96,6 +96,20 @@ export class TurboController extends ApplicationController {
       document.title = event.detail.title;
     });
 
+    // A response moves the focus only if it is still where the request started (`from`), or lost.
+    this.onGlobal(
+      'focus:handover',
+      (event: CustomEvent<{ id: string; from: string }>) => {
+        const active = document.activeElement;
+        if (
+          active == document.body ||
+          active?.closest(`#${CSS.escape(event.detail.from)}`)
+        ) {
+          document.getElementById(event.detail.id)?.focus();
+        }
+      }
+    );
+
     // see: https://turbo.hotwired.dev/handbook/streams#custom-actions
     this.onGlobal('turbo:before-stream-render', (event: StreamRenderEvent) => {
       event.detail.render = (streamElement: StreamElement) =>

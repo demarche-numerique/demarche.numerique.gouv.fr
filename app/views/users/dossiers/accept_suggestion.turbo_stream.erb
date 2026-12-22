@@ -1,0 +1,8 @@
+<%= render partial: 'shared/dossiers/update_all' %>
+
+<% if @announced_champ %>
+  <%# Persistent live region of the champ (see EditableChamp::SectionComponent); the replace of the champ never recreates it. %>
+  <%= turbo_stream.update "#{@announced_champ.focusable_input_id}-aria-live" do %><%= @announcement %><% end %>
+  <%# The input takes the focus, unless the usager left the suggestions meanwhile. %>
+  <%= turbo_stream.dispatch 'focus:handover', id: @announced_champ.focusable_input_id, from: EditableChamp::SuggestionsComponent.zone_id(@announced_champ) %>
+<% end %>

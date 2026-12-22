@@ -9,7 +9,7 @@
         - else
           = fields_for champ.input_name, champ do |form|
             = render EditableChamp::EditableChampComponent.new form:, champ:, row_number: @row_number
-          - if champ.status_announceable?
+          - if live_region?(champ)
             .fr-sr-only{ id: "#{champ.focusable_input_id}-aria-live", role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }
 - else
   - @champs.each do |champ|
@@ -18,5 +18,5 @@
     - else
       = fields_for champ.input_name, champ do |form|
         = render EditableChamp::EditableChampComponent.new form:, champ:, row_number: @row_number
-      - if champ.status_announceable?
+      - if live_region?(champ)
         .fr-sr-only{ id: "#{champ.focusable_input_id}-aria-live", role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }

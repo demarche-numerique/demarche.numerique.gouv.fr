@@ -57,6 +57,31 @@ export class AutosaveController extends ApplicationController {
     clearTimeout(this.#spinnerTimeoutId);
   }
 
+  // A suggestion saves its own value: queued behind the autosaves already sent,
+  // it is the last write, and the submit button waits for its end.
+  acceptSuggestion(event: Event) {
+    event.preventDefault();
+    const button = event.currentTarget as HTMLButtonElement;
+
+    this.cancelDebounce(this.enqueueAutosaveWithValidationRequest);
+    this.globalDispatch('autosave:input');
+
+    // Counted now: the end of an autosave in flight must not release a submit before it.
+    this.#pendingPromiseCount++;
+    this.#latestPromise = this.#latestPromise.finally(() =>
+      httpRequest(button.formAction, {
+        method: 'post',
+        headers: { 'x-http-method-override': 'PATCH' },
+        timeout: AUTOSAVE_TIMEOUT_DELAY,
+        handleAuth: false
+      })
+        .turbo()
+        .then(() => this.didSucceed())
+        .catch((error) => this.didFail(error))
+    );
+    this.didEnqueue();
+  }
+
   private onChange(event: Event) {
     matchInputElement(event.target, {
       file: (target) => {

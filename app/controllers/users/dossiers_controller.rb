@@ -26,9 +26,9 @@ module Users
     before_action :ensure_ownership_or_invitation!, only: ACTIONS_ALLOWED_TO_OWNER_OR_INVITE
     before_action :ensure_usager_can_extend_conservation, only: [:extend_conservation, :extend_conservation_and_restore]
     before_action :ensure_dossier_can_be_updated, only: [:update_identite, :update_siret, :brouillon, :submit_brouillon, :submit_en_construction, :modifier, :update, :champ, :revert_prefill]
-    before_action :ensure_dossier_can_be_filled, only: [:brouillon, :modifier, :submit_brouillon, :submit_en_construction, :update]
+    before_action :ensure_dossier_can_be_filled, only: [:brouillon, :modifier, :submit_brouillon, :submit_en_construction, :update, :accept_suggestion]
     before_action :ensure_dossier_can_be_viewed, only: [:show]
-    before_action :ensure_pro_connect_for_procedure, only: [:brouillon, :modifier, :submit_brouillon, :submit_en_construction, :update]
+    before_action :ensure_pro_connect_for_procedure, only: [:brouillon, :modifier, :submit_brouillon, :submit_en_construction, :update, :accept_suggestion]
     before_action -> { ensure_france_connect_plus_for(dossier) }, except: ACTIONS_ALLOWED_TO_ANY_USER + TRASH_ACTIONS
     before_action :ensure_editing_brouillon, only: [:brouillon]
     before_action :ensure_brouillon_identity_complete, only: [:brouillon, :submit_brouillon]
@@ -190,6 +190,7 @@ module Users
       @dossier.assign_attributes(sanitized_params)
       if @dossier.save(context: [:update, :identite]) && @dossier.individual.valid?
         if @dossier.for_tiers?
+          @dossier.purge_champ_suggestions!
           email = sanitized_params.dig(:individual_attributes, :email)
           User.create_or_promote_to_tiers(email, SecureRandom.hex, @dossier) if email.present?
           @dossier.reset_champs_from_france_connect(updated_by: current_user.email)
@@ -264,6 +265,8 @@ module Users
 
     def brouillon
       @dossier = dossier_with_champs
+      # Before the render: suggestions appearing later would have no live region to announce in.
+      @dossier.build_champ_suggestions! if @dossier.procedure.feature_enabled?(:champ_matching)
       @dossier.validate(:champs_public_value)
     end
 
@@ -408,6 +411,31 @@ module Users
       end
     end
 
+    def accept_suggestion
+      @dossier = dossier_with_champs(pj_template: false)
+      return head :not_found if !@dossier.champ_suggestions_enabled?
+
+      champ = @dossier.public_champ(params[:public_id])
+      suggestion = @dossier.champ_suggestions_for(champ.type_de_champ).find { it.id == params[:suggestion_id].to_i }
+
+      # A suggestion no longer offered (its source deleted meanwhile…): the champ is rendered again without it.
+      if suggestion
+        champ = @dossier.champ_for_update(champ.type_de_champ, row_id: champ.row_id, updated_by: current_user.email)
+        saved = apply_champ_attributes(champ, suggestion.attributes_for, scope: :public)
+        @dossier.mark_champ_suggestion_accepted!(suggestion) if saved
+      end
+
+      respond_to do |format|
+        format.turbo_stream do
+          @to_show, @to_hide, @to_update = champ_to_turbo_update(champ, @dossier.public_flat_champs)
+          @accepted_champ = champ if saved
+          @announced_champ = champ if saved || suggestion.nil?
+          @announcement = saved ? t('.filled', value: suggestion.label) : t('.unavailable')
+          render :accept_suggestion, layout: false
+        end
+      end
+    end
+
     def create_commentaire
       @commentaire = CommentaireService.create(current_user, dossier, commentaire_params)
 
@@ -487,6 +515,7 @@ module Users
       )
       dossier.build_default_values
       dossier.save!
+      BuildChampSuggestionsJob.perform_later(dossier) if procedure.feature_enabled?(:champ_matching)
       DossierMailer.with(dossier:).notify_new_draft.deliver_later(wait: 1.hour)
       Ami::CreateNotificationService.call(dossier:)
 
