@@ -34,7 +34,7 @@
         <% when :transfer %>
           <%= link_to t('views.users.dossiers.dossier_action.transfer_dossier'), transferer_dossier_path(dossier), class: 'fr-btn fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-user-shared-line', data: { turbo_frame: '_top' } %>
         <% when :destroy %>
-          <%= button_to t('views.users.dossiers.dossier_action.delete_dossier'), dossier_path(dossier), method: :delete, class: 'fr-btn fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-delete-line', form: { data: { turbo: true, turbo_frame: '_top', turbo_confirm: destroy_confirmation } } %>
+          <%= button_to t('views.users.dossiers.dossier_action.delete_dossier'), dossier_path(dossier), method: :delete, class: 'fr-btn fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-delete-line danger', form: { data: { turbo: true, turbo_frame: '_top', turbo_confirm: destroy_confirmation } } %>
         <% end %>
       </li>
     <% end %>
