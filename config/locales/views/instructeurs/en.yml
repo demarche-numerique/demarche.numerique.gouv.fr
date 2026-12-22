@@ -21,6 +21,12 @@ en:
       submit:
         success: "Your changes to the file have been saved and the applicant has been notified."
     dossiers:
+      envoyer_dossier_block:
+        title: Send this application to another reviewer
+        only_instructeur: You are the only reviewer assigned to this procedure
+        hint: The recipient will automatically follow the application
+        recipients: Emails
+        submit: Send
       submitted_revision:
         download: "Download the file (PDF)"
         badge: "ORIGINAL VERSION FILED BY USER"
