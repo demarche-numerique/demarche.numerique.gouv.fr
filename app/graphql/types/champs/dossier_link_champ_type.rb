@@ -8,8 +8,9 @@ module Types::Champs
 
     field :dossier, Types::DossierType, "Le dossier lié, s’il est visible par l’administration et que le jeton donne accès à sa démarche.", null: true
     field :columns, [Types::ColumnType], <<~DESC.squish, null: false
-      Les données du dossier lié, dans cet ordre : son numéro (TextColumn), sa date de dépôt (DateColumn), l’intitulé
-      et le service porteur de sa démarche (TextColumn). Elles sont enregistrées au moment où le dossier
+      Les données du dossier lié : son numéro (colonne principale, `TextColumn`), sa date de dépôt (`-$.submitted_on`,
+      `DateColumn`), l’intitulé (`-$.procedure_title`) et le service porteur (`-$.procedure_agency`) de sa démarche
+      (`TextColumn`). Elles sont enregistrées au moment où le dossier
       est lié : un renommage ultérieur de la démarche ou du service n’y est pas reporté. Elles restent
       disponibles quand le dossier lié a été supprimé.
     DESC

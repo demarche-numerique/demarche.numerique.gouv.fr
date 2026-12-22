@@ -188,9 +188,12 @@ type AddressChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Les composants de l’adresse : l’adresse complète (colonne principale,
+  `TextColumn`), le code postal (`-$.postal_code`) et la commune
+  (`-$.city_name`) en `TextColumn`, le code du département
+  (`-$.department_code`) et le code de la région (`-$.region_code`) en
+  `EnumColumn`. Une autre colonne « Région » (`-$.region_name`, `EnumColumn`),
+  conservée pour compatibilité, renvoie le nom de la région.
   """
   columns: [Column!]!
   commune: Commune
@@ -490,9 +493,7 @@ type CarteChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Une seule colonne, la colonne principale (`GeoJSONColumn`) : les zones dessinées sur la carte, en features GeoJSON.
   """
   columns: [Column!]!
   geoAreas: [GeoArea!]!
@@ -556,9 +557,16 @@ interface Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Les colonnes sont des données associées à un champ. Par exemple, pour un champ
+  adresse, nous pouvons renvoyer les composants (rue, code postal, département,
+  région) sous forme de colonnes. Identifiez une colonne par son `id`, jamais
+  par sa position ni par son libellé : des colonnes peuvent être ajoutées, à
+  n’importe quelle place. L’`id` d’une colonne est le même pour tous les
+  dossiers d’une démarche ; décodé (base64), il vaut
+  `Column-type_de_champ/<stable_id>` pour la colonne principale du champ, suivi
+  d’un suffixe pour les autres (par exemple `-$.postal_code`). Les colonnes de
+  chaque type de champ sont décrites sur
+  https://doc.demarche.numerique.gouv.fr/api-graphql/les-colonnes-des-champs.
   """
   columns: [Column!]!
   id: ID!
@@ -621,9 +629,16 @@ type CheckboxChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Les colonnes sont des données associées à un champ. Par exemple, pour un champ
+  adresse, nous pouvons renvoyer les composants (rue, code postal, département,
+  région) sous forme de colonnes. Identifiez une colonne par son `id`, jamais
+  par sa position ni par son libellé : des colonnes peuvent être ajoutées, à
+  n’importe quelle place. L’`id` d’une colonne est le même pour tous les
+  dossiers d’une démarche ; décodé (base64), il vaut
+  `Column-type_de_champ/<stable_id>` pour la colonne principale du champ, suivi
+  d’un suffixe pour les autres (par exemple `-$.postal_code`). Les colonnes de
+  chaque type de champ sont décrites sur
+  https://doc.demarche.numerique.gouv.fr/api-graphql/les-colonnes-des-champs.
   """
   columns: [Column!]!
   id: ID!
@@ -716,9 +731,16 @@ type CiviliteChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Les colonnes sont des données associées à un champ. Par exemple, pour un champ
+  adresse, nous pouvons renvoyer les composants (rue, code postal, département,
+  région) sous forme de colonnes. Identifiez une colonne par son `id`, jamais
+  par sa position ni par son libellé : des colonnes peuvent être ajoutées, à
+  n’importe quelle place. L’`id` d’une colonne est le même pour tous les
+  dossiers d’une démarche ; décodé (base64), il vaut
+  `Column-type_de_champ/<stable_id>` pour la colonne principale du champ, suivi
+  d’un suffixe pour les autres (par exemple `-$.postal_code`). Les colonnes de
+  chaque type de champ sont décrites sur
+  https://doc.demarche.numerique.gouv.fr/api-graphql/les-colonnes-des-champs.
   """
   columns: [Column!]!
   id: ID!
@@ -813,9 +835,13 @@ type CommuneChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Le code postal (`-$.postal_code`) et le nom de la commune (`-$.city_name`) en
+  `TextColumn`, le code du département (`-$.department_code`) et le code de la
+  région (`-$.region_code`) en `EnumColumn`, le code INSEE de la commune
+  (`-$.city_code`, `TextColumn`). Trois colonnes sont conservées pour
+  compatibilité, en `TextColumn` : le nom de la commune (colonne principale),
+  son code postal (`-$.code_postal`) et le code de son département
+  (`-$.code_departement`).
   """
   columns: [Column!]!
   commune: Commune
@@ -975,9 +1001,16 @@ type DateChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Les colonnes sont des données associées à un champ. Par exemple, pour un champ
+  adresse, nous pouvons renvoyer les composants (rue, code postal, département,
+  région) sous forme de colonnes. Identifiez une colonne par son `id`, jamais
+  par sa position ni par son libellé : des colonnes peuvent être ajoutées, à
+  n’importe quelle place. L’`id` d’une colonne est le même pour tous les
+  dossiers d’une démarche ; décodé (base64), il vaut
+  `Column-type_de_champ/<stable_id>` pour la colonne principale du champ, suivi
+  d’un suffixe pour les autres (par exemple `-$.postal_code`). Les colonnes de
+  chaque type de champ sont décrites sur
+  https://doc.demarche.numerique.gouv.fr/api-graphql/les-colonnes-des-champs.
   """
   columns: [Column!]!
 
@@ -1085,9 +1118,16 @@ type DatetimeChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Les colonnes sont des données associées à un champ. Par exemple, pour un champ
+  adresse, nous pouvons renvoyer les composants (rue, code postal, département,
+  région) sous forme de colonnes. Identifiez une colonne par son `id`, jamais
+  par sa position ni par son libellé : des colonnes peuvent être ajoutées, à
+  n’importe quelle place. L’`id` d’une colonne est le même pour tous les
+  dossiers d’une démarche ; décodé (base64), il vaut
+  `Column-type_de_champ/<stable_id>` pour la colonne principale du champ, suivi
+  d’un suffixe pour les autres (par exemple `-$.postal_code`). Les colonnes de
+  chaque type de champ sont décrites sur
+  https://doc.demarche.numerique.gouv.fr/api-graphql/les-colonnes-des-champs.
   """
   columns: [Column!]!
 
@@ -1170,9 +1210,16 @@ type DecimalNumberChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Les colonnes sont des données associées à un champ. Par exemple, pour un champ
+  adresse, nous pouvons renvoyer les composants (rue, code postal, département,
+  région) sous forme de colonnes. Identifiez une colonne par son `id`, jamais
+  par sa position ni par son libellé : des colonnes peuvent être ajoutées, à
+  n’importe quelle place. L’`id` d’une colonne est le même pour tous les
+  dossiers d’une démarche ; décodé (base64), il vaut
+  `Column-type_de_champ/<stable_id>` pour la colonne principale du champ, suivi
+  d’un suffixe pour les autres (par exemple `-$.postal_code`). Les colonnes de
+  chaque type de champ sont décrites sur
+  https://doc.demarche.numerique.gouv.fr/api-graphql/les-colonnes-des-champs.
   """
   columns: [Column!]!
   id: ID!
@@ -1953,9 +2000,9 @@ type DepartementChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Le code du département (`-$.department_code`) et le code de sa région
+  (`-$.region_code`) en `EnumColumn`. La colonne principale (`EnumColumn`),
+  conservée pour compatibilité, renvoie elle aussi le code du département.
   """
   columns: [Column!]!
   departement: Departement
@@ -2605,11 +2652,12 @@ type DossierLinkChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les données du dossier lié, dans cet ordre : son numéro (TextColumn), sa date
-  de dépôt (DateColumn), l’intitulé et le service porteur de sa démarche
-  (TextColumn). Elles sont enregistrées au moment où le dossier est lié : un
-  renommage ultérieur de la démarche ou du service n’y est pas reporté. Elles
-  restent disponibles quand le dossier lié a été supprimé.
+  Les données du dossier lié : son numéro (colonne principale, `TextColumn`), sa
+  date de dépôt (`-$.submitted_on`, `DateColumn`), l’intitulé
+  (`-$.procedure_title`) et le service porteur (`-$.procedure_agency`) de sa
+  démarche (`TextColumn`). Elles sont enregistrées au moment où le dossier est
+  lié : un renommage ultérieur de la démarche ou du service n’y est pas reporté.
+  Elles restent disponibles quand le dossier lié a été supprimé.
   """
   columns: [Column!]!
 
@@ -3257,9 +3305,16 @@ type DropDownListChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Les colonnes sont des données associées à un champ. Par exemple, pour un champ
+  adresse, nous pouvons renvoyer les composants (rue, code postal, département,
+  région) sous forme de colonnes. Identifiez une colonne par son `id`, jamais
+  par sa position ni par son libellé : des colonnes peuvent être ajoutées, à
+  n’importe quelle place. L’`id` d’une colonne est le même pour tous les
+  dossiers d’une démarche ; décodé (base64), il vaut
+  `Column-type_de_champ/<stable_id>` pour la colonne principale du champ, suivi
+  d’un suffixe pour les autres (par exemple `-$.postal_code`). Les colonnes de
+  chaque type de champ sont décrites sur
+  https://doc.demarche.numerique.gouv.fr/api-graphql/les-colonnes-des-champs.
   """
   columns: [Column!]!
   id: ID!
@@ -3376,9 +3431,16 @@ type EngagementJuridiqueChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Les colonnes sont des données associées à un champ. Par exemple, pour un champ
+  adresse, nous pouvons renvoyer les composants (rue, code postal, département,
+  région) sous forme de colonnes. Identifiez une colonne par son `id`, jamais
+  par sa position ni par son libellé : des colonnes peuvent être ajoutées, à
+  n’importe quelle place. L’`id` d’une colonne est le même pour tous les
+  dossiers d’une démarche ; décodé (base64), il vaut
+  `Column-type_de_champ/<stable_id>` pour la colonne principale du champ, suivi
+  d’un suffixe pour les autres (par exemple `-$.postal_code`). Les colonnes de
+  chaque type de champ sont décrites sur
+  https://doc.demarche.numerique.gouv.fr/api-graphql/les-colonnes-des-champs.
   """
   columns: [Column!]!
 
@@ -3527,9 +3589,8 @@ type EpciChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Le nom de l’EPCI (colonne principale, `TextColumn`), le code du département
+  (`-$.department_code`) et le code de la région (`-$.region_code`) en `EnumColumn`.
   """
   columns: [Column!]!
   departement: Departement
@@ -3627,9 +3688,16 @@ type ExplicationChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Les colonnes sont des données associées à un champ. Par exemple, pour un champ
+  adresse, nous pouvons renvoyer les composants (rue, code postal, département,
+  région) sous forme de colonnes. Identifiez une colonne par son `id`, jamais
+  par sa position ni par son libellé : des colonnes peuvent être ajoutées, à
+  n’importe quelle place. L’`id` d’une colonne est le même pour tous les
+  dossiers d’une démarche ; décodé (base64), il vaut
+  `Column-type_de_champ/<stable_id>` pour la colonne principale du champ, suivi
+  d’un suffixe pour les autres (par exemple `-$.postal_code`). Les colonnes de
+  chaque type de champ sont décrites sur
+  https://doc.demarche.numerique.gouv.fr/api-graphql/les-colonnes-des-champs.
   """
   columns: [Column!]!
   id: ID!
@@ -4146,9 +4214,16 @@ type HeaderSectionChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Les colonnes sont des données associées à un champ. Par exemple, pour un champ
+  adresse, nous pouvons renvoyer les composants (rue, code postal, département,
+  région) sous forme de colonnes. Identifiez une colonne par son `id`, jamais
+  par sa position ni par son libellé : des colonnes peuvent être ajoutées, à
+  n’importe quelle place. L’`id` d’une colonne est le même pour tous les
+  dossiers d’une démarche ; décodé (base64), il vaut
+  `Column-type_de_champ/<stable_id>` pour la colonne principale du champ, suivi
+  d’un suffixe pour les autres (par exemple `-$.postal_code`). Les colonnes de
+  chaque type de champ sont décrites sur
+  https://doc.demarche.numerique.gouv.fr/api-graphql/les-colonnes-des-champs.
   """
   columns: [Column!]!
   id: ID!
@@ -4271,9 +4346,16 @@ type IntegerNumberChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Les colonnes sont des données associées à un champ. Par exemple, pour un champ
+  adresse, nous pouvons renvoyer les composants (rue, code postal, département,
+  région) sous forme de colonnes. Identifiez une colonne par son `id`, jamais
+  par sa position ni par son libellé : des colonnes peuvent être ajoutées, à
+  n’importe quelle place. L’`id` d’une colonne est le même pour tous les
+  dossiers d’une démarche ; décodé (base64), il vaut
+  `Column-type_de_champ/<stable_id>` pour la colonne principale du champ, suivi
+  d’un suffixe pour les autres (par exemple `-$.postal_code`). Les colonnes de
+  chaque type de champ sont décrites sur
+  https://doc.demarche.numerique.gouv.fr/api-graphql/les-colonnes-des-champs.
   """
   columns: [Column!]!
   id: ID!
@@ -4362,9 +4444,9 @@ type LinkedDropDownListChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  La valeur complète « primaire / secondaire » (`.value`, `TextColumn`), la
+  valeur primaire (`.primary`) et la valeur secondaire (`.secondary`) en
+  `EnumColumn`. Ce champ n’a pas de colonne principale sans suffixe.
   """
   columns: [Column!]!
   id: ID!
@@ -4450,9 +4532,16 @@ type MultipleDropDownListChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Les colonnes sont des données associées à un champ. Par exemple, pour un champ
+  adresse, nous pouvons renvoyer les composants (rue, code postal, département,
+  région) sous forme de colonnes. Identifiez une colonne par son `id`, jamais
+  par sa position ni par son libellé : des colonnes peuvent être ajoutées, à
+  n’importe quelle place. L’`id` d’une colonne est le même pour tous les
+  dossiers d’une démarche ; décodé (base64), il vaut
+  `Column-type_de_champ/<stable_id>` pour la colonne principale du champ, suivi
+  d’un suffixe pour les autres (par exemple `-$.postal_code`). Les colonnes de
+  chaque type de champ sont décrites sur
+  https://doc.demarche.numerique.gouv.fr/api-graphql/les-colonnes-des-champs.
   """
   columns: [Column!]!
   id: ID!
@@ -5022,9 +5111,16 @@ type PaysChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Les colonnes sont des données associées à un champ. Par exemple, pour un champ
+  adresse, nous pouvons renvoyer les composants (rue, code postal, département,
+  région) sous forme de colonnes. Identifiez une colonne par son `id`, jamais
+  par sa position ni par son libellé : des colonnes peuvent être ajoutées, à
+  n’importe quelle place. L’`id` d’une colonne est le même pour tous les
+  dossiers d’une démarche ; décodé (base64), il vaut
+  `Column-type_de_champ/<stable_id>` pour la colonne principale du champ, suivi
+  d’un suffixe pour les autres (par exemple `-$.postal_code`). Les colonnes de
+  chaque type de champ sont décrites sur
+  https://doc.demarche.numerique.gouv.fr/api-graphql/les-colonnes-des-champs.
   """
   columns: [Column!]!
   id: ID!
@@ -5168,9 +5264,16 @@ type PieceJustificativeChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Les colonnes sont des données associées à un champ. Par exemple, pour un champ
+  adresse, nous pouvons renvoyer les composants (rue, code postal, département,
+  région) sous forme de colonnes. Identifiez une colonne par son `id`, jamais
+  par sa position ni par son libellé : des colonnes peuvent être ajoutées, à
+  n’importe quelle place. L’`id` d’une colonne est le même pour tous les
+  dossiers d’une démarche ; décodé (base64), il vaut
+  `Column-type_de_champ/<stable_id>` pour la colonne principale du champ, suivi
+  d’un suffixe pour les autres (par exemple `-$.postal_code`). Les colonnes de
+  chaque type de champ sont décrites sur
+  https://doc.demarche.numerique.gouv.fr/api-graphql/les-colonnes-des-champs.
   """
   columns: [Column!]!
   file: File @deprecated(reason: "Utilisez le champ `files` à la place.")
@@ -5423,9 +5526,18 @@ type RNAChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Le numéro RNA (colonne principale, `TextColumn`) ; l’adresse de l’association
+  : le code postal (`-$.postal_code`) et la commune (`-$.city_name`) en
+  `TextColumn`, le code du département (`-$.department_code`) et le code de la
+  région (`-$.region_code`) en `EnumColumn`, plus une colonne « Région »
+  (`-$.region_name`, `EnumColumn`), conservée pour compatibilité, qui renvoie le
+  nom de la région ; l’association, en `TextColumn` : son numéro RNA
+  (`-$.association_rna`), son titre (`-$.association_titre`), son objet
+  (`-$.association_objet`), ses dates de création
+  (`-$.association_date_creation`), de déclaration
+  (`-$.association_date_declaration`) et de publication
+  (`-$.association_date_publication`), et son titre au répertoire national des
+  associations (`-$.title`).
   """
   columns: [Column!]!
   commune: Commune
@@ -5497,9 +5609,13 @@ type RNFChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Le numéro RNF (colonne principale, `TextColumn`) ; l’adresse de la fondation :
+  le code postal (`-$.postal_code`) et la commune (`-$.city_name`) en
+  `TextColumn`, le code du département (`-$.department_code`) et le code de la
+  région (`-$.region_code`) en `EnumColumn`, plus une colonne « Région »
+  (`-$.region_name`, `EnumColumn`), conservée pour compatibilité, qui renvoie le
+  nom de la région ; le titre de la fondation au répertoire national des
+  fondations (`-$.title`, `TextColumn`).
   """
   columns: [Column!]!
   commune: Commune
@@ -5603,9 +5719,8 @@ type RegionChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Le code de la région (`-$.region_code`, `EnumColumn`). La colonne principale
+  (`EnumColumn`), conservée pour compatibilité, renvoie elle aussi ce code.
   """
   columns: [Column!]!
   id: ID!
@@ -5675,9 +5790,7 @@ type RepetitionChamp implements Champ {
   champs: [Champ!]! @deprecated(reason: "Utilisez le champ `rows` à la place.")
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Toujours vide : les colonnes des champs répétés se lisent ligne par ligne, dans `rows`.
   """
   columns: [Column!]!
   id: ID!
@@ -5827,9 +5940,17 @@ type SiretChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Le numéro SIRET (colonne principale, `TextColumn`) ; l’entreprise : sa raison
+  sociale (`-$.entreprise_raison_sociale`), son SIREN (`-$.entreprise_siren`),
+  son nom commercial (`-$.entreprise_nom_commercial`) et sa forme juridique
+  (`-$.entreprise_forme_juridique`) en `TextColumn`, sa date de création
+  (`-$.entreprise_date_creation`, `DateColumn`), ses libellés NAF
+  (`-$.libelle_naf`) et NAF 2025 (`-$.libelle_naf_2025`) en `TextColumn` ;
+  l’adresse de l’établissement : le code postal (`-$.postal_code`) et la commune
+  (`-$.city_name`) en `TextColumn`, le code du département
+  (`-$.department_code`) et le code de la région (`-$.region_code`) en
+  `EnumColumn`. Une autre colonne « Région » (`-$.region_name`, `EnumColumn`),
+  conservée pour compatibilité, renvoie le nom de la région.
   """
   columns: [Column!]!
   etablissement: PersonneMorale
@@ -5893,9 +6014,16 @@ type TextChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Les colonnes sont des données associées à un champ. Par exemple, pour un champ
+  adresse, nous pouvons renvoyer les composants (rue, code postal, département,
+  région) sous forme de colonnes. Identifiez une colonne par son `id`, jamais
+  par sa position ni par son libellé : des colonnes peuvent être ajoutées, à
+  n’importe quelle place. L’`id` d’une colonne est le même pour tous les
+  dossiers d’une démarche ; décodé (base64), il vaut
+  `Column-type_de_champ/<stable_id>` pour la colonne principale du champ, suivi
+  d’un suffixe pour les autres (par exemple `-$.postal_code`). Les colonnes de
+  chaque type de champ sont décrites sur
+  https://doc.demarche.numerique.gouv.fr/api-graphql/les-colonnes-des-champs.
   """
   columns: [Column!]!
   id: ID!
@@ -6007,9 +6135,16 @@ type TitreIdentiteChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Les colonnes sont des données associées à un champ. Par exemple, pour un champ
+  adresse, nous pouvons renvoyer les composants (rue, code postal, département,
+  région) sous forme de colonnes. Identifiez une colonne par son `id`, jamais
+  par sa position ni par son libellé : des colonnes peuvent être ajoutées, à
+  n’importe quelle place. L’`id` d’une colonne est le même pour tous les
+  dossiers d’une démarche ; décodé (base64), il vaut
+  `Column-type_de_champ/<stable_id>` pour la colonne principale du champ, suivi
+  d’un suffixe pour les autres (par exemple `-$.postal_code`). Les colonnes de
+  chaque type de champ sont décrites sur
+  https://doc.demarche.numerique.gouv.fr/api-graphql/les-colonnes-des-champs.
   """
   columns: [Column!]!
   filled: Boolean!
@@ -6785,9 +6920,16 @@ type YesNoChamp implements Champ {
   champDescriptorId: String!
 
   """
-  Les colonnes sont des données associées à un champ. ex: Pour un champ adresse,
-  nous pouvons renvoyer les composant (rue, code postal, departement, region)
-  sous formes de colonne
+  Les colonnes sont des données associées à un champ. Par exemple, pour un champ
+  adresse, nous pouvons renvoyer les composants (rue, code postal, département,
+  région) sous forme de colonnes. Identifiez une colonne par son `id`, jamais
+  par sa position ni par son libellé : des colonnes peuvent être ajoutées, à
+  n’importe quelle place. L’`id` d’une colonne est le même pour tous les
+  dossiers d’une démarche ; décodé (base64), il vaut
+  `Column-type_de_champ/<stable_id>` pour la colonne principale du champ, suivi
+  d’un suffixe pour les autres (par exemple `-$.postal_code`). Les colonnes de
+  chaque type de champ sont décrites sur
+  https://doc.demarche.numerique.gouv.fr/api-graphql/les-colonnes-des-champs.
   """
   columns: [Column!]!
   id: ID!

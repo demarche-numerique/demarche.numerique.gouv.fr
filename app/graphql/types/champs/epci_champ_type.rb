@@ -4,6 +4,11 @@ module Types::Champs
   class EpciChampType < Types::BaseObject
     implements Types::ChampType
 
+    field :columns, [Types::ColumnType], <<~DESC.squish, null: false
+      Le nom de l’EPCI (colonne principale, `TextColumn`), le code du département (`-$.department_code`) et le code de la
+      région (`-$.region_code`) en `EnumColumn`.
+    DESC
+
     class EpciType < Types::BaseObject
       field :name, String, null: false
       field :code, String, null: false

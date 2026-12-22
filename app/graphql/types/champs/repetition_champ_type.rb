@@ -4,6 +4,10 @@ module Types::Champs
   class RepetitionChampType < Types::BaseObject
     implements Types::ChampType
 
+    field :columns, [Types::ColumnType], <<~DESC.squish, null: false
+      Toujours vide : les colonnes des champs répétés se lisent ligne par ligne, dans `rows`.
+    DESC
+
     class Row < Types::BaseObject
       global_id_field :id
       field :champs, [Types::ChampType], null: false
