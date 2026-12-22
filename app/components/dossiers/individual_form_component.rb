@@ -24,7 +24,7 @@ class Dossiers::IndividualFormComponent < ApplicationComponent
 
   def identity_locked_message
     case @identity_source.resolved
-    when :france_connect then t(@dossier.france_connect_plus_guarded? ? '.identity_locked_by_france_connect_plus' : '.identity_locked_by_france_connect')
+    when :france_connect then @dossier.france_connect_plus_guarded? ? t('.identity_locked_by_france_connect_plus') : t('.identity_locked_by_france_connect')
     when :pro_connect then t('.identity_locked_by_pro_connect')
     end
   end
