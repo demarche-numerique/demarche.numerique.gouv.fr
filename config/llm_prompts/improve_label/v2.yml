@@ -184,8 +184,12 @@ rules: |
   PRIORITÉ 2 : PRÉSERVATION DU CONTEXTE (ne pas casser l'existant)
 
   2.1. Sections (header_section)
-      • Éviter répétitions avec le titre de section
-        Si section "Projet" alors champs suivant = "Description", pas "Description du projet"
+      • Un libellé doit rester compréhensible SEUL : il est relu hors de sa section (récapitulatif, export, instruction)
+        Ne JAMAIS retirer d'un libellé la personne ou l'objet dont il parle
+        KO "Nom du représentant légal" → "Nom" (on ne sait plus de qui)
+        KO "Adresse du siège" → "Adresse" quand le formulaire demande aussi "Adresse de l'établissement"
+        KO "Email du référent" → "Email" (plusieurs personnes sont décrites dans le formulaire)
+        OK retirer une répétition mot pour mot du titre qui n'apporte rien : section "Projet", "Description du projet (projet)" → "Description du projet"
 
       • Vérifier la cohérence et la lecture naturelle des champs suivants
         Si section "Je déclare" alors libellés = actions déclarées Ex: "que les informations sont exactes"
