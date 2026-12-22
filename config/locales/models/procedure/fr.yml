@@ -111,6 +111,7 @@ fr:
               missing_libelle_in_repetition: "Le libellé du champ en position %{position}, dans le bloc répétable en position %{parent_position}, doit être rempli"
               expression_reguliere_invalid: "est invalide, veuillez la corriger"
               referentiel_not_ready: "n’est pas configuré"
+              referentiel_entreprise_tag_for_individual: "utilise le SIRET ou le SIREN du demandeur, qu’une démarche pour particuliers n’a pas"
               missing_api_particulier_token: "n’est pas fonctionnel en l’absence d’un jeton API Particulier"
             private_draft_type_de_champs:
               format: 'L’annotation privée %{message}'
@@ -124,6 +125,7 @@ fr:
               missing_libelle_in_repetition: "Le libellé du champ en position %{position}, dans le bloc répétable en position %{parent_position}, doit être rempli"
               expression_reguliere_invalid: "est invalide, veuillez la corriger"
               referentiel_not_ready: "n’est pas configuré"
+              referentiel_entreprise_tag_for_individual: "utilise le SIRET ou le SIREN du demandeur, qu’une démarche pour particuliers n’a pas"
             attestation_template:
               format: "%{attribute} %{message}"
             email_depose:

@@ -87,6 +87,10 @@ class Referentiels::APIReferentiel < Referentiel
       .map { _1.delete_prefix("tdc").to_i }
   end
 
+  def uses_entreprise_tags?
+    tiptap_mention_ids.intersect?(ReferentielService::ENTREPRISE_TAGS)
+  end
+
   def url_has_query_tag?
     tiptap_paragraph_nodes.any? { _1["type"] == "mention" && _1.dig("attrs", "id") == ReferentielService::USAGER_INPUT_TAG }
   end

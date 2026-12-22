@@ -13,6 +13,9 @@ class ReferentielService
 
   USAGER_INPUT_TAG = "{query}"
   DOSSIER_NUMBER_TAG = "{dossier_number}"
+  DEMANDEUR_SIRET_TAG = "{demandeur_siret}"
+  DEMANDEUR_SIREN_TAG = "{demandeur_siren}"
+  ENTREPRISE_TAGS = [DEMANDEUR_SIRET_TAG, DEMANDEUR_SIREN_TAG].freeze
 
   attr_reader :referentiel, :service
 
@@ -118,11 +121,20 @@ class ReferentielService
       values_source[tag_id]
     else
       # Le numéro de dossier ne vient pas d'un champ : il se lit sur le dossier lui-même.
-      return values_source.id&.to_s if tag_id == DOSSIER_NUMBER_TAG
+      case tag_id
+      when DOSSIER_NUMBER_TAG then return values_source.id&.to_s
+      when DEMANDEUR_SIRET_TAG, DEMANDEUR_SIREN_TAG then return demandeur_value(values_source, tag_id)
+      end
 
       stable_id = tag_id.delete_prefix("tdc").to_i
       champ_for_tag(values_source, stable_id, row_id)&.value
     end
+  end
+
+  def demandeur_value(dossier, tag_id)
+    return referentiel.test_data_tiptap&.dig(tag_id) if dossier.for_procedure_preview?
+
+    tag_id == DEMANDEUR_SIRET_TAG ? dossier.siret : dossier.siret&.first(9)
   end
 
   # Le tag est résolu sur les champs que le champ référentiel appelant peut référencer :

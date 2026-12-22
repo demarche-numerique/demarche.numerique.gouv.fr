@@ -105,6 +105,7 @@ en:
               missing_libelle_in_repetition: "field label in position %{position}, within the repetition in position %{parent_position}, must be filled"
               expression_reguliere_invalid: "is invalid"
               referentiel_not_ready: "is not configured"
+              referentiel_entreprise_tag_for_individual: "uses the applicant SIRET or SIREN, which a procedure for individuals does not have"
               missing_api_particulier_token: "does not work without a API Particulier token"
             private_draft_type_de_champs:
               format: 'Private field %{message}'
@@ -118,6 +119,7 @@ en:
               missing_libelle_in_repetition: "field label in position %{position}, within the repetition in position %{parent_position}, must be filled"
               expression_reguliere_invalid: "is invalid"
               referentiel_not_ready: "is not configured"
+              referentiel_entreprise_tag_for_individual: "uses the applicant SIRET or SIREN, which a procedure for individuals does not have"
             attestation_template:
               format: "%{attribute} %{message}"
             email_depose:
