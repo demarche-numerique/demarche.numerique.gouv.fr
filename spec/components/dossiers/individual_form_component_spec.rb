@@ -60,6 +60,17 @@ RSpec.describe Dossiers::IndividualFormComponent, type: :component do
     end
   end
 
+  context "when the procedure requires FranceConnect+" do
+    let(:procedure) { create(:procedure, :published, :for_individual, no_gender: false, france_connect_plus_required: true) }
+    let(:user) { create(:user, :with_fci) }
+    let(:dossier) { create(:dossier, :with_individual, procedure:, user:, france_connect_plus_sub: user.france_connect_informations.first.france_connect_particulier_id) }
+
+    it "names FranceConnect+ as the source of the locked identity" do
+      subject
+      expect(page).to have_text("transmises par FranceConnect+ et ne peuvent pas être modifiées")
+    end
+  end
+
   context "when user is connected via ProConnect" do
     let(:user) { create(:user, :with_pci) }
     let(:source) { :pro_connect }
