@@ -15,6 +15,22 @@ RSpec.describe LLM::Prompt do
     end
   end
 
+  describe '.for' do
+    let(:procedure) { create(:procedure) }
+
+    it 'runs v1 of every rule while the flag of v2 is off for the procedure' do
+      Flipper.enable(:llm_prompts_v2, create(:procedure))
+
+      expect(LLM::Rule::SEQUENCE.map { described_class.for(it, procedure).version }.uniq).to eq(['v1'])
+    end
+
+    it 'runs v2 of every rule once its flag is on for the procedure' do
+      Flipper.enable(:llm_prompts_v2, procedure)
+
+      expect(LLM::Rule::SEQUENCE.map { described_class.for(it, procedure).version }.uniq).to eq(['v2'])
+    end
+  end
+
   describe '#text' do
     let(:prompt) { described_class.load('improve_label') }
 
