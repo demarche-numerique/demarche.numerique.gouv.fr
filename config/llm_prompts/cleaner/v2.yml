@@ -303,6 +303,13 @@ rules: |
   - Si tu inventes une source qui ne fournit pas réellement l'info → l'appel sera INVALIDE
 
   Si ta justification contient "aucun doublon", "pas de redondance", "information distincte", ou "complémentaire" → NE PAS appeler l'outil !
+kept_fields: |
+  ## CHAMPS À NE JAMAIS SUPPRIMER (calculés automatiquement, à respecter strictement)
+
+  Ces champs ont une display_condition : ils ne s'affichent que dans certains cas et ne sont donc jamais redondants.
+  stable_id interdits : {{stable_ids}}
+
+  N'appelle JAMAIS l'outil pour l'un de ces stable_id, même si son libellé ressemble à celui d'un autre champ.
 tool:
   type: function
   function:
