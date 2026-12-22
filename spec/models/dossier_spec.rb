@@ -291,6 +291,22 @@ describe Dossier, type: :model do
     end
   end
 
+  describe '#editable_draft?' do
+    it 'is true for a brouillon on an open procedure' do
+      expect(dossiers.brouillon.editable_draft?).to be(true)
+    end
+
+    it 'is false once submitted' do
+      expect(dossiers.en_construction.editable_draft?).to be(false)
+    end
+
+    it 'is false for a brouillon on a closed procedure' do
+      dossier = create(:dossier, :brouillon, procedure: procedures.close)
+
+      expect(dossier.editable_draft?).to be(false)
+    end
+  end
+
   describe '#nb_days_before_expiration' do
     let(:dossier) { dossiers.brouillon }
 

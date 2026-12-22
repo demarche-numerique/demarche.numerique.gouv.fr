@@ -556,6 +556,8 @@ class Dossier < ApplicationRecord
     en_instruction? || accepte? || refuse? || sans_suite? || procedure.discarded? || procedure.close? && brouillon?
   end
 
+  def editable_draft? = brouillon? && !read_only?
+
   def can_transition_to_en_construction?
     brouillon? && procedure.dossier_can_transition_to_en_construction? && !for_procedure_preview?
   end

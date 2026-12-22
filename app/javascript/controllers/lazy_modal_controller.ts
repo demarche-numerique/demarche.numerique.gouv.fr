@@ -8,9 +8,11 @@ declare const window: Window &
   typeof globalThis & { dsfr?: (el: HTMLElement) => { modal: unknown } };
 
 export default class LazyModalController extends ApplicationController {
-  static targets = ['frame'];
+  static targets = ['frame', 'loading'];
 
   declare readonly frameTarget: HTMLTurboFrameElement;
+  declare readonly hasLoadingTarget: boolean;
+  declare readonly loadingTarget: HTMLTemplateElement;
 
   load(event: Event): void {
     const button = event.currentTarget as HTMLButtonElement;
@@ -18,6 +20,10 @@ export default class LazyModalController extends ApplicationController {
 
     const src = button.getAttribute('src');
     if (src) {
+      if (this.hasLoadingTarget) {
+        frame.replaceChildren(this.loadingTarget.content.cloneNode(true));
+      }
+
       // Une session expirée n'arrive jamais jusqu'ici : la page de connexion
       // porte turbo-visit-control, et Turbo quitte le frame pour elle. Reste le
       // cas d'une réponse qui ne contient pas le frame attendu — on recharge la
