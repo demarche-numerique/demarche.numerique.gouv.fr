@@ -111,6 +111,9 @@ class Champs::DossierLinkChamp < ChampData
 
   def store_linked_dossier
     self.value_json = dossier_number? ? self.class.linked_value_jsons([value.to_i])[value.to_i] : nil
+    # Written even when equal to the loaded one: a concurrent link to another
+    # dossier would otherwise keep its snapshot next to this value.
+    value_json_will_change!
   end
 
   def linkable_dossiers

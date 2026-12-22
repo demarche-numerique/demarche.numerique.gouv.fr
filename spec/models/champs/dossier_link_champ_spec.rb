@@ -285,6 +285,19 @@ describe Champs::DossierLinkChamp, type: :model do
       expect(champ.reload.value_json).to be_nil
     end
 
+    it 'writes the snapshot with the value even when it equals the one loaded, so a concurrent link cannot leave its own' do
+      procedure = create(:procedure, :published)
+      a, c = Array.new(2) { submitted(create(:dossier, :en_construction, procedure:)) }
+      b = create(:dossier, :en_construction).tap { it.update_columns(depose_at: Time.zone.local(2026, 5, 6, 12)) }
+      champ.update!(value: a.id)
+      stale = Champs::DossierLinkChamp.find(champ.id)
+
+      champ.update!(value: b.id)
+      stale.update!(value: c.id)
+
+      expect(champ.reload).to have_attributes(value: c.id.to_s, value_json: linked_json(procedure, '2026-03-04'))
+    end
+
     ['abc', '99999999999999999999', '424242424'].each do |value|
       it "stores nothing for #{value}" do
         expect { champ.update(value:) }.not_to raise_error
