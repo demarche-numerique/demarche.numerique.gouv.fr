@@ -6,7 +6,7 @@ fr:
     months: mois
     weeks: semaines
     days: jours
-  resume_method: Comment calculer le délai lorsque le demandeur re-dépose son dossier corrigé ?
+  resume_method: Comment calculer le délai lorsque le demandeur redépose son dossier corrigé ?
   resume_intro: |
     Lorsqu’un instructeur demande de corriger un dossier, le décompte du délai est interrompu.
     Le délai reprend lorsque le demandeur redépose son dossier en déclarant avoir effectué les corrections demandées.
@@ -14,14 +14,14 @@ fr:
   decision_buttons:
     disabled: "Désactivé"
     sva:  "Silence Vaut Accord"
-    sva_hint: "Un dossier est automatiquement accepté si aucun n’instructeur ne s’est prononcé avant le délai imparti"
+    sva_hint: "Un dossier est automatiquement accepté si aucun instructeur ne s’est prononcé avant le délai imparti"
     svr: "Silence Vaut Rejet"
-    svr_hint: "Un dossier est automatiquement refusé si aucun n’instructeur ne s’est prononcé avant le délai imparti"
+    svr_hint: "Un dossier est automatiquement refusé si aucun instructeur ne s’est prononcé avant le délai imparti"
   resume_buttons:
     continue_label: "Reprendre le décompte depuis le moment où il s’était arrêté"
-    continue_hint: "Exemple: si l’instructeur demande des corrections d’un dossier complet alors qu’il reste 10 jours avant la décision automatique, et que le dossier est re-déposé le 15 avril, il sera automatiquement accepté le 26 avril, sauf à ce que l’instructeur se prononce d’ici là ou demande à nouveau des corrections. En revanche si l’instructeur demande à compléter le dossier, le délai sera réinitialisé."
+    continue_hint: "Exemple : si l’instructeur demande des corrections d’un dossier complet alors qu’il reste 10 jours avant la décision automatique, et que le dossier est redéposé le 15 avril, il sera automatiquement accepté le 26 avril, sauf à ce que l’instructeur se prononce d’ici là ou demande à nouveau des corrections. En revanche si l’instructeur demande à compléter le dossier, le délai sera réinitialisé."
     reset_label: "Réinitialiser le délai"
-    reset_hint: "Exemple: si le dossier est re-déposé le 15 avril et que le délai est de 2 mois, la décision sera automatiquement prise le 16 juin, sauf à ce que l’instructeur se prononce d’ici là ou demande à nouveau des corrections."
+    reset_hint: "Exemple : si le dossier est redéposé le 15 avril et que le délai est de 2 mois, la décision sera automatiquement prise le 16 juin, sauf à ce que l’instructeur se prononce d’ici là ou demande à nouveau des corrections."
   notice_new_files_only: "Information : si vous activez cette règle, seuls les nouveaux dossiers déposés y seront soumis."
   notice_edit_denied: "Les réglages ne sont plus modifiables. Seule la désactivation reste possible, et elle est définitive."
   disable: "Désactiver le %{rule}"

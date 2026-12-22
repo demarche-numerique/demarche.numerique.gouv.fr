@@ -1,0 +1,49 @@
+<% content_for(:title, t('.title')) %>
+<% render_procedure_sticky_title(@procedure) %>
+
+<%= render partial: 'shared/breadcrumbs_section', locals: { steps: [[admin_procedures_back_label(@procedure), admin_procedures_back_path(@procedure)], [@procedure.libelle.truncate_words(10), admin_procedure_path(@procedure)], [t('.heading')]] } %>
+
+<div class="fr-container fr-my-5w">
+  <h1 class="fr-h2"><%= t('.heading') %></h1>
+
+  <% unless @procedure.sva_svr_rule_disabled? %>
+    <%= render Dsfr::CalloutComponent.new(title: t('.callout_title')) do |c| %>
+      <% c.with_body do %>
+        <p class="fr-callout__text">
+          <%= t('.principle_html', application_name: Current.application_name) %>
+        </p>
+
+        <p class="fr-callout__text fr-mt-2w"><%= t('.silence') %></p>
+        <p class="fr-callout__text fr-mt-2w"><%= t('.suspension_html') %></p>
+        <p class="fr-callout__text fr-mt-2w"><%= t('.settings_html') %></p>
+      <% end %>
+
+      <% c.with_bottom do %>
+        <p class="fr-mt-2w">
+          <%= link_to(t('.legifrance_link'), "https://www.legifrance.gouv.fr/contenu/menu/autour-de-la-loi/sva-silence-vaut-accord", class: "fr-link fr-mr-1w", **external_link_attributes(t('.legifrance_title'))) %>
+          <%= link_to(t('.service_public_link'), "https://www.service-public.fr/demarches-silence-vaut-accord", class: "fr-link", **external_link_attributes(t('.service_public_title'))) %>
+        </p>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>
+
+<% if @procedure.sva_svr_rule_disabled? %>
+  <% pending_dossiers_count = @procedure.sva_svr_pending_dossiers.count %>
+  <div class="fr-container">
+    <div class="fr-alert fr-alert--info fr-alert--sm fr-mb-4w">
+      <p>
+        <%= t('.disabled_notice', rule: @configuration.human_decision, date: l(@procedure.sva_svr_rule_disabled_at, format: :long_with_time)) %>
+      </p>
+
+      <% if pending_dossiers_count > 0 %>
+        <p>
+          <%= t('.pending_dossiers', count: pending_dossiers_count, rule: @configuration.human_decision, outcome: @procedure.sva? ? t('.approved') : t('.rejected')) %>
+        </p>
+      <% end %>
+    </div>
+  </div>
+  <%= render Procedure::FixedFooterComponent.new(procedure: @procedure) %>
+<% else %>
+  <%= render Procedure::SVASVRFormComponent.new(procedure: @procedure, configuration: @configuration) %>
+<% end %>
