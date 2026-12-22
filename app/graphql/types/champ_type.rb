@@ -11,7 +11,15 @@ module Types
     field :updated_at, GraphQL::Types::ISO8601DateTime, "Date de dernière modification du champ.", null: false, method: :value_updated_at
     field :prefilled, Boolean, null: false, method: :prefilled?
     field :prefilled_value_modified, Boolean, null: false, method: :prefilled_value_modified?
-    field :columns, [Types::ColumnType], "Les colonnes sont des données associées à un champ. ex: Pour un champ adresse, nous pouvons renvoyer les composant (rue, code postal, departement, region) sous formes de colonne", null: false
+    field :columns, [Types::ColumnType], <<~DESC.squish, null: false
+      Les colonnes sont des données associées à un champ. Par exemple, pour un champ adresse, nous pouvons renvoyer les
+      composants (rue, code postal, département, région) sous forme de colonnes. Identifiez une colonne par son `id`,
+      jamais par sa position ni par son libellé : des colonnes peuvent être ajoutées, à n’importe quelle place. L’`id`
+      d’une colonne est le même pour tous les dossiers d’une démarche ; décodé (base64), il vaut
+      `Column-type_de_champ/<stable_id>` pour la colonne principale du champ, suivi d’un suffixe pour les autres (par
+      exemple `-$.postal_code`). Les colonnes de chaque type de champ sont décrites sur
+      #{DOC_URL}/api-graphql/les-colonnes-des-champs.
+    DESC
 
     def string_value
       object.type_de_champ.champ_value_for_api(object)
