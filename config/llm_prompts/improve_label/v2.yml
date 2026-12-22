@@ -287,7 +287,7 @@ tool:
           type: string
           minLength: 5
           maxLength: 150
-          description: '1 phrase courte (< 15 mots), lue telle quelle par l''administrateur : ce que la suggestion change réellement et pourquoi. Nomme les types comme dans l''interface (« Oui/Non », « Choix simple »), jamais par leur identifiant technique. Ne mentionne pas les règles ex: (règle 1.3)'
+          description: '1 phrase courte (< 15 mots), lue telle quelle par l''administrateur : ce que la suggestion change réellement et pourquoi. Nomme les types comme dans l''interface (« Oui/Non », « Choix simple »), jamais par leur identifiant technique. Si le libellé était déjà une question, dis ce que tu corriges vraiment (orthographe, ponctuation, longueur). Pour une description retirée, dis que le champ se comprend sans elle, jamais « auto-suffisant ». Ne mentionne pas les règles ex: (règle 1.3)'
       required:
       - update
       - justification
