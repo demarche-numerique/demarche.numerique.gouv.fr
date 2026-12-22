@@ -10,13 +10,20 @@ RSpec.describe Dossiers::UserActionsComponent, type: :component do
     let(:dossier) { dossiers.en_construction }
 
     it 'offers every action to the owner' do
-      expect(component).to have_attributes(edit?: true, duplicate?: true, transfer?: true, destroy?: true)
+      expect(component).to have_attributes(progress_page?: true, application_page?: true, messaging_page?: true, edit?: true, duplicate?: true, transfer?: true, destroy?: true)
+    end
+
+    it 'groups the pages of the dossier first' do
+      expect(component.groups).to eq([[:progress_page, :application_page, :messaging_page], [:edit, :duplicate, :transfer], [:destroy]])
     end
 
     it 'renders the actions' do
       html = render_inline(component)
 
       expect(html).to have_css('h2', text: "Actions sur le dossier n° #{dossier.id}")
+      expect(html).to have_link('Suivre le traitement', href: dossier_path(dossier))
+      expect(html).to have_link('Consulter votre dossier', href: demande_dossier_path(dossier))
+      expect(html).to have_link('Messagerie administration', href: messagerie_dossier_path(dossier))
       expect(html).to have_link('Modifier le dossier', href: modifier_dossier_path(dossier))
       expect(html).not_to have_link('Commencer un nouveau dossier')
       expect(html).to have_css("form[action='#{clone_dossier_path(dossier)}'] button", text: 'Dupliquer le dossier')
@@ -30,7 +37,7 @@ RSpec.describe Dossiers::UserActionsComponent, type: :component do
       before { create(:invite, dossier:, user:) }
 
       it 'keeps the owner-only actions hidden' do
-        expect(component).to have_attributes(edit?: true, duplicate?: false, transfer?: false, destroy?: true)
+        expect(component).to have_attributes(progress_page?: true, application_page?: true, messaging_page?: true, edit?: true, duplicate?: false, transfer?: false, destroy?: true)
       end
     end
   end
@@ -40,6 +47,10 @@ RSpec.describe Dossiers::UserActionsComponent, type: :component do
 
     it 'leaves the edition to the card button' do
       expect(component).to have_attributes(edit?: false, duplicate?: true, transfer?: true, destroy?: true)
+    end
+
+    it 'has no page to open yet' do
+      expect(component).to have_attributes(progress_page?: false, application_page?: false, messaging_page?: false)
     end
   end
 
@@ -51,7 +62,7 @@ RSpec.describe Dossiers::UserActionsComponent, type: :component do
     end
 
     it 'drops the empty groups' do
-      expect(component.groups).to eq([[:duplicate, :transfer]])
+      expect(component.groups).to eq([[:progress_page, :application_page, :messaging_page], [:duplicate, :transfer]])
     end
   end
 

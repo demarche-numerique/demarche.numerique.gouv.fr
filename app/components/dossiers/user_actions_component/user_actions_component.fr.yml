@@ -1,3 +1,6 @@
 ---
 fr:
   title_html: 'Actions sur le dossier <span class="no-wrap">n° %{number}</span>'
+  progress_page: Suivre le traitement
+  application_page: Consulter votre dossier
+  messaging_page: Messagerie administration

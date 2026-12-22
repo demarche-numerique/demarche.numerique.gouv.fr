@@ -21,6 +21,12 @@
     <% group.each do |action| %>
       <li>
         <% case action %>
+        <% when :progress_page %>
+          <%= link_to t('.progress_page'), dossier_path(dossier), class: 'fr-btn fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-arrow-right-line', data: { turbo_frame: '_top' } %>
+        <% when :application_page %>
+          <%= link_to t('.application_page'), demande_dossier_path(dossier), class: 'fr-btn fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-arrow-right-line', data: { turbo_frame: '_top' } %>
+        <% when :messaging_page %>
+          <%= link_to t('.messaging_page'), messagerie_dossier_path(dossier), class: 'fr-btn fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-arrow-right-line', data: { turbo_frame: '_top' } %>
         <% when :edit %>
           <%= link_to t('views.users.dossiers.dossier_action.edit_dossier'), modifier_dossier_path(dossier), class: 'fr-btn fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-draft-line', data: { turbo_frame: '_top' } %>
         <% when :duplicate %>

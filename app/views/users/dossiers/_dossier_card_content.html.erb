@@ -14,7 +14,7 @@
     <% end %>
   </ul>
 
-  <% if local_assigns[:with_actions] && Dossiers::UserActionsComponent.new(dossier:, user: current_user).render? %>
+  <% if local_assigns[:with_actions] %>
     <button
       type="button"
       class="
