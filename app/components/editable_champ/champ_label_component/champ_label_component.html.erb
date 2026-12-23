@@ -37,7 +37,17 @@
 <% end %>
 
 <%# the automatic hints come last, just above the input %>
-<% if describedby_present? %>
+<% if suggestions? %>
+  <% if description_present? %>
+    <div class="fr-hint-text fr-mb-1w" id="<%= @champ.describedby_id %>"><%= description %></div>
+  <% end %>
+
+  <%= render EditableChamp::SuggestionsComponent.new(champ: @champ) %>
+
+  <% if hints_for_champ.any? %>
+    <div class="fr-hint-text champ-suggestions-hints fr-mt-n1w fr-mb-1w" id="<%= @champ.hints_id %>"><%= hints %></div>
+  <% end %>
+<% elsif describedby_present? %>
   <div
     class="<%= class_names('fr-hint-text', 'fr-mb-1w': @champ.html_label?) %>"
     id="<%= @champ.describedby_id %>"

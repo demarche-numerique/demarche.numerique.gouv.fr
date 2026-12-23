@@ -39,6 +39,14 @@ class EditableChamp::EditableChampBaseComponent < ApplicationComponent
     token_list(*describedby_ids, @champ.error_id(:value))
   end
 
+  # With suggestions, ChampLabelComponent renders the description and the automatic hints apart.
+  def describedby_ids
+    return [] if !describedby_present?
+    return [describedby_id] if !suggestions?
+
+    [(describedby_id if champ_label.description_present?), (@champ.hints_id if champ_label.hints_for_champ.any?)].compact
+  end
+
   def labelledby_id_attr(label_id = nil)
     return {} if !@champ.in_repetition?
 
@@ -59,6 +67,12 @@ class EditableChamp::EditableChampBaseComponent < ApplicationComponent
   end
 
   private
+
+  def suggestions?
+    return @suggestions if defined?(@suggestions)
+
+    @suggestions = EditableChamp::SuggestionsComponent.displayed?(@champ) { current_user }
+  end
 
   def champ_label
     @champ_label ||= EditableChamp::ChampLabelComponent.new(form: @form, champ: @champ)

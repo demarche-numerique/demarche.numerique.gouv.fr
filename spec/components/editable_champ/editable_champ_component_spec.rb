@@ -122,6 +122,20 @@ describe EditableChamp::EditableChampComponent, type: :component do
     end
   end
 
+  describe "fieldset champ on a brouillon with champ suggestions enabled" do
+    let(:public_type_de_champs) { [{ type: :multiple_drop_down_list }] }
+
+    before { enable_champ_matching(procedure) }
+
+    it "names the fieldset without asking the not yet rendered champ component for the current user" do
+      ActionView::Base.empty.form_for(champ, url: '/') do |form|
+        render_inline(described_class.new(form:, champ:))
+      end
+
+      expect(page.find("fieldset")["aria-labelledby"].split).to eq([champ_fieldset_legend_id(champ), champ.describedby_id])
+    end
+  end
+
   describe "aria references" do
     let(:public_type_de_champs) { [{ type:, description: }] }
     let(:html) do
