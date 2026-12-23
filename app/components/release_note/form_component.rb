@@ -11,6 +11,7 @@ class ReleaseNote::FormComponent < ApplicationComponent
 
   def categories_fieldset_class
     class_names(
+      "fr-fieldset",
       "fr-fieldset--error": categories_error?
     )
   end
