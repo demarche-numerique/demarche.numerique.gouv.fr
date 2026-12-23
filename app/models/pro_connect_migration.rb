@@ -235,8 +235,22 @@ class ProConnectMigration < ApplicationRecord
     procedures.find_each do |procedure|
       AdministrateursProcedure.create_or_find_by!(administrateur:, procedure:)
     end
+    # Before the groupes, which notify of their dossiers according to these settings.
+    copy_settings_to(user.instructeur)
     GroupeInstructeur.where(id: groupe_instructeur_ids).find_each { it.add(user.instructeur) }
   end
+
+  def copy_settings_to(instructeur)
+    procedure_ids = GroupeInstructeur.where(id: parent.groupe_instructeur_ids).select(:procedure_id)
+    settings = InstructeursProcedure.where(instructeur: first_migrant_instructeur, procedure_id: procedure_ids)
+    first_position = instructeur.instructeurs_procedures.maximum(:position).to_i + 1
+
+    InstructeursProcedure.insert_all(settings.map { copied_row(it, to: instructeur).merge('position' => first_position + it.position) })
+  end
+
+  def first_migrant_instructeur = parent.target_user&.instructeur
+
+  def copied_row(row, to:) = row.attributes.except('id', 'created_at', 'updated_at').merge('instructeur_id' => to.id)
 
   # A full access token would open the procedures its administrateur is about to receive.
   def pin_api_tokens_before_granting(administrateur, procedure_ids)

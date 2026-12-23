@@ -518,5 +518,34 @@ describe ProConnectMigration do
         expect(instructeur.reload.groupe_instructeurs).to match_array((own_groupes + [groupe, other_groupe]).uniq)
       end
     end
+
+    context 'when the first migrant is an instructeur' do
+      let(:email) { users.usager.email }
+      let!(:co_holder) { users.usager.create_instructeur! }
+      let(:first_migrant) { create(:instructeur) }
+
+      before { origin.update!(target_user: first_migrant.user) }
+
+      it 'gives the co-holder the settings of the first migrant on the procedure, notifications included, ahead of their own procedures' do
+        InstructeursProcedure.create!(instructeur: first_migrant, procedure:, position: 0, instant_email_new_message: true, display_dossier_depose_notifications: 'none')
+        InstructeursProcedure.create!(instructeur: co_holder, procedure: procedures.brouillon, position: 3)
+        unfollowed = create(:dossier, :en_construction, procedure:)
+
+        migration.grant!(auth:)
+
+        expect(co_holder.instructeurs_procedures.find_by!(procedure:)).to have_attributes(position: 4, instant_email_new_message: true)
+        expect(co_holder.dossier_notifications.where(dossier: unfollowed)).to be_empty
+      end
+
+      it 'leaves alone those the co-holder has' do
+        InstructeursProcedure.create!(instructeur: first_migrant, procedure:, position: 1, instant_email_new_message: true)
+        own_settings = InstructeursProcedure.create!(instructeur: co_holder, procedure:, position: 1)
+
+        migration.grant!(auth:)
+
+        expect(co_holder.instructeurs_procedures).to contain_exactly(own_settings)
+        expect(own_settings.reload.instant_email_new_message).to be false
+      end
+    end
   end
 end
