@@ -56,10 +56,12 @@ module DossierChampSuggestionSelectionConcern
   end
 
   # The dossiers the matching read, the most recent ones per procedure.
+  # A dossier received by transfer holds the values of its previous owner: it suggests nothing.
   def champ_suggestion_source_dossiers(procedure_ids)
     ProcedureUserOverlap.eligible_dossiers
       .where(user_id:)
       .visible_by_user
+      .where.not(DossierTransferLog.where('dossier_transfer_logs.dossier_id = dossiers.id').arel.exists)
       .where(procedure_revisions: { procedure_id: procedure_ids })
       .order_by_depose_at
       .pluck(:id, :depose_at, ChampMatchingConcern::PROCEDURE_ID)

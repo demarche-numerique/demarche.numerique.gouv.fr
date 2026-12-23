@@ -57,6 +57,24 @@ RSpec.describe DossierTransfer, type: :model do
       end
     end
 
+    describe 'accept with suggestions on the dossier or built from it' do
+      let(:other_dossier) { create(:dossier, user: other_user) }
+      let(:dossier_ids) { [dossier.id, other_dossier.id] }
+
+      subject { DossierTransfer.initiate(other_user.email, [dossier]) }
+
+      before do
+        create(:champ_suggestion, dossier:, source_dossier: other_dossier)
+        create(:champ_suggestion, dossier: other_dossier, source_dossier: dossier)
+        DossierTransfer.accept(subject.id, other_user)
+      end
+
+      it 'deletes them on the target and the source side' do
+        expect(ChampSuggestion.where(dossier_id: dossier_ids)).to be_empty
+        expect(ChampSuggestion.where(source_dossier_id: dossier_ids)).to be_empty
+      end
+    end
+
     describe 'with_dossiers' do
       before { subject }
 

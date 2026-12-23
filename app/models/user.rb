@@ -372,7 +372,11 @@ class User < ApplicationRecord
   def merge(old_user)
     raise "Merging same user, no way" if old_user.id == self.id
     transaction do
+      dossier_ids = old_user.dossiers.ids
       old_user.dossiers.update_all(user_id: id)
+      # After the owner change: a build of suggestions on these dossiers running meanwhile is purged
+      # or sees the new owner.
+      ChampSuggestion.purge_for(dossier_ids)
       old_user.invites.update_all(user_id: id)
       old_user.merge_logs.update_all(user_id: id)
       old_user.targeted_user_links.update_all(user_id: id)

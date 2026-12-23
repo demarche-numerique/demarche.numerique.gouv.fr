@@ -26,6 +26,9 @@ class ChampSuggestion < ApplicationRecord
 
   validates :position, inclusion: { in: 1..MAX_PER_CHAMP }, allow_nil: true
 
+  # Rows where one of the dossiers is the target or the source.
+  def self.purge_for(dossier_ids) = where(dossier_id: dossier_ids).or(where(source_dossier_id: dossier_ids)).delete_all
+
   def self.suggestable?(namespace) = CLASSES_BY_NAMESPACE.key?(namespace)
 
   def self.class_for(namespace) = CLASSES_BY_NAMESPACE.fetch(namespace).constantize

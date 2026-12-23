@@ -1392,6 +1392,35 @@ describe Users::DossiersController, type: :controller do
     end
   end
 
+  describe '#update_identite purging champ suggestions' do
+    before_all { seed "cases/champ_suggestions" }
+
+    let(:dossier) { dossiers.suggestions_brouillon }
+    let(:individual_params) { { gender: 'Mme', nom: 'Dupont', prenom: 'Marlène', birthdate: '1985-03-12' } }
+
+    let!(:suggestion) { create(:champ_suggestion, dossier:, source_dossier: dossiers.suggestions_source) }
+
+    before { sign_in(user) }
+
+    it 'keeps the suggestions of a dossier filled by its owner' do
+      patch :update_identite, params: { id: dossier.id, dossier: { for_tiers: 'false', individual_attributes: individual_params } }
+
+      expect(dossier.champ_suggestions).to contain_exactly(suggestion)
+    end
+
+    it 'purges them when the dossier becomes for_tiers' do
+      patch :update_identite, params: {
+        id: dossier.id, dossier: {
+          for_tiers: 'true', mandataire_first_name: 'Paul', mandataire_last_name: 'Durand',
+        individual_attributes: individual_params.merge(email_notification: 'false', notification_method: 'no_notification'),
+        },
+      }
+
+      expect(dossier.reload).to be_for_tiers
+      expect(dossier.champ_suggestions).to be_empty
+    end
+  end
+
   describe '#revert_prefill' do
     before { sign_in(user) }
 

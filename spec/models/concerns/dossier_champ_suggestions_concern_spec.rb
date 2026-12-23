@@ -25,6 +25,14 @@ describe DossierChampSuggestionsConcern do
       expect { subject }.to change { brouillon.champ_suggestions.count }.from(0)
     end
 
+    it 'does not insert the values of an owner who lost the dossier while they were selected' do
+      allow(brouillon).to receive(:champ_suggestions_to_insert).and_wrap_original do |original|
+        original.call.tap { Dossier.where(id: brouillon.id).update_all(user_id: users.instructeur.id) }
+      end
+
+      expect { subject }.not_to change { ChampSuggestion.where(dossier: brouillon).count }
+    end
+
     it 'keeps the associations the page preloaded' do
       brouillon.procedure
 
@@ -120,6 +128,20 @@ describe DossierChampSuggestionsConcern do
       fill(brouillon, email, 'a@exemple.fr')
 
       expect { brouillon.finalize_champ_suggestions! }.not_to change { brouillon.champ_suggestions.order(:id).pluck(:outcome) }
+    end
+  end
+
+  describe '#purge_champ_suggestions!' do
+    it 'deletes the suggestions of the dossier' do
+      suggest(brouillon, type_de_champ('Prénom'), 'Marlène')
+
+      expect { brouillon.purge_champ_suggestions! }.to change { brouillon.champ_suggestions.count }.to(0)
+    end
+
+    it 'deletes the suggestions the dossier is the source of' do
+      suggest(brouillon, type_de_champ('Prénom'), 'Marlène')
+
+      expect { source.purge_champ_suggestions! }.to change { brouillon.champ_suggestions.count }.to(0)
     end
   end
 end

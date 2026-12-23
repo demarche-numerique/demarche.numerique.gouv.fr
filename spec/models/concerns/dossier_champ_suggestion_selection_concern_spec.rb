@@ -127,6 +127,12 @@ describe DossierChampSuggestionSelectionConcern do
       expect(dossier.champ_suggestions_to_insert).to eq([])
     end
 
+    it 'ignores a dossier received by transfer: its values are its previous owner\'s' do
+      DossierTransferLog.create!(dossier: dossiers.suggestions_source, from: 'ancien@exemple.fr', to: usager.email)
+
+      expect(dossier.champ_suggestions_to_insert).to eq([])
+    end
+
     it 'ignores the dossiers of another user' do
       deposit(source, { 'email' => 'autre@exemple.fr' }, user: create(:user))
 

@@ -190,6 +190,7 @@ module Users
       @dossier.assign_attributes(sanitized_params)
       if @dossier.save(context: [:update, :identite]) && @dossier.individual.valid?
         if @dossier.for_tiers?
+          @dossier.purge_champ_suggestions!
           email = sanitized_params.dig(:individual_attributes, :email)
           User.create_or_promote_to_tiers(email, SecureRandom.hex, @dossier) if email.present?
           @dossier.reset_champs_from_france_connect(updated_by: current_user.email)
