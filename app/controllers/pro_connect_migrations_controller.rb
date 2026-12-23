@@ -30,6 +30,7 @@ class ProConnectMigrationsController < ApplicationController
   end
 
   def sharing
+    @existing_account = @migration.pro_connect_email_taken?
   end
 
   def update_sharing

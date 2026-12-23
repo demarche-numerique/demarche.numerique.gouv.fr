@@ -81,7 +81,7 @@ describe 'Signin in:' do
         click_on 'Terminer ma migration vers ProConnect'
 
         expect(page).to have_text('Migration terminée')
-        expect(page).to have_text("L’accès à ce compte avec l’adresse #{old_email} sera désactivé")
+        expect(page).to have_text("La connexion par mot de passe au compte #{old_email} sera désactivée")
         expect(admin.user.reload.email).to eq('camille.dupont@exemple.fr')
 
         Capybara.reset_sessions!
@@ -113,6 +113,7 @@ describe 'Signin in:' do
         migrate(old_email, pro_connect_email: users.usager.email)
 
         choose 'Oui'
+        expect(page).to have_text('seront accessibles depuis votre compte existant')
         click_on 'Terminer ma migration vers ProConnect'
 
         expect(page).to have_text('Vous êtes maintenant la seule personne')

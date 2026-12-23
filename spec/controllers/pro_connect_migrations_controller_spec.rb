@@ -197,6 +197,14 @@ describe ProConnectMigrationsController, type: :controller do
           expect(response.body).not_to include('rien à modifier dans vos intégrations de l’API')
         end
 
+        it 'tells a first migrant who already has an account that the procedures will be available from it' do
+          create(:user, email: 'camille.dupont@exemple.fr')
+
+          get :sharing
+
+          expect(response.body.scan('seront accessibles depuis votre compte existant').size).to eq(2)
+        end
+
         it 'says the api tokens of the account will be in the name of the holder' do
           allow(SecureRandom).to receive(:random_number).and_call_original
           APIToken.generate(account.administrateur)
@@ -388,7 +396,7 @@ describe ProConnectMigrationsController, type: :controller do
 
       get :completed
 
-      expect(response.body).to include('contact@exemple.fr sera <strong>désactivé</strong>')
+      expect(response.body).to include('La connexion par mot de passe au compte contact@exemple.fr sera <strong>désactivée</strong>')
       expect(response.body).not_to include('Les autres personnes qui administrent')
     end
 

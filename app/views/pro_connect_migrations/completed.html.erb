@@ -50,6 +50,10 @@
 
         <p><strong><%= t('.others_must_migrate') %></strong></p>
 
+        <p class="fr-mt-1w">
+          <%= t('.entry_html', source_email: @migration.source_email) %>
+        </p>
+
         <% if @migration.first_migrant_has_api_tokens? %>
           <p class="fr-mt-1w">
             <%= t('.hand_over_later') %>
