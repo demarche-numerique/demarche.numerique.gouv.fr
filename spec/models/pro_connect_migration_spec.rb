@@ -556,6 +556,15 @@ describe ProConnectMigration do
         expect(own_settings.reload.instant_email_new_message).to be false
       end
 
+      it 'gives the co-holder the features opened to the shared account' do
+        flipper = Flipper.new(Flipper::Adapters::ActiveRecord.new)
+        flipper.enable_actor(:administrateur_web_hook, account)
+
+        migration.grant!(auth:)
+
+        expect(flipper.enabled?(:administrateur_web_hook, co_holder.user)).to be true
+      end
+
       context 'who follows dossiers of the shared account' do
         let(:dossier) { dossiers.en_construction }
 

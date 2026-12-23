@@ -151,6 +151,7 @@ class ProConnectMigration < ApplicationRecord
 
       copy_rights_to(target, procedure_ids: parent.procedure_ids, groupe_instructeur_ids: parent.groupe_instructeur_ids)
       copy_follows_to(target.instructeur)
+      copy_flipper_actors(from: parent.user, to: target)
       ProConnectInformation.record!(user: target, auth:)
       update!(state: :granted, target_user: target)
       true
