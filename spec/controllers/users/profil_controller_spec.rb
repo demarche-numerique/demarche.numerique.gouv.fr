@@ -177,6 +177,17 @@ describe Users::ProfilController, type: :controller do
       end
     end
 
+    context 'when the account was emptied by its migration to ProConnect' do
+      before { ProConnectMigration.create!(user: user, source_email: user.email, state: :granted, shared: true, pro_connect_email: 'camille.dupont@exemple.fr') }
+
+      it 'keeps its address' do
+        patch :update_email, params: { user: { email: 'loulou@lou.com' } }
+
+        expect(user.reload.unconfirmed_email).to be_nil
+        expect(flash.alert).to include('Son adresse ne peut plus changer')
+      end
+    end
+
     context 'when the mail is already taken' do
       let(:existing_user) { create(:user) }
 
@@ -436,6 +447,13 @@ describe Users::ProfilController, type: :controller do
       expect(requesting_user.requested_merge_into).to be_nil
       expect(flash.notice).to include('Vous avez absorbé')
       expect(response).to redirect_to(profil_path)
+    end
+
+    it 'does not fill an account emptied by its migration to ProConnect' do
+      ProConnectMigration.create!(user: user, source_email: user.email, state: :granted, shared: true, pro_connect_email: 'camille.dupont@exemple.fr')
+
+      expect { subject }.not_to change { User.exists?(requesting_user.id) }
+      expect(flash.alert).to include('ne peut plus fusionner')
     end
   end
 

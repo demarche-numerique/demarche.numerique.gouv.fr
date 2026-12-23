@@ -57,6 +57,8 @@ fr:
         already_closed: Cette session n’est plus active.
       revoke_other_sessions:
         revoked_others: Vos autres appareils ont été déconnectés.
+      ensure_account_still_in_use:
+        emptied: Ce compte a migré vers ProConnect et n’est plus utilisé. Son adresse ne peut plus changer, et il ne peut plus fusionner avec un autre.
       ensure_update_email_is_authorized:
         email_not_allowed: "L’email %{requested_email} ne peut être utilisé, contactez le support : <a href='mailto:%{contact_email}'>%{contact_email}</a>"
       transfer_all_dossiers:

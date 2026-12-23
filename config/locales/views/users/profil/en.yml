@@ -55,6 +55,8 @@ en:
         already_closed: That session is no longer active.
       revoke_other_sessions:
         revoked_others: Your other devices have been signed out.
+      ensure_account_still_in_use:
+        emptied: This account switched to ProConnect and is no longer used. Its address can no longer change, and it can no longer merge with another one.
       ensure_update_email_is_authorized:
         email_not_allowed: "The email %{requested_email} cannot be used, contact support: <a href='mailto:%{contact_email}'>%{contact_email}</a>"
       transfer_all_dossiers:
