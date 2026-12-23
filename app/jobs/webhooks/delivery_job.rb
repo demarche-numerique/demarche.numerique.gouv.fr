@@ -143,19 +143,13 @@ module Webhooks
 
     # nil when delivered, a Failure otherwise
     def deliver(webhook, events)
-      url = PublicAddressResolver.request_url(webhook.url)
-      addresses = PublicAddressResolver.addresses(url)
-      # one message: telling an unresolvable host from a private one would
-      # reveal internal names
-      if addresses.empty? || addresses.any? { PublicAddressResolver.private_address?(it) }
-        return Failure.new(error: "L'URL du webhook n'est pas autorisée")
-      end
+      return Failure.new(error: "L'URL du webhook n'est pas autorisée") if !webhook.url_allowed?
 
       body = payload(webhook, events)
       message_id = "msg_#{webhook.id}_#{events.first.id}_#{events.last.id}"
       timestamp = Time.current.to_i
       response = Typhoeus.post(
-        url,
+        ascii_url(webhook.url),
         body:,
         headers: {
           'Content-Type' => 'application/json',
@@ -165,9 +159,8 @@ module Webhooks
         },
         timeout: TIMEOUT,
         maxfilesize: MAX_RESPONSE_SIZE,
-        # a redirect would bypass the pinned addresses
-        followlocation: false,
-        resolve: PublicAddressResolver.resolve_pin(url, addresses)
+        # a redirect would bypass the allowed domains
+        followlocation: false
       )
 
       if !(200..299).cover?(response.code)
@@ -177,6 +170,13 @@ module Webhooks
           retry_after: retry_after(response)
         )
       end
+    end
+
+    # libcurl only converts an accented host under a UTF-8 locale
+    def ascii_url(url)
+      uri = Addressable::URI.parse(url)
+      uri.host = uri.normalized_host
+      uri.to_s
     end
 
     def retry_after(response)
