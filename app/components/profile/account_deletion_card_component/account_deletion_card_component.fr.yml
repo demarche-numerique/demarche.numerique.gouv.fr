@@ -1,0 +1,24 @@
+fr:
+  title: Suppression de votre compte
+  warning_html: "<strong>Attention :</strong> cette action est définitive."
+  delete: Supprimer mon compte
+  blocked_by_dossiers_html: "Vous ne pouvez pas supprimer votre compte tant que vous avez des dossiers déposés ou en instruction. Pour retirer un dossier déposé, mettez-le à la corbeille depuis <a href='%{url}'>la liste de vos dossiers</a> : l’administration ne l’examinera pas. Un dossier en instruction doit d’abord recevoir une décision."
+  blocked_by_transfer_html: "Vous ne pouvez pas supprimer votre compte tant qu’un transfert de vos dossiers attend d’être accepté. Annulez-le depuis <a href='%{url}'>la liste de vos dossiers</a>, ou attendez qu’il soit accepté ou qu’il expire, deux semaines après son envoi."
+  blocked_by_another_identity: "Certains de vos dossiers sont liés à une autre identité FranceConnect+ que celle avec laquelle vous êtes connecté : déconnectez-vous, puis connectez-vous avec FranceConnect+ sous cette identité pour supprimer votre compte."
+  blocked_by_france_connect_plus_html: "Certains de vos dossiers relèvent d’une démarche qui exige FranceConnect+. <a href='%{url}'>Connectez-vous avec FranceConnect+</a>, avec l’identité de ces dossiers, pour supprimer votre compte."
+  alert_title: "Attention : cette action est définitive"
+  alert_drafts:
+    one: Votre brouillon sera supprimé.
+    other: Vos brouillons seront supprimés.
+  alert_trashed:
+    one: Le dossier déposé qui est dans votre corbeille sera supprimé.
+    other: Les dossiers déposés qui sont dans votre corbeille seront supprimés.
+  alert_decided:
+    one: Votre dossier traité reste conservé par l’administration jusqu’à la fin de sa durée de conservation.
+    other: Vos dossiers traités restent conservés par l’administration jusqu’à la fin de leur durée de conservation.
+  alert_guests:
+    one: La personne invitée sur vos dossiers perdra aussi son accès.
+    other: Les personnes invitées sur vos dossiers perdront aussi leur accès.
+  alert_question: Êtes-vous sûr de vouloir supprimer votre compte ?
+  cancel: Annuler
+  confirm: Confirmer la suppression de mon compte

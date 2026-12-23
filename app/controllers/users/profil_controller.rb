@@ -12,6 +12,25 @@ module Users
       @france_connect_informations = FranceConnectInformation.where(user: current_user)
     end
 
+    def destroy
+      if !current_user.delete_own_account(Current.user_session)
+        flash.alert = t('.not_deleted')
+        return redirect_to profil_path
+      end
+
+      @deleted_account_logs = { user_id: current_user.id, user_roles: current_user_roles }
+      sign_out(:user)
+      delete_pro_connect_session_info_cookie
+      flash.notice = t('.deleted')
+
+      redirect_through_france_connect_logout(root_url)
+    end
+
+    def france_connect_plus
+      store_location_for(:user, profil_path)
+      redirect_to france_connect_plus_path
+    end
+
     def update_email
       requested_user = User.find_by(email: requested_email)
       if requested_user.present? && dossiers_unreachable_from_session?
@@ -136,6 +155,12 @@ module Users
     end
 
     private
+
+    # The deletion signs out: without this, the request is logged as a guest's.
+    def request_logs(logs)
+      super
+      logs.merge!(@deleted_account_logs) if @deleted_account_logs
+    end
 
     def revocable_sessions
       current_user.user_sessions.usable.where.not(id: Current.user_session&.id)

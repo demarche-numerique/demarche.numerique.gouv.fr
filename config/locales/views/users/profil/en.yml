@@ -55,6 +55,9 @@ en:
         already_closed: That session is no longer active.
       revoke_other_sessions:
         revoked_others: Your other devices have been signed out.
+      destroy:
+        deleted: Your account has been deleted
+        not_deleted: Your account was not deleted.
       ensure_update_email_is_authorized:
         email_not_allowed: "The email %{requested_email} cannot be used, contact support: <a href='mailto:%{contact_email}'>%{contact_email}</a>"
       transfer_all_dossiers:

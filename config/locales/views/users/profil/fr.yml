@@ -57,6 +57,9 @@ fr:
         already_closed: Cette session n’est plus active.
       revoke_other_sessions:
         revoked_others: Vos autres appareils ont été déconnectés.
+      destroy:
+        deleted: Votre compte a bien été supprimé
+        not_deleted: Votre compte n’a pas été supprimé.
       ensure_update_email_is_authorized:
         email_not_allowed: "L’email %{requested_email} ne peut être utilisé, contactez le support : <a href='mailto:%{contact_email}'>%{contact_email}</a>"
       transfer_all_dossiers:

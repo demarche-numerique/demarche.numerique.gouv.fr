@@ -1,0 +1,81 @@
+<div class="card">
+  <h2 class="card-title"><%= t('.title') %></h2>
+
+  <% case blocker %>
+  <% when :open_dossiers %>
+    <p><%= t('.blocked_by_dossiers_html', url: dossiers_path) %></p>
+  <% when :pending_transfer %>
+    <p><%= t('.blocked_by_transfer_html', url: dossiers_path) %></p>
+  <% when :another_identity %>
+    <p><%= t('.blocked_by_another_identity') %></p>
+  <% when :france_connect_plus %>
+    <p>
+      <%= t('.blocked_by_france_connect_plus_html', url: profil_france_connect_plus_path) %>
+    </p>
+  <% else %>
+    <p><%= t('.warning_html') %></p>
+    <button
+      type="button"
+      class="
+        fr-btn fr-btn--secondary fr-btn--icon-left fr-icon-user-unfollow-line
+        account-deletion-button
+      "
+      aria-controls="<%= MODAL_ID %>"
+      aria-haspopup="dialog"
+      data-fr-opened="false"
+    >
+      <%= t('.delete') %>
+    </button>
+    <%= render Dsfr::ModalComponent.new(id: MODAL_ID, size: :lg) do |modal| %>
+      <% modal.with_title { t('.title') } %>
+
+      <% modal.with_footer do %>
+        <div class="fr-btns-group fr-btns-group--right fr-btns-group--inline-lg">
+          <button
+            type="button"
+            class="fr-btn fr-btn--secondary"
+            aria-controls="<%= MODAL_ID %>"
+          >
+            <%= t('.cancel') %>
+          </button>
+
+          <button
+            type="submit"
+            class="fr-btn"
+            form="<%= FORM_ID %>"
+            data-controller="autosave-submit"
+          >
+            <%= t('.confirm') %>
+          </button>
+        </div>
+      <% end %>
+
+      <%= render Dsfr::AlertComponent.new(state: :warning, title: t('.alert_title'), with_prefix: false) do |alert| %>
+        <% alert.with_body do %>
+          <% if dossier_counts[:drafts].positive? %>
+            <p>
+              <%= t('.alert_drafts', count: dossier_counts[:drafts]) %>
+            </p>
+          <% end %>
+
+          <% if dossier_counts[:trashed].positive? %>
+            <p><%= t('.alert_trashed', count: dossier_counts[:trashed]) %></p>
+          <% end %>
+
+          <% if dossier_counts[:decided].positive? %>
+            <p><%= t('.alert_decided', count: dossier_counts[:decided]) %></p>
+          <% end %>
+
+          <% if guests_count.positive? %>
+            <p><%= t('.alert_guests', count: guests_count) %></p>
+          <% end %>
+
+          <p class="fr-text--bold"><%= t('.alert_question') %></p>
+        <% end %>
+      <% end %>
+
+      <%= form_with url: profil_path, method: :delete, id: FORM_ID do %>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>
