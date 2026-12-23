@@ -139,6 +139,13 @@ module Instructeurs
           filter.column.options_for_select = current_instructeur.groupe_instructeur_options_for(procedure)
         end
       end
+
+      @batch_operations = BatchOperation.joins(:groupe_instructeurs)
+        .where(groupe_instructeurs: { id: groupe_instructeur_ids })
+        .where(seen_at: nil)
+        .distinct
+        .load
+
       @counts = current_instructeur
         .dossiers_count_summary(groupe_instructeur_ids)
         .symbolize_keys
@@ -208,11 +215,8 @@ module Instructeurs
         .ids
 
       @disable_checkbox_all = @projected_dossiers.all? { it.dossier.batch_operation_id.present? }
-
-      @batch_operations = BatchOperation.joins(:groupe_instructeurs)
-        .where(groupe_instructeurs: { id: groupe_instructeur_ids })
-        .where(seen_at: nil)
-        .distinct
+      pending_batch_ids = @projected_dossiers.filter_map { it.dossier.batch_operation_id }
+      @untracked_batch_id = (pending_batch_ids - @batch_operations.map(&:id)).first
 
       @statut_with_notifications = DossierNotification.notifications_sticker_for_instructeur_procedure(groupe_instructeur_ids, current_instructeur)
       @notifications = DossierNotification.notifications_for_instructeur_dossiers(current_instructeur, @filtered_sorted_paginated_ids)

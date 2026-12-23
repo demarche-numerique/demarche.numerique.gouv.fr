@@ -751,6 +751,48 @@ describe 'BatchOperation a dossier:', js: true do
       expect(label_names(dossier_4)).to contain_exactly('Urgent')
     end
 
+    scenario 'refreshes the rows when the batch finishes while the table is being rendered' do
+      dossiers = [dossier_1, dossier_2, dossier_3, dossier_4]
+      open_labels_menu(*dossiers)
+      toggle_label('À signer')
+      within('#batch-labels-menu') { click_on 'Valider' }
+      expect(page).to have_content('Une action de masse est en cours')
+      perform_enqueued_jobs(only: [BatchOperationEnqueueAllJob])
+
+      allow(DossierProjectionService).to receive(:project).and_wrap_original do |original, *args|
+        rows = original.call(*args)
+        perform_enqueued_jobs(only: [BatchOperationProcessOneJob])
+        rows
+      end
+
+      with_turbo_poll do
+        expect(page).to have_content('Un label a été ajouté sur 4/4 dossiers', wait: 10)
+      end
+
+      dossiers.each do |dossier|
+        expect(page).to have_unchecked_field(checkbox_for(dossier), disabled: false)
+        expect(page).to have_css("#table-dossiers-row-#{dossier.id}", text: 'À signer')
+      end
+    end
+
+    scenario 'polls a batch started while loading the table' do
+      batch = nil
+      allow(DossierProjectionService).to receive(:project).and_wrap_original do |original, *args|
+        batch ||= BatchOperation.safe_create!(instructeur:, operation: :follow, dossier_ids: [dossier_1.id])
+        original.call(*args)
+      end
+
+      visit instructeur_procedure_path(procedure, statut: 'tous')
+      expect(page).to have_checked_field(checkbox_for(dossier_1), disabled: true)
+      perform_enqueued_jobs(only: [BatchOperationEnqueueAllJob])
+      perform_enqueued_jobs(only: [BatchOperationProcessOneJob])
+
+      with_turbo_poll do
+        expect(page).to have_content('L’action de masse est terminée', wait: 10)
+        expect(page).to have_unchecked_field(checkbox_for(dossier_1), disabled: false)
+      end
+    end
+
     scenario 'remove a label from a selection' do
       open_labels_menu(dossier_2)
       expect(menu_field('Urgent')).to be_checked
