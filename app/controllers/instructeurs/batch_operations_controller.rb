@@ -51,6 +51,10 @@ module Instructeurs
         avis.errors.add(:base, format(t('errors.format'), attribute: email_label, message: "est invalide : #{email}"))
       end
 
+      User.emptied_by_migration.where(email: emails).pluck(:email).each do |email|
+        avis.errors.add(:base, t('pro_connect_migrations.emptied_account', email:))
+      end
+
       batch = avis.errors.empty? ? BatchOperation.safe_create!(batch_operation_avis_params) : nil
 
       respond_to do |format|

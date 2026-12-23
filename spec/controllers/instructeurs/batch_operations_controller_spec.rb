@@ -174,6 +174,21 @@ describe Instructeurs::BatchOperationsController, type: :controller do
     end
   end
 
+  describe '#POST create_batch_avis' do
+    render_views
+
+    before { sign_in(instructeur.user) }
+
+    it 'refuses an account emptied by its migration to ProConnect' do
+      mailbox = administrateurs.default.user
+      ProConnectMigration.create!(user: mailbox, source_email: mailbox.email, state: :granted, shared: true, pro_connect_email: 'camille.dupont@exemple.fr')
+      params = { procedure_id: procedure.id, batch_operation: { dossier_ids: [dossiers.en_instruction.id] }, avis: { emails: [mailbox.email] } }
+
+      expect { post :create_batch_avis, params:, format: :turbo_stream }.not_to change(BatchOperation, :count)
+      expect(response.body).to include("Le compte #{mailbox.email} a migré vers ProConnect")
+    end
+  end
+
   describe '#POST create_batch_commentaire' do
     before { sign_in(instructeur.user) }
 

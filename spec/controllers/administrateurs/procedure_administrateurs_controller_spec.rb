@@ -65,6 +65,15 @@ describe Administrateurs::ProcedureAdministrateursController, type: :controller 
           expect(streams.at_css('turbo-stream[target="new_administrateur"]')).to be_nil
         end
       end
+
+      context 'with an account emptied by its migration to ProConnect' do
+        let(:email) { ProConnectMigration.create!(user: new_admin.user, source_email: new_admin.user.email, state: :granted, shared: true, pro_connect_email: 'camille.dupont@exemple.fr').source_email }
+
+        it 'refuses it' do
+          expect(response.body).to include("Le compte #{email} a migré vers ProConnect")
+          expect(procedure.reload.administrateurs).not_to include(new_admin)
+        end
+      end
     end
   end
 

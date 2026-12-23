@@ -43,6 +43,15 @@ describe Gestionnaires::GroupeGestionnaireAdministrateursController, type: :cont
         expect(response.body).to include(new_administrateur_email)
       end
     end
+
+    context 'of an account emptied by its migration to ProConnect' do
+      let(:new_administrateur_email) { ProConnectMigration.create!(user: administrateurs.default.user, source_email: administrateurs.default.user.email, state: :granted, shared: true, pro_connect_email: 'camille.dupont@exemple.fr').source_email }
+
+      it 'refuses it' do
+        expect(groupe_gestionnaire.reload.administrateurs.map(&:email)).not_to include(new_administrateur_email)
+        expect(response.body).to include(new_administrateur_email)
+      end
+    end
   end
 
   describe '#destroy' do

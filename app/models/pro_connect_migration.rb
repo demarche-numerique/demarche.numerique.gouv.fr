@@ -36,10 +36,11 @@ class ProConnectMigration < ApplicationRecord
   scope :sent_to_support, -> { where(state: SUPPORT_STATES, updated_at: PENDING_FOR.ago..) }
   scope :waiting_for_code, -> { awaiting_code.where(updated_at: PENDING_FOR.ago..) }
   scope :completed, -> { where(state: [:renamed, :granted]) }
-  scope :joinable, -> { granted.where(parent_id: nil, shared: true) }
+  scope :transferred, -> { granted.where(parent_id: nil) }
+  scope :joinable, -> { transferred.where(shared: true) }
   scope :shown_on_account, -> (user) do
     completed.where(target_user: user)
-      .or(granted.where(user:, parent_id: nil))
+      .or(transferred.where(user:))
       .or(renamed.where(source_email: user.email))
   end
 

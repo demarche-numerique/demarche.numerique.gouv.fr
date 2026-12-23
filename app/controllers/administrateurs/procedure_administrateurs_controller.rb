@@ -18,6 +18,11 @@ module Administrateurs
         return
       end
 
+      if administrateur.user.emptied_by_migration?
+        flash.alert = t('pro_connect_migrations.emptied_account', email:)
+        return
+      end
+
       # Prevent duplicates (also enforced in the database in administrateurs_procedures)
       if @procedure.administrateurs.include?(administrateur)
         flash.alert = "L’administrateur « #{administrateur.email} » est déjà administrateur de « #{@procedure.libelle} »."

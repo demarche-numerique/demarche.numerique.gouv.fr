@@ -168,6 +168,27 @@ describe GroupeInstructeur, type: :model do
         expect(invalid_domain).to be_empty
       end
     end
+
+    context 'with an account emptied by its migration to ProConnect' do
+      let(:domain) { nil }
+      let(:emptied) { instructeurs.default }
+
+      before { ProConnectMigration.create!(user: emptied.user, source_email: emptied.user.email, state: :granted, shared: true, pro_connect_email: 'camille.dupont@exemple.fr') }
+
+      it 'refuses its email' do
+        added, invalid, _invalid_domain = target.add_instructeurs(emails: [emptied.email])
+
+        expect(added).to be_empty
+        expect(invalid).to eq([emptied.email])
+      end
+
+      it 'refuses its id' do
+        _added, invalid, _invalid_domain = target.add_instructeurs(ids: [emptied.id])
+
+        expect(target.instructeurs).to be_empty
+        expect(invalid).to eq([emptied.email])
+      end
+    end
   end
 
   describe "#remove" do
