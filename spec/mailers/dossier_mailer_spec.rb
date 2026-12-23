@@ -171,15 +171,11 @@ RSpec.describe DossierMailer, type: :mailer do
   end
 
   describe '.notify_en_construction_deletion_to_administration' do
-    let(:hidden_dossier) { build(:dossier) }
-
-    subject { described_class.notify_en_construction_deletion_to_administration(hidden_dossier, to_email) }
+    subject { described_class.notify_en_construction_deletion_to_administration(123, 'Aide aux vacances', to_email) }
 
     it 'verifies subject and body content for deletion notification' do
-      expect(subject.subject).to eq("Le dossier n° #{hidden_dossier.id} a été supprimé à la demande de l’usager")
-      expect(subject.body).to include("À la demande de l’usager")
-      expect(subject.body).to include(hidden_dossier.id)
-      expect(subject.body).to include(hidden_dossier.procedure.libelle)
+      expect(subject.subject).to eq("Le dossier n° 123 a été supprimé à la demande de l’usager")
+      expect(subject.body).to include("À la demande de l’usager, le dossier n° 123 (Aide aux vacances) a été supprimé.")
     end
   end
 

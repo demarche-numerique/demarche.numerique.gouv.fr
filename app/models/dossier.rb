@@ -1018,7 +1018,7 @@ class Dossier < ApplicationRecord
   end
 
   def hide_and_keep_track!(author, reason)
-    hidden_from_administration = false
+    administration_lost_visibility = false
 
     # serializes concurrent hides and restores, so each emits at most once
     with_lock do
@@ -1041,20 +1041,13 @@ class Dossier < ApplicationRecord
         raise "Unauthorized dossier hide attempt Dossier##{id} by #{author} for reason #{reason}"
       end
 
-      hidden_from_administration = was_visible_by_administration && !Dossier.visible_by_administration.exists?(id)
+      administration_lost_visibility = was_visible_by_administration && !Dossier.visible_by_administration.exists?(id)
     end
 
     # a removed démarche emits nothing
-    if hidden_from_administration && reason != :procedure_removed
+    if administration_lost_visibility && reason != :procedure_removed
       emit_webhook_event(:application_deleted)
-    end
-
-    if en_construction? && !hidden_by_administration?
-      followers_to_notify_emails = followers_instructeurs.with_instant_email_dossier_deletion(procedure).pluck(:email)
-
-      followers_to_notify_emails.each do |email|
-        DossierMailer.notify_en_construction_deletion_to_administration(self, email).deliver_later
-      end
+      notify_followers_of_deletion if en_construction?
     end
   end
 
@@ -1271,6 +1264,20 @@ class Dossier < ApplicationRecord
   end
 
   private
+
+  def notify_followers_of_deletion
+    followers_to_notify_emails = followers_instructeurs.with_instant_email_dossier_deletion(procedure).pluck(:email)
+    procedure_libelle = procedure.libelle
+
+    # The dossier may be purged in the same transaction, as when its user's account is deleted
+    ActiveRecord.after_all_transactions_commit do
+      followers_to_notify_emails.each do |email|
+        DossierMailer.notify_en_construction_deletion_to_administration(id, procedure_libelle, email).deliver_later
+      rescue StandardError => e
+        Sentry.capture_exception(e, tags: { dossier: id })
+      end
+    end
+  end
 
   # Détruit le dossier en libérant la cascade des champs (geo_areas, etablissement,
   # AS attachments) par lots de 50 avant le destroy, évitant le pic mémoire dû au
