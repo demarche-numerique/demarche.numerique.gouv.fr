@@ -10,16 +10,19 @@ class LLM::GenerateRuleSuggestionJob < ApplicationJob
   def perform(suggestion, action:, user_id: nil)
     suggestion.update!(state: :running)
     items, token_usage = service(suggestion).generate_for(suggestion, action:, user_id:)
+    # The version follows the items: an empty run keeps both.
     if items.any?
       LLMRuleSuggestionItem.transaction do
         suggestion.llm_rule_suggestion_items.delete_all
         LLMRuleSuggestionItem.insert_all!(items.map { it.merge(llm_rule_suggestion_id: suggestion.id) })
+        suggestion.update!(prompt_version: service(suggestion).prompt.version)
       end
     end
     suggestion.update!(state: :completed, error: nil, token_usage: enhance_token_usage_with_cost(token_usage:))
   rescue StandardError => e
     error_details = "#{e.class}: #{e.message}\n#{e.backtrace.first(10).join("\n")}"
-    suggestion.update!(state: :failed, error: error_details)
+    # A rolled-back save leaves its values unsaved on the record: drop them
+    suggestion.reload.update!(state: :failed, error: error_details)
     raise e
   end
 

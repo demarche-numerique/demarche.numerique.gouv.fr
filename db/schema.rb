@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_100100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_buffercache"
   enable_extension "pg_catalog.plpgsql"
@@ -995,6 +995,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_100100) do
     t.datetime "created_at", null: false
     t.text "error"
     t.bigint "procedure_revision_id", null: false
+    t.string "prompt_version"
     t.string "rule", null: false
     t.string "schema_hash", null: false
     t.string "state", default: "pending", null: false
