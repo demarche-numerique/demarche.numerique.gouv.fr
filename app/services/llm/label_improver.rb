@@ -51,7 +51,7 @@ module LLM
     end
 
     def ministries(procedure)
-      procedure.zones.map { it.labels.first }.join(", ")
+      procedure.zones.filter_map { it.labels.first&.name }.join(", ")
     end
 
     def service(procedure)

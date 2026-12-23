@@ -21,6 +21,14 @@ RSpec.describe LLM::LabelImprover do
       total_tokens: 300,
     }.with_indifferent_access)
   end
+  describe '#system_prompt' do
+    it 'names the ministry the procedure belongs to' do
+      ministry = zones.default.labels.first.name
+
+      expect(described_class.new.system_prompt(procedures.individual)).to include("- Porté par : #{ministry}\n")
+    end
+  end
+
   describe '#generate_for' do
     it 'aggregates tool calls into normalized items (no dedup, ignore unrelated tools)' do
       tool_calls = [
