@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # The suggestions to insert for a brouillon, as attributes: the values its usager
-# already gave on partner procedures, ranked and deduplicated.
+# already gave on partner procedures, ranked, deduplicated and validated against the target champ.
 module DossierChampSuggestionSelectionConcern
   extend ActiveSupport::Concern
 
@@ -107,16 +107,28 @@ module DossierChampSuggestionSelectionConcern
     ChampSuggestionCandidate.new(source_dossier:, matched_champ:, champ_id: source_value.champ_id, comparable:, source_payload:)
   end
 
-  # Ranked by score then recency, 3 at most, never the same value twice.
+  # Ranked by score then recency, 3 valid ones at most. Deduplicated after the validation:
+  # a variant the target rejects must not evict one it accepts.
   def champ_suggestions_to_insert_for(type_de_champ, candidates)
-    candidates
-      .sort_by { [-it.matched_champ.score, -it.source_dossier.depose_at.to_f, -it.source_dossier.id] }
-      .uniq(&:comparable)
-      .first(ChampSuggestion::MAX_PER_CHAMP)
-      .map.with_index(1) { |candidate, position| champ_suggestion_attributes(type_de_champ, candidate, position:) }
+    ranked = candidates.sort_by { [-it.matched_champ.score, -it.source_dossier.depose_at.to_f, -it.source_dossier.id] }
+
+    seen_valid, seen_invalid = Set.new, Set.new
+    valid_count = 0
+    ranked.each_with_object([]) do |candidate, to_insert|
+      break to_insert if valid_count == ChampSuggestion::MAX_PER_CHAMP
+      next if seen_valid.include?(candidate.comparable)
+
+      errors = champ_suggestion_validation_errors(type_de_champ, candidate.source_payload['attributes'])
+      valid = errors.empty?
+      next if !(valid ? seen_valid : seen_invalid).add?(candidate.comparable)
+      valid_count += 1 if valid
+
+      to_insert << champ_suggestion_attributes(type_de_champ, candidate, position: valid ? valid_count : nil, validation_errors: valid ? nil : errors)
+    end
   end
 
-  def champ_suggestion_attributes(type_de_champ, candidate, position:)
+  # A rejected value keeps its error kinds, never its payload.
+  def champ_suggestion_attributes(type_de_champ, candidate, position:, validation_errors:)
     {
       dossier_id: id,
       source_dossier_id: candidate.source_dossier.id,
@@ -128,7 +140,20 @@ module DossierChampSuggestionSelectionConcern
       position:,
       score: candidate.matched_champ.score,
       type: ChampSuggestion.class_for(candidate.matched_champ.namespace).sti_name,
-      source_payload: candidate.source_payload,
+      source_payload: validation_errors ? nil : candidate.source_payload,
+      validation_errors:,
     }
+  end
+
+  # Built in memory and never saved. Visibility is pinned to true: a conditional
+  # champ hidden in an empty brouillon would skip its validations, and computing
+  # it would read the dossier's champs.
+  def champ_suggestion_validation_errors(type_de_champ, attributes)
+    champ = type_de_champ.build_champ(dossier: self)
+    champ.define_singleton_method(:visible?) { true }
+    champ.assign_attributes(attributes)
+    champ.validate(:champ_value)
+
+    champ.errors.details.values.flatten.map { it[:error].to_s }.uniq
   end
 end
