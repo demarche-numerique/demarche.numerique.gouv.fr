@@ -86,11 +86,13 @@ class ProConnectMigrationsController < ApplicationController
   end
 
   def refusal_message
-    reason = @migration.refusal_for(User.find_by(email: @migration.pro_connect_email)) if @migration.parent
+    target = User.find_by(email: @migration.pro_connect_email)
+    reason = @migration.refusal_for(target) if target
 
     case reason
     when :already_migrated then t('pro_connect_migrations.already_migrated', email: @migration.pro_connect_email)
     when :shared_address then t('pro_connect_migrations.shared_address', email: @migration.pro_connect_email)
+    when :emptied_address then t('pro_connect_migrations.emptied_address', email: @migration.pro_connect_email, source_email: @migration.source_email)
     else t('pro_connect_migrations.conflict')
     end
   end

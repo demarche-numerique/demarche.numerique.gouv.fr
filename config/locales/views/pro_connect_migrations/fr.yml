@@ -74,4 +74,5 @@ fr:
     conflict: Ce compte a changé entre-temps. Reconnectez-vous pour reprendre la migration.
     already_migrated: "Vous avez déjà migré vers ProConnect avec l’adresse %{email} : connectez-vous directement avec ProConnect."
     emptied_account: "Le compte %{email} a migré vers ProConnect et n’est plus utilisé. Indiquez l’adresse professionnelle nominative de la personne."
+    emptied_address: "L’adresse %{email} est celle d’un compte qui a déjà migré vers ProConnect. Reconnectez-vous avec l’adresse %{source_email}, puis choisissez dans ProConnect votre adresse professionnelle nominative."
     shared_address: "L’adresse %{email} est celle du compte partagé. Reconnectez-vous avec ce compte, puis choisissez dans ProConnect votre adresse professionnelle nominative."
