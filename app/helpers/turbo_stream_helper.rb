@@ -50,6 +50,14 @@ module TurboStreamHelper
       turbo_stream_action_tag :disable, targets:, delay:
     end
 
+    def update(target, content = nil, delay: nil, **, &block)
+      if delay
+        turbo_stream_action_tag :update, target:, delay:, template: content || view_context.capture(&block)
+      else
+        super(target, content, **, &block)
+      end
+    end
+
     def append(target, content = nil, delay: nil, **, &block)
       if delay
         turbo_stream_action_tag :append, target:, delay:, template: content || view_context.capture(&block)

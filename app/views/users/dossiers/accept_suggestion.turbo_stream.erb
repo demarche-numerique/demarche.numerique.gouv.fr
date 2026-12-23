@@ -1,0 +1,8 @@
+<%= render partial: 'shared/dossiers/update_all' %>
+
+<%# Persistent live region of the champ (see EditableChamp::SectionComponent); the replace of the champ never recreates it.
+    Emptied first: the same message again is still a change, announced again. %>
+<%= turbo_stream.update "#{@announced_champ.focusable_input_id}-aria-live", '' %>
+<%= turbo_stream.update "#{@announced_champ.focusable_input_id}-aria-live", delay: 100 do %><%= @announcement %><% end %>
+<%# The input takes the focus, unless the usager left the suggestions meanwhile (autosave_controller.ts). %>
+<%= turbo_stream.dispatch 'champ-suggestion:applied', id: @announced_champ.focusable_input_id %>

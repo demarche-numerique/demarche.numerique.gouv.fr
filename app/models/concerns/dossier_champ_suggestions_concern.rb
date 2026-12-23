@@ -41,6 +41,14 @@ module DossierChampSuggestionsConcern
     super.tap { @champ_suggestions_by_stable_id = @champ_matching_enabled_by_procedure = nil }
   end
 
+  def mark_champ_suggestion_accepted!(suggestion)
+    transaction do
+      champ_suggestions.where(stable_id: suggestion.stable_id).where.not(id: suggestion.id).update_all(state: 'suggested', accepted_at: nil)
+      suggestion.update_columns(state: 'accepted', accepted_at: Time.zone.now)
+    end
+    @champ_suggestions_by_stable_id = nil
+  end
+
   def finalize_champ_suggestions!
     pending = champ_suggestions.where(outcome: nil, validation_errors: nil).to_a
     return if pending.empty?

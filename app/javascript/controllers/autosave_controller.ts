@@ -31,6 +31,10 @@ const AUTOSAVE_DEBOUNCE_DELAY = debounce_delay;
 const AUTOSAVE_TIMEOUT_DELAY = 60000;
 const AUTOSAVE_CONDITIONAL_SPINNER_DEBOUNCE_DELAY = 200;
 
+// One per champ, shared by its controllers: a response without stream (a redirect)
+// leaves no listener behind once the champ accepts another suggestion.
+const pendingSuggestions = new Map<string, AbortController>();
+
 // This is a controller we attach to each "champ" in the main form. It performs
 // the save and dispatches a few events that allow `AutosaveStatusController` to
 // coordinate notifications:
@@ -55,6 +59,81 @@ export class AutosaveController extends ApplicationController {
     this.#abortController?.abort();
     this.#latestPromise = Promise.resolve();
     clearTimeout(this.#spinnerTimeoutId);
+  }
+
+  // A suggestion saves its own value: queued behind the autosaves already sent,
+  // it is the last write, and the submit button waits for its end.
+  acceptSuggestion(event: Event) {
+    event.preventDefault();
+    const button = event.currentTarget as HTMLButtonElement;
+    // Read now: a response received meanwhile can morph this button into another suggestion.
+    const url = button.formAction;
+    const inputId = button.dataset.inputId ?? '';
+    const valueAtClick = this.valueOf(inputId);
+    const body = new FormData();
+    body.append('validate', 'true');
+
+    this.cancelDebounce(this.enqueueAutosaveWithValidationRequest);
+    this.globalDispatch('autosave:input');
+
+    // Counted now: the end of an autosave in flight must not release a submit before it.
+    this.#pendingPromiseCount++;
+    this.#latestPromise = this.#latestPromise.finally(() =>
+      httpRequest(url, {
+        method: 'post',
+        body,
+        headers: { 'x-http-method-override': 'PATCH' },
+        timeout: AUTOSAVE_TIMEOUT_DELAY,
+        handleAuth: false
+      })
+        .turbo()
+        .then(() => {
+          this.awaitSuggestionApplied(inputId, valueAtClick);
+          this.didSucceed();
+        })
+        .catch((error) => this.didFail(error))
+    );
+    this.didEnqueue();
+  }
+
+  // Decided when the response arrives, before its stream applies the server value:
+  // - the morph moves the focus out of a zone it removes: the input takes it back, unless
+  //   the usager left the zone meanwhile;
+  // - a value typed meanwhile wins over the suggestion: put back, its own autosave saves it.
+  private awaitSuggestionApplied(inputId: string, valueAtClick?: string) {
+    pendingSuggestions.get(inputId)?.abort();
+
+    const active = document.activeElement;
+    const zone = document.getElementById(`${inputId}-suggestions`);
+    const takesFocus =
+      active == document.body || (active && zone?.contains(active));
+    const typed = this.valueOf(inputId);
+    const typedMeanwhile = typed != valueAtClick;
+    if (!takesFocus && !typedMeanwhile) return;
+
+    const pending = new AbortController();
+    pendingSuggestions.set(inputId, pending);
+    document.documentElement.addEventListener(
+      'champ-suggestion:applied',
+      (event) => {
+        if ((event as CustomEvent<{ id: string }>).detail.id != inputId) return;
+        pending.abort();
+        pendingSuggestions.delete(inputId);
+
+        const input = document.getElementById(inputId);
+        if (typedMeanwhile && input && 'value' in input) {
+          input.value = typed ?? '';
+          this.enqueueOnInput(input as HTMLInputElement);
+        }
+        if (takesFocus) input?.focus();
+      },
+      { signal: pending.signal }
+    );
+  }
+
+  private valueOf(inputId: string) {
+    const input = document.getElementById(inputId);
+    return input && 'value' in input ? String(input.value) : undefined;
   }
 
   private onChange(event: Event) {

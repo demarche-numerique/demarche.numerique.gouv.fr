@@ -12,7 +12,7 @@
   <ul class="fr-raw-list">
     <% suggestions.each do |suggestion| %>
       <li class="fr-mb-1w">
-        <%= render NestedForms::OwnedButtonComponent.new(formaction: accept_path(suggestion), http_method: :patch, opt: { type: 'submit', title: suggestion.label, class: 'fr-link fr-text--sm champ-suggestion-button', data: { action: 'autosave#acceptSuggestion' } }) do %>
+        <%= render NestedForms::OwnedButtonComponent.new(formaction: accept_path(suggestion), http_method: :patch, opt: { type: 'submit', title: suggestion.label, class: 'fr-link fr-text--sm champ-suggestion-button', data: { action: 'autosave#acceptSuggestion', input_id: @champ.focusable_input_id } }) do %>
           <%= suggestion.label %>
         <% end %>
       </li>

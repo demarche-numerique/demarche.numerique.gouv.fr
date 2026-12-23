@@ -1341,6 +1341,188 @@ describe Users::DossiersController, type: :controller do
     end
   end
 
+  describe '#accept_suggestion' do
+    include Logic
+    render_views
+
+    before_all { seed "cases/champ_suggestions" }
+
+    let(:source_dossier) { dossiers.suggestions_source }
+    let(:dossier) { dossiers.suggestions_brouillon }
+    let(:type_de_champ) { dossier.revision.public_root_type_de_champs.find { it.type_champ == 'text' } }
+    let(:champ) { dossier.public_root_champs.find { it.stable_id == type_de_champ.stable_id } }
+    let(:flagged_procedures) { [procedures.suggestions_source, procedures.suggestions_target] }
+    let(:signed_in_user) { user }
+
+    def suggest(value, target: dossier, **attributes)
+      create(:champ_suggestion, dossier: target, source_dossier:, stable_id: type_de_champ.stable_id, value:, **attributes)
+    end
+
+    let!(:suggestion) { suggest('Marlène') }
+
+    before do
+      enable_champ_matching(*flagged_procedures)
+      sign_in(signed_in_user)
+    end
+
+    after { flagged_procedures.each { Flipper.disable(:champ_matching, ProcedureFlipperActor.new(it.id)) } }
+
+    # validate: what the button sends, like an autosave
+    subject { patch :accept_suggestion, params: { id: dossier.id, public_id: champ.public_id, suggestion_id: suggestion.id, validate: 'true' }, format: :turbo_stream }
+
+    it 'fills the champ, marks the suggestion accepted and announces it' do
+      subject
+
+      expect(response).to have_http_status(:success)
+      expect(response.media_type).to eq('text/vnd.turbo-stream.html')
+      expect(champ.reload.value).to eq('Marlène')
+      expect(suggestion.reload).to be_accepted
+      expect(response.body).to include("#{champ.focusable_input_id}-aria-live", I18n.t('users.dossiers.accept_suggestion.filled', value: 'Marlène'))
+      # the value the usager may have typed must not survive the morph
+      expect(Nokogiri::HTML.fragment(response.body).at_css("##{champ.focusable_input_id}")['data-turbo-force']).to eq('server')
+      expect(response.body).to include('champ-suggestion:applied', champ.focusable_input_id)
+    end
+
+    it 'empties the live region before the message, so the same value accepted again is announced again' do
+      subject
+
+      updates = Nokogiri::HTML.fragment(response.body).css("turbo-stream[action='update'][target='#{champ.focusable_input_id}-aria-live']")
+      expect(updates.map { [it['delay'], it.at_css('template').inner_html.strip] }).to eq([[nil, ''], ['100', I18n.t('users.dossiers.accept_suggestion.filled', value: 'Marlène')]])
+    end
+
+    context 'with a value carrying markup' do
+      let!(:suggestion) { suggest('<img src=x onerror=alert(1)>') }
+
+      it 'announces it as text' do
+        subject
+
+        expect(response.body).not_to include('<img src=x')
+        expect(response.body).to include('&lt;img src=x onerror=alert(1)&gt;')
+      end
+    end
+
+    it 'refreshes the ineligibility alert, like a typed value' do
+      dossier.revision.update!(ineligibilite_enabled: true, ineligibilite_message: 'Inéligible', ineligibilite_rules: ds_eq(champ_value(type_de_champ.stable_id), constant('Marlène')))
+
+      subject
+
+      expect(response.body).to include('target="ineligibilite_rules_modal"')
+    end
+
+    it 'announces a value that could not be saved, and leaves the champ as it was' do
+      allow_any_instance_of(Champs::TextChamp).to receive(:save).and_return(false)
+
+      subject
+
+      expect(response.body).to include(I18n.t('users.dossiers.accept_suggestion.not_filled'), 'champ-suggestion:applied')
+      expect(Nokogiri::HTML.fragment(response.body).at_css("##{champ.focusable_input_id}")['value']).to be_blank
+      expect(suggestion.reload).to be_suggested
+    end
+
+    it 'keeps the suggestion zone displayed and lets another value replace the first' do
+      other = suggest('Marlène bis', position: 2)
+
+      subject
+      patch :accept_suggestion, params: { id: dossier.id, public_id: champ.public_id, suggestion_id: other.id }, format: :turbo_stream
+
+      expect(champ.reload.value).to eq('Marlène bis')
+      expect(suggestion.reload).to be_suggested
+      expect(other.reload).to be_accepted
+      expect(dossier.reload.champ_suggestions_for(type_de_champ)).to contain_exactly(suggestion, other)
+    end
+
+    # No suggestible type (text, date, email, phone) can drive a condition: a checkbox stands in
+    # for the champ the condition reads, to check the response carries the conditional champs.
+    context 'when the dossier has a conditional champ' do
+      let(:procedure) do
+        create(:procedure, :published, public_type_de_champs: [
+          { type: :text, libelle: 'Prénom', stable_id: 701 },
+          { type: :checkbox, libelle: 'Case', stable_id: 703 },
+          { type: :text, libelle: 'Conditionné', stable_id: 702, condition: ds_eq(champ_value(703), constant(true)) },
+        ])
+      end
+      let(:dossier) { create(:dossier, :brouillon, user:, procedure:, autorisation_donnees: true) }
+      let(:type_de_champ) { dossier.revision.public_root_type_de_champs.find { it.stable_id == 701 } }
+      let(:flagged_procedures) { [procedure, procedures.suggestions_source] }
+
+      before { dossier.public_root_champs.find { it.stable_id == 703 }.update!(value: 'true') }
+
+      it 'streams the conditional champ to show' do
+        subject
+
+        conditional = dossier.reload.public_root_champs.find { it.stable_id == 702 }
+        expect(response.body).to include('action="show"', conditional.input_group_id)
+      end
+    end
+
+    context 'when an invited user asks' do
+      let(:signed_in_user) { create(:user) }
+
+      before { create(:invite, dossier:, user: signed_in_user) }
+
+      it 'is refused and does not fill the champ' do
+        subject
+
+        expect(response).to redirect_to(root_path)
+        expect(champ.reload.value).to be_blank
+        expect(suggestion.reload).to be_suggested
+      end
+    end
+
+    context 'when the dossier is not a brouillon' do
+      before { dossier.update_columns(state: Dossier.states.fetch(:en_construction)) }
+
+      it 'renders the champ again without filling it' do
+        expect(subject).to have_http_status(:success)
+        expect(champ.reload.value).to be_blank
+        expect(response.body).to include(I18n.t('users.dossiers.accept_suggestion.not_filled'))
+      end
+    end
+
+    context 'when the dossier became for someone else' do
+      before { dossier.update_columns(for_tiers: true) }
+
+      it 'renders the champ again without filling it' do
+        expect(subject).to have_http_status(:success)
+        expect(champ.reload.value).to be_blank
+        expect(response.body).to include(I18n.t('users.dossiers.accept_suggestion.not_filled'))
+      end
+    end
+
+    context 'when the procedure requires ProConnect' do
+      before { dossier.procedure.update!(pro_connect_restriction: :all) }
+
+      it 'does not fill the champ' do
+        expect(subject).to redirect_to(pro_connect_required_path)
+        expect(champ.reload.value).to be_blank
+      end
+    end
+
+    context 'when the flag is off on the dossier procedure' do
+      let(:flagged_procedures) { [procedures.suggestions_source] }
+
+      it 'renders the champ again without filling it' do
+        expect(subject).to have_http_status(:success)
+        expect(champ.reload.value).to be_blank
+        expect(response.body).to include(I18n.t('users.dossiers.accept_suggestion.not_filled'))
+      end
+    end
+
+    # What makes a suggestion offered is specified on Dossier#champ_suggestions_for.
+    context 'when the suggestion is not offered on this dossier' do
+      let(:other_dossier) { create(:dossier, :brouillon, user:, procedure: procedures.suggestions_target) }
+
+      let!(:suggestion) { suggest('Autre', target: other_dossier) }
+
+      it 'renders the champ again without filling it' do
+        expect(subject).to have_http_status(:success)
+        expect(response.body).to include(champ.input_group_id)
+        expect(champ.reload.value).to be_blank
+        expect(response.body).to include("#{champ.focusable_input_id}-aria-live", I18n.t('users.dossiers.accept_suggestion.not_filled'), 'champ-suggestion:applied')
+      end
+    end
+  end
+
   describe '#new with champ suggestions' do
     let(:procedure) { procedures.individual }
 
