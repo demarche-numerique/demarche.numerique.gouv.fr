@@ -286,6 +286,12 @@ describe Administrateur, type: :model do
       it { is_expected.to be_empty }
     end
 
+    context 'when the account was emptied by its migration to ProConnect' do
+      before { ProConnectMigration.create!(user: unused_admin.user, source_email: unused_admin.user.email, state: :granted, shared: true, pro_connect_email: 'camille.dupont@exemple.fr') }
+
+      it { is_expected.to be_empty }
+    end
+
     context 'with a hidden procedure' do
       let(:procedure) { create(:procedure, hidden_at: 1.month.ago) }
 
