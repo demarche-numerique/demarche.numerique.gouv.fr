@@ -87,7 +87,7 @@ class Webhook < ApplicationRecord
   validates :label, length: { maximum: LABEL_MAX_LENGTH }
   validates :event_types, presence: true
   validate :event_types_are_known
-  # a url saved before the check keeps working
+  # a webhook saved before the check stays editable, but its url is refused at delivery
   validates :url, allowed_api_domain: true, if: :will_save_change_to_url?
   validate :webhooks_count_within_limit, on: :create
 

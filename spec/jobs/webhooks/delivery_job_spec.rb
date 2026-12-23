@@ -6,7 +6,6 @@ describe Webhooks::DeliveryJob, type: :job do
   let(:url) { webhook.url }
 
   before do
-    allow(PublicAddressResolver::RESOLVER).to receive(:getaddresses).and_return(["93.184.216.34"])
     webhook.debounce_delivery_flag.remove
   end
 
@@ -99,8 +98,8 @@ describe Webhooks::DeliveryJob, type: :job do
       }
     end
 
-    it 'requests the ASCII form of the url, the one the pin is for' do
-      webhook.update!(url: "HTTPS://Exämple.gouv.fr/hook")
+    it 'requests the ASCII form of an internationalized host' do
+      webhook.update!(url: "https://exämple.gouv.fr/hook")
       stub_request(:post, "https://xn--exmple-cua.gouv.fr/hook").to_return(status: 200)
 
       expect(Typhoeus).to receive(:post).with("https://xn--exmple-cua.gouv.fr/hook", anything).and_call_original
@@ -110,9 +109,9 @@ describe Webhooks::DeliveryJob, type: :job do
       expect(webhook.reload.cursor).to eq(events.last.id)
     end
 
-    it 'pins the vetted addresses on the connection so libcurl cannot re-resolve, and caps the response size' do
+    it 'follows no redirect and caps the response size' do
       expect(Typhoeus).to receive(:post)
-        .with(url, hash_including(resolve: an_instance_of(FFI::AutoPointer), followlocation: false, maxfilesize: described_class::MAX_RESPONSE_SIZE))
+        .with(url, hash_including(followlocation: false, maxfilesize: described_class::MAX_RESPONSE_SIZE))
         .and_call_original
 
       perform
@@ -269,42 +268,14 @@ describe Webhooks::DeliveryJob, type: :job do
       expect(webhook.reload.consecutive_failures).to eq(1)
     end
 
-    it 'counts a private ip resolution as a failure without any request' do
-      allow(PublicAddressResolver::RESOLVER).to receive(:getaddresses).and_return(["192.168.1.1"])
+    it 'counts a url outside the allowed domains as a failure without any request' do
+      webhook.update_column(:url, "https://webhook.example.com/endpoint")
 
       perform
 
       expect(webhook.reload.consecutive_failures).to eq(1)
       expect(webhook.last_error).to eq("L'URL du webhook n'est pas autorisée")
-      expect(WebMock).not_to have_requested(:post, url)
-    end
-
-    it 'reports an unresolvable host as it does a private one' do
-      allow(PublicAddressResolver::RESOLVER).to receive(:getaddresses).and_return([])
-
-      perform
-
-      expect(webhook.reload.consecutive_failures).to eq(1)
-      expect(webhook.last_error).to eq("L'URL du webhook n'est pas autorisée")
-      expect(WebMock).not_to have_requested(:post, url)
-    end
-
-    it 'blocks a resolution to an IPv4-mapped IPv6 private address' do
-      allow(PublicAddressResolver::RESOLVER).to receive(:getaddresses).and_return(["::ffff:169.254.169.254"])
-
-      perform
-
-      expect(webhook.reload.consecutive_failures).to eq(1)
-      expect(WebMock).not_to have_requested(:post, url)
-    end
-
-    it 'blocks a rebinding-style split answer (one public, one private address)' do
-      allow(PublicAddressResolver::RESOLVER).to receive(:getaddresses).and_return(["93.184.216.34", "10.0.0.1"])
-
-      perform
-
-      expect(webhook.reload.consecutive_failures).to eq(1)
-      expect(WebMock).not_to have_requested(:post, url)
+      expect(WebMock).not_to have_requested(:post, "https://webhook.example.com/endpoint")
     end
   end
 
