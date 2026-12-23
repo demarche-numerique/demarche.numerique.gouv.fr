@@ -1,0 +1,28 @@
+<% if auto_switch? %>
+  <%#
+    Scoped in a function: Turbo re-runs inline scripts when it swaps the body,
+    and a top-level `const` would then be declared twice (SyntaxError).
+  %>
+  <script>
+    (() => {
+      const hintUrl = "<%= request.protocol %><%= ApplicationHelper::APP_HOST %>/favicon.ico"
+
+      fetch(hintUrl, { mode: 'cors' }).then(() => {
+        window.location = <%= new_host_url_js %>;
+      }).catch((e) => {
+        const error = new Error("Connection test on new host failed: " + e);
+        const event = new CustomEvent("sentry:capture-exception", { detail: error });
+
+        // listener is not immediately enabled, so wait a little bit
+        setTimeout(() => {
+          dispatchEvent(event);
+          document.getElementById("banner_auto_switch_error")?.classList?.remove("hidden");
+        }, 100);
+      })
+    })()
+  </script>
+<% end %>
+
+<%= render Dsfr::NoticeComponent.new(closable: true, data_attributes: { "data-notice-name" => "switch-domain" }) do |c| %>
+  <% c.with_title_content(notice_title) %>
+<% end %>
