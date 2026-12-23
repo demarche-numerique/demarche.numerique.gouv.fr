@@ -1,0 +1,3 @@
+en:
+  step_state: "Step %{current_step} of %{step_count}"
+  next_step: "Next step:"
