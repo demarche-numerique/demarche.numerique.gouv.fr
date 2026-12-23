@@ -9,4 +9,15 @@ class ChampSuggestion < ApplicationRecord
   belongs_to :source_dossier, class_name: 'Dossier'
 
   validates :position, inclusion: { in: 1..MAX_PER_CHAMP }, allow_nil: true
+
+  # => { 'attributes' => { … } }, or nil when the value does not carry over to the target type
+  def self.source_payload_from(value:, **context)
+    return if value.blank?
+
+    converted = convert(value, **context)
+    { 'attributes' => { 'value' => converted } } if converted
+  end
+
+  # The value to fill the target with, nil to discard it.
+  def self.convert(value, **) = value
 end

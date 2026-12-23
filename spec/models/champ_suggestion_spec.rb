@@ -27,4 +27,28 @@ describe ChampSuggestion do
       expect(described_class.exists?(suggestion.id)).to be(false)
     end
   end
+
+  describe 'the types' do
+    def value_from(klass, value, source: nil, target: nil)
+      payload = klass.source_payload_from(value:, value_json: nil, external_id: nil, source_type_champ: source, target_type_champ: target)
+      payload && payload.fetch('attributes').fetch('value')
+    end
+
+    it 'discards a blank value, whatever the type' do
+      [ChampSuggestions::TextSuggestion, ChampSuggestions::EmailSuggestion].each do |klass|
+        expect(value_from(klass, '  ', source: 'text', target: 'text')).to be_nil
+      end
+    end
+
+    it 'keeps a text unless a single-line target would lose its line breaks' do
+      expect(value_from(ChampSuggestions::TextSuggestion, 'Marlène', target: 'text')).to eq('Marlène')
+      expect(value_from(ChampSuggestions::TextSuggestion, "a\nb", target: 'text')).to be_nil
+      expect(value_from(ChampSuggestions::TextSuggestion, "a\nb", target: 'formatted')).to be_nil
+      expect(value_from(ChampSuggestions::TextSuggestion, "a\nb", target: 'textarea')).to eq("a\nb")
+    end
+
+    it 'keeps an email as is' do
+      expect(value_from(ChampSuggestions::EmailSuggestion, 'marlene@exemple.fr')).to eq('marlene@exemple.fr')
+    end
+  end
 end
