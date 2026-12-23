@@ -287,11 +287,17 @@ class Instructeur < ApplicationRecord
       .where.not(procedure_id: instructeurs_procedures.pluck(:procedure_id))
       .update_all(instructeur_id: id)
 
-    old_instructeur.dossier_notifications.find_each do |notification|
-      unless dossier_notifications.exists?(dossier_id: notification.dossier_id, notification_type: notification.notification_type)
-        notification.update(instructeur_id: id)
-      end
-    end
+    old_instructeur
+      .dossier_notifications
+      .where(<<~SQL.squish, id:)
+        NOT EXISTS (
+          SELECT 1 FROM dossier_notifications kept
+          WHERE kept.instructeur_id = :id
+            AND kept.dossier_id = dossier_notifications.dossier_id
+            AND kept.notification_type = dossier_notifications.notification_type
+        )
+      SQL
+      .update_all(instructeur_id: id)
 
     old_instructeur.commentaires.update_all(instructeur_id: id)
     old_instructeur.bulk_messages.update_all(instructeur_id: id)
