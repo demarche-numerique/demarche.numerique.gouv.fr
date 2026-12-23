@@ -57,6 +57,12 @@ describe ProConnectMigration do
         it { subject; expect(migration).to be_awaiting_code }
       end
 
+      context 'with an address whose account cannot sign in' do
+        let(:email) { create(:user, :unconfirmed, email: 'camille.dupont@exemple.fr').email }
+
+        it { subject; expect(migration).to be_existing_account }
+      end
+
       context 'with the old address itself' do
         let(:email) { 'contact@exemple.fr' }
 
@@ -258,6 +264,17 @@ describe ProConnectMigration do
 
       it 'gives up' do
         ProConnectMigration.create!(user: account, source_email: 'contact@exemple.fr', parent: origin, state: :granted, target_user: users.usager)
+
+        expect(migration.grant!(auth:)).to be false
+        expect(users.usager.reload.administrateur).to be_nil
+      end
+    end
+
+    context 'with an account that can no longer sign in' do
+      let(:email) { users.usager.email }
+
+      it 'gives up' do
+        users.usager.update_column(:blocked_at, Time.current)
 
         expect(migration.grant!(auth:)).to be false
         expect(users.usager.reload.administrateur).to be_nil

@@ -108,7 +108,7 @@ class ProConnectMigration < ApplicationRecord
   def grant!(auth:)
     transaction do
       lock!
-      next false if auth.email != pro_connect_email
+      next false if auth.email != pro_connect_email || outcome_for(pro_connect_email) != :awaiting_code
 
       target = User.find_or_create_for_pro_connect!(pro_connect_email)
       next false if refusal_for(target)
@@ -167,6 +167,9 @@ class ProConnectMigration < ApplicationRecord
   def outcome_for(email)
     if domain(email) != domain(source_email)
       :domain_mismatch
+    elsif User.find_by(email:)&.active_for_authentication? == false
+      # Unconfirmed, blocked or locked: it would receive the rights, then the sign in would fail.
+      :existing_account
     elsif parent
       :awaiting_code
     elsif email == source_email
