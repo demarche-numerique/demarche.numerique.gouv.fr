@@ -82,6 +82,19 @@ en:
       subject: "Closing of a procedure on %{application_name}"
     password_changed:
       subject: Your account password has been changed
+    account_deleted:
+      subject: Your account has been deleted
+      deleted_html: "Your %{application_name} account associated with the address <strong>%{email}</strong> has been deleted at your request."
+      drafts:
+        one: Your draft has been deleted.
+        other: Your drafts have been deleted.
+      trashed:
+        one: The submitted application in your trash has been deleted.
+        other: The submitted applications in your trash have been deleted.
+      decided:
+        one: "The administration keeps your decided application until the end of its retention period. For any question about it, contact the agency in charge of its procedure directly."
+        other: "The administration keeps your decided applications until the end of their retention period. For any question about them, contact the agency in charge of their procedure directly."
+      come_back: You can create a new account with the same address at any time.
     account_reactivated:
       subject: Your account has been reactivated
       reactivated_html: "Your %{application_name} account associated with the address <strong>%{email}</strong> has been reactivated by an administrator."

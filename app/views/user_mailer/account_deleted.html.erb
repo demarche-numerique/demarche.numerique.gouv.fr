@@ -1,0 +1,23 @@
+<% content_for(:title, @subject) %>
+
+<p><%= t(:hello, scope: [:views, :shared, :greetings]) %></p>
+
+<p>
+  <%= t('.deleted_html', application_name: APPLICATION_NAME, email: @email) %>
+</p>
+
+<% if @drafts.positive? %>
+  <p><%= t('.drafts', count: @drafts) %></p>
+<% end %>
+
+<% if @trashed.positive? %>
+  <p><%= t('.trashed', count: @trashed) %></p>
+<% end %>
+
+<% if @decided.positive? %>
+  <p><%= t('.decided', count: @decided) %></p>
+<% end %>
+
+<p><%= t('.come_back') %></p>
+
+<%= render partial: "layouts/mailers/signature" %>

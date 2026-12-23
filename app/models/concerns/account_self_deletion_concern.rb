@@ -34,7 +34,13 @@ module AccountSelfDeletionConcern
       dossiers.lock.pluck(:id)
       next false if !self_deletion_offered? || self_deletion_blocker(user_session)
 
+      dossier_counts = self_deletion_dossier_counts
       delete_and_keep_track_dossiers_also_delete_user(nil, reason: :user_removed)
+
+      if accepts_non_critical_mail?
+        ActiveRecord.after_all_transactions_commit { UserMailer.account_deleted(email, **dossier_counts).deliver_later }
+      end
+
       true
     end
   end
