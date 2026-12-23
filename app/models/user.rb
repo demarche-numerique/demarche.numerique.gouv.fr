@@ -405,7 +405,7 @@ class User < ApplicationRecord
         [old_user.administrateur, administrateur],
       ].each do |old_role, targeted_role|
         if targeted_role.nil?
-          old_role&.update(user: self)
+          old_role&.update!(user: self)
         else
           targeted_role.merge(old_role)
         end
