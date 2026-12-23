@@ -15,6 +15,6 @@ FactoryBot.define do
     type { ChampSuggestion.class_for(ChampMatching::ComparableValue::COMPARISON_NAMESPACES.fetch(type_champ)).sti_name }
     position { 1 }
     score { 0.9 }
-    source_payload { { 'attributes' => { 'value' => value } } }
+    payload { { 'value' => value } }
   end
 end

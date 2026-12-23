@@ -21,9 +21,10 @@ module DossierChampSuggestionsConcern
     @champ_suggestions_by_stable_id = nil
   end
 
-  def champ_suggestions_enabled? = brouillon? && !for_tiers? && procedure.feature_enabled?(:champ_matching)
-
+  # Offered only while the usager fills their own brouillon.
   def champ_suggestions_for(type_de_champ)
+    return [] if !brouillon? || for_tiers? || !procedure.feature_enabled?(:champ_matching)
+
     suggestions = champ_suggestions_by_stable_id.fetch(type_de_champ.stable_id, [])
     suggestions.filter { it.applicable_to?(type_de_champ) && champ_matching_enabled_for?(it.source_procedure_id) }
   end
@@ -53,15 +54,16 @@ module DossierChampSuggestionsConcern
     pending = champ_suggestions.where(outcome: nil, validation_errors: nil).to_a
     return if pending.empty?
 
-    deposited = deposited_comparables(pending.map(&:stable_id).uniq)
+    deposited_keys = champ_suggestion_deposited_outcome_keys(pending.map(&:stable_id).uniq)
 
     by_outcome = pending.group_by do |suggestion|
-      deposited_value = deposited[suggestion.stable_id]
-      champ_suggestion_outcome(suggestion, same: deposited_value.present? && deposited_value == comparable_of(suggestion))
+      deposited_key = deposited_keys[suggestion.stable_id]
+      same = deposited_key.present? && deposited_key == champ_suggestion_outcome_key(suggestion.type_champ, suggestion.value)
+      champ_suggestion_outcome(suggestion, same:)
     end
 
     # Only the pending rows still hold a copied value.
-    by_outcome.each { |outcome, suggestions| ChampSuggestion.where(id: suggestions.map(&:id)).update_all(outcome:, source_payload: nil) }
+    by_outcome.each { |outcome, suggestions| ChampSuggestion.where(id: suggestions.map(&:id)).update_all(outcome:, payload: nil) }
     @champ_suggestions_by_stable_id = nil
   end
 
@@ -97,36 +99,22 @@ module DossierChampSuggestionsConcern
     end
   end
 
-  # The suggestion only knows the form attributes it would replay, whatever its type.
-  def comparable_of(suggestion)
-    attributes = suggestion.attributes_for
-    outcome_comparable(
-      ChampMatching::ComparableValue::COMPARISON_NAMESPACES.fetch(suggestion.type_champ),
-      datetime: suggestion.type_champ == 'datetime',
-      value: attributes['value'],
-      value_json: attributes['address'],
-      external_id: attributes['external_id']
-    )
-  end
+  # Compared as the matching compares, except a datetime to the second: the matching only
+  # compares days, and an edited time must count as an edit.
+  def champ_suggestion_outcome_key(type_champ, value)
+    return (Time.zone.iso8601(value).to_i if value.present?) if type_champ == 'datetime'
 
-  # The matching compares a datetime by its day only: an edited time must count as an edit here.
-  def outcome_comparable(namespace, datetime:, value:, value_json:, external_id:)
-    return (Time.zone.iso8601(value).to_i if value.present?) if datetime
-
-    ChampMatching::ComparableValue.call(namespace:, value:, value_json:, external_id:)
+    ChampMatching::ComparableValue.call(namespace: ChampMatching::ComparableValue::COMPARISON_NAMESPACES.fetch(type_champ), value:)
   rescue ArgumentError
     nil
   end
 
-  # stable_id => comparable of the MAIN stream value.
-  # A champ whose type left the comparable ones on a rebase counts as not deposited.
-  def deposited_comparables(stable_ids)
+  # { stable_id => outcome key of the deposited value }. A champ whose type left the
+  # suggestable ones on a rebase counts as not deposited.
+  def champ_suggestion_deposited_outcome_keys(stable_ids)
     ChampData
-      .where(dossier_id: id, stream: Dossier::MAIN_STREAM, private: false, row_id: nil, stable_id: stable_ids, type: ChampMatching::ComparableValue::CHAMP_TYPES.keys)
-      .pluck(:stable_id, :type, :value, ChampMatchingConcern::ADDRESS_VALUE_JSON, :external_id)
-      .to_h do |stable_id, type, value, value_json, external_id|
-        namespace = ChampMatching::ComparableValue::CHAMP_TYPES.fetch(type)
-        [stable_id, outcome_comparable(namespace, datetime: type == 'Champs::DatetimeChamp', value:, value_json:, external_id:)]
-      end
+      .where(dossier_id: id, stream: Dossier::MAIN_STREAM, private: false, row_id: nil, stable_id: stable_ids, type: ChampSuggestion::TYPE_CHAMP_BY_CHAMP_CLASS.keys)
+      .pluck(:stable_id, :type, :value)
+      .to_h { |stable_id, type, value| [stable_id, champ_suggestion_outcome_key(ChampSuggestion::TYPE_CHAMP_BY_CHAMP_CLASS.fetch(type), value)] }
   end
 end

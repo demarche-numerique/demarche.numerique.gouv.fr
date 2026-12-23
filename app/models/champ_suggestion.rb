@@ -13,6 +13,12 @@ class ChampSuggestion < ApplicationRecord
     phone: 'ChampSuggestions::PhoneSuggestion',
   }.freeze
 
+  # Champ class name => type_champ, for the types a suggestion can carry.
+  TYPE_CHAMP_BY_CHAMP_CLASS = ChampMatching::ComparableValue::COMPARISON_NAMESPACES
+    .filter_map { |type_champ, namespace| type_champ if CLASSES_BY_NAMESPACE.key?(namespace) }
+    .index_by { TypeDeChamp.type_champ_to_champ_class_name(it) }
+    .freeze
+
   belongs_to :dossier
   belongs_to :source_dossier, class_name: 'Dossier'
 
@@ -42,21 +48,20 @@ class ChampSuggestion < ApplicationRecord
 
   def self.class_for(namespace) = CLASSES_BY_NAMESPACE.fetch(namespace).constantize
 
-  # => { 'attributes' => { … } }, or nil when the value does not carry over to the target type
-  def self.source_payload_from(value:, **context)
+  # The champ attributes the form would send, or nil when the value does not carry over to the target type.
+  def self.payload_from(value, **context)
     return if value.blank?
 
     converted = convert(value, **context)
-    { 'attributes' => { 'value' => converted } } if converted
+    { 'value' => converted } if converted
   end
 
   # The value to fill the target with, nil to discard it.
   def self.convert(value, **) = value
 
-  def label = attributes_for['value']
+  def value = payload.fetch('value')
 
-  # Stored as the form would send them: replayed by DossierEditConcern#update_champ_and_compute_errors.
-  def attributes_for = source_payload.fetch('attributes')
+  def label = value
 
   # The type may have changed on a rebase since the suggestion was built.
   def applicable_to?(type_de_champ) = type_champ == type_de_champ.type_champ

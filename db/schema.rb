@@ -270,7 +270,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_100100) do
     t.float "score", null: false
     t.bigint "source_champ_id"
     t.bigint "source_dossier_id", null: false
-    t.jsonb "source_payload"
+    t.jsonb "payload"
     t.bigint "source_procedure_id", null: false
     t.bigint "stable_id", null: false
     t.string "state", default: "suggested", null: false

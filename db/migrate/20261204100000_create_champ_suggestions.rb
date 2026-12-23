@@ -13,7 +13,7 @@ class CreateChampSuggestions < ActiveRecord::Migration[8.1]
       t.integer :position
       t.float :score, null: false
       t.string :type, null: false
-      t.jsonb :source_payload
+      t.jsonb :payload
       t.jsonb :validation_errors
       t.string :state, null: false, default: 'suggested'
       t.datetime :accepted_at

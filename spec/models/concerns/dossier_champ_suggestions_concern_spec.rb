@@ -173,7 +173,7 @@ describe DossierChampSuggestionsConcern do
       suggest(brouillon, email, 'a@exemple.fr', state: 'accepted', accepted_at: Time.zone.now)
       suggest(brouillon, phone, '0612345678')
       suggest(brouillon, date, '1985-03-12')
-      suggest(brouillon, date, '1990-01-01', position: nil, source_payload: nil, validation_errors: ['not_a_date'])
+      suggest(brouillon, date, '1990-01-01', position: nil, payload: nil, validation_errors: ['not_a_date'])
       fill(brouillon, prenom, 'Marlène')
       fill(brouillon, email, 'b@exemple.fr')
       fill(brouillon, phone, '06 12 34 56 78')
@@ -189,7 +189,7 @@ describe DossierChampSuggestionsConcern do
         phone.stable_id => 'typed_same',
         date.stable_id => 'ignored'
       )
-      expect(brouillon.champ_suggestions.pluck(:source_payload).compact).to be_empty
+      expect(brouillon.champ_suggestions.pluck(:payload).compact).to be_empty
     end
 
     it 'counts a champ whose type is no longer comparable as not deposited' do
@@ -198,7 +198,7 @@ describe DossierChampSuggestionsConcern do
       brouillon.finalize_champ_suggestions!
 
       expect(brouillon.champ_suggestions.find_by!(stable_id: prenom.stable_id)).to be_outcome_accepted_edited
-      expect(brouillon.champ_suggestions.pluck(:source_payload).compact).to be_empty
+      expect(brouillon.champ_suggestions.pluck(:payload).compact).to be_empty
     end
 
     it 'counts a datetime accepted then moved to another time of the same day as edited' do

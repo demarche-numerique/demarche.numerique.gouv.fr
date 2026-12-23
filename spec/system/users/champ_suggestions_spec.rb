@@ -11,7 +11,7 @@ describe 'Champ suggestions from the other dossiers', js: true do
     dossier.build_champ_suggestions!
 
     stable_id = dossier.revision.public_root_type_de_champs.find { it.libelle == 'Prénom' }.stable_id
-    dossier.champ_suggestions.find_by!(stable_id:).dup.update!(position: 2, source_payload: { 'attributes' => { 'value' => 'Marie' } })
+    dossier.champ_suggestions.find_by!(stable_id:).dup.update!(position: 2, payload: { 'value' => 'Marie' })
 
     login_as users.usager, scope: :user
     visit brouillon_dossier_path(dossier)

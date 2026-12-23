@@ -48,7 +48,7 @@ describe DossierChampSuggestionSelectionConcern do
         source_champ_id: champ_of(dossiers.suggestions_source, source, 'email').id,
         type: 'ChampSuggestions::EmailSuggestion',
         validation_errors: nil,
-        source_payload: { 'attributes' => { 'value' => 'marlene@exemple.fr' } }
+        payload: { 'value' => 'marlene@exemple.fr' }
       )
       expect(email[:score]).to be > 0.5
     end
@@ -104,7 +104,7 @@ describe DossierChampSuggestionSelectionConcern do
         procedure_id: source.id,
         source_procedure_id: target.id,
         stable_id: tdc(source, 'email').stable_id,
-        source_payload: { 'attributes' => { 'value' => 'cible@exemple.fr' } }
+        payload: { 'value' => 'cible@exemple.fr' }
       )
     end
   end
@@ -116,7 +116,7 @@ describe DossierChampSuggestionSelectionConcern do
       to_insert = to_insert_for('email')
 
       expect(to_insert.size).to eq(1)
-      expect(to_insert.sole[:source_payload]).to eq({ 'attributes' => { 'value' => 'recent@exemple.fr' } })
+      expect(to_insert.sole[:payload]).to eq({ 'value' => 'recent@exemple.fr' })
     end
 
     it 'ignores dossiers of tiers, undeposited and hidden ones' do
@@ -136,7 +136,7 @@ describe DossierChampSuggestionSelectionConcern do
     it 'ignores the dossiers of another user' do
       deposit(source, { 'email' => 'autre@exemple.fr' }, user: create(:user))
 
-      expect(to_insert_for('email').map { it[:source_payload]['attributes']['value'] }).to eq(['marlene@exemple.fr'])
+      expect(to_insert_for('email').map { it[:payload]['value'] }).to eq(['marlene@exemple.fr'])
     end
 
     it 'ignores the private champs and the ones in a repetition' do
@@ -163,7 +163,7 @@ describe DossierChampSuggestionSelectionConcern do
 
     let(:third_value) { 'Autre prénom' }
 
-    def text_values = to_insert_for('text').map { [it[:position], it[:source_payload]['attributes']['value']] }
+    def text_values = to_insert_for('text').map { [it[:position], it[:payload]['value']] }
 
     context 'with an equal score' do
       let(:third_matching) { 30 }
@@ -198,18 +198,18 @@ describe DossierChampSuggestionSelectionConcern do
     end
 
     it 'takes the champ of the best couple' do
-      expect(to_insert_for('textarea').map { it[:source_payload]['attributes']['value'] }).to eq(['Marlène'])
+      expect(to_insert_for('textarea').map { it[:payload]['value'] }).to eq(['Marlène'])
     end
 
     it 'falls back on the next couple when the best one is empty' do
       champ_of(dossiers.suggestions_source, source, 'text').update!(value: nil)
 
-      expect(to_insert_for('textarea').map { it[:source_payload]['attributes']['value'] }).to eq(["Affichage, notes de service,\nréunions d’information"])
+      expect(to_insert_for('textarea').map { it[:payload]['value'] }).to eq(["Affichage, notes de service,\nréunions d’information"])
     end
   end
 
   describe 'a value the target cannot take' do
-    def text_values = to_insert_for('text').map { it[:source_payload]['attributes']['value'] }
+    def text_values = to_insert_for('text').map { it[:payload]['value'] }
 
     # The multi-line textarea of the source becomes the best couple of the single-line text.
     before do
@@ -234,7 +234,7 @@ describe DossierChampSuggestionSelectionConcern do
     it 'offers both on a datetime champ' do
       deposit(source, { 'datetime' => '2025-10-10T15:52:00+02:00' }, depose_at: 1.minute.ago)
 
-      expect(to_insert_for('datetime').map { it[:source_payload]['attributes']['value'] }).to contain_exactly('2025-10-10T08:35:00+02:00', '2025-10-10T15:52:00+02:00')
+      expect(to_insert_for('datetime').map { it[:payload]['value'] }).to contain_exactly('2025-10-10T08:35:00+02:00', '2025-10-10T15:52:00+02:00')
     end
   end
 
@@ -245,7 +245,7 @@ describe DossierChampSuggestionSelectionConcern do
       to_insert = to_insert_for('email')
 
       expect(to_insert.map { it[:position] }).to eq([1, 2, 3])
-      expect(to_insert.map { it[:source_payload]['attributes']['value'] }).to eq(['valeur0@exemple.fr', 'valeur1@exemple.fr', 'valeur2@exemple.fr'])
+      expect(to_insert.map { it[:payload]['value'] }).to eq(['valeur0@exemple.fr', 'valeur1@exemple.fr', 'valeur2@exemple.fr'])
     end
   end
 
@@ -256,7 +256,7 @@ describe DossierChampSuggestionSelectionConcern do
       to_insert = to_insert_for('email')
       invalid, valid = to_insert.partition { it[:validation_errors] }.map(&:sole)
 
-      expect(invalid).to include(position: nil, source_payload: nil, type: 'ChampSuggestions::EmailSuggestion')
+      expect(invalid).to include(position: nil, payload: nil, type: 'ChampSuggestions::EmailSuggestion')
       expect(invalid[:validation_errors]).to all(be_a(String)).and(be_present)
       expect(valid).to include(position: 1, validation_errors: nil)
     end
@@ -270,7 +270,7 @@ describe DossierChampSuggestionSelectionConcern do
 
       to_insert = to_insert_for('text')
 
-      expect(to_insert.filter_map { it[:source_payload]&.dig('attributes', 'value') }).to include('Jean Pierre')
+      expect(to_insert.filter_map { it[:payload]&.fetch('value') }).to include('Jean Pierre')
       expect(to_insert.count { it[:validation_errors] }).to eq(1)
     end
 

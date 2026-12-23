@@ -13,7 +13,7 @@ class EditableChamp::SuggestionsComponent < ApplicationComponent
     return false if champ.private? || champ.in_repetition?
 
     dossier = champ.dossier
-    dossier.champ_suggestions_enabled? && dossier.champ_suggestions_for(champ.type_de_champ).any? &&
+    dossier.champ_suggestions_for(champ.type_de_champ).any? &&
       dossier.user_id.present? && yield&.id == dossier.user_id
   end
 

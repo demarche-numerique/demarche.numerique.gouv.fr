@@ -416,13 +416,13 @@ module Users
     def accept_suggestion
       @dossier = dossier_with_champs(pj_template: false)
       champ = @dossier.public_champ(params[:public_id])
-      suggestion = @dossier.champ_suggestions_for(champ.type_de_champ).find { it.id == params[:suggestion_id].to_i } if @dossier.champ_suggestions_enabled?
+      suggestion = @dossier.champ_suggestions_for(champ.type_de_champ).find { it.id == params[:suggestion_id].to_i }
 
       # A suggestion no longer offered (its source deleted, suggestions off since the dossier is for a tiers…):
       # the champ is rendered again without it.
       if suggestion
         champ = @dossier.champ_for_update(champ.type_de_champ, row_id: champ.row_id, updated_by: current_user.email)
-        saved = update_champ_and_compute_errors(scope: :public, champ:, attributes: suggestion.attributes_for)
+        saved = update_champ_and_compute_errors(scope: :public, champ:, attributes: suggestion.payload)
         saved ? @dossier.mark_champ_suggestion_accepted!(suggestion) : champ.restore_attributes
       end
 

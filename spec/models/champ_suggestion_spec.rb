@@ -100,11 +100,11 @@ describe ChampSuggestion do
 
   describe 'the types' do
     def value_from(klass, value, source: nil, target: nil)
-      payload = klass.source_payload_from(value:, value_json: nil, external_id: nil, source_type_champ: source, target_type_champ: target)
-      payload && payload.fetch('attributes').fetch('value')
+      payload = klass.payload_from(value, source_type_champ: source, target_type_champ: target)
+      payload&.fetch('value')
     end
 
-    def label_of(klass, type_champ, value) = klass.new(type_champ:, source_payload: { 'attributes' => { 'value' => value } }).label
+    def label_of(klass, type_champ, value) = klass.new(type_champ:, payload: { 'value' => value }).label
 
     it 'discards a blank value, whatever the type' do
       ChampSuggestion::CLASSES_BY_NAMESPACE.each_value do |class_name|
