@@ -11,6 +11,14 @@ describe AttestationTemplate, type: :model do
     end
   end
 
+  describe '#tags' do
+    let(:attestation) { procedures.individual.attestation_templates.build(kind: :acceptation) }
+
+    it 'offers the service contact tags' do
+      expect(attestation.tags.map { it[:id] }).to include('dossier_service_address', 'dossier_service_email', 'dossier_service_phone', 'dossier_service_hours')
+    end
+  end
+
   describe 'validates footer length' do
     let(:attestation_template) { build(:attestation_template, footer: footer) }
 
