@@ -26,6 +26,15 @@ class ChampSuggestion < ApplicationRecord
 
   validates :position, inclusion: { in: 1..MAX_PER_CHAMP }, allow_nil: true
 
+  # The source must still be the brouillon owner's own: a change of owner, or a source now
+  # for someone else, never shows another person's values.
+  scope :displayable, -> {
+    where(outcome: nil, validation_errors: nil)
+      .joins(:source_dossier).merge(Dossier.visible_by_user).where(dossiers: { for_tiers: false })
+      .joins('INNER JOIN dossiers owner_dossiers ON owner_dossiers.id = champ_suggestions.dossier_id')
+      .where('owner_dossiers.user_id = dossiers.user_id')
+  }
+
   # Rows where one of the dossiers is the target or the source.
   def self.purge_for(dossier_ids) = where(dossier_id: dossier_ids).or(where(source_dossier_id: dossier_ids)).delete_all
 
@@ -44,6 +53,11 @@ class ChampSuggestion < ApplicationRecord
   # The value to fill the target with, nil to discard it.
   def self.convert(value, **) = value
 
+  def label = attributes_for['value']
+
   # Stored as the form would send them: replayed by DossierEditConcern#update_champ_and_compute_errors.
   def attributes_for = source_payload.fetch('attributes')
+
+  # The type may have changed on a rebase since the suggestion was built.
+  def applicable_to?(type_de_champ) = type_champ == type_de_champ.type_champ
 end

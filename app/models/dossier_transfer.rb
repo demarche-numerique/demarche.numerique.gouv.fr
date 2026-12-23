@@ -39,7 +39,7 @@ class DossierTransfer < ApplicationRecord
         # A new owner, a new identity: the first FranceConnect+ session of theirs to open it binds it
         transfer.dossiers.update_all(user_id: current_user.id, france_connect_plus_sub: nil)
         # After the owner change: a build of suggestions on these dossiers running meanwhile is purged
-        # or sees the new owner.
+        # or sees the new owner; suggestions it copies from them as sources are hidden by `displayable`.
         ChampSuggestion.purge_for(transfer.dossiers.select(:id))
       end
       transfer.destroy_and_nullify

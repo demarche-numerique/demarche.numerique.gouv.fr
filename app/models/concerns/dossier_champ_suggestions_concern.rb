@@ -18,6 +18,12 @@ module DossierChampSuggestionsConcern
       unchanged = Dossier.where(id:, user_id: owner_id, state: Dossier.states.fetch(:brouillon), for_tiers: false).lock.exists?
       ChampSuggestion.insert_all(to_insert) if unchanged && !champ_suggestions.exists?
     end
+    @champ_suggestions_by_stable_id = nil
+  end
+
+  def champ_suggestions_for(type_de_champ)
+    suggestions = champ_suggestions_by_stable_id.fetch(type_de_champ.stable_id, [])
+    suggestions.filter { it.applicable_to?(type_de_champ) && champ_matching_enabled_for?(it.source_procedure_id) }
   end
 
   # Suggestions are a help: their failure is reported, never raised to the form page.
@@ -27,6 +33,10 @@ module DossierChampSuggestionsConcern
     Sentry.set_tags(dossier: id)
     Sentry.capture_exception(e)
     fallback
+  end
+
+  def reload(...)
+    super.tap { @champ_suggestions_by_stable_id = @champ_matching_enabled_by_procedure = nil }
   end
 
   def finalize_champ_suggestions!
@@ -42,16 +52,32 @@ module DossierChampSuggestionsConcern
 
     # Only the pending rows still hold a copied value.
     by_outcome.each { |outcome, suggestions| ChampSuggestion.where(id: suggestions.map(&:id)).update_all(outcome:, source_payload: nil) }
+    @champ_suggestions_by_stable_id = nil
   end
 
   def purge_champ_suggestions!
     # As a source too: a dossier for someone else no longer feeds the other brouillons.
     ChampSuggestion.purge_for([id])
+    @champ_suggestions_by_stable_id = nil
   end
 
   private
 
   def champ_suggestions_buildable? = brouillon? && !for_tiers? && !champ_suggestions.exists?
+
+  # A source the session could not open (FranceConnect+ guard) is not shown either.
+  def champ_suggestions_by_stable_id
+    # A failure is kept for the request: every champ of the page asks again.
+    @champ_suggestions_by_stable_id ||= without_failing_on_champ_suggestions({}) do
+      unreachable = Dossier.where(id: champ_suggestions.select(:source_dossier_id)).unreachable_from_session(Current.user_session)
+      champ_suggestions.displayable.where.not(source_dossier_id: unreachable.select(:id)).order(:position).group_by(&:stable_id)
+    end
+  end
+
+  def champ_matching_enabled_for?(procedure_id)
+    @champ_matching_enabled_by_procedure ||= Hash.new { |cache, id| cache[id] = without_failing_on_champ_suggestions(false) { Flipper.enabled?(:champ_matching, ProcedureFlipperActor.new(id)) } }
+    @champ_matching_enabled_by_procedure[procedure_id]
+  end
 
   def champ_suggestion_outcome(suggestion, same:)
     if suggestion.accepted?

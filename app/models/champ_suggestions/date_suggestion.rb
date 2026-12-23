@@ -12,4 +12,14 @@ class ChampSuggestions::DateSuggestion < ChampSuggestion
   rescue ArgumentError
     nil
   end
+
+  def label
+    value = attributes_for['value']
+
+    if type_champ == 'datetime'
+      I18n.l(Time.zone.iso8601(value), format: :short_with_time)
+    else
+      I18n.l(Date.iso8601(value), format: :short)
+    end
+  end
 end

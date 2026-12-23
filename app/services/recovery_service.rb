@@ -40,7 +40,7 @@ class RecoveryService
     Dossier.transaction do
       dossiers.update_all(user_id: next_user.id)
       # After the owner change: a build of suggestions on these dossiers running meanwhile is purged
-      # or sees the new owner.
+      # or sees the new owner; suggestions it copies from them as sources are hidden by `displayable`.
       ChampSuggestion.purge_for(dossier_ids)
     end
   end

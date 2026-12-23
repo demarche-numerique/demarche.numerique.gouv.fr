@@ -23,6 +23,8 @@ describe DossierChampSuggestionsConcern do
 
     it 'builds the suggestions of the usager other dossiers' do
       expect { subject }.to change { brouillon.champ_suggestions.count }.from(0)
+
+      expect(brouillon.champ_suggestions_for(type_de_champ('Prénom')).map(&:label)).to eq(['Marlène'])
     end
 
     it 'does not insert the values of an owner who lost the dossier while they were selected' do
@@ -39,6 +41,14 @@ describe DossierChampSuggestionsConcern do
       subject
 
       expect(brouillon.association(:procedure)).to be_loaded
+    end
+
+    it 'shows them on a dossier that had already read its suggestions' do
+      expect(brouillon.champ_suggestions_for(type_de_champ('Prénom'))).to eq([])
+
+      subject
+
+      expect(brouillon.champ_suggestions_for(type_de_champ('Prénom')).map(&:label)).to eq(['Marlène'])
     end
 
     it 'is idempotent' do
@@ -67,6 +77,63 @@ describe DossierChampSuggestionsConcern do
 
     it 'does nothing once the dossier is submitted' do
       expect { source.build_champ_suggestions! }.not_to change { source.champ_suggestions.count }
+    end
+  end
+
+  describe '#champ_suggestions_for' do
+    let(:prenom) { type_de_champ('Prénom') }
+
+    before do
+      suggest(brouillon, prenom, 'Second', position: 2)
+      suggest(brouillon, prenom, 'First', position: 1)
+    end
+
+    it 'returns the suggestions of the champ ordered by position' do
+      expect(brouillon.champ_suggestions_for(prenom).map(&:label)).to eq(['First', 'Second'])
+      expect(brouillon.champ_suggestions_for(type_de_champ('Téléphone'))).to eq([])
+    end
+
+    it 'drops the suggestions whose source procedure lost the flag' do
+      Flipper.disable(:champ_matching, ProcedureFlipperActor.new(source_procedure.id))
+
+      expect(brouillon.champ_suggestions_for(prenom)).to eq([])
+    end
+
+    it 'reads them again after a reload' do
+      brouillon.champ_suggestions_for(prenom)
+      ChampSuggestion.where(dossier_id: brouillon.id).delete_all
+
+      expect(brouillon.reload.champ_suggestions_for(prenom)).to eq([])
+    end
+
+    it 'reports a failure and offers nothing, rather than fail the form page' do
+      allow(brouillon).to receive(:champ_suggestions).and_raise(ActiveRecord::StatementInvalid)
+      expect(Sentry).to receive(:capture_exception).with(ActiveRecord::StatementInvalid).once
+
+      expect(brouillon.champ_suggestions_for(prenom)).to eq([])
+      expect(brouillon.champ_suggestions_for(type_de_champ('Téléphone'))).to eq([])
+    end
+
+    it 'drops the suggestions built for another type of champ' do
+      brouillon.champ_suggestions.update_all(type_champ: 'email')
+
+      expect(brouillon.champ_suggestions_for(prenom)).to eq([])
+    end
+  end
+
+  describe '#champ_suggestions_for' do
+    before do
+      suggest(brouillon, type_de_champ('Prénom'), 'Marlène')
+      source_procedure.update_column(:france_connect_plus_required, true)
+    end
+
+    def suggested_for(user_session)
+      Current.set(user_session:) { Dossier.find(brouillon.id).champ_suggestions_for(type_de_champ('Prénom')).map(&:label) }
+    end
+
+    it 'hides the values of a dossier guarded by FranceConnect+ from a session that could not open it' do
+      expect(suggested_for(UserSession.new(sessionable: users.usager, login_method: :password))).to be_empty
+      expect(suggested_for(UserSession.new(sessionable: users.usager, login_method: :france_connect_plus))).to eq(['Marlène'])
     end
   end
 
