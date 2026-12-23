@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_buffercache"
   enable_extension "pg_catalog.plpgsql"
@@ -1070,6 +1070,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_100000) do
     t.string "code_digest"
     t.datetime "code_sent_at"
     t.datetime "created_at", null: false
+    t.bigint "followed_dossier_ids", array: true
     t.bigint "groupe_instructeur_ids", array: true
     t.bigint "parent_id"
     t.string "pro_connect_email"
