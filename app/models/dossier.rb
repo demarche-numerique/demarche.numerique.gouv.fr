@@ -6,6 +6,7 @@ class Dossier < ApplicationRecord
   self.ignored_columns += [:search_terms_tsvector, :all_search_terms_tsvector]
 
   include DossierCloneConcern
+  include DossierChampSuggestionSelectionConcern
   include DossierCorrectableConcern
   include DossierDemandeurSiretConcern
   include DossierFranceConnectPrefillConcern
