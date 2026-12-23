@@ -78,16 +78,6 @@ describe 'users/dossiers/index', type: :view do
     end
   end
 
-  context 'avec un dossier en instruction partagé, sur une démarche close, sans action possible' do
-    let(:dossier_partage) { create(:dossier, :en_instruction, procedure: procedures.close).tap { create(:invite, dossier: it, user:) } }
-    let(:user_dossiers) { [dossier_partage] }
-
-    it "n'affiche pas le bouton Actions" do
-      expect(rendered).to have_link("Dossier n° #{dossier_partage.id}")
-      expect(rendered).not_to have_css(".card button[data-action='lazy-modal#load']")
-    end
-  end
-
   context 'avec un dossier traité' do
     let(:user_dossiers) { [dossier_termine] }
 

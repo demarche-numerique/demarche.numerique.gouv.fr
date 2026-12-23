@@ -21,6 +21,14 @@
     <% group.each do |action| %>
       <li>
         <% case action %>
+        <% when :progress_page %>
+          <%= link_to t('.progress_page'), dossier_path(dossier), class: 'fr-btn fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-arrow-right-line', data: { turbo_frame: '_top' } %>
+        <% when :application_page %>
+          <%= link_to t('.application_page'), demande_dossier_path(dossier), class: 'fr-btn fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-arrow-right-line', data: { turbo_frame: '_top' } %>
+        <% when :messaging_page %>
+          <%= link_to t('.messaging_page'), messagerie_dossier_path(dossier), class: 'fr-btn fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-arrow-right-line', data: { turbo_frame: '_top' } %>
+        <% when :continue_draft %>
+          <%= link_to t('views.users.dossiers.dossier_action.edit_draft'), brouillon_dossier_path(dossier), class: 'fr-btn fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-draft-line', data: { turbo_frame: '_top' } %>
         <% when :edit %>
           <%= link_to t('views.users.dossiers.dossier_action.edit_dossier'), modifier_dossier_path(dossier), class: 'fr-btn fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-draft-line', data: { turbo_frame: '_top' } %>
         <% when :duplicate %>
@@ -28,7 +36,7 @@
         <% when :transfer %>
           <%= link_to t('views.users.dossiers.dossier_action.transfer_dossier'), transferer_dossier_path(dossier), class: 'fr-btn fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-user-shared-line', data: { turbo_frame: '_top' } %>
         <% when :destroy %>
-          <%= button_to t('views.users.dossiers.dossier_action.delete_dossier'), dossier_path(dossier), method: :delete, class: 'fr-btn fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-delete-line', form: { data: { turbo: true, turbo_frame: '_top', turbo_confirm: destroy_confirmation } } %>
+          <%= button_to t('views.users.dossiers.dossier_action.delete_dossier'), dossier_path(dossier), method: :delete, class: 'fr-btn fr-btn--tertiary-no-outline fr-btn--icon-left fr-icon-delete-line danger', form: { data: { turbo: true, turbo_frame: '_top', turbo_confirm: destroy_confirmation } } %>
         <% end %>
       </li>
     <% end %>

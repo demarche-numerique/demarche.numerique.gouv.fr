@@ -1,3 +1,6 @@
 ---
 en:
   title_html: 'Actions on application <span class="no-wrap">no. %{number}</span>'
+  progress_page: Track progress
+  application_page: View your application
+  messaging_page: Messaging with the administration
