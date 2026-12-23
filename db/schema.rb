@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_buffercache"
   enable_extension "pg_catalog.plpgsql"
@@ -1065,6 +1065,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_100000) do
   end
 
   create_table "pro_connect_migrations", force: :cascade do |t|
+    t.uuid "api_token_ids", array: true
     t.integer "code_attempts", default: 0, null: false
     t.string "code_digest"
     t.datetime "code_sent_at"

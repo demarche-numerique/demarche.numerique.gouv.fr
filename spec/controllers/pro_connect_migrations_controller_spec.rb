@@ -224,6 +224,18 @@ describe ProConnectMigrationsController, type: :controller do
           expect(response).to redirect_to(pro_connect_migration_completed_path)
         end
 
+        it 'transfers the account to one that appeared at the ProConnect address since the code, and signs it in' do
+          existing = create(:user, email: 'camille.dupont@exemple.fr')
+
+          post :update_sharing, params: { shared: 'true' }
+
+          expect(controller.current_user).to eq(existing)
+          expect(account.reload.email).to eq(migration.source_email)
+          expect(migration.reload).to be_granted
+          expect(existing.reload.instructeur.pro_connect_id_token).to eq('id_token')
+          expect(response).to redirect_to(pro_connect_migration_completed_path)
+        end
+
         it 'starts over 30 minutes after the ProConnect return' do
           migration.update_columns(updated_at: 31.minutes.ago)
 
@@ -319,13 +331,18 @@ describe ProConnectMigrationsController, type: :controller do
 
     it 'names the first migrant as the holder of the api tokens of the account' do
       first_migrant = administrateurs.blank
-      APIToken.generate(first_migrant)
-      origin = ProConnectMigration.create!(user: first_migrant.user, source_email: 'contact@exemple.fr', state: :renamed, shared: true, target_user: first_migrant.user)
-      ProConnectMigration.create!(user: first_migrant.user, source_email: 'contact@exemple.fr', parent: origin, state: :granted, target_user: account)
+      token = APIToken.generate(first_migrant).first
+      origin = ProConnectMigration.create!(user: users.usager, source_email: users.usager.email, state: :granted, shared: true, target_user: first_migrant.user, api_token_ids: [token.id])
+      ProConnectMigration.create!(user: users.usager, source_email: users.usager.email, parent: origin, state: :granted, target_user: account)
 
       get :completed
 
       expect(response.body).to include("au nom de <strong>#{first_migrant.email}</strong>")
+
+      token.update!(administrateur: account.administrateur)
+      get :completed
+
+      expect(response.body).not_to include("au nom de <strong>")
     end
 
     context 'after a rename' do
