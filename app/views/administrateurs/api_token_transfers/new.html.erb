@@ -33,7 +33,7 @@
             buttons: @eligible_administrators.map { |administrateur|
               { label: administrateur.email,
                 value: administrateur.id,
-                hint: administrateur.user.last_sign_in_at ? t('.last_sign_in', date: l(administrateur.user.last_sign_in_at.to_date, format: :long)) : t('.never_signed_in') }
+                hint: administrateur.user.current_sign_in_at ? t('.last_sign_in', date: l(administrateur.user.current_sign_in_at.to_date, format: :long)) : t('.never_signed_in') }
             }) do %>
             <%= t('.recipient') %>
           <% end %>

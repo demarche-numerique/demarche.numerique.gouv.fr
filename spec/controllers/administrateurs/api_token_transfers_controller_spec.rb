@@ -23,12 +23,14 @@ describe Administrateurs::APITokenTransfersController, type: :controller do
         procedures.brouillon.administrateurs << recipient
         shared.administrateurs << partial
         [shared, procedures.brouillon].each { AdministrateursProcedure.create!(procedure: it, administrateur: support, manager: true) }
+        recipient.user.update!(last_sign_in_at: Time.zone.local(2025, 3, 3), current_sign_in_at: Time.zone.local(2026, 12, 1))
       end
 
       it 'proposes the token to the co-administrateurs covering it outside support, and lists what the others miss' do
         get :new, params: { api_token_id: api_token.id }
 
         expect(response.parsed_body.css('input[name="recipient_id"]').map { it['value'] }).to eq([recipient.id.to_s])
+        expect(response.parsed_body.at_css('input[name="recipient_id"] + label .fr-hint-text').text.squish).to eq('dernière connexion le 1er décembre 2026')
 
         missing = ineligible_administrators.at_css('details')
         expect(missing.at_css('summary').text.squish).to eq("#{partial.email} : il manque 1 démarche")
