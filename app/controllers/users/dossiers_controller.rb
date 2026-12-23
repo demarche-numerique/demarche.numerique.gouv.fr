@@ -266,6 +266,8 @@ module Users
       session.delete(:prefill_token)
       session.delete(:prefill_params)
       @dossier = dossier_with_champs
+      # Before the render: suggestions appearing later would have no live region to announce in.
+      @dossier.without_failing_on_champ_suggestions { @dossier.build_champ_suggestions! } if @dossier.procedure.feature_enabled?(:champ_matching)
       @dossier.validate(:champs_public_value)
     end
 
@@ -489,6 +491,7 @@ module Users
       )
       dossier.build_default_values
       dossier.save!
+      BuildChampSuggestionsJob.perform_later(dossier) if procedure.feature_enabled?(:champ_matching)
       DossierMailer.with(dossier:).notify_new_draft.deliver_later(wait: 1.hour)
       Ami::CreateNotificationService.call(dossier:)
 

@@ -6,7 +6,9 @@
 # textarea, date, datetime, email, phone), matched one to one by confirmed
 # TypeDeChampMatch rows. Load in a spec with `seed "cases/champ_suggestions"`.
 #
-# The :champ_matching flag is left to the spec: enable_champ_matching(procedures.suggestions_target, procedures.suggestions_source)
+# The :champ_matching flag and the suggestions themselves are left to the spec:
+#   [procedures.suggestions_target, procedures.suggestions_source].each { Flipper.enable(:champ_matching, ProcedureFlipperActor.new(it.id)) }
+#   dossiers.suggestions_brouillon.build_champ_suggestions!
 
 ActiveRecord::Base.transaction do
   champs = {
