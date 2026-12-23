@@ -37,15 +37,13 @@ describe ProConnectMigrationsController, type: :controller do
     end
 
     context 'for a co-holder' do
-      let(:source_email) { 'contact@exemple.fr' }
+      let(:source_email) { account.email }
+      let(:origin) { ProConnectMigration.create!(user: account, source_email:, state: :granted, target_user: users.usager, shared: true) }
 
-      before do
-        origin = ProConnectMigration.create!(user: account, source_email:, state: :renamed, shared: true)
-        session[ProConnectMigrationConcern::SESSION_KEY] = ProConnectMigration.create!(user: account, source_email:, parent: origin).id
-      end
+      before { session[ProConnectMigrationConcern::SESSION_KEY] = ProConnectMigration.create!(user: account, source_email:, parent: origin).id }
 
-      it 'tells the api users of an account with api tokens that they need not migrate' do
-        APIToken.generate(account.administrateur)
+      it 'tells the api users of an account with api tokens that they need not migrate, whoever holds them now' do
+        origin.update!(api_token_ids: [APIToken.generate(administrateurs.blank).first.id])
 
         get :show
 
@@ -210,13 +208,13 @@ describe ProConnectMigrationsController, type: :controller do
       end
 
       describe '#update_sharing' do
-        it 'renames the account, records the answer and signs it in with its ProConnect session' do
-          post :update_sharing, params: { shared: 'true' }
+        it 'renames the account after a "no", records the answer and signs it in with its ProConnect session' do
+          post :update_sharing, params: { shared: 'false' }
 
           expect(controller.current_user).to eq(account)
           expect(account.reload.email).to eq('camille.dupont@exemple.fr')
           expect(account.pro_connect_informations.pluck(:sub, :amr, :acr)).to eq([['sub', ['pwd', 'mfa'], 'eidas1']])
-          expect(migration.reload).to have_attributes(state: 'renamed', shared: true)
+          expect(migration.reload).to have_attributes(state: 'renamed', shared: false)
           expect(account.instructeur.pro_connect_id_token).to eq('id_token')
           expect(JSON.parse(cookies.encrypted[ProConnectSessionConcern::SESSION_INFO_COOKIE_NAME])).to include('mfa' => true)
           expect(cookies[ProConnectSessionConcern::ADMINISTRATEUR_DEVICE_COOKIE_NAME]).to be_present
@@ -224,10 +222,21 @@ describe ProConnectMigrationsController, type: :controller do
           expect(response).to redirect_to(pro_connect_migration_completed_path)
         end
 
-        it 'transfers the account to one that appeared at the ProConnect address since the code, and signs it in' do
+        it 'transfers the account to a new one after a "yes", and signs it in' do
+          post :update_sharing, params: { shared: 'true' }
+
+          first_migrant = User.find_by!(email: 'camille.dupont@exemple.fr')
+          expect(controller.current_user).to eq(first_migrant)
+          expect(first_migrant.administrateur.procedures).to include(procedures.individual)
+          expect(account.reload.email).to eq(migration.source_email)
+          expect(migration.reload).to have_attributes(state: 'granted', shared: true)
+          expect(response).to redirect_to(pro_connect_migration_completed_path)
+        end
+
+        it 'transfers the account to one that appeared at the ProConnect address since the code, even after a "no", and signs it in' do
           existing = create(:user, email: 'camille.dupont@exemple.fr')
 
-          post :update_sharing, params: { shared: 'true' }
+          post :update_sharing, params: { shared: 'false' }
 
           expect(controller.current_user).to eq(existing)
           expect(account.reload.email).to eq(migration.source_email)
@@ -261,8 +270,8 @@ describe ProConnectMigrationsController, type: :controller do
   end
 
   context 'for a co-holder of a migrated address' do
-    let(:origin) { ProConnectMigration.create!(user: account, source_email: 'contact@exemple.fr', state: :renamed, shared: true, procedure_ids: [procedures.individual.id]) }
-    let(:migration) { ProConnectMigration.create!(user: account, source_email: 'contact@exemple.fr', parent: origin) }
+    let(:origin) { ProConnectMigration.create!(user: account, source_email: account.email, state: :granted, target_user: administrateurs.blank.user, shared: true, procedure_ids: [procedures.individual.id]) }
+    let(:migration) { ProConnectMigration.create!(user: account, source_email: account.email, parent: origin) }
 
     before do
       allow(SecureRandom).to receive(:random_number).with(1_000_000).and_return(123_456)
@@ -286,7 +295,7 @@ describe ProConnectMigrationsController, type: :controller do
 
     it 'tells a co-holder who already migrated to sign in with ProConnect directly' do
       co_holder = create(:user, email: 'dominique.martin@exemple.fr')
-      ProConnectMigration.create!(user: account, source_email: 'contact@exemple.fr', parent: origin, state: :granted, target_user: co_holder)
+      ProConnectMigration.create!(user: account, source_email: account.email, parent: origin, state: :granted, target_user: co_holder)
 
       post :verify_code, params: { code: '123456' }
 
@@ -345,53 +354,51 @@ describe ProConnectMigrationsController, type: :controller do
       expect(response.body).not_to include("au nom de <strong>")
     end
 
-    context 'after a rename' do
-      let(:shared) { true }
+    context 'after the transfer of a shared account' do
+      let!(:migration) do
+        ProConnectMigration.create!(user: administrateurs.blank.user, source_email: administrateurs.blank.email, state: :granted, target_user: account, shared: true, api_token_ids: [])
+      end
 
-      before { ProConnectMigration.create!(user: account, source_email: 'contact@exemple.fr', state: :renamed, target_user: account, shared:) }
-
-      it 'warns the holder of a shared address that the others must migrate too' do
+      it 'warns the holder that the others must migrate too' do
         get :completed
 
-        expect(response.body).to include('et non plus avec l’adresse contact@exemple.fr', 'Les autres personnes qui administrent')
+        expect(response.body).to include("et non plus avec l’adresse #{migration.source_email}", 'Les autres personnes qui administrent')
         expect(response.body).not_to include('Les dossiers déposés en tant qu’usager', 'vous pourrez lui transmettre un jeton')
       end
 
-      it 'tells the holder of a shared address that the api tokens can be handed over later' do
-        APIToken.generate(account.administrateur)
+      it 'tells the holder that the api tokens can be handed over later' do
+        migration.update!(api_token_ids: [APIToken.generate(account.administrateur).first.id])
 
         get :completed
 
         expect(response.body).to include('vous pourrez lui transmettre un jeton')
       end
 
-      it 'tells the holder of a shared address where its applications are' do
+      it 'tells the holder where the applications of the shared account are' do
         dossiers.en_construction.update!(user: account)
 
         get :completed
 
         expect(response.body).to include('Les dossiers déposés en tant qu’usager')
       end
-
-      context 'of an address that was not shared' do
-        let(:shared) { false }
-
-        it 'says the old address is closed' do
-          get :completed
-
-          expect(response.body).to include('contact@exemple.fr sera <strong>désactivé</strong>')
-          expect(response.body).not_to include('Les autres personnes qui administrent')
-        end
-      end
     end
 
-    it 'tells a co-holder that the others must migrate too, without the warning of the holder' do
-      origin = ProConnectMigration.create!(user: users.usager, source_email: 'contact@exemple.fr', state: :renamed, shared: true)
-      ProConnectMigration.create!(user: users.usager, source_email: 'contact@exemple.fr', parent: origin, state: :granted, target_user: account)
+    it 'says the old address is closed after the rename of an account that was not shared' do
+      ProConnectMigration.create!(user: account, source_email: 'contact@exemple.fr', state: :renamed, target_user: account, shared: false)
 
       get :completed
 
-      expect(response.body).to include('et non plus avec l’adresse contact@exemple.fr', '<strong>Les autres personnes qui administrent')
+      expect(response.body).to include('contact@exemple.fr sera <strong>désactivé</strong>')
+      expect(response.body).not_to include('Les autres personnes qui administrent')
+    end
+
+    it 'tells a co-holder that the others must migrate too, without the warning of the holder' do
+      origin = ProConnectMigration.create!(user: users.usager, source_email: users.usager.email, state: :granted, target_user: administrateurs.blank.user, shared: true)
+      ProConnectMigration.create!(user: users.usager, source_email: users.usager.email, parent: origin, state: :granted, target_user: account)
+
+      get :completed
+
+      expect(response.body).to include("et non plus avec l’adresse #{users.usager.email}", '<strong>Les autres personnes qui administrent')
       expect(response.body).not_to include('Vous êtes maintenant la seule personne', 'Les jetons d’API de ce compte sont au nom de')
     end
 

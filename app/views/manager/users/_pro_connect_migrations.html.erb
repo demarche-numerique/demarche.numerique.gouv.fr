@@ -14,8 +14,6 @@
               <%= t('.taken') %>
             <% elsif migration.granted? %>
               <%= t('.granted') %>
-            <% elsif migration.shared? %>
-              <%= t('.open') %>
             <% else %>
               <%= t('.closed') %>
             <% end %>

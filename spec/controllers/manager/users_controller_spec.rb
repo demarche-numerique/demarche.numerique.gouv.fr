@@ -109,33 +109,25 @@ describe Manager::UsersController, type: :controller do
 
     context 'when the account went through a ProConnect migration' do
       let(:holder) { administrateurs.default.user }
-      let(:shared) { true }
       let(:origin) do
         ProConnectMigration.create!(
           user: holder, source_email: 'contact@exemple.fr', pro_connect_email: holder.email,
-          state: :renamed, target_user: holder, shared:
+          state: :renamed, target_user: holder, shared: false
         )
       end
 
-      context 'as the holder of an address open to the co-holders' do
-        let(:user) { origin.target_user }
-
-        it { expect(response.body).to include('contact@exemple.fr', 'ouverte aux co-titulaires') }
-      end
-
-      context 'as the holder of a closed address' do
-        let(:shared) { false }
+      context 'as the renamed account' do
         let(:user) { origin.target_user }
 
         it { expect(response.body).to include('contact@exemple.fr', 'fermée aux co-titulaires') }
       end
 
-      context 'as a co-holder' do
+      context 'as the account that received the rights of a shared one' do
         let(:user) do
-          create(:user).tap { ProConnectMigration.create!(user: holder, source_email: origin.source_email, parent: origin, state: :granted, target_user: it) }
+          users.usager.tap { ProConnectMigration.create!(user: holder, source_email: holder.email, state: :granted, target_user: it, shared: true) }
         end
 
-        it { expect(response.body).to include('contact@exemple.fr', 'ce compte en a reçu les droits') }
+        it { expect(response.body).to include(holder.email, 'ce compte en a reçu les droits') }
       end
 
       context 'as the account that took the old address' do

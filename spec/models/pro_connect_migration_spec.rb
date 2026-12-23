@@ -54,8 +54,8 @@ describe ProConnectMigration do
     end
 
     context 'for a co-holder' do
-      let(:origin) { ProConnectMigration.create!(user: account, source_email: 'contact@exemple.fr', state: :renamed, shared: true) }
-      let(:migration) { ProConnectMigration.create!(user: account, source_email: 'contact@exemple.fr', parent: origin) }
+      let(:origin) { ProConnectMigration.create!(user: account, source_email: account.email, state: :granted, target_user: users.usager, shared: true) }
+      let(:migration) { ProConnectMigration.create!(user: account, source_email: account.email, parent: origin) }
 
       context 'with an address that already has an account' do
         let(:email) { users.usager.email }
@@ -70,7 +70,7 @@ describe ProConnectMigration do
       end
 
       context 'with the old address itself' do
-        let(:email) { 'contact@exemple.fr' }
+        let(:email) { account.email }
 
         it { subject; expect(migration).to be_awaiting_code }
       end
@@ -149,7 +149,7 @@ describe ProConnectMigration do
     end
 
     it 'moves the account to the ProConnect address, silently, keeping its password' do
-      expect { migration.rename!(auth:, shared: false) }.not_to have_enqueued_mail
+      expect { migration.rename!(auth:) }.not_to have_enqueued_mail
 
       account.reload
       expect(account.email).to eq('camille.dupont@exemple.fr')
@@ -166,7 +166,7 @@ describe ProConnectMigration do
     it 'drops the address change and the merge another holder left pending, and trusts the ProConnect address' do
       account.update_columns(unconfirmed_email: 'bob@exemple.fr', requested_merge_into_id: users.usager.id, email_verified_at: nil)
 
-      migration.rename!(auth:, shared: true)
+      migration.rename!(auth:)
 
       account.reload
       expect(account.unconfirmed_email).to be_nil
@@ -177,20 +177,20 @@ describe ProConnectMigration do
     it 'gives up when the account was renamed in the meantime' do
       account.update_column(:email, 'autre@exemple.fr')
 
-      expect(migration.rename!(auth:, shared: true)).to be false
+      expect(migration.rename!(auth:)).to be false
     end
 
     it 'gives up when another migration transferred the account in the meantime' do
       ProConnectMigration.create!(user: account, source_email: account.email, state: :granted, target_user: users.usager)
 
-      expect(migration.rename!(auth:, shared: true)).to be false
+      expect(migration.rename!(auth:)).to be false
       expect(account.reload.email).to eq(migration.source_email)
     end
 
     it 'gives up with the ProConnect identity of another address' do
       other = auth.with(user_info: { 'sub' => 'other', 'email' => 'dominique.martin@exemple.fr' })
 
-      expect(migration.rename!(auth: other, shared: true)).to be false
+      expect(migration.rename!(auth: other)).to be false
       expect(account.reload.email).to eq(migration.source_email)
     end
   end
@@ -333,13 +333,13 @@ describe ProConnectMigration do
     let(:other_groupe) { create(:groupe_instructeur, procedure:) }
     let(:origin) do
       ProConnectMigration.create!(
-        user: account, source_email: 'contact@exemple.fr', state: :renamed, shared: true,
+        user: account, source_email: account.email, state: :granted, shared: true,
         procedure_ids: [procedure.id, discarded_procedure.id], groupe_instructeur_ids: [groupe.id, other_groupe.id]
       )
     end
     let(:migration) do
       ProConnectMigration.create!(
-        user: account, source_email: 'contact@exemple.fr', parent: origin, state: :awaiting_code,
+        user: account, source_email: account.email, parent: origin, state: :awaiting_code,
         pro_connect_email: email
       )
     end
@@ -384,11 +384,11 @@ describe ProConnectMigration do
     end
 
     context 'with the address of the first migrant' do
-      let(:email) { account.email }
+      let(:email) { administrateurs.blank.email }
 
       it 'gives up, leaving their api tokens as they were' do
-        origin.update!(target_user: account)
-        token = APIToken.generate(account.administrateur).first
+        origin.update!(target_user: administrateurs.blank.user)
+        token = APIToken.generate(administrateurs.blank).first
 
         expect(migration.grant!(auth:)).to be false
         expect(token.reload.allowed_procedure_ids).to be_nil
@@ -399,7 +399,7 @@ describe ProConnectMigration do
       let(:email) { users.usager.email }
 
       it 'gives up' do
-        ProConnectMigration.create!(user: account, source_email: 'contact@exemple.fr', parent: origin, state: :granted, target_user: users.usager)
+        ProConnectMigration.create!(user: account, source_email: account.email, parent: origin, state: :granted, target_user: users.usager)
 
         expect(migration.grant!(auth:)).to be false
         expect(users.usager.reload.administrateur).to be_nil
