@@ -104,6 +104,9 @@ module DossierChampSuggestionSelectionConcern
     )
     return if source_payload.nil?
 
+    # The matching compares days: a datetime target keeps two times of the same day apart.
+    comparable = source_payload.dig('attributes', 'value') if type_de_champ.type_champ == 'datetime'
+
     ChampSuggestionCandidate.new(source_dossier:, matched_champ:, champ_id: source_value.champ_id, comparable:, source_payload:)
   end
 

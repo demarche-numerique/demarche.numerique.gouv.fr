@@ -224,6 +224,14 @@ describe DossierChampSuggestionSelectionConcern do
     end
   end
 
+  describe 'two times of the same day' do
+    it 'offers both on a datetime champ' do
+      deposit(source, { 'datetime' => '2025-10-10T15:52:00+02:00' }, depose_at: 1.minute.ago)
+
+      expect(to_insert_for('datetime').map { it[:source_payload]['attributes']['value'] }).to contain_exactly('2025-10-10T08:35:00+02:00', '2025-10-10T15:52:00+02:00')
+    end
+  end
+
   describe 'at most 3 valid suggestions per champ' do
     it 'stops after the third, most recent first' do
       4.times { deposit(source, { 'email' => "valeur#{it}@exemple.fr" }, depose_at: (it + 1).minutes.ago) }
