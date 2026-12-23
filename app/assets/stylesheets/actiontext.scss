@@ -20,6 +20,10 @@ trix-editor {
   img {
     box-shadow: var(--overlap-shadow);
   }
+
+  .attachment__caption {
+    color: var(--text-mention-grey);
+  }
 }
 
 [data-fr-theme='dark'] .trix-button-group button {
