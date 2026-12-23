@@ -17,6 +17,8 @@ en:
       pro_connect_migrations:
         title: "ProConnect migrations"
         closed: "old address of this account, closed to co-holders"
+        transferred_open: "address of this account: content transferred to %{email}, open to co-holders"
+        transferred_closed: "address of this account: content transferred to %{email}, closed to co-holders"
         granted: "address of a migrated account: this account received its rights"
         taken: "this account took the old address of a migrated account"
       delete_edit:

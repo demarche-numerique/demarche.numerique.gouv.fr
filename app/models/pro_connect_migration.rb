@@ -37,7 +37,11 @@ class ProConnectMigration < ApplicationRecord
   scope :waiting_for_code, -> { awaiting_code.where(updated_at: PENDING_FOR.ago..) }
   scope :completed, -> { where(state: [:renamed, :granted]) }
   scope :joinable, -> { granted.where(parent_id: nil, shared: true) }
-  scope :shown_on_account, -> (user) { completed.where(target_user: user).or(renamed.where(source_email: user.email)) }
+  scope :shown_on_account, -> (user) do
+    completed.where(target_user: user)
+      .or(granted.where(user:, parent_id: nil))
+      .or(renamed.where(source_email: user.email))
+  end
 
   def self.joinable_for(account)
     joinable.find_by(user: account) if Flipper.enabled?(:administrateur_pro_connect_migration, account)
