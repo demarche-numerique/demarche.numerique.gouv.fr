@@ -93,6 +93,20 @@ RSpec.describe ReleaseNotesController, type: :controller do
       end
     end
 
+    describe 'page title and headings' do
+      let(:user) { admin }
+
+      render_views
+
+      it 'names the page and nests the dates under it' do
+        get :index
+
+        expect(response.body).to have_title("Nouveautés · #{Current.application_name}")
+        expect(response.body).to have_css('h1', count: 1, text: 'Quoi de neuf')
+        expect(response.body).to have_css('h2', text: '15 octobre 2023')
+      end
+    end
+
     describe 'pagination rendering' do
       let(:user) { admin }
 
