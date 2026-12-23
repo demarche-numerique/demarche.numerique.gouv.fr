@@ -1,0 +1,4 @@
+fr:
+  title: Ce compte a migré vers ProConnect
+  moved_html: Ses démarches, ses dossiers à instruire et ses jetons d’API sont maintenant sur le compte <strong>%{email}</strong>.
+  join_html: "Vous partagiez ce compte ? Déconnectez-vous, reconnectez-vous avec l’adresse <strong>%{shared_email}</strong> et son mot de passe, puis choisissez dans ProConnect votre adresse professionnelle nominative."

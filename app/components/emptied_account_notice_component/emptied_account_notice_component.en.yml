@@ -1,0 +1,4 @@
+en:
+  title: This account switched to ProConnect
+  moved_html: Its procedures, the applications it reviews and its API tokens are now on the account <strong>%{email}</strong>.
+  join_html: "Did you share this account? Sign out, sign in again with the address <strong>%{shared_email}</strong> and its password, then pick your nominative professional address in ProConnect."

@@ -1,0 +1,11 @@
+<%= render Dsfr::NoticeComponent.new(state: 'warning') do |c| %>
+  <% c.with_title { t('.title') } %>
+
+  <% c.with_desc do %>
+    <%= t('.moved_html', email:) %>
+
+    <% if joinable? %>
+      <%= t('.join_html', shared_email: @migration.user.email) %>
+    <% end %>
+  <% end %>
+<% end %>
