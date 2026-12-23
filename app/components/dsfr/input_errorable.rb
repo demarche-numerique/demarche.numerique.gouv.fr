@@ -55,7 +55,7 @@ module Dsfr
       def fieldset_error_opts
         if dsfr_champ_container == :fieldset && errors_on_attribute?
           labelledby = [champ_fieldset_legend_id(@champ)]
-          labelledby << describedby_id if describedby_present?
+          labelledby.concat(describedby_ids)
           labelledby << @champ.error_id(@attribute)
 
           {
@@ -126,7 +126,7 @@ module Dsfr
 
         aria_describedby = []
 
-        aria_describedby << describedby_id if describedby_present?
+        aria_describedby.concat(describedby_ids)
 
         if errors_on_attribute?
           # A champ owns its error id; any other object relies on the component's own one.
@@ -189,5 +189,8 @@ module Dsfr
         false
       end
     end
+
+    # The description blocks the input refers to: a component that renders them apart overrides it.
+    def describedby_ids = describedby_present? ? [describedby_id] : []
   end
 end

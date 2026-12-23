@@ -16,7 +16,11 @@ class EditableChamp::ChampLabelComponent < ApplicationComponent
   def describedby_present?
     return false if !@champ.html_label? && !@champ.legend_label?
 
-    @champ.description.present? || expression_reguliere_indications.present? || referentiel_hint.present? || hints_for_champ.any?
+    description_present? || hints_for_champ.any?
+  end
+
+  def description_present?
+    @champ.description.present? || expression_reguliere_indications.present? || referentiel_hint.present?
   end
 
   def expression_reguliere_indications
