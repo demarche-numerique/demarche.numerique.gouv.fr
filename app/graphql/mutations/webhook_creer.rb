@@ -5,7 +5,7 @@ module Mutations
     description "Créer un webhook sur une démarche. Le secret n’est renvoyé que par cette mutation et par `webhookRenouvelerSecret` : conservez-le."
 
     argument :demarche, Types::DemarcheDescriptorType::FindDemarcheInput, "La démarche", required: true
-    argument :url, String, "URL de destination des livraisons.", required: true
+    argument :url, String, "URL de destination des livraisons, en `https://`.", required: true
     argument :event_types, [Types::WebhookEventTypeEnum], "Types d’évènements auxquels abonner le webhook.", required: true
     argument :label, String, "Libellé du webhook.", required: false
 

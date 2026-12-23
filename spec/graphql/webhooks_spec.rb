@@ -90,7 +90,7 @@ RSpec.describe Types::WebhookType, type: :graphql do
     end
 
     context 'with a private ip url' do
-      let(:variables) { { demarcheNumber: procedure.id, url: "http://192.168.1.1/hook", eventTypes: ["application_submitted"] } }
+      let(:variables) { { demarcheNumber: procedure.id, url: "https://192.168.1.1/hook", eventTypes: ["application_submitted"] } }
 
       it 'returns a localized validation error' do
         expect(data[:webhookCreer][:errors].sole[:message]).to include("ne doit pas pointer vers une adresse locale ou privée")

@@ -84,6 +84,7 @@ class Webhook < ApplicationRecord
 
   validates :url, presence: true, url: true
   validates :url, length: { maximum: URL_MAX_LENGTH }
+  validates :url, format: { with: %r{\Ahttps://}i }, allow_blank: true, if: :will_save_change_to_url?
   validates :label, length: { maximum: LABEL_MAX_LENGTH }
   validates :event_types, presence: true
   validate :event_types_are_known

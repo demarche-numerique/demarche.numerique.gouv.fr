@@ -6663,7 +6663,7 @@ input WebhookCreerInput {
   label: String
 
   """
-  URL de destination des livraisons.
+  URL de destination des livraisons, en `https://`.
   """
   url: String!
 }
@@ -6822,7 +6822,7 @@ input WebhookModifierInput {
   label: String
 
   """
-  URL de destination des livraisons.
+  URL de destination des livraisons, en `https://`.
   """
   url: String
 

@@ -5,7 +5,7 @@ module Mutations
     description "Modifier un webhook. Un type d’évènement ajouté après la création ne reçoit que les évènements émis à partir de la modification."
 
     argument :webhook, ID, "Identifiant du webhook.", required: true, loads: Types::WebhookType
-    argument :url, String, "URL de destination des livraisons.", required: false
+    argument :url, String, "URL de destination des livraisons, en `https://`.", required: false
     argument :event_types, [Types::WebhookEventTypeEnum], "Types d’évènements auxquels abonner le webhook.", required: false
     argument :label, String, "Libellé du webhook.", required: false
 
