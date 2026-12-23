@@ -16,6 +16,14 @@ class ChampSuggestion < ApplicationRecord
   belongs_to :dossier
   belongs_to :source_dossier, class_name: 'Dossier'
 
+  enum :state, { suggested: 'suggested', accepted: 'accepted' }
+  enum :outcome, {
+    accepted_kept: 'accepted_kept',
+    accepted_edited: 'accepted_edited',
+    typed_same: 'typed_same',
+    ignored: 'ignored',
+  }, prefix: true
+
   validates :position, inclusion: { in: 1..MAX_PER_CHAMP }, allow_nil: true
 
   def self.suggestable?(namespace) = CLASSES_BY_NAMESPACE.key?(namespace)
@@ -32,4 +40,7 @@ class ChampSuggestion < ApplicationRecord
 
   # The value to fill the target with, nil to discard it.
   def self.convert(value, **) = value
+
+  # Stored as the form would send them: replayed by DossierEditConcern#update_champ_and_compute_errors.
+  def attributes_for = source_payload.fetch('attributes')
 end
