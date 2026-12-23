@@ -123,6 +123,7 @@ class ProConnectMigration < ApplicationRecord
       copy_flipper_actors(from: mailbox, to: target)
 
       target.reload
+      empty_instructeur!(mailbox.instructeur, into: target.instructeur) if mailbox.instructeur
       target.tighten_sessions!(target.session_max_lifetime)
       target.administrateur.update!(pro_connect_required_at: Time.current) if !target.administrateur.pro_connect_required_at?
       close_mailbox!(mailbox)
@@ -175,6 +176,28 @@ class ProConnectMigration < ApplicationRecord
 
   def taken_over?(account)
     account.email != source_email || self.class.completed.exists?(user: account, parent_id: nil)
+  end
+
+  # Instructeur#merge leaves the rows that double those of the first migrant, on the groupes both reviewed.
+  def empty_instructeur!(instructeur, into:)
+    settings = into.instructeurs_procedures.index_by(&:procedure_id)
+    instructeur.instructeurs_procedures.each do |left|
+      settings[left.procedure_id].update!(left.attributes.filter { |name, value| name.include?('_email_') && value })
+    end
+
+    assign_tos = into.assign_to.includes(:procedure_presentation).index_by(&:groupe_instructeur_id)
+    instructeur.assign_to.includes(:procedure_presentation).find_each do |left|
+      view = left.procedure_presentation
+      assign_to = assign_tos[left.groupe_instructeur_id]
+
+      if view && assign_to.procedure_presentation.nil? && Procedure.with_discarded.exists?(admin_default_procedure_presentation_id: view.id)
+        view.update_column(:assign_to_id, assign_to.id)
+      else
+        view&.destroy!
+      end
+    end
+
+    [instructeur.assign_to, instructeur.follows, instructeur.dossier_notifications, instructeur.instructeurs_procedures].each(&:delete_all)
   end
 
   # Its administrateur profile carries the closing and lets the co-holders in; without an instructeur

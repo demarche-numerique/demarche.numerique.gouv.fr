@@ -303,6 +303,61 @@ describe ProConnectMigration do
       end
     end
 
+    context 'to an instructeur of a groupe of the shared account' do
+      let(:target) { users.instructeur }
+      let(:own_instructeur) { instructeurs.default }
+      let(:mailbox_view) { instructeur.assign_to.find_by!(groupe_instructeur: groupe).procedure_presentation_or_default_and_errors.first }
+
+      before do
+        groupe.add(own_instructeur)
+        procedure.update!(admin_default_procedure_presentation_id: mailbox_view.id, admin_default_procedure_presentation_active: true)
+      end
+
+      it 'leaves nothing on the shared account' do
+        dossier = dossiers.en_construction
+        [instructeur, own_instructeur].each do |follower|
+          follower.follow(dossier)
+          DossierNotification.create_or_find_by!(dossier:, instructeur: follower, notification_type: :message)
+          InstructeursProcedure.create_or_find_by!(instructeur: follower, procedure:, position: 0)
+        end
+
+        migration.transfer!(auth:, shared: true)
+
+        expect(groupe.reload.instructeurs).to include(own_instructeur)
+        expect(groupe.instructeurs).not_to include(instructeur)
+        expect(Follow.where(instructeur:)).to be_empty
+        expect(DossierNotification.where(instructeur:)).to be_empty
+        expect(InstructeursProcedure.where(instructeur:)).to be_empty
+      end
+
+      it 'keeps the view the shared account shows by default to the instructeurs of the procedure' do
+        migration.transfer!(auth:, shared: true)
+
+        expect(mailbox_view.reload.instructeur).to eq(own_instructeur)
+        expect(procedure.reload.admin_default_procedure_presentation_active).to be true
+      end
+
+      it 'keeps the own view of the first migrant instead, and the procedure has no default one any more' do
+        own_view = own_instructeur.assign_to.find_by!(groupe_instructeur: groupe).procedure_presentation_or_default_and_errors.first
+
+        migration.transfer!(auth:, shared: true)
+
+        expect(own_view.reload.instructeur).to eq(own_instructeur)
+        expect(ProcedurePresentation.exists?(mailbox_view.id)).to be false
+        expect(procedure.reload.admin_default_procedure_presentation_active).to be false
+      end
+
+      it 'turns on the email alerts of the shared account, and leaves the other settings of the first migrant' do
+        InstructeursProcedure.find_or_initialize_by(instructeur:, procedure:).update!(position: 0, instant_email_new_message: true, display_message_notifications: 'all')
+        own_settings = InstructeursProcedure.find_or_initialize_by(instructeur: own_instructeur, procedure:)
+        own_settings.update!(position: 0, daily_email_summary: true)
+
+        migration.transfer!(auth:, shared: true)
+
+        expect(own_settings.reload).to have_attributes(instant_email_new_message: true, daily_email_summary: true, display_message_notifications: 'followed')
+      end
+    end
+
     it 'gives up when the shared account was renamed in the meantime' do
       account.update_column(:email, 'autre@exemple.fr')
 
