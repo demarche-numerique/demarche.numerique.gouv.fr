@@ -9,36 +9,31 @@
         <fieldset class="sidebar-filter">
           <legend></legend>
 
-          <ul>
-            <li class="fr-py-2w fr-pl-2w">
-              <fieldset
-                class="fr-fieldset"
-                aria-labelledby="sidebar_category_legend"
-              >
-                <legend
-                  class="fr-fieldset__legend"
-                  id="sidebar_category_legend"
-                >
-                  <%= ReleaseNote.human_attribute_name(:categories) %>
-                </legend>
+          <div class="fr-py-2w fr-pl-2w">
+            <fieldset
+              class="fr-fieldset"
+              aria-labelledby="sidebar_category_legend"
+            >
+              <legend class="fr-fieldset__legend" id="sidebar_category_legend">
+                <%= ReleaseNote.human_attribute_name(:categories) %>
+              </legend>
 
-                <% ReleaseNote::CATEGORIES.each do |category| %>
-                  <div class="fr-fieldset__element">
-                    <div class="fr-checkbox-group">
-                      <%= f.check_box :categories, { multiple: true, include_hidden: false, id: "filter_category_#{category}", checked: @categories.include?(category) }, category, nil %>
+              <% ReleaseNote::CATEGORIES.each do |category| %>
+                <div class="fr-fieldset__element">
+                  <div class="fr-checkbox-group">
+                    <%= f.check_box :categories, { multiple: true, include_hidden: false, id: "filter_category_#{category}", checked: @categories.include?(category) }, category, nil %>
 
-                      <label
-                        class="fr-label"
-                        for="filter_category_<%= category %>"
-                      >
-                        <%= ReleaseNote.human_attribute_name("categories.#{category}") %>
-                      </label>
-                    </div>
+                    <label
+                      class="fr-label"
+                      for="filter_category_<%= category %>"
+                    >
+                      <%= ReleaseNote.human_attribute_name("categories.#{category}") %>
+                    </label>
                   </div>
-                <% end %>
-              </fieldset>
-            </li>
-          </ul>
+                </div>
+              <% end %>
+            </fieldset>
+          </div>
         </fieldset>
       <% end %>
     </div>
