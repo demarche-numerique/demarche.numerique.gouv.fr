@@ -35,7 +35,7 @@ describe ChampSuggestion do
     end
 
     it 'discards a blank value, whatever the type' do
-      [ChampSuggestions::TextSuggestion, ChampSuggestions::EmailSuggestion].each do |klass|
+      [ChampSuggestions::TextSuggestion, ChampSuggestions::EmailSuggestion, ChampSuggestions::PhoneSuggestion].each do |klass|
         expect(value_from(klass, '  ', source: 'text', target: 'text')).to be_nil
       end
     end
@@ -49,6 +49,12 @@ describe ChampSuggestion do
 
     it 'keeps an email as is' do
       expect(value_from(ChampSuggestions::EmailSuggestion, 'marlene@exemple.fr')).to eq('marlene@exemple.fr')
+    end
+
+    it 'formats a phone number as it is displayed' do
+      expect(value_from(ChampSuggestions::PhoneSuggestion, '0612345678')).to eq('06 12 34 56 78')
+      expect(value_from(ChampSuggestions::PhoneSuggestion, '+33 6 12 34 56 78')).to eq('06 12 34 56 78')
+      expect(value_from(ChampSuggestions::PhoneSuggestion, '+44 20 7946 0958')).to eq('+44 20 7946 0958')
     end
   end
 end
