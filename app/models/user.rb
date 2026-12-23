@@ -389,6 +389,14 @@ class User < ApplicationRecord
   end
 
   def merge(old_user)
+    transaction do
+      absorb(old_user)
+      old_user.destroy
+    end
+  end
+
+  # Like merge, but the old account stays.
+  def absorb(old_user)
     raise "Merging same user, no way" if old_user.id == self.id
     transaction do
       old_user.dossiers.update_all(user_id: id)
@@ -414,7 +422,6 @@ class User < ApplicationRecord
       old_user.reload
 
       merge_logs.create(from_user_id: old_user.id, from_user_email: old_user.email)
-      old_user.destroy
     end
   end
 
