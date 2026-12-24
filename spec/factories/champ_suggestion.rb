@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 FactoryBot.define do
-  factory :champ_suggestion do
+  factory :champ_suggestion, class: 'ChampSuggestions::TextSuggestion' do
     transient do
       value { 'Marlène' }
     end
@@ -12,7 +12,6 @@ FactoryBot.define do
     source_procedure_id { source_dossier.procedure.id }
     stable_id { 1 }
     type_champ { 'text' }
-    type { 'ChampSuggestion' }
     position { 1 }
     score { 0.9 }
     payload { { 'value' => value } }
