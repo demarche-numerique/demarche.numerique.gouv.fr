@@ -27,7 +27,8 @@ class RecoveryService
           .where(etablissements: { siret: })
       end
 
-    dossiers.pluck(:id).map do |id|
+    dossier_ids = dossiers.pluck(:id)
+    dossier_ids.map do |id|
       {
         dossier_id: id,
         from: previous_user.email,
@@ -36,6 +37,9 @@ class RecoveryService
       }
     end.then { |array| DossierTransferLog.create(array) }
 
-    dossiers.update_all(user_id: next_user.id)
+    Dossier.transaction do
+      dossiers.update_all(user_id: next_user.id)
+      ChampSuggestion.purge_for(dossier_ids)
+    end
   end
 end

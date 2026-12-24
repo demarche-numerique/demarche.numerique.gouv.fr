@@ -8,12 +8,13 @@ module DossierChampSuggestionsConcern
     return if !champ_suggestions_buildable? || user_id.nil? || prefilled? || !procedure.feature_enabled?(:champ_matching)
 
     # Selected outside the lock: every autosave touches the dossier row and would wait behind it.
+    owner_id = user_id
     to_insert = champ_suggestions_to_insert
 
-    # The locked row sees a deposit, a change to for_tiers or a build made meanwhile;
+    # The locked row sees an owner change (transfer, merge, recovery) or a build made meanwhile;
     # locking self would reload it and drop the champs preloaded for the page.
     transaction do
-      unchanged = Dossier.where(id:, state: Dossier.states.fetch(:brouillon), for_tiers: false, champ_suggestions_built_at: nil).lock.exists?
+      unchanged = Dossier.where(id:, user_id: owner_id, state: Dossier.states.fetch(:brouillon), for_tiers: false, champ_suggestions_built_at: nil).lock.exists?
       if unchanged
         ChampSuggestion.insert_all(to_insert) if to_insert.any?
         update_columns(champ_suggestions_built_at: Time.zone.now)
@@ -42,6 +43,11 @@ module DossierChampSuggestionsConcern
 
     # Only the pending rows still hold a copied value.
     by_outcome.each { |outcome, suggestions| ChampSuggestion.where(id: suggestions.map(&:id)).update_all(outcome:, payload: nil) }
+  end
+
+  def purge_champ_suggestions!
+    # As a source too: a dossier for someone else no longer feeds the other brouillons.
+    ChampSuggestion.purge_for([id])
   end
 
   private

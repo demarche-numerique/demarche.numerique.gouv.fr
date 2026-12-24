@@ -77,6 +77,16 @@ RSpec.describe RecoveryService, type: :service do
         expect(dossier_transfer_log.from).to eq(previous_user.email)
         expect(dossier_transfer_log.to).to eq(next_user.email)
       end
+
+      it 'purges the champ suggestions of the moved dossiers' do
+        moved, kept = previous_user.dossiers.find { it.procedure == procedure_1 }, dossiers_not_to_recover
+        as_target = create(:champ_suggestion, dossier: moved, source_dossier: kept)
+        as_source = create(:champ_suggestion, dossier: kept, source_dossier: moved)
+
+        subject
+
+        expect(ChampSuggestion.where(id: [as_target.id, as_source.id])).to be_empty
+      end
     end
 
     context 'when the previous_user has dossiers on the same procedure for several siret' do

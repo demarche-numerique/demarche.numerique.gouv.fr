@@ -16,6 +16,28 @@ describe ChampSuggestion do
     end
   end
 
+  describe '.purge_for' do
+    let!(:as_target) { build_suggestion.tap(&:save!) }
+    let!(:as_source) { build_suggestion(dossier: source, source_dossier: target, position: 2).tap(&:save!) }
+    let!(:unrelated) { build_suggestion(dossier: source, source_dossier: source, position: 3).tap(&:save!) }
+
+    it 'deletes the rows where the dossier is the target' do
+      described_class.purge_for([target.id])
+      expect(described_class.where(id: [as_target.id, as_source.id, unrelated.id])).to contain_exactly(unrelated)
+    end
+
+    it 'deletes the rows where the dossier is the source' do
+      described_class.purge_for([source.id])
+      expect(described_class.where(id: [as_target.id, as_source.id, unrelated.id])).to be_empty
+    end
+
+    it 'lets the purged brouillon build again for its new owner' do
+      target.update_columns(champ_suggestions_built_at: Time.zone.now)
+      described_class.purge_for([target.id])
+      expect(target.reload.champ_suggestions_built_at).to be_nil
+    end
+  end
+
   describe 'source dossier deletion' do
     it 'cascades in the database' do
       other_source = create(:dossier, procedure: source.procedure)

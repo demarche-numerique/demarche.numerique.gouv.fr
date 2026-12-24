@@ -66,10 +66,12 @@ module DossierChampSuggestionSelectionConcern
 
   # The latest deposited dossiers of the usager on each procedure, MAX_DOSSIERS_PER_USER_AND_PROCEDURE at most:
   # unlike the matching, which leaves out a usager having more, it keeps the most recent ones.
+  # A dossier received by transfer holds the values of its previous owner: it suggests nothing.
   def champ_suggestion_source_dossiers(procedure_ids)
     ProcedureUserOverlap.eligible_dossiers
       .where(user_id:)
       .visible_by_user
+      .where.missing(:transfer_logs)
       .where(procedure_revisions: { procedure_id: procedure_ids })
       .order_by_depose_at(:desc)
       .pluck(:id, :depose_at, ChampMatchingConcern::PROCEDURE_ID)

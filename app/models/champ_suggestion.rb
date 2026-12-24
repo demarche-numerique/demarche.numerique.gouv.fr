@@ -28,6 +28,13 @@ class ChampSuggestion < ApplicationRecord
 
   validates :position, inclusion: { in: 1..MAX_PER_CHAMP }, allow_nil: true
 
+  # After an owner change (transfer, account merge, recovery, a dossier now for someone else), as the
+  # target and as the source: the copied values go, and a brouillon builds again for its new owner.
+  def self.purge_for(dossier_ids)
+    where(dossier_id: dossier_ids).or(where(source_dossier_id: dossier_ids)).delete_all
+    Dossier.where(id: dossier_ids).update_all(champ_suggestions_built_at: nil)
+  end
+
   # The comparison namespace of a champ of this type, nil when no suggestion fits it.
   def self.namespace_for(type_champ)
     namespace = ChampMatching::ComparableValue::COMPARISON_NAMESPACES[type_champ]
