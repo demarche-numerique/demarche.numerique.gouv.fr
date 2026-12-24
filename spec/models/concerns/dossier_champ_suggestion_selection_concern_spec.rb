@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 describe DossierChampSuggestionSelectionConcern do
+  include Logic
+
   before_all { seed "cases/champ_suggestions" }
 
   let(:source) { procedures.suggestions_source }
@@ -54,6 +56,7 @@ describe DossierChampSuggestionSelectionConcern do
         stable_id: tdc(target, 'email').stable_id,
         source_champ_id: champ_of(dossiers.suggestions_source, source, 'email').id,
         type: 'ChampSuggestions::EmailSuggestion',
+        validation_errors: nil,
         payload: { 'value' => 'marlene@exemple.fr' }
       )
       expect(email[:score]).to be > 0.5
@@ -244,7 +247,7 @@ describe DossierChampSuggestionSelectionConcern do
     end
   end
 
-  describe 'at most 3 suggestions per champ' do
+  describe 'at most 3 valid suggestions per champ' do
     it 'stops after the third, most recent first' do
       4.times { deposit(source, { 'email' => "valeur#{it}@exemple.fr" }, depose_at: (it + 1).minutes.ago) }
 
@@ -252,6 +255,43 @@ describe DossierChampSuggestionSelectionConcern do
 
       expect(to_insert.map { it[:position] }).to eq([1, 2, 3])
       expect(to_insert.map { it[:payload]['value'] }).to eq(['valeur0@exemple.fr', 'valeur1@exemple.fr', 'valeur2@exemple.fr'])
+    end
+  end
+
+  describe 'validation at build' do
+    before { deposit(source, { 'email' => 'pas un email' }, depose_at: 1.minute.ago) }
+
+    it 'keeps an invalid value without payload, with its error kinds' do
+      to_insert = to_insert_for('email')
+      invalid, valid = to_insert.partition { it[:validation_errors] }.map(&:sole)
+
+      expect(invalid).to include(position: nil, payload: nil, type: 'ChampSuggestions::EmailSuggestion')
+      expect(invalid[:validation_errors]).to all(be_a(String)).and(be_present)
+      expect(valid).to include(position: 1, validation_errors: nil)
+    end
+
+    it 'does not let a rejected variant evict an accepted one carrying the same value' do
+      allow_any_instance_of(Dossier).to receive(:champ_suggestion_validation_errors).and_wrap_original do |original, type_de_champ, attributes|
+        attributes['value'].include?('-') ? ['invalid'] : original.call(type_de_champ, attributes)
+      end
+      deposit(source, { 'text' => 'Jean-Pierre' }, depose_at: 1.minute.ago)
+      deposit(source, { 'text' => 'Jean Pierre' }, depose_at: 2.minutes.ago)
+
+      to_insert = to_insert_for('text')
+
+      expect(to_insert.filter_map { it[:payload]&.fetch('value') }).to include('Jean Pierre')
+      expect(to_insert.count { it[:validation_errors] }).to eq(1)
+    end
+
+    it 'validates a conditionally hidden champ all the same' do
+      email = tdc(target, 'email')
+      email.update!(condition: ds_eq(champ_value(tdc(target, 'text').stable_id), constant('jamais')))
+      brouillon = Dossier.find(dossier.id)
+
+      expect(email.build_champ(dossier: brouillon).visible?).to be(false)
+      invalid = to_insert_for('email', from: brouillon).find { it[:validation_errors] }
+
+      expect(invalid[:validation_errors]).to be_present
     end
   end
 end

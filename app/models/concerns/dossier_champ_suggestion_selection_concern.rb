@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Picks the suggestions to insert for a brouillon: the values its usager already gave
-# in their dossiers on the procedures paired with this one, ranked and deduplicated.
+# in their dossiers on the procedures paired with this one, ranked, deduplicated and validated.
 #
 # Vocabulary: the target is a champ of this brouillon; the source is where its values come from:
 # the champ of a procedure the matching pairs with it, and the dossiers of the usager there.
@@ -111,15 +111,31 @@ module DossierChampSuggestionSelectionConcern
     end
   end
 
-  # The ranked candidates, 3 at most, never the same value twice.
+  # The ranked candidates, 3 valid ones at most. Deduplicated after the validation:
+  # a variant the target rejects must not evict one it accepts.
   def champ_suggestions_to_insert_for(target_type_de_champ, candidates)
-    candidates
-      .uniq(&:dedup_key)
-      .first(ChampSuggestion::MAX_PER_CHAMP)
-      .map.with_index(1) { |candidate, position| champ_suggestion_attributes(target_type_de_champ, candidate, position:) }
+    seen_valid, seen_invalid = Set.new, Set.new
+    to_insert = []
+
+    candidates.each do |candidate|
+      dedup_key = candidate.dedup_key
+      next if seen_valid.include?(dedup_key)
+
+      errors = champ_suggestion_validation_errors(target_type_de_champ, candidate.payload)
+      if errors.empty?
+        seen_valid << dedup_key
+        to_insert << champ_suggestion_attributes(target_type_de_champ, candidate, position: seen_valid.size)
+      elsif seen_invalid.add?(dedup_key)
+        to_insert << champ_suggestion_attributes(target_type_de_champ, candidate, validation_errors: errors)
+      end
+      break if seen_valid.size == ChampSuggestion::MAX_PER_CHAMP
+    end
+
+    to_insert
   end
 
-  def champ_suggestion_attributes(target_type_de_champ, candidate, position:)
+  # A rejected value keeps its error kinds, never its payload.
+  def champ_suggestion_attributes(target_type_de_champ, candidate, position: nil, validation_errors: nil)
     {
       dossier_id: id,
       source_dossier_id: candidate.source_dossier.id,
@@ -131,7 +147,20 @@ module DossierChampSuggestionSelectionConcern
       position:,
       score: candidate.pairing.score,
       type: candidate.pairing.suggestion_class.sti_name,
-      payload: candidate.payload,
+      payload: validation_errors ? nil : candidate.payload,
+      validation_errors:,
     }
+  end
+
+  # Built in memory and never saved. Visibility is pinned to true: a conditional
+  # champ hidden in an empty brouillon would skip its validations, and computing
+  # it would read the dossier's champs.
+  def champ_suggestion_validation_errors(target_type_de_champ, champ_attributes)
+    champ = target_type_de_champ.build_champ(dossier: self)
+    champ.define_singleton_method(:visible?) { true }
+    champ.assign_attributes(champ_attributes)
+    champ.validate(:champ_value)
+
+    champ.errors.details.values.flatten.map { it[:error].to_s }.uniq
   end
 end
