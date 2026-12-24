@@ -42,7 +42,7 @@ class LLM::GenerateRuleSuggestionJob < ApplicationJob
     @runner ||= LLM::Runner.new
     @service ||= begin
       service_class = LLM::Rule.new(suggestion.rule).service_class
-      service_class.new(runner: @runner)
+      service_class.new(runner: @runner).tap { it.prompt = LLM::Prompt.for(suggestion.rule, suggestion.procedure_revision.procedure) }
     end
   end
 end

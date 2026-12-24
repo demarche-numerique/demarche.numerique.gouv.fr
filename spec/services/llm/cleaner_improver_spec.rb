@@ -81,4 +81,26 @@ RSpec.describe LLM::CleanerImprover do
       end
     end
   end
+
+  describe 'conditional fields' do
+    let(:condition) { ds_eq(champ_value(9999), constant(true)) }
+    let(:public_type_de_champs) do
+      [
+        { type: :yes_no, libelle: 'Êtes-vous majeur ?', stable_id: 9999 },
+        { type: :text, libelle: 'Détails', stable_id: 42, condition: },
+      ]
+    end
+    let(:service) { described_class.new }
+    let(:messages) { service.send(:propose_messages_for_procedure, revision) }
+
+    it 'names them for the model in a version that protects them' do
+      service.prompt = LLM::Prompt.load('cleaner', 'v2')
+
+      expect(messages.last[:content]).to include('stable_id interdits : [42]')
+    end
+
+    it 'leaves them out of a version that does not' do
+      expect(messages.map { it[:content] }.join).not_to include('stable_id interdits')
+    end
+  end
 end

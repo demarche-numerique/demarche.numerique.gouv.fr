@@ -12,6 +12,14 @@ module LLM
 
     private
 
+    # the model does not check display_condition by itself: the fields it protects are named for it
+    def propose_messages_with_schema(procedure_revision, schema)
+      conditional = schema.map(&:with_indifferent_access).filter { it[:display_condition] }.pluck(:stable_id)
+      return super if conditional.empty? || !prompt.key?(:kept_fields)
+
+      super + [{ role: 'user', content: prompt.text(:kept_fields, stable_ids: conditional.to_json) }]
+    end
+
     def build_destroy_item(args, tdc_index:)
       data = args['destroy']
       stable_id = data.is_a?(Hash) ? data['stable_id'] : data
