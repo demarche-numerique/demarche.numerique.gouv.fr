@@ -66,7 +66,7 @@ class GroupeInstructeur < ApplicationRecord
   end
 
   def add_instructeurs(ids: [], emails: [], restrict_to_domain: nil)
-    instructeurs_to_add, valid_emails, invalid_emails = Instructeur.find_all_by_identifier_with_emails(ids:, emails:)
+    instructeurs_to_add, valid_emails, invalid_emails = Instructeur.find_all_invitable_with_emails(ids:, emails:)
     not_found_emails = valid_emails - instructeurs_to_add.map(&:email)
     invalid_domain_emails = []
 

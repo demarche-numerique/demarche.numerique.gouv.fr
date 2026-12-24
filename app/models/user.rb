@@ -57,6 +57,8 @@ class User < ApplicationRecord
 
   default_scope { eager_load(:instructeur, :administrateur, :expert) }
 
+  scope :emptied_by_migration, -> { where(id: ProConnectMigration.transferred.select(:user_id)) }
+
   normalizes :email, with: -> (value) { EmailSanitizableConcern::EmailSanitizer.sanitize(value) }
 
   validate :does_not_merge_on_self, if: :requested_merge_into_id_changed?
@@ -434,6 +436,8 @@ class User < ApplicationRecord
   end
 
   def unverified_email? = !email_verified_at?
+
+  def emptied_by_migration? = ProConnectMigration.transferred.exists?(user: self)
 
   def last_pro_connect_information
     pro_connect_informations.order(updated_at: :desc).first

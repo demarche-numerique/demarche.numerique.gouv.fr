@@ -5,6 +5,7 @@ module Users
     include FranceConnectConcern
     include ProfilContextConcern
 
+    before_action :ensure_account_still_in_use, only: [:update_email, :accept_merge]
     before_action :ensure_update_email_is_authorized, only: :update_email
     before_action :find_transfers, only: [:show]
 
@@ -150,6 +151,13 @@ module Users
 
     def users_requesting_merge
       @requesting_merge ||= current_user.requested_merge_from
+    end
+
+    def ensure_account_still_in_use
+      if current_user.emptied_by_migration?
+        flash.alert = t('users.profil.ensure_account_still_in_use.emptied')
+        redirect_to profil_path
+      end
     end
 
     def ensure_update_email_is_authorized

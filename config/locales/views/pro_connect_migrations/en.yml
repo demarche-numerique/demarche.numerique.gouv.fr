@@ -3,7 +3,7 @@ en:
     show:
       title: Switch to ProConnect
       notice_title: Important information
-      notice_desc: From January 1st, 2027, signing in to your administrator space with an email address and a password will no longer be possible. Only ProConnect will be accepted.
+      notice_desc: Signing in to your administrator space with an email address and a password will soon no longer be possible. Only ProConnect will be accepted.
       what_next: 'By clicking the ‘Switch to ProConnect’ button below, you will be able to:'
       sign_in_html: "<strong>Sign in</strong> if you already have a ProConnect account"
       sign_up_html: "<strong>Sign up</strong> if you do not have a ProConnect account yet"
@@ -73,4 +73,6 @@ en:
       too_soon: A code was just sent. Wait a minute before asking for a new one.
     conflict: This account changed in the meantime. Sign in again to resume the switch.
     already_migrated: "You already switched to ProConnect with the address %{email}: sign in with ProConnect directly."
+    emptied_account: "The account %{email} switched to ProConnect and is no longer used. Give the nominative professional address of the person."
+    emptied_address: "The address %{email} is that of an account that already switched to ProConnect. Sign in with the address %{source_email} again, then pick your own nominative professional address in ProConnect."
     shared_address: "The address %{email} is that of the shared account. Sign in with that account again, then pick your own nominative professional address in ProConnect."

@@ -11,7 +11,7 @@ module Gestionnaires
       emails = [params.require(:administrateur)[:email]].compact
       emails = emails.map { EmailSanitizableConcern::EmailSanitizer.sanitize(_1) }
 
-      administrateurs_to_add, valid_emails, invalid_emails = Administrateur.find_all_by_identifier_with_emails(emails:)
+      administrateurs_to_add, valid_emails, invalid_emails = Administrateur.find_all_invitable_with_emails(emails:)
       not_found_emails = valid_emails - administrateurs_to_add.map(&:email)
 
       # Send invitations to users without account

@@ -36,10 +36,11 @@ class ProConnectMigration < ApplicationRecord
   scope :sent_to_support, -> { where(state: SUPPORT_STATES, updated_at: PENDING_FOR.ago..) }
   scope :waiting_for_code, -> { awaiting_code.where(updated_at: PENDING_FOR.ago..) }
   scope :completed, -> { where(state: [:renamed, :granted]) }
-  scope :joinable, -> { granted.where(parent_id: nil, shared: true) }
+  scope :transferred, -> { granted.where(parent_id: nil) }
+  scope :joinable, -> { transferred.where(shared: true) }
   scope :shown_on_account, -> (user) do
     completed.where(target_user: user)
-      .or(granted.where(user:, parent_id: nil))
+      .or(transferred.where(user:))
       .or(renamed.where(source_email: user.email))
   end
 
@@ -119,6 +120,8 @@ class ProConnectMigration < ApplicationRecord
       next false if taken_over?(mailbox) || auth.email != pro_connect_email || outcome_for(pro_connect_email) != :awaiting_code
 
       target = User.find_or_create_for_pro_connect!(pro_connect_email)
+      next false if refusal_for(target)
+
       procedure_ids = owned_procedure_ids(mailbox)
       groupe_instructeur_ids = assigned_groupe_instructeur_ids(mailbox)
       followed_dossier_ids = Follow.active.where(instructeur: mailbox.instructeur).joins(:dossier).merge(Dossier.en_cours).pluck(:dossier_id)
@@ -167,10 +170,10 @@ class ProConnectMigration < ApplicationRecord
   def migrated_by?(user) = user == target_user || granted_to?(user)
 
   def refusal_for(target)
-    if parent.migrated_by?(target)
+    if parent&.migrated_by?(target)
       :already_migrated
-    elsif target == parent.user
-      :shared_address
+    elsif target.emptied_by_migration?
+      target == user ? :shared_address : :emptied_address
     end
   end
 

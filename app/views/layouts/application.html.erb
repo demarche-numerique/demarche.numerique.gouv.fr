@@ -94,6 +94,10 @@
       <%= render partial: "layouts/outdated_browser_banner" %>
       <%= render partial: 'layouts/pre_maintenance' %>
 
+      <% if administrateur_signed_in? %>
+        <%= render EmptiedAccountNoticeComponent.new(user: current_user) %>
+      <% end %>
+
       <% if staging? %>
         <div id="beta">Env Test</div>
       <% end %>

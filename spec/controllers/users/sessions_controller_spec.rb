@@ -327,6 +327,34 @@ describe Users::SessionsController, type: :controller do
       expect(subject.current_user).to be_nil
     end
 
+    context 'when the account was emptied by its migration to ProConnect' do
+      let(:shared) { true }
+
+      before do
+        Flipper.enable(:administrateur_pro_connect_migration)
+        ProConnectMigration.create!(user:, source_email: user.email, state: :granted, shared:)
+        cookies[ProConnectSessionConcern::ADMINISTRATEUR_DEVICE_COOKIE_NAME] = 'true'
+      end
+
+      it 'offers its password again on the sign in page' do
+        sign_in user
+        delete :destroy
+
+        expect(response.cookies).to include(ProConnectSessionConcern::ADMINISTRATEUR_DEVICE_COOKIE_NAME.to_s => nil)
+      end
+
+      context 'without any co-holder to let in' do
+        let(:shared) { false }
+
+        it 'keeps offering ProConnect only' do
+          sign_in user
+          delete :destroy
+
+          expect(response.cookies).not_to include(ProConnectSessionConcern::ADMINISTRATEUR_DEVICE_COOKIE_NAME.to_s)
+        end
+      end
+    end
+
     it 'loged_in_with_france_connect current_user attribut is nil' do
       user.reload
       expect(user.loged_in_with_france_connect.present?).to be_falsey

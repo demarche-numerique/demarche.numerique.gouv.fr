@@ -14,6 +14,8 @@ class CreateAvisService
       end
 
       emails, restricted_emails = filter_restricted_emails(dossier.procedure, emails)
+      emptied_emails = User.emptied_by_migration.where(email: emails).pluck(:email)
+      emails -= emptied_emails
 
       # create experts — batch-find existing users by email to avoid N+1
       existing_users_by_email = User.where(email: emails).index_by(&:email)
@@ -30,6 +32,7 @@ class CreateAvisService
       end
       failed_emails = invalids.map { { email: it.email, messages: it.errors.full_messages } }
       failed_emails += restricted_emails.map { { email: it, messages: [I18n.t('create_avis_service.errors.expert_not_allowed')] } }
+      failed_emails += emptied_emails.map { { email: it, messages: [I18n.t('pro_connect_migrations.emptied_account', email: it)] } }
 
       # list all related dossiers
       dossiers = avis.invite_linked_dossiers.present? ? [dossier, *dossier.linked_dossiers_for(claimant).avis_creatable] : [dossier]

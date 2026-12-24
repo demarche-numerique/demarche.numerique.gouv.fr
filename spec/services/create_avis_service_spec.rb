@@ -41,6 +41,19 @@ describe CreateAvisService do
       end
     end
 
+    context 'when the account was emptied by its migration to ProConnect' do
+      let(:mailbox) { administrateurs.default.user }
+      let(:expert_email) { ProConnectMigration.create!(user: mailbox, source_email: mailbox.email, state: :granted, shared: true, pro_connect_email: 'camille.dupont@exemple.fr').source_email }
+
+      it 'refuses it, without making it an expert again' do
+        sent_emails, failed_emails = result
+
+        expect(sent_emails).to be_empty
+        expect(failed_emails).to contain_exactly(email: mailbox.email, messages: [include('a migré vers ProConnect')])
+        expect(mailbox.reload.expert).to be_nil
+      end
+    end
+
     context 'when the procedure restricts experts to administrateur invitations' do
       let(:procedure) { create(:simple_procedure, experts_require_administrateur_invitation: true, instructeurs: [instructeur]) }
 

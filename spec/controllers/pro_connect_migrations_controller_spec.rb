@@ -261,6 +261,17 @@ describe ProConnectMigrationsController, type: :controller do
           expect(response).to redirect_to(pro_connect_migration_completed_path)
         end
 
+        it 'refuses an account emptied by its own migration' do
+          emptied = create(:administrateur, email: 'camille.dupont@exemple.fr')
+          ProConnectMigration.create!(user: emptied.user, source_email: emptied.email, state: :granted, shared: true)
+
+          post :update_sharing, params: { shared: 'true' }
+
+          expect(response).to redirect_to(new_user_session_path)
+          expect(flash.alert).to eq("L’adresse #{emptied.email} est celle d’un compte qui a déjà migré vers ProConnect. Reconnectez-vous avec l’adresse #{account.email}, puis choisissez dans ProConnect votre adresse professionnelle nominative.")
+          expect(emptied.reload.procedures).to be_empty
+        end
+
         it 'starts over 30 minutes after the ProConnect return' do
           migration.update_columns(updated_at: 31.minutes.ago)
 

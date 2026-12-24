@@ -31,6 +31,7 @@ class Administrateur < ApplicationRecord
       .where(administrateurs_procedures: { procedure_id: nil })
       .includes(:api_tokens)
       .where(users: { current_sign_in_at: ..UNUSED_ADMIN_THRESHOLD.ago })
+      .where.not(user_id: ProConnectMigration.transferred.select(:user_id))
       .merge(APIToken.where(last_v1_authenticated_at: nil).or(APIToken.where(last_v1_authenticated_at: ..UNUSED_ADMIN_THRESHOLD.ago)))
       .merge(APIToken.where(last_v2_authenticated_at: nil).or(APIToken.where(last_v2_authenticated_at: ..UNUSED_ADMIN_THRESHOLD.ago)))
   end

@@ -784,7 +784,7 @@ class Procedure < ApplicationRecord
   end
 
   def add_administrateurs(ids: [], emails: [], can_create_administrateur: false)
-    administrateurs_to_add, valid_emails, invalid_emails = Administrateur.find_all_by_identifier_with_emails(ids:, emails:)
+    administrateurs_to_add, valid_emails, invalid_emails = Administrateur.find_all_invitable_with_emails(ids:, emails:)
     not_found_emails = valid_emails - administrateurs_to_add.map(&:email)
 
     if can_create_administrateur

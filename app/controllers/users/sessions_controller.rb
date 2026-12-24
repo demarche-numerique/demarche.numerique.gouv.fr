@@ -84,6 +84,8 @@ class Users::SessionsController < Devise::SessionsController
 
       current_user.update(loged_in_with_france_connect: nil)
       current_user&.instructeur&.update(pro_connect_id_token: nil)
+      # Its co-holders sign in next with its password, which the sign in page hides from the device of an administrateur.
+      forget_administrateur_device if ProConnectMigration.joinable_for(current_user)
 
       sign_out
 
