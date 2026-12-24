@@ -35,8 +35,8 @@ describe ChampSuggestion do
     end
 
     it 'discards a blank value, whatever the type' do
-      [ChampSuggestions::TextSuggestion, ChampSuggestions::EmailSuggestion, ChampSuggestions::PhoneSuggestion, ChampSuggestions::DateSuggestion].each do |klass|
-        expect(value_from(klass, '  ', source: 'text', target: 'text')).to be_nil
+      ChampSuggestion::CLASSES_BY_NAMESPACE.each_value do |class_name|
+        expect(value_from(class_name.constantize, '  ', source: 'text', target: 'text')).to be_nil
       end
     end
 

@@ -5,10 +5,29 @@
 class ChampSuggestion < ApplicationRecord
   MAX_PER_CHAMP = 3
 
+  # ChampMatching::ComparableValue namespace => subclass
+  CLASSES_BY_NAMESPACE = {
+    text: 'ChampSuggestions::TextSuggestion',
+    date: 'ChampSuggestions::DateSuggestion',
+    email: 'ChampSuggestions::EmailSuggestion',
+    phone: 'ChampSuggestions::PhoneSuggestion',
+  }.freeze
+
+  # The champ classes whose value a suggestion can carry.
+  CHAMP_TYPES = ChampMatching::ComparableValue::CHAMP_TYPES.filter_map { |type, namespace| type if CLASSES_BY_NAMESPACE.key?(namespace) }.freeze
+
   belongs_to :dossier
   belongs_to :source_dossier, class_name: 'Dossier'
 
   validates :position, inclusion: { in: 1..MAX_PER_CHAMP }, allow_nil: true
+
+  # The comparison namespace of a champ of this type, nil when no suggestion fits it.
+  def self.namespace_for(type_champ)
+    namespace = ChampMatching::ComparableValue::COMPARISON_NAMESPACES[type_champ]
+    namespace if CLASSES_BY_NAMESPACE.key?(namespace)
+  end
+
+  def self.class_for(namespace) = CLASSES_BY_NAMESPACE.fetch(namespace).constantize
 
   # The champ attributes the form would send, or nil when the value does not carry over to the target type.
   def self.payload_from(value, **context)
@@ -20,4 +39,9 @@ class ChampSuggestion < ApplicationRecord
 
   # The value to fill the target with, nil to discard it.
   def self.convert(value, **) = value
+
+  # Two values the matching deems equal are one suggestion.
+  def self.comparison_key(type_champ, value)
+    ChampMatching::ComparableValue.call(namespace: ChampMatching::ComparableValue::COMPARISON_NAMESPACES.fetch(type_champ), value:)
+  end
 end
