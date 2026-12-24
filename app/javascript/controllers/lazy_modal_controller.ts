@@ -37,12 +37,27 @@ export default class LazyModalController extends ApplicationController {
         { once: true }
       );
 
+      // DSFR opens the modal on click, before its content has loaded. If the
+      // user closes it in the meantime, it must stay closed once loaded.
+      const modalId = button.getAttribute('aria-controls');
+      const watchConceal = new AbortController();
+      let concealed = false;
+      document.addEventListener(
+        'dsfr.conceal',
+        (event) => {
+          if ((event.target as Element).id === modalId) concealed = true;
+        },
+        { signal: watchConceal.signal }
+      );
+
       frame.src = src;
 
       frame.addEventListener(
         'turbo:frame-load',
         () => {
-          const modalId = button.getAttribute('aria-controls');
+          watchConceal.abort();
+          if (concealed) return;
+
           if (modalId) {
             const modal = document.getElementById(modalId);
             if (modal && window.dsfr) {
