@@ -2,6 +2,7 @@
 fr:
   release_notes:
     index:
+      page_title: Nouveautés
       title: Quoi de neuf sur %{app_name} ? 🚀
       no_content: Aucune nouveauté annoncée de ce côté là.
     page:

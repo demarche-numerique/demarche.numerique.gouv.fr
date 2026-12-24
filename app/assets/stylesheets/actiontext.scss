@@ -14,6 +14,18 @@ trix-editor {
   background-color: #ffffff;
 }
 
+.trix-content .attachment {
+  margin: 1rem 0;
+
+  img {
+    box-shadow: var(--overlap-shadow);
+  }
+
+  .attachment__caption {
+    color: var(--text-mention-grey);
+  }
+}
+
 [data-fr-theme='dark'] .trix-button-group button {
   background: var(--background-action-high-blue-france) !important;
 }

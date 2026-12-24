@@ -2,6 +2,7 @@
 en:
   release_notes:
     index:
+      page_title: What’s new
       title: What’s new on %{app_name} ? 🚀
       no_content: No announcement here.
     page:
