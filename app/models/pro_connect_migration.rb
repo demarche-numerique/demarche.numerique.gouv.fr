@@ -121,6 +121,7 @@ class ProConnectMigration < ApplicationRecord
       target = User.find_or_create_for_pro_connect!(pro_connect_email)
       procedure_ids = owned_procedure_ids(mailbox)
       groupe_instructeur_ids = assigned_groupe_instructeur_ids(mailbox)
+      followed_dossier_ids = Follow.active.where(instructeur: mailbox.instructeur).joins(:dossier).merge(Dossier.en_cours).pluck(:dossier_id)
       api_token_ids = mailbox.administrateur.api_tokens.authenticable.unexpired.ids
 
       pin_api_tokens_before_granting(target.administrateur, procedure_ids) if target.administrateur
@@ -135,7 +136,7 @@ class ProConnectMigration < ApplicationRecord
       close_mailbox!(mailbox)
 
       ProConnectInformation.record!(user: target, auth:)
-      update!(state: :granted, target_user: target, shared:, procedure_ids:, groupe_instructeur_ids:, api_token_ids:)
+      update!(state: :granted, target_user: target, shared:, procedure_ids:, groupe_instructeur_ids:, followed_dossier_ids:, api_token_ids:)
       true
     end
   end
@@ -149,6 +150,8 @@ class ProConnectMigration < ApplicationRecord
       next false if refusal_for(target)
 
       copy_rights_to(target, procedure_ids: parent.procedure_ids, groupe_instructeur_ids: parent.groupe_instructeur_ids)
+      copy_follows_to(target.instructeur)
+      copy_flipper_actors(from: parent.user, to: target)
       ProConnectInformation.record!(user: target, auth:)
       update!(state: :granted, target_user: target)
       true
@@ -235,8 +238,52 @@ class ProConnectMigration < ApplicationRecord
     procedures.find_each do |procedure|
       AdministrateursProcedure.create_or_find_by!(administrateur:, procedure:)
     end
+    # Before the groupes, which notify of their dossiers according to these settings.
+    copy_settings_to(user.instructeur)
     GroupeInstructeur.where(id: groupe_instructeur_ids).find_each { it.add(user.instructeur) }
   end
+
+  def copy_settings_to(instructeur)
+    procedure_ids = GroupeInstructeur.where(id: parent.groupe_instructeur_ids).select(:procedure_id)
+    settings = InstructeursProcedure.where(instructeur: first_migrant_instructeur, procedure_id: procedure_ids)
+    first_position = instructeur.instructeurs_procedures.maximum(:position).to_i + 1
+
+    InstructeursProcedure.insert_all(settings.map { copied_row(it, to: instructeur).merge('position' => first_position + it.position) })
+  end
+
+  # Read on the first migrant, who may have read or unfollowed some of them since.
+  def copy_follows_to(instructeur)
+    # One by dossier: two requests at once can leave two active follows of the same one.
+    follow_ids = Follow.active
+      .where(instructeur: first_migrant_instructeur, dossier_id: parent.followed_dossier_ids)
+      .where.not(dossier_id: instructeur.follows.select(:dossier_id))
+      .joins(:dossier).where(dossiers: { groupe_instructeur_id: instructeur.assign_to.select(:groupe_instructeur_id) })
+      .group(:dossier_id).maximum(:id)
+
+    copy_rows(Follow.where(id: follow_ids.values), to: instructeur)
+    copy_notifications_to(instructeur, dossier_ids: follow_ids.keys)
+  end
+
+  def copy_notifications_to(instructeur, dossier_ids:)
+    copy_rows(DossierNotification.where(instructeur: first_migrant_instructeur, dossier_id: dossier_ids), to: instructeur)
+
+    InstructeursProcedure::NOTIFICATION_COLUMNS.each do |notification_type, column|
+      procedures = instructeur.instructeurs_procedures.where(column => 'none').select(:procedure_id)
+      dossiers = Dossier.where(id: dossier_ids, groupe_instructeur: GroupeInstructeur.where(procedure_id: procedures))
+      instructeur.dossier_notifications.where(notification_type:, dossier: dossiers).delete_all
+    end
+  end
+
+  def first_migrant_instructeur = parent.target_user&.instructeur
+
+  # In bulk, since a Follow touches its dossier.
+  def copy_rows(rows, to:)
+    rows.in_batches(of: 1_000) do |batch|
+      batch.klass.insert_all(batch.map { copied_row(it, to:) })
+    end
+  end
+
+  def copied_row(row, to:) = row.attributes.except('id', 'created_at', 'updated_at').merge('instructeur_id' => to.id)
 
   # A full access token would open the procedures its administrateur is about to receive.
   def pin_api_tokens_before_granting(administrateur, procedure_ids)

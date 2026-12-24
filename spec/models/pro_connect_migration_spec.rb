@@ -232,6 +232,15 @@ describe ProConnectMigration do
       expect(migration.groupe_instructeur_ids).to include(groupe.id)
     end
 
+    it 'records the dossiers in progress the shared account follows, not those the first migrant follows on their own' do
+      [dossiers.en_construction, dossiers.accepte].each { instructeur.follow(it) }
+      target.create_instructeur!.follow(dossiers.en_instruction)
+
+      migration.transfer!(auth:, shared: true)
+
+      expect(migration.followed_dossier_ids).to eq([dossiers.en_construction.id])
+    end
+
     it 'keeps the tokens of the shared account off the procedures the first migrant creates next' do
       migration.transfer!(auth:, shared: true)
       next_procedure = create(:procedure, administrateur: target.reload.administrateur)
@@ -516,6 +525,85 @@ describe ProConnectMigration do
         migration.grant!(auth:)
 
         expect(instructeur.reload.groupe_instructeurs).to match_array((own_groupes + [groupe, other_groupe]).uniq)
+      end
+    end
+
+    context 'when the first migrant is an instructeur' do
+      let(:email) { users.usager.email }
+      let!(:co_holder) { users.usager.create_instructeur! }
+      let(:first_migrant) { create(:instructeur) }
+
+      before { origin.update!(target_user: first_migrant.user) }
+
+      it 'gives the co-holder the settings of the first migrant on the procedure, notifications included, ahead of their own procedures' do
+        InstructeursProcedure.create!(instructeur: first_migrant, procedure:, position: 0, instant_email_new_message: true, display_dossier_depose_notifications: 'none')
+        InstructeursProcedure.create!(instructeur: co_holder, procedure: procedures.brouillon, position: 3)
+        unfollowed = create(:dossier, :en_construction, procedure:)
+
+        migration.grant!(auth:)
+
+        expect(co_holder.instructeurs_procedures.find_by!(procedure:)).to have_attributes(position: 4, instant_email_new_message: true)
+        expect(co_holder.dossier_notifications.where(dossier: unfollowed)).to be_empty
+      end
+
+      it 'leaves alone those the co-holder has' do
+        InstructeursProcedure.create!(instructeur: first_migrant, procedure:, position: 1, instant_email_new_message: true)
+        own_settings = InstructeursProcedure.create!(instructeur: co_holder, procedure:, position: 1)
+
+        migration.grant!(auth:)
+
+        expect(co_holder.instructeurs_procedures).to contain_exactly(own_settings)
+        expect(own_settings.reload.instant_email_new_message).to be false
+      end
+
+      it 'gives the co-holder the features opened to the shared account' do
+        flipper = Flipper.new(Flipper::Adapters::ActiveRecord.new)
+        flipper.enable_actor(:administrateur_web_hook, account)
+
+        migration.grant!(auth:)
+
+        expect(flipper.enabled?(:administrateur_web_hook, co_holder.user)).to be true
+      end
+
+      context 'who follows dossiers of the shared account' do
+        let(:dossier) { dossiers.en_construction }
+
+        before do
+          origin.update!(followed_dossier_ids: [dossier.id])
+          [dossier, dossiers.en_instruction].each { first_migrant.follow(it) }
+          Follow.insert_all([first_migrant.follows.find_by(dossier:).attributes.except('id')])
+          first_migrant.follows.where(dossier:).update_all(messagerie_seen_at: Time.zone.local(2026, 12, 1))
+        end
+
+        it 'makes the co-holder follow the recorded ones, read up to where the first migrant did' do
+          expect { migration.grant!(auth:) }.not_to change { dossier.reload.updated_at }
+
+          expect(co_holder.follows).to contain_exactly(have_attributes(dossier:, messagerie_seen_at: Time.zone.local(2026, 12, 1)))
+          expect(co_holder.dossier_notifications).to contain_exactly(have_attributes(dossier:, notification_type: 'message'))
+        end
+
+        it 'leaves out the notifications the co-holder turned off' do
+          InstructeursProcedure.create!(instructeur: co_holder, procedure: dossier.procedure, position: 1, display_message_notifications: 'none')
+
+          migration.grant!(auth:)
+
+          expect(co_holder.follows).to contain_exactly(have_attributes(dossier:))
+          expect(co_holder.dossier_notifications.where(dossier:)).to be_empty
+        end
+
+        it 'leaves alone the one the co-holder already follows' do
+          co_holder.follow(dossier)
+
+          expect { migration.grant!(auth:) }.not_to change { [co_holder.follows.reload.to_a, co_holder.dossier_notifications.reload.to_a] }
+        end
+
+        it 'leaves out the one that moved to a groupe the co-holder is not in' do
+          dossier.update_column(:groupe_instructeur_id, create(:groupe_instructeur, procedure:).id)
+
+          migration.grant!(auth:)
+
+          expect(co_holder.follows).to be_empty
+        end
       end
     end
   end
