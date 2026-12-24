@@ -44,6 +44,9 @@
       - @batch_operations.each do |batch_operation|
         = render Dossiers::BatchAlertComponent.new(batch: batch_operation, procedure: @procedure)
 
+    - if @untracked_batch_id
+      %div{ data: { controller: 'turbo-poll', turbo_poll_url_value: polling_batch_operation_instructeur_procedure_path(@procedure, batch: @untracked_batch_id) } }
+
     - if @dossiers_count > 0
       - if @statut == "archives"
         .fr-notice.fr-notice--warning
