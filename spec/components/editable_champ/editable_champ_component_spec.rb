@@ -77,10 +77,11 @@ describe EditableChamp::EditableChampComponent, type: :component do
     context "with an email champ" do
       let(:type) { :email }
 
-      it "renders the hint after the description, outside the label, and describes the input with it" do
+      it "renders the hint after the description, outside the label, and describes the input with both" do
         expect(page).not_to have_css("label .fr-hint-text")
-        expect(describedby.text.squish).to eq("Description de l'admin Exemple : adresse@mail.com")
-        expect(page.find("input[type=email]")["aria-describedby"]).to eq("#{champ.describedby_id} #{champ.error_id(:value)}")
+        expect(describedby.text.squish).to eq("Description de l'admin")
+        expect(page.find_by_id(champ.hints_id).text.squish).to eq("Exemple : adresse@mail.com")
+        expect(page.find("input[type=email]")["aria-describedby"]).to eq("#{champ.describedby_id} #{champ.hints_id} #{champ.error_id(:value)}")
       end
 
       it "writes aria-describedby once" do
@@ -92,7 +93,10 @@ describe EditableChamp::EditableChampComponent, type: :component do
       context "without description" do
         let(:description) { nil }
 
-        it { expect(describedby.text.squish).to eq("Exemple : adresse@mail.com") }
+        it "renders the hint alone" do
+          expect(page).not_to have_css("##{champ.describedby_id}")
+          expect(page.find_by_id(champ.hints_id).text.squish).to eq("Exemple : adresse@mail.com")
+        end
       end
     end
 
@@ -102,10 +106,10 @@ describe EditableChamp::EditableChampComponent, type: :component do
 
       it "renders the hint after the legend and names the fieldset with the legend then the hint" do
         expect(page.find("legend").text).not_to include("Vous pouvez sélectionner")
-        expect(describedby.text).to include("Vous pouvez sélectionner un ou plusieurs choix.")
+        expect(page.find_by_id(champ.hints_id).text).to include("Vous pouvez sélectionner un ou plusieurs choix.")
 
         labelledby = page.find("fieldset")["aria-labelledby"].split
-        expect(labelledby).to eq([champ_fieldset_legend_id(champ), champ.describedby_id])
+        expect(labelledby).to eq([champ_fieldset_legend_id(champ), champ.hints_id])
         expect(labelledby).to all(satisfy { page.has_css?("##{it}") })
       end
     end

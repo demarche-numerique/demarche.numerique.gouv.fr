@@ -171,7 +171,8 @@
 
   .fr-label + .fr-hint-text > *,
   .fr-label + .fr-hint-text > * > p,
-  .fr-fieldset__legend + .fr-hint-text > * {
+  .fr-fieldset__legend + .fr-hint-text > *,
+  .fr-hint-text + .fr-hint-text > * {
     // la description d’un champ peut contenir du markup (markdown->html),
     // on herite donc la taille de police, la couleur et l’interlignage de fr-hint-text
     // on réinitialise les marges des éléments
@@ -206,6 +207,26 @@
     padding-left: 0.75rem;
     padding-right: 0.75rem;
     margin-left: -0.25rem; // même décalage que le legend
+    margin-right: -0.25rem;
+    width: 100%;
+  }
+
+  // The automatic hints follow the description in a block of their own: both read as one.
+  .fr-hint-text + .fr-hint-text {
+    margin-top: 0;
+    clear: right;
+  }
+
+  .fr-fieldset__legend + .fr-hint-text:has(+ .fr-hint-text) {
+    padding-bottom: 0;
+  }
+
+  .fr-fieldset__legend + .fr-hint-text + .fr-hint-text {
+    font-weight: 400;
+    padding-bottom: 1rem;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    margin-left: -0.25rem;
     margin-right: -0.25rem;
     width: 100%;
   }

@@ -13,7 +13,7 @@ class EditableChamp::LinkedDropDownListComponent < EditableChamp::EditableChampB
   def describedby_present?
     return @describedby_present if defined?(@describedby_present)
 
-    @describedby_present = champ_label_describedby_present?
+    @describedby_present = champ_label.describedby_present?
   end
 
   def secondary_describedby

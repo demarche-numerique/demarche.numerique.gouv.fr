@@ -12,12 +12,9 @@
   </legend>
 <% end %>
 
-<%# the automatic hints come last, just above the input %>
-<% if describedby_present? %>
-  <div
-    class="<%= class_names('fr-hint-text', 'fr-mb-1w': @champ.html_label?) %>"
-    id="<%= @champ.describedby_id %>"
-  >
+<%# the description, then the automatic hints, just above the input %>
+<% if describedby_present? && description_present? %>
+  <div class="<%= class_names('fr-hint-text', 'fr-mb-1w': @champ.html_label? && hints_for_champ.none?) %>" id="<%= @champ.describedby_id %>">
     <% if @champ.description.present? %>
       <%= render SimpleFormatComponent.new(@champ.description, allow_a: true) %>
     <% end %>
@@ -29,7 +26,11 @@
     <% if referentiel_hint.present? %>
       <p><%= t('.referentiel', hint: referentiel_hint) %></p>
     <% end %>
+  </div>
+<% end %>
 
+<% if describedby_present? && hints_for_champ.any? %>
+  <div class="<%= class_names('fr-hint-text', 'fr-mb-1w': @champ.html_label?) %>" id="<%= @champ.hints_id %>">
     <% hints_for_champ.each do |hint| %>
       <p
         <%= tag.attributes(id: hint[:id], data: (hint[:controller] ? { controller: hint[:controller], turbo_force: :browser } : {})) %>
