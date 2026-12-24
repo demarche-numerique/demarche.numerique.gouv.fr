@@ -30,8 +30,47 @@ module DossierChampSuggestionsConcern
     fallback
   end
 
+  def finalize_champ_suggestions!
+    pending = champ_suggestions.where(outcome: nil, validation_errors: nil).to_a
+    return if pending.empty?
+
+    deposited = champ_suggestion_deposited_values(pending.map(&:stable_id).uniq)
+
+    by_outcome = pending.group_by do |suggestion|
+      champ_suggestion_outcome(suggestion, same: champ_suggestion_same_value?(suggestion, deposited[suggestion.stable_id]))
+    end
+
+    # Only the pending rows still hold a copied value.
+    by_outcome.each { |outcome, suggestions| ChampSuggestion.where(id: suggestions.map(&:id)).update_all(outcome:, payload: nil) }
+  end
+
   private
 
   # Once per brouillon, whatever it finds: by the job of its creation, or by its first display.
   def champ_suggestions_buildable? = brouillon? && !for_tiers? && champ_suggestions_built_at.nil?
+
+  def champ_suggestion_outcome(suggestion, same:)
+    if suggestion.accepted?
+      same ? :accepted_kept : :accepted_edited
+    else
+      same ? :typed_same : :ignored
+    end
+  end
+
+  # The deposited value is the suggested one, compared as the suggestions are deduplicated.
+  def champ_suggestion_same_value?(suggestion, deposited)
+    return false if deposited.nil?
+
+    deposited_key = suggestion.class.comparison_key(*deposited)
+    deposited_key.present? && deposited_key == suggestion.class.comparison_key(suggestion.type_champ, suggestion.value)
+  end
+
+  # { stable_id => [type_champ, value] } of the MAIN stream. A champ whose type left the
+  # suggestable ones on a rebase counts as not deposited.
+  def champ_suggestion_deposited_values(stable_ids)
+    ChampData
+      .where(dossier_id: id, stream: Dossier::MAIN_STREAM, private: false, row_id: nil, stable_id: stable_ids, type: ChampSuggestion::CHAMP_TYPES)
+      .pluck(:stable_id, :type, :value)
+      .to_h { |stable_id, type, value| [stable_id, [TypeDeChamp::CHAMP_TYPE_TO_TYPE_CHAMP.fetch(type), value]] }
+  end
 end

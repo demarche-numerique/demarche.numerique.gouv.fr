@@ -19,6 +19,13 @@ class ChampSuggestion < ApplicationRecord
   belongs_to :dossier
   belongs_to :source_dossier, class_name: 'Dossier'
 
+  enum :outcome, {
+    accepted_kept: 'accepted_kept',
+    accepted_edited: 'accepted_edited',
+    typed_same: 'typed_same',
+    ignored: 'ignored',
+  }, prefix: true
+
   validates :position, inclusion: { in: 1..MAX_PER_CHAMP }, allow_nil: true
 
   # The comparison namespace of a champ of this type, nil when no suggestion fits it.
@@ -40,8 +47,12 @@ class ChampSuggestion < ApplicationRecord
   # The value to fill the target with, nil to discard it.
   def self.convert(value, **) = value
 
-  # Two values the matching deems equal are one suggestion.
+  # Two values the matching deems equal are one suggestion, and a deposited one equal to it keeps it.
   def self.comparison_key(type_champ, value)
     ChampMatching::ComparableValue.call(namespace: ChampMatching::ComparableValue::COMPARISON_NAMESPACES.fetch(type_champ), value:)
   end
+
+  def value = payload.fetch('value')
+
+  def accepted? = accepted_at.present?
 end
