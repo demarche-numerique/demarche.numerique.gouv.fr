@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class TypeDeChampMatch < ApplicationRecord
+  Side = Data.define(:stable_id, :partner_stable_id, :partner_procedure_id)
+
   WILSON_Z = 1.96
   MIN_SCORE = ENV.fetch('CHAMP_MATCHING_MIN_SCORE') { 0.5 }.to_f
 
@@ -25,6 +27,12 @@ class TypeDeChampMatch < ApplicationRecord
              inverse_of: :type_de_champ_matches
 
   scope :within, -> (procedure_ids) { where(left_procedure_id: procedure_ids, right_procedure_id: procedure_ids) }
+  # The matches of a procedure with its partners, whichever side each is stored on;
+  # both orientations are served by the (left_procedure_id, right_procedure_id) index.
+  scope :pairing, -> (procedure_id, partner_ids) {
+    where(left_procedure_id: procedure_id, right_procedure_id: partner_ids)
+      .or(where(left_procedure_id: partner_ids, right_procedure_id: procedure_id))
+  }
   scope :by_score, -> { order(Arel.sql("#{SCORE_SQL} DESC")) }
 
   # Lower bound of the Wilson interval: the most pessimistic ratio the
@@ -44,4 +52,14 @@ class TypeDeChampMatch < ApplicationRecord
   def self.min_score(namespace) = MIN_SCORES.fetch(namespace, MIN_SCORE)
 
   def confirmed?(namespace) = score >= self.class.min_score(namespace)
+
+  # A match is stored once per pair, left and right in id order: its champ on the side of
+  # procedure_id, and the champ of the partner procedure it is matched with.
+  def seen_from(procedure_id)
+    if left_procedure_id == procedure_id
+      Side.new(stable_id: left_stable_id, partner_stable_id: right_stable_id, partner_procedure_id: right_procedure_id)
+    else
+      Side.new(stable_id: right_stable_id, partner_stable_id: left_stable_id, partner_procedure_id: left_procedure_id)
+    end
+  end
 end

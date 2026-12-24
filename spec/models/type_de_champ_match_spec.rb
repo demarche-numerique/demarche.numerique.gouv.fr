@@ -66,6 +66,25 @@ describe TypeDeChampMatch do
     end
   end
 
+  describe '.pairing' do
+    it 'finds the matches of a procedure with its partners, whichever side each is stored on' do
+      stored = match(19, 19)
+
+      expect(described_class.pairing(pair.first.id, [pair.last.id])).to eq([stored])
+      expect(described_class.pairing(pair.last.id, [pair.first.id])).to eq([stored])
+      expect(described_class.pairing(pair.last.id, [])).to be_empty
+    end
+  end
+
+  describe '#seen_from' do
+    it 'tells the champ of the procedure from the champ of its partner' do
+      stored = match(19, 19)
+
+      expect(stored.seen_from(pair.first.id)).to eq(described_class::Side.new(stable_id: 19, partner_stable_id: 1_019, partner_procedure_id: pair.last.id))
+      expect(stored.seen_from(pair.last.id)).to eq(described_class::Side.new(stable_id: 1_019, partner_stable_id: 19, partner_procedure_id: pair.first.id))
+    end
+  end
+
   describe '.by_score' do
     it 'puts the best supported couple first' do
       match(2, 2, stable_id: 1)
