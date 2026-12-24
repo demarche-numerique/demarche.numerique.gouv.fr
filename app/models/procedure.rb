@@ -509,6 +509,14 @@ class Procedure < ApplicationRecord
     where(id: Flipper[:champ_matching].actors_value.filter_map { it[/\AProcedure;(\d+)\z/, 1] })
   end
 
+  # The flagged procedures the champ matching pairs with this one: the sources of its suggestions.
+  def champ_suggestion_source_procedure_ids
+    overlaps = ProcedureUserOverlap.where.not(champs_computed_at: nil)
+    pairs = overlaps.where(left_procedure_id: id).or(overlaps.where(right_procedure_id: id))
+
+    Procedure.champ_matching_enabled.where(id: pairs.pluck(:left_procedure_id, :right_procedure_id).flatten - [id]).ids
+  end
+
   def organisation_name
     service&.nom || organisation
   end
