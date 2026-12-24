@@ -12,7 +12,7 @@
   </legend>
 <% end %>
 
-<%# the description, then the automatic hints, just above the input %>
+<%# the description, then the suggestions of the usager, then the automatic hints, just above the input %>
 <% if describedby_present? && description_present? %>
   <div class="<%= class_names('fr-hint-text', 'fr-mb-1w': @champ.html_label? && hints_for_champ.none?) %>" id="<%= @champ.describedby_id %>">
     <% if @champ.description.present? %>
@@ -28,6 +28,8 @@
     <% end %>
   </div>
 <% end %>
+
+<%= render EditableChamp::SuggestionsComponent.new(champ: @champ) %>
 
 <% if describedby_present? && hints_for_champ.any? %>
   <div class="<%= class_names('fr-hint-text', 'fr-mb-1w': @champ.html_label?) %>" id="<%= @champ.hints_id %>">
