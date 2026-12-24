@@ -124,7 +124,7 @@ describe APIEntrepriseService do
         expect(APIEntreprise::AssociationJob).not_to have_been_enqueued
       end
 
-      context 'when the legal form is a foundation (93xx)' do
+      context 'when the legal form is not covered by SIAF (9300, fondation)' do
         before { etablissement.update!(entreprise_forme_juridique_code: '9300') }
 
         it 'enqueues the RNA association job' do

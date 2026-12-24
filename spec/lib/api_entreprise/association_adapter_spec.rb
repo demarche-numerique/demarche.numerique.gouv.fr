@@ -36,11 +36,24 @@ describe APIEntreprise::AssociationAdapter do
       end
     end
 
-    context 'for a foundation (93xx), not covered by SIAF' do
-      let(:forme_juridique_code) { '9300' }
+    context 'for a legal form not covered by SIAF' do
+      # 9260: association de droit local (Alsace-Moselle), 9300: fondation
+      ['9260', '9300'].each do |code|
+        context "(#{code})" do
+          let(:forme_juridique_code) { code }
 
-      it 'falls back to the RNA adapter' do
-        expect(subject).to be_an_instance_of(APIEntreprise::RNAAdapter)
+          it 'falls back to the RNA adapter' do
+            expect(subject).to be_an_instance_of(APIEntreprise::RNAAdapter)
+          end
+        end
+      end
+    end
+
+    context 'for an association reconnue d\'utilité publique (9230), covered by SIAF' do
+      let(:forme_juridique_code) { '9230' }
+
+      it 'routes to SIAF, with djepva as a fallback' do
+        expect(subject).to be_an_instance_of(described_class)
       end
     end
 
