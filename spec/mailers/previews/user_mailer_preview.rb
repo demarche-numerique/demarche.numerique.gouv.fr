@@ -60,6 +60,10 @@ class UserMailerPreview < ActionMailer::Preview
     UserMailer.password_changed(user)
   end
 
+  def account_deleted
+    UserMailer.account_deleted(user.email, drafts: 1, trashed: 1, decided: 2)
+  end
+
   private
 
   def user

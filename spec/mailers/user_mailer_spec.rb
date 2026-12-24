@@ -313,4 +313,26 @@ RSpec.describe UserMailer, type: :mailer do
       expect(described_class.critical_email?('password_changed')).to be true
     end
   end
+
+  describe '.account_deleted' do
+    subject { described_class.account_deleted('parti@exemple.fr', drafts: 0, trashed: 2, decided: 2) }
+
+    it 'tells the former account holder what became of their dossiers' do
+      expect(subject.to).to eq(['parti@exemple.fr'])
+      expect(subject.subject).to eq('Votre compte a été supprimé')
+      expect(subject.body).to include('contactez directement le service de la démarche concernée')
+      expect(subject.body).to include('Les dossiers déposés qui étaient dans votre corbeille ont été supprimés.')
+      expect(subject.body).not_to include('brouillon')
+      expect(subject[BalancerDeliveryMethod::BYPASS_UNVERIFIED_MAIL_PROTECTION]).to be_present
+    end
+
+    context 'without any dossier' do
+      subject { described_class.account_deleted('parti@exemple.fr', drafts: 0, trashed: 0, decided: 0) }
+
+      it 'says nothing about dossiers' do
+        expect(subject.body).not_to include('brouillon')
+        expect(subject.body).not_to include('dossier')
+      end
+    end
+  end
 end

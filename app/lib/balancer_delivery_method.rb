@@ -61,8 +61,7 @@ class BalancerDeliveryMethod
     return false if mail.to.blank? # bcc list
 
     user = User.find_by(email: mail.to.first)
-    return true if user.email_unsubscribed? if user.present?
-    return user.unverified_email? if user.present?
+    return !user.accepts_non_critical_mail? if user.present?
 
     individual = Individual.find_by(email: mail.to.first)
     return individual.unverified_email? if individual.present?
