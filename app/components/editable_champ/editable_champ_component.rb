@@ -3,15 +3,16 @@
 class EditableChamp::EditableChampComponent < ApplicationComponent
   include ChampAriaLabelledbyHelper
 
-  def initialize(form:, champ:, seen_at: nil, row_number: nil)
-    @form, @champ, @seen_at, @row_number = form, champ, seen_at, row_number
+  # force_server_value: the morph keeps what the usager typed in an input, unless the server just wrote the value itself.
+  def initialize(form:, champ:, seen_at: nil, row_number: nil, force_server_value: false)
+    @form, @champ, @seen_at, @row_number, @force_server_value = form, champ, seen_at, row_number, force_server_value
     @attribute = :value
   end
 
   def render? = !@champ.hidden_from_usager?
 
   def champ_component
-    @champ_component ||= component_class.new(form: @form, champ: @champ, seen_at: @seen_at, aria_labelledby_prefix: aria_labelledby_prefix, row_number: row_number_if_in_repetition)
+    @champ_component ||= component_class.new(form: @form, champ: @champ, seen_at: @seen_at, aria_labelledby_prefix: aria_labelledby_prefix, row_number: row_number_if_in_repetition, opts: force_server_value_opts)
   end
 
   def parent_fieldset_legend_id
@@ -80,6 +81,9 @@ class EditableChamp::EditableChampComponent < ApplicationComponent
     end
     attributes
   end
+
+  # On the input only: the hints keep what the browser rewrote (date-input-hint).
+  def force_server_value_opts = @force_server_value ? { data: { turbo_force: :server } } : {}
 
   def stimulus_values
     if @champ.pending?

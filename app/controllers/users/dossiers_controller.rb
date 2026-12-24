@@ -26,9 +26,9 @@ module Users
     before_action :ensure_ownership_or_invitation!, only: ACTIONS_ALLOWED_TO_OWNER_OR_INVITE
     before_action :ensure_usager_can_extend_conservation, only: [:extend_conservation, :extend_conservation_and_restore]
     before_action :ensure_dossier_can_be_updated, only: [:update_identite, :update_siret, :brouillon, :submit_brouillon, :submit_en_construction, :modifier, :update, :champ, :revert_prefill, :accept_suggestion]
-    before_action :ensure_dossier_can_be_filled, only: [:brouillon, :modifier, :submit_brouillon, :submit_en_construction, :update]
+    before_action :ensure_dossier_can_be_filled, only: [:brouillon, :modifier, :submit_brouillon, :submit_en_construction, :update, :accept_suggestion]
     before_action :ensure_dossier_can_be_viewed, only: [:show]
-    before_action :ensure_pro_connect_for_procedure, only: [:brouillon, :modifier, :submit_brouillon, :submit_en_construction, :update]
+    before_action :ensure_pro_connect_for_procedure, only: [:brouillon, :modifier, :submit_brouillon, :submit_en_construction, :update, :accept_suggestion]
     before_action -> { ensure_france_connect_plus_for(dossier) }, except: ACTIONS_ALLOWED_TO_ANY_USER + TRASH_ACTIONS
     before_action :ensure_editing_brouillon, only: [:brouillon]
     before_action :ensure_brouillon_identity_complete, only: [:brouillon, :submit_brouillon]
@@ -409,6 +409,30 @@ module Users
           @to_show, @to_hide = []
           @to_update = [champ]
           render :update, layout: false
+        end
+      end
+    end
+
+    def accept_suggestion
+      @dossier = dossier_with_champs(pj_template: false)
+      champ = @dossier.public_champ(params[:public_id])
+      suggestion = @dossier.champ_suggestions_for(champ.type_de_champ).find { it.id == params[:suggestion_id].to_i }
+
+      # A suggestion no longer offered (its source deleted, suggestions off since the dossier is for a tiers…):
+      # the champ is rendered again without it.
+      if suggestion
+        champ = @dossier.public_champ_for_update(params[:public_id], updated_by: current_user.email)
+        saved = update_champ_and_compute_errors(scope: :public, champ:, attributes: suggestion.payload)
+        saved ? @dossier.mark_champ_suggestion_accepted!(suggestion) : champ.restore_attributes
+      end
+
+      respond_to do |format|
+        format.turbo_stream do
+          @to_show, @to_hide, @to_update = champ_to_turbo_update(champ, @dossier.public_flat_champs)
+          @accepted_champ = champ if saved
+          @announced_champ = champ
+          @announcement = saved ? t('.filled', value: suggestion.label) : t('.not_filled')
+          render :accept_suggestion, layout: false
         end
       end
     end

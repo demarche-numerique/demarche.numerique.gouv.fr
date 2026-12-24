@@ -130,6 +130,27 @@ describe DossierChampSuggestionsConcern do
     end
   end
 
+  describe '#mark_champ_suggestion_accepted!' do
+    let(:prenom) { type_de_champ('Prénom') }
+
+    before do
+      suggest(brouillon, prenom, 'First')
+      suggest(brouillon, prenom, 'Second', position: 2)
+    end
+
+    it 'keeps a single accepted suggestion per champ' do
+      first, second = brouillon.champ_suggestions.order(:position).to_a
+
+      brouillon.mark_champ_suggestion_accepted!(first)
+      brouillon.mark_champ_suggestion_accepted!(second)
+
+      expect(first.reload).not_to be_accepted
+      expect(first.accepted_at).to be_nil
+      expect(second.reload).to be_accepted
+      expect(second.accepted_at).to be_present
+    end
+  end
+
   describe '#champ_suggestions_for' do
     before do
       suggest(brouillon, type_de_champ('Prénom'), 'Marlène')

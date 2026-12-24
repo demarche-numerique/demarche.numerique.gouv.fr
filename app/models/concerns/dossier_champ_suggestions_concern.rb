@@ -44,6 +44,14 @@ module DossierChampSuggestionsConcern
     super.tap { reset_champ_suggestions_cache }
   end
 
+  def mark_champ_suggestion_accepted!(suggestion)
+    transaction do
+      champ_suggestions.where(stable_id: suggestion.stable_id).where.not(id: suggestion.id).update_all(accepted_at: nil)
+      suggestion.update_columns(accepted_at: Time.zone.now)
+    end
+    reset_champ_suggestions_cache
+  end
+
   def finalize_champ_suggestions!
     pending = champ_suggestions.where(outcome: nil, validation_errors: nil).to_a
     return if pending.empty?

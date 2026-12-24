@@ -21,6 +21,10 @@ class TestController extends ApplicationController {
     this.cancelDebounce(this.debouncedFn);
   }
 
+  flushDebounced(): void {
+    this.flushDebounce(this.debouncedFn);
+  }
+
   private debouncedFn(): void {
     this.debouncedCount++;
   }
@@ -120,5 +124,19 @@ suite('ApplicationController', () => {
     expect(controller.debouncedCount).toEqual(0);
 
     document.documentElement.removeEventListener('debounced:empty', onEmpty);
+  });
+
+  test('flushDebounce runs the pending call now, once', async () => {
+    const controller = getController();
+
+    controller.flushDebounced();
+    expect(controller.debouncedCount).toEqual(0);
+
+    controller.scheduleDebounced(10);
+    controller.flushDebounced();
+    expect(controller.debouncedCount).toEqual(1);
+
+    await wait(30);
+    expect(controller.debouncedCount).toEqual(1);
   });
 });

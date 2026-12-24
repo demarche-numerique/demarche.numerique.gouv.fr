@@ -51,6 +51,11 @@ export class ApplicationController extends Controller {
     }
   }
 
+  // Runs now a debounced call still pending, if any.
+  protected flushDebounce(fn: () => void) {
+    this.#debounced.get(fn)?.flush();
+  }
+
   #deleteDebounced(fn: () => void) {
     this.#debounced.delete(fn);
     if (this.#debounced.size == 0) {

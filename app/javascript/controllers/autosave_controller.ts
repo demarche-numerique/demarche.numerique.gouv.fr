@@ -1,3 +1,4 @@
+import type { ActionEvent } from '@hotwired/stimulus';
 import { getConfig, httpRequest, ResponseError } from '@utils';
 import { matchInputElement } from 'coldwired/utils';
 
@@ -55,6 +56,41 @@ export class AutosaveController extends ApplicationController {
     this.#abortController?.abort();
     this.#latestPromise = Promise.resolve();
     clearTimeout(this.#spinnerTimeoutId);
+  }
+
+  // A suggestion is saved like an autosave, queued behind the ones already sent, what was just
+  // typed included: it is the last write when it applies, and the typed value is kept when it
+  // does not. The submit button waits for it; the input stays read-only meanwhile.
+  suggestionChosen(event: ActionEvent) {
+    event.preventDefault();
+    const url = (event.currentTarget as HTMLButtonElement).formAction;
+    const input = document.getElementById(String(event.params.inputId));
+    const readOnly = (value: boolean) => {
+      if (
+        input instanceof HTMLInputElement ||
+        input instanceof HTMLTextAreaElement
+      )
+        input.readOnly = value;
+    };
+
+    this.flushDebounce(this.enqueueAutosaveWithValidationRequest);
+    this.globalDispatch('autosave:input');
+    readOnly(true);
+
+    this.#pendingPromiseCount++;
+    this.#latestPromise = this.#latestPromise.finally(() =>
+      httpRequest(url, {
+        method: 'post',
+        headers: { 'x-http-method-override': 'PATCH' },
+        timeout: AUTOSAVE_TIMEOUT_DELAY,
+        handleAuth: false
+      })
+        .turbo()
+        .then(() => this.didSucceed())
+        .catch((error) => this.didFail(error))
+        .finally(() => readOnly(false))
+    );
+    this.didEnqueue();
   }
 
   private onChange(event: Event) {
