@@ -29,6 +29,10 @@
                 <%= t('.shared_notifications_html', pro_connect_email: @migration.pro_connect_email, source_email: @migration.source_email) %>
               </li>
 
+              <% if @migration.account_has_api_tokens? %>
+                <li><%= t('.api_tokens') %></li>
+              <% end %>
+
               <li><%= t('.shared_others_html') %></li>
             </ul>
           <% end %>
@@ -44,6 +48,10 @@
               <li>
                 <%= t('.not_shared_pro_connect_only_html', pro_connect_email: @migration.pro_connect_email) %>
               </li>
+
+              <% if @migration.account_has_api_tokens? %>
+                <li><%= t('.api_tokens') %></li>
+              <% end %>
 
               <li>
                 <%= t('.not_shared_closed_html', source_email: @migration.source_email) %>
