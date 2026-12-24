@@ -105,6 +105,34 @@ describe APIEntrepriseService do
         subject
 
         expect(APIEntreprise::AssociationJob).not_to have_been_enqueued
+        expect(APIEntreprise::AssociationSiafJob).not_to have_been_enqueued
+      end
+    end
+
+    context 'with the :siaf_associations flag' do
+      let(:roles) { ['associations_mi_siaf'] }
+
+      before do
+        Flipper.enable(:siaf_associations, procedures.entreprise)
+        etablissement.update!(entreprise_forme_juridique_code: '9210')
+      end
+
+      it 'enqueues the SIAF association job instead of the RNA one' do
+        subject
+
+        expect(APIEntreprise::AssociationSiafJob).to have_been_enqueued
+        expect(APIEntreprise::AssociationJob).not_to have_been_enqueued
+      end
+
+      context 'when the legal form is not covered by SIAF (9300, fondation)' do
+        before { etablissement.update!(entreprise_forme_juridique_code: '9300') }
+
+        it 'enqueues the RNA association job' do
+          subject
+
+          expect(APIEntreprise::AssociationJob).to have_been_enqueued
+          expect(APIEntreprise::AssociationSiafJob).not_to have_been_enqueued
+        end
       end
     end
 

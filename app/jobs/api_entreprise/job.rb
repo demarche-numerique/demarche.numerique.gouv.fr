@@ -24,6 +24,7 @@ class APIEntreprise::Job < ApplicationJob
     'ExtraitKbisJob' => APIEntreprise::HealthChecker::PROVIDERS[:infogreffe_rcs],
     'TvaJob' => APIEntreprise::HealthChecker::PROVIDERS[:dgfip_numero_tva],
     'AssociationJob' => APIEntreprise::HealthChecker::PROVIDERS[:djepva_association],
+    'AssociationSiafJob' => nil, # SIAF with a djepva fallback, see AssociationSiafJob.provider_down?
     'ExercicesJob' => APIEntreprise::HealthChecker::PROVIDERS[:dgfip_chiffre_affaires],
     'EffectifsJob' => APIEntreprise::HealthChecker::PROVIDERS[:gip_mds_effectifs],
     'EffectifsAnnuelsJob' => APIEntreprise::HealthChecker::PROVIDERS[:gip_mds_effectifs],

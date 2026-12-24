@@ -56,6 +56,22 @@ describe Champs::RNAChamp do
       allow(APIEntreprise::RNAAdapter).to receive(:new).and_return(adapter)
     end
 
+    context 'with the :siaf_associations flag' do
+      let(:to_params) { Success({ "association_titre" => "Super asso", "adresse" => {} }) }
+
+      before do
+        Flipper.enable(:siaf_associations, procedure)
+        allow_any_instance_of(APIEntrepriseToken).to receive(:can_fetch_siaf_associations?).and_return(true)
+        allow(APIEntreprise::SiafAdapter).to receive(:new).and_return(adapter)
+      end
+
+      it 'routes through the SIAF adapter' do
+        expect(subject).to be_success
+        expect(subject.value!).to include(data: { "association_titre" => "Super asso", "adresse" => {} })
+        expect(APIEntreprise::SiafAdapter).to have_received(:new).with("W182736273", procedure.id)
+      end
+    end
+
     context 'when the association is found' do
       let(:to_params) { Success({ "association_titre" => "Super asso", "adresse" => {} }) }
 

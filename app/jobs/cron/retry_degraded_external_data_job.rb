@@ -30,9 +30,10 @@ class Cron::RetryDegradedExternalDataJob < Cron::CronJob
   private
 
   def provider_ready?
-    APIEntreprise::HealthChecker.provider_up?(health_provider) &&
-      !APIEntreprise::RateLimiter.throttled?(APIEntreprise::API::DEFAULT_POOL)
+    provider_up? && !APIEntreprise::RateLimiter.throttled?(APIEntreprise::API::DEFAULT_POOL)
   end
+
+  def provider_up? = APIEntreprise::HealthChecker.provider_up?(health_provider)
 
   def retryable_batch
     degraded_records

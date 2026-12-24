@@ -21,6 +21,10 @@ class APIEntrepriseToken
     roles.include?("bilans_entreprise_bdf")
   end
 
+  def can_fetch_siaf_associations?
+    roles.include?("associations_mi_siaf")
+  end
+
   private
 
   def roles

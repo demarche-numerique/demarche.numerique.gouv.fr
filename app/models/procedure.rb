@@ -511,6 +511,12 @@ class Procedure < ApplicationRecord
     where(id: Flipper[:champ_matching].actors_value.filter_map { it[/\AProcedure;(\d+)\z/, 1] })
   end
 
+  def self.siaf_associations_enabled
+    return all if Flipper[:siaf_associations].boolean_value
+
+    where(id: Flipper[:siaf_associations].actors_value.filter_map { it[/\AProcedure;(\d+)\z/, 1] })
+  end
+
   def organisation_name
     service&.nom || organisation
   end

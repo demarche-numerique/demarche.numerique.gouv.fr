@@ -1,0 +1,249 @@
+{
+  "data": {
+    "identifiants": {
+      "rna": "W123456789",
+      "siren": "123456789",
+      "siret_siege": "12345678900012"
+    },
+    "identite": {
+      "nom": "ASSOCIATION EXEMPLE",
+      "etat": {
+        "statut": "Active",
+        "date_effet": "1928-08-12"
+      },
+      "date_creation": "2010-05-12",
+      "date_dissolution": "2026-12-14",
+      "duree": {
+        "determinee": true,
+        "date_terme": "2026-12-14"
+      },
+      "cloture_exercice": {
+        "mois": 12,
+        "jour": 31
+      },
+      "adresse_siege": {
+        "adresse_complete": "10 RUE DE LA REPUBLIQUE 21000 DIJON",
+        "complement": "lorem",
+        "numero_voie": "10",
+        "type_voie": "RUE",
+        "libelle_voie": "DE LA REPUBLIQUE",
+        "distribution": "lorem",
+        "code_insee": "21231",
+        "code_postal": "21000",
+        "commune": "DIJON"
+      },
+      "association_etrangere": true,
+      "adresse_siege_etranger": "lorem",
+      "courriel": "contact@association.fr",
+      "telephone": "+33102030405"
+    },
+    "service_instructeur": {
+      "code": "21",
+      "libelle": "Côte-d'Or"
+    },
+    "activites": {
+      "objet": "Promouvoir les activités culturelles...",
+      "objet_social1": {
+        "code": "006000",
+        "libelle": "Culture et pratiques artistiques"
+      },
+      "domaines_interet_general": [
+        "Social"
+      ],
+      "activite_internationale_prevue_par_statuts": true
+    },
+    "utilite_publique": [
+      {
+        "date_reconnaissance": "2018-04-10",
+        "date_fin": "2026-12-14"
+      }
+    ],
+    "grande_capacite_juridique": [
+      {
+        "date_reconnaissance": "2018-04-10",
+        "date_fin": "2026-12-14"
+      }
+    ],
+    "filiation": [
+      {
+        "type_operation": "Transformation",
+        "identifiant": "W751000001"
+      }
+    ],
+    "union": {
+      "type": "Union",
+      "date_entree": "2015-01-01",
+      "associations_membres": [
+        "W987654321"
+      ]
+    },
+    "liquidateur": {
+      "nom": "DUPONT",
+      "prenom": "Jean"
+    },
+    "dirigeants": [
+      {
+        "nom": "DUPONT",
+        "prenom": "Marie",
+        "fonction": "Président",
+        "qualite": "Membre du conseil d'administration"
+      }
+    ],
+    "beneficiaires_effectifs": [
+      {
+        "nom": "DUPONT",
+        "prenom": "Marie",
+        "fonction": "Président",
+        "qualite": "Membre du conseil d'administration",
+        "date_naissance": "1975-04-12",
+        "nationalite": "France",
+        "pays_residence": "France",
+        "profession": "Juriste",
+        "date_entree_fonction": "2018-06-23",
+        "date_sortie_fonction": "2026-12-14",
+        "fondateur": true,
+        "adresse_domiciliation": {
+          "adresse_complete": "20 Rue Exemple 75001 Paris",
+          "pays": "France"
+        }
+      }
+    ],
+    "personnes_morales_liees": {
+      "fondees": [
+        {
+          "type": "Association",
+          "identifiant": "W987654321",
+          "nom": "ASSOCIATION FILLE"
+        }
+      ],
+      "siegeant": [
+        {
+          "type": "Entreprise",
+          "identifiant": "98765432100012",
+          "nom": "ENTREPRISE EXEMPLE",
+          "adresse_complete": "1 Place Exemple 69001 Lyon"
+        }
+      ]
+    },
+    "etablissements": [
+      {
+        "nom": "Centre d'action sociale",
+        "date_ouverture": "2000-01-01",
+        "adresse_complete": "118 avenue du Général 75000 Paris",
+        "siret": "44261581100019"
+      }
+    ],
+    "situation_financiere": {
+      "annees_subventions_publiques": [
+        15
+      ],
+      "annees_liberalites": [
+        41
+      ],
+      "periodes_autorisation_appel_generosite_publique": [
+        {
+          "date_debut": "2023-01-01",
+          "date_fin": "2023-12-01"
+        }
+      ],
+      "comptes_annuels": [
+        {
+          "annee": 2024,
+          "total_actif_immobilise": 100000,
+          "fonds_propres": 100000,
+          "total_bilan": 100000,
+          "concours_publics_subventions_exploitation": 100000,
+          "subventions_publiques": 100000,
+          "total_produits": 100000,
+          "total_charges": 100000,
+          "resultat": 0,
+          "observation_commissaire_aux_comptes": true,
+          "nature_information_commissaire_aux_comptes": "lorem",
+          "detention_parts_societes": true
+        }
+      ],
+      "annees_appel_generosite_publique": [
+        47
+      ],
+      "appels_generosite_publique": [
+        {
+          "annee": 2024,
+          "montant_ressources": 100000,
+          "montant_ressources_appel": 100000,
+          "causes": [
+            "Humanitaire"
+          ],
+          "modalites": [
+            "Internet"
+          ],
+          "objectifs": "lorem",
+          "motif_declaration": "Dépassement du seuil sur l'un des deux exercices précédents",
+          "collecte_pour_autres_organismes": true
+        }
+      ],
+      "annees_financements_etrangers": [
+        36
+      ],
+      "financements_etrangers": [
+        {
+          "annee": 2024,
+          "pays": [
+            {
+              "pays": "Allemagne",
+              "montant": 10000
+            }
+          ]
+        }
+      ],
+      "activites_internationales": [
+        {
+          "annee": 2024,
+          "montant": 10000,
+          "pays": [
+            "Sénégal"
+          ]
+        }
+      ]
+    },
+    "patrimoine": {
+      "liberalites": [
+        {
+          "annee": 2024,
+          "type": "Legs",
+          "valeur": 103890
+        }
+      ],
+      "biens_immobiliers": [
+        {
+          "description": "Immeuble",
+          "adresse_complete": "18 rue Exemple 54000 Nancy",
+          "valeur": 1000000,
+          "type_acquisition": "Onéreux",
+          "finalite": "Objet social"
+        }
+      ]
+    },
+    "conformite_comptable": {
+      "en_regle": true,
+      "exercices_transmis": [
+        45
+      ]
+    },
+    "documents": [
+      {
+        "id": "7e7867b6-8fe0-11f1-a424-f28dce965a41",
+        "type": "Statuts",
+        "nom_original": "Statuts 2024.pdf",
+        "type_mime": "application/pdf",
+        "taille": 120000,
+        "date_effet": "2024-03-12",
+        "date_depot": "2026-07-22",
+        "url": "https://entreprise.api.gouv.fr/proxy/siaf/associations/download/%2FV+svyVVJGVCJroamyqjOrECaXHorkxJ39vZH1IMHz4N+6gvit9zgoQ=--rJ1ss+Brc7oVhloH--huyvWA83YgMFqOnjyKDmXQ=="
+      }
+    ]
+  },
+  "links": {},
+  "meta": {
+    "date_derniere_mise_a_jour": "2024-05-15"
+  }
+}

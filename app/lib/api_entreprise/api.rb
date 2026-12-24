@@ -14,6 +14,8 @@ class APIEntreprise::API
   ATTESTATION_FISCALE_RESOURCE_NAME = "v4/dgfip/unites_legales/%{id}/attestation_fiscale"
   BILANS_BDF_RESOURCE_NAME = "v3/banque_de_france/unites_legales/%{id}/bilans"
   PRIVILEGES_RESOURCE_NAME = "privileges"
+  SIAF_ASSOCIATION_RESOURCE_NAME = "v3/ministere_interieur/siaf/associations/%{id}"
+  SIAF_ASSOCIATION_DOSSIERS_RESOURCE_NAME = "v3/ministere_interieur/siaf/associations/%{id}/dossiers"
 
   # Rate limit pools (req/min) — keyed by ratelimit-limit header value.
   # Endpoints not listed here default to DEFAULT_POOL (250).
@@ -57,6 +59,14 @@ class APIEntreprise::API
 
   def rna(siret)
     call_with_siret(RNA_RESOURCE_NAME, siret)
+  end
+
+  def siaf_association(siren_or_siret_or_rna)
+    call_with_siret(SIAF_ASSOCIATION_RESOURCE_NAME, siren_or_siret_or_rna)
+  end
+
+  def siaf_association_dossiers(rna)
+    call_with_siret(SIAF_ASSOCIATION_DOSSIERS_RESOURCE_NAME, rna)
   end
 
   def effectifs(siret, annee, mois)
