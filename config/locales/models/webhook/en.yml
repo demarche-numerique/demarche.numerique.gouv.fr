@@ -16,4 +16,5 @@ en:
             event_types:
               invalid: "contains unknown event types"
             url:
+              invalid: "must start with https://"
               not_allowed: "must be allowed by our team: write to us at %{contact_email} with its domain name. Domains ending in .gouv.fr are allowed by default, except .beta.gouv.fr"

@@ -73,6 +73,24 @@ describe Webhook, type: :model do
       end
     end
 
+    context 'with a http url' do
+      let(:url) { "http://webhook.exemple.gouv.fr/hook" }
+
+      it do
+        expect(webhook).not_to be_valid
+        expect(webhook.errors).to be_of_kind(:url, :invalid)
+      end
+    end
+
+    context 'with a http url saved before https was required' do
+      let(:webhook) { webhooks.default.tap { it.update_column(:url, "http://webhook.exemple.gouv.fr/hook") } }
+
+      it 'keeps it' do
+        webhook.label = "Autre libellé"
+        expect(webhook).to be_valid
+      end
+    end
+
     context 'with a url saved before the check' do
       let(:webhook) { webhooks.default.tap { it.update_column(:url, "https://hooks.editeur.com/hook") } }
 

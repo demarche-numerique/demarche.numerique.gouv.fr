@@ -16,4 +16,5 @@ fr:
             event_types:
               invalid: "contient des types d’évènements inconnus"
             url:
+              invalid: "doit commencer par https://"
               not_allowed: "doit être autorisée par notre équipe : écrivez-nous à %{contact_email} en indiquant son nom de domaine. Les domaines se terminant par .gouv.fr sont autorisés d’office, à l’exception de .beta.gouv.fr"
