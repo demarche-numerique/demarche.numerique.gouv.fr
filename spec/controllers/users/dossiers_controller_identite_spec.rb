@@ -424,6 +424,54 @@ describe Users::DossiersController, type: :controller do
     end
   end
 
+  describe 'when the procedure does not allow applying for someone else' do
+    let(:procedure) { procedures.individual }
+    let(:dossier) { dossiers.brouillon }
+
+    before do
+      procedure.update!(for_tiers_enabled: false)
+      sign_in(user)
+    end
+
+    it 'identite ignores the choice to apply for someone else' do
+      patch :identite, params: { id: dossier.id, dossier: { for_tiers: 'true' } }, format: :turbo_stream
+
+      expect(dossier.reload.for_tiers).to be false
+    end
+
+    it 'update_identite saves the dossier for the usager themselves' do
+      post :update_identite, params: {
+        id: dossier.id,
+        dossier: {
+          for_tiers: 'true',
+          mandataire_first_name: 'Jean',
+          mandataire_last_name: 'Dupont',
+          individual_attributes: { gender: 'M', nom: 'Mouse', prenom: 'Mickey', notification_method: 'no_notification' },
+        },
+      }
+
+      expect(response).to redirect_to(brouillon_dossier_path(dossier))
+      expect(dossier.reload.for_tiers).to be false
+      expect(dossier.mandataire_first_name).to be_nil
+      expect(dossier.mandataire_last_name).to be_nil
+    end
+
+    context 'when the dossier was already for someone else before the setting changed' do
+      let(:dossier) { create(:dossier, :for_tiers_without_notification, user:, procedure:) }
+
+      it 'keeps it for someone else' do
+        post :update_identite, params: {
+          id: dossier.id,
+          dossier: { for_tiers: 'true', mandataire_first_name: 'Jean', mandataire_last_name: 'Dupont' },
+        }
+
+        expect(response).to redirect_to(brouillon_dossier_path(dossier))
+        expect(dossier.reload.for_tiers).to be true
+        expect(dossier.mandataire_first_name).to eq('Jean')
+      end
+    end
+  end
+
   describe '#siret' do
     before { sign_in(user) }
     let!(:dossier) { create(:dossier, user: user, procedure: procedures.entreprise) }

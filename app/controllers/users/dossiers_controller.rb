@@ -177,8 +177,9 @@ module Users
       identity_source = identity_prefill_source(@dossier)
       @dossier.assign_for_tiers(dossier_params[:for_tiers] == 'true', identity_source:)
 
-      sanitized_params = dossier_params.dup
-      if identity_source.mandataire_locked?
+      # for_tiers is set by assign_for_tiers, which checks that the procedure allows it
+      sanitized_params = dossier_params.except(:for_tiers)
+      if !@dossier.for_tiers? || identity_source.mandataire_locked?
         sanitized_params = sanitized_params.except(:mandataire_first_name, :mandataire_last_name)
       end
       if (locked_fields = identity_source.individual_locked_fields).any?
