@@ -232,12 +232,6 @@ class User < ApplicationRecord
     user
   end
 
-  # Devise looks the account up here for the password sign in only: the old
-  # address of a migrated account still leads its co-holders to it.
-  def self.find_for_database_authentication(conditions)
-    super || ProConnectMigration.renamed_account_for(normalize_value_for(:email, conditions[:email]))
-  end
-
   def self.create_or_promote_to_expert(email, password)
     user = User.unscope(:eager_load)
       .create_with(password: password, confirmed_at: Time.zone.now)
@@ -389,6 +383,14 @@ class User < ApplicationRecord
   end
 
   def merge(old_user)
+    transaction do
+      absorb(old_user)
+      old_user.destroy
+    end
+  end
+
+  # Like merge, but the old account stays.
+  def absorb(old_user)
     raise "Merging same user, no way" if old_user.id == self.id
     transaction do
       old_user.dossiers.update_all(user_id: id)
@@ -405,7 +407,7 @@ class User < ApplicationRecord
         [old_user.administrateur, administrateur],
       ].each do |old_role, targeted_role|
         if targeted_role.nil?
-          old_role&.update(user: self)
+          old_role&.update!(user: self)
         else
           targeted_role.merge(old_role)
         end
@@ -414,7 +416,6 @@ class User < ApplicationRecord
       old_user.reload
 
       merge_logs.create(from_user_id: old_user.id, from_user_email: old_user.email)
-      old_user.destroy
     end
   end
 

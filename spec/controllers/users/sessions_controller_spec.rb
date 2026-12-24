@@ -213,10 +213,9 @@ describe Users::SessionsController, type: :controller do
           end
         end
 
-        context 'when a co-holder signs in with the old address of a migrated account' do
-          let(:email) { 'contact@exemple.fr' }
+        context 'when a co-holder signs in with the address of a transferred shared account' do
           let(:shared) { true }
-          let!(:origin) { ProConnectMigration.create!(user:, source_email: email, state: :renamed, shared:) }
+          let!(:origin) { ProConnectMigration.create!(user:, source_email: email, state: :granted, target_user: users.usager, shared:) }
 
           before { user.administrateur.update!(pro_connect_required_at: 1.day.ago) }
 
@@ -228,24 +227,13 @@ describe Users::SessionsController, type: :controller do
             expect(ProConnectMigration.find_by!(parent: origin)).to have_attributes(user:, source_email: email)
           end
 
-          context 'with a wrong password' do
-            let(:send_password) { 'wrong_password' }
-
-            it 'counts the failure on the migrated account' do
-              subject
-
-              expect(flash.alert).to eq('Adresse électronique ou mot de passe incorrect.')
-              expect(user.reload.failed_attempts).to eq(1)
-            end
-          end
-
           context 'once the holder answered that the address was not shared' do
             let(:shared) { false }
 
-            it 'does not know the address' do
+            it 'refuses the password' do
               subject
 
-              expect(flash.alert).to eq('Adresse électronique ou mot de passe incorrect.')
+              expect(response).to redirect_to(pro_connect_path(force_pro_connect: true))
               expect(ProConnectMigration.where(parent: origin)).to be_empty
             end
           end
@@ -253,10 +241,10 @@ describe Users::SessionsController, type: :controller do
           context 'when the migration is not open to this account' do
             before { Flipper.disable(:administrateur_pro_connect_migration) }
 
-            it 'does not know the address' do
+            it 'refuses the password' do
               subject
 
-              expect(flash.alert).to eq('Adresse électronique ou mot de passe incorrect.')
+              expect(response).to redirect_to(pro_connect_path(force_pro_connect: true))
               expect(controller.current_user).to be_nil
             end
           end
@@ -264,11 +252,10 @@ describe Users::SessionsController, type: :controller do
           context 'when ProConnect is disabled' do
             before { allow(ProConnectService).to receive(:enabled?).and_return(false) }
 
-            it 'never opens the migrated account' do
+            it 'opens the emptied account, not the one of the first migrant' do
               subject
 
-              expect(controller.current_user).to be_nil
-              expect(flash.alert).to eq('Adresse électronique ou mot de passe incorrect.')
+              expect(controller.current_user).to eq(user)
             end
           end
         end

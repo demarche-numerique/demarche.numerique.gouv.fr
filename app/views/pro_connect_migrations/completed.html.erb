@@ -17,11 +17,11 @@
         <p class="fr-mb-1w">
           <%= t('.pro_connect_only_with_address_html', email: current_user.email, source_email: @migration.source_email) %>
         </p>
-        <% if @migration.granted? %>
+        <% if @migration.parent %>
           <p><strong><%= t('.others_must_migrate') %></strong></p>
-          <% if @migration.account_has_api_tokens? %>
+          <% if @migration.first_migrant_has_api_tokens? %>
             <p class="fr-mt-1w">
-              <%= t('.ask_first_migrant_html', email: @migration.user.email) %>
+              <%= t('.ask_first_migrant_html', email: @migration.parent.target_user.email) %>
               <%= link_to t('.api_tokens_doc'), API_TOKENS_DOC_URL, **external_link_attributes(t('.api_tokens_doc')) %>
             </p>
           <% end %>
@@ -50,7 +50,11 @@
 
         <p><strong><%= t('.others_must_migrate') %></strong></p>
 
-        <% if @migration.account_has_api_tokens? %>
+        <p class="fr-mt-1w">
+          <%= t('.entry_html', source_email: @migration.source_email) %>
+        </p>
+
+        <% if @migration.first_migrant_has_api_tokens? %>
           <p class="fr-mt-1w">
             <%= t('.hand_over_later') %>
             <%= link_to t('.api_tokens_doc'), API_TOKENS_DOC_URL, **external_link_attributes(t('.api_tokens_doc')) %>

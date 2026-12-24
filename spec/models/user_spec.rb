@@ -863,6 +863,20 @@ describe User, type: :model do
     end
   end
 
+  describe '#absorb' do
+    let(:old_user) { administrateurs.default.user }
+    let(:targeted_user) { users.usager }
+
+    it 'takes the roles over and leaves the old account without any' do
+      administrateur = old_user.administrateur
+
+      targeted_user.absorb(old_user)
+
+      expect(administrateur.reload.user).to eq(targeted_user)
+      expect(User.find(old_user.id)).to have_attributes(administrateur: nil, instructeur: nil)
+    end
+  end
+
   describe '#dossier_transfers_received_pending' do
     let(:user) { create(:user, email: 'destinataire@example.com') }
     let(:expediteur) { create(:user) }

@@ -22,7 +22,11 @@
 
             <ul class="fr-my-0">
               <li>
-                <%= t('.shared_only_holder_html', pro_connect_email: @migration.pro_connect_email) %>
+                <% if @existing_account %>
+                  <%= t('.existing_account_html', source_email: @migration.source_email, pro_connect_email: @migration.pro_connect_email) %>
+                <% else %>
+                  <%= t('.shared_only_holder_html', pro_connect_email: @migration.pro_connect_email) %>
+                <% end %>
               </li>
 
               <li>
@@ -34,6 +38,10 @@
               <% end %>
 
               <li><%= t('.shared_others_html') %></li>
+
+              <li>
+                <%= t('.entry_html', source_email: @migration.source_email) %>
+              </li>
             </ul>
           <% end %>
         <% end %>
@@ -45,6 +53,12 @@
             <p class="fr-mb-0"><%= t('.consequences') %></p>
 
             <ul class="fr-my-0">
+              <% if @existing_account %>
+                <li>
+                  <%= t('.existing_account_html', source_email: @migration.source_email, pro_connect_email: @migration.pro_connect_email) %>
+                </li>
+              <% end %>
+
               <li>
                 <%= t('.not_shared_pro_connect_only_html', pro_connect_email: @migration.pro_connect_email) %>
               </li>

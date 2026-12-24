@@ -36,16 +36,15 @@ class ProConnectMigration < ApplicationRecord
   scope :sent_to_support, -> { where(state: SUPPORT_STATES, updated_at: PENDING_FOR.ago..) }
   scope :waiting_for_code, -> { awaiting_code.where(updated_at: PENDING_FOR.ago..) }
   scope :completed, -> { where(state: [:renamed, :granted]) }
-  scope :joinable, -> { renamed.where(shared: true) }
-  scope :shown_on_account, -> (user) { completed.where(target_user: user).or(renamed.where(source_email: user.email)) }
+  scope :joinable, -> { granted.where(parent_id: nil, shared: true) }
+  scope :shown_on_account, -> (user) do
+    completed.where(target_user: user)
+      .or(granted.where(user:, parent_id: nil))
+      .or(renamed.where(source_email: user.email))
+  end
 
-  def self.joinable_for(email) = joinable.where(source_email: email).last
-
-  # Only an account ProConnect binds, while the migration is open to it:
-  # sessions#create then signs it out at once.
-  def self.renamed_account_for(email)
-    account = joinable_for(email)&.user
-    account if account&.administrateur&.pro_connect_required? && Flipper.enabled?(:administrateur_pro_connect_migration, account)
+  def self.joinable_for(account)
+    joinable.find_by(user: account) if Flipper.enabled?(:administrateur_pro_connect_migration, account)
   end
 
   # ProConnect skips its email page when given a hint, and sends the agent straight to the
@@ -87,14 +86,22 @@ class ProConnectMigration < ApplicationRecord
 
   def attempts_spent? = code_attempts >= MAX_CODE_ATTEMPTS
 
-  def rename!(auth:, shared:)
+  def complete!(auth:, shared:)
+    shared || pro_connect_email_taken? ? transfer!(auth:, shared:) : rename!(auth:)
+  end
+
+  def pro_connect_email_taken? = User.exists?(email: pro_connect_email)
+
+  def mailbox_shared? = (parent || self).shared?
+
+  def rename!(auth:)
     transaction do
       # Without the default eager_load: PostgreSQL refuses FOR UPDATE on an outer join.
       account = User.unscope(:eager_load).lock.find(user_id)
-      next false if account.email != source_email || auth.email != pro_connect_email || User.exists?(email: pro_connect_email)
+      next false if taken_over?(account) || auth.email != pro_connect_email
 
       update!(
-        state: :renamed, target_user: account, shared:,
+        state: :renamed, target_user: account, shared: false,
         procedure_ids: owned_procedure_ids(account), groupe_instructeur_ids: assigned_groupe_instructeur_ids(account)
       )
       account.skip_reconfirmation!
@@ -105,13 +112,41 @@ class ProConnectMigration < ApplicationRecord
     end
   end
 
+  # The shared account stays, empty and closed: its co-holders sign in with it to migrate in turn.
+  def transfer!(auth:, shared:)
+    transaction do
+      mailbox = User.unscope(:eager_load).lock.find(user_id)
+      next false if taken_over?(mailbox) || auth.email != pro_connect_email || outcome_for(pro_connect_email) != :awaiting_code
+
+      target = User.find_or_create_for_pro_connect!(pro_connect_email)
+      procedure_ids = owned_procedure_ids(mailbox)
+      groupe_instructeur_ids = assigned_groupe_instructeur_ids(mailbox)
+      api_token_ids = mailbox.administrateur.api_tokens.authenticable.unexpired.ids
+
+      pin_api_tokens_before_granting(target.administrateur, procedure_ids) if target.administrateur
+      target.absorb(mailbox)
+      pin_full_access_api_tokens(APIToken.where(id: api_token_ids), procedure_ids)
+      copy_flipper_actors(from: mailbox, to: target)
+
+      target.reload
+      empty_instructeur!(mailbox.instructeur, into: target.instructeur) if mailbox.instructeur
+      target.tighten_sessions!(target.session_max_lifetime)
+      target.administrateur.update!(pro_connect_required_at: Time.current) if !target.administrateur.pro_connect_required_at?
+      close_mailbox!(mailbox)
+
+      ProConnectInformation.record!(user: target, auth:)
+      update!(state: :granted, target_user: target, shared:, procedure_ids:, groupe_instructeur_ids:, api_token_ids:)
+      true
+    end
+  end
+
   def grant!(auth:)
     transaction do
       lock!
-      next false if auth.email != pro_connect_email
+      next false if auth.email != pro_connect_email || outcome_for(pro_connect_email) != :awaiting_code
 
       target = User.find_or_create_for_pro_connect!(pro_connect_email)
-      next false if target == parent.target_user || parent.granted_to?(target)
+      next false if refusal_for(target)
 
       copy_rights_to(target, procedure_ids: parent.procedure_ids, groupe_instructeur_ids: parent.groupe_instructeur_ids)
       ProConnectInformation.record!(user: target, auth:)
@@ -120,17 +155,73 @@ class ProConnectMigration < ApplicationRecord
     end
   end
 
-  # The account of a co-holder who kept the old address on ProConnect, or an unrelated one.
-  # Either way User.find_for_database_authentication now finds it instead of the renamed account.
   def address_taken_by
     User.find_by(email: source_email) if renamed?
   end
 
   def granted_to?(user) = children.granted.exists?(target_user: user)
 
-  def account_has_api_tokens? = APIToken.authenticable.unexpired.joins(:administrateur).exists?(administrateurs: { user_id: })
+  def migrated_by?(user) = user == target_user || granted_to?(user)
+
+  def refusal_for(target)
+    if parent.migrated_by?(target)
+      :already_migrated
+    elsif target == parent.user
+      :shared_address
+    end
+  end
+
+  def account_has_api_tokens? = account_api_tokens.exists?
+
+  # The first migrant may have handed them over since.
+  def first_migrant_has_api_tokens?
+    account_api_tokens.exists?(administrateurs: { user_id: (parent || self).target_user_id })
+  end
 
   private
+
+  def taken_over?(account)
+    account.email != source_email || self.class.completed.exists?(user: account, parent_id: nil)
+  end
+
+  # Instructeur#merge leaves the rows that double those of the first migrant, on the groupes both reviewed.
+  def empty_instructeur!(instructeur, into:)
+    settings = into.instructeurs_procedures.index_by(&:procedure_id)
+    instructeur.instructeurs_procedures.each do |left|
+      settings[left.procedure_id].update!(left.attributes.filter { |name, value| name.include?('_email_') && value })
+    end
+
+    assign_tos = into.assign_to.includes(:procedure_presentation).index_by(&:groupe_instructeur_id)
+    instructeur.assign_to.includes(:procedure_presentation).find_each do |left|
+      view = left.procedure_presentation
+      assign_to = assign_tos[left.groupe_instructeur_id]
+
+      if view && assign_to.procedure_presentation.nil? && Procedure.with_discarded.exists?(admin_default_procedure_presentation_id: view.id)
+        view.update_column(:assign_to_id, assign_to.id)
+      else
+        view&.destroy!
+      end
+    end
+
+    [instructeur.assign_to, instructeur.follows, instructeur.dossier_notifications, instructeur.instructeurs_procedures].each(&:delete_all)
+  end
+
+  # Its administrateur profile carries the closing and lets the co-holders in; without an instructeur
+  # one, a sign out would leave the ProConnect session of the mailbox open.
+  def close_mailbox!(mailbox)
+    mailbox.create_administrateur! if mailbox.administrateur.nil?
+    mailbox.create_instructeur! if mailbox.instructeur.nil?
+    mailbox.administrateur.update!(pro_connect_required_at: Time.current)
+    mailbox.update!(unconfirmed_email: nil, requested_merge_into: nil, requested_merge_from: [])
+    APIToken.where(transfer_recipient: mailbox.administrateur).update_all(transfer_recipient_id: nil)
+  end
+
+  # Straight to the gates: Flipper.enable_actor raises once a feature has 500 actors.
+  def copy_flipper_actors(from:, to:)
+    gates = Flipper::Adapters::ActiveRecord::Gate
+    features = gates.where(key: 'actors', value: from.flipper_id).pluck(:feature_key)
+    gates.insert_all(features.map { { feature_key: it, key: 'actors', value: to.flipper_id } })
+  end
 
   def copy_rights_to(user, procedure_ids:, groupe_instructeur_ids:)
     user.create_instructeur! if user.instructeur.nil?
@@ -139,18 +230,25 @@ class ProConnectMigration < ApplicationRecord
     administrateur.update!(pro_connect_required_at: Time.current) if !administrateur.pro_connect_required_at?
 
     procedures = Procedure.with_discarded.where(id: procedure_ids)
-    own_procedure_ids = administrateur.procedures.with_discarded.ids
-    if (procedures.ids - own_procedure_ids).any?
-      administrateur.api_tokens.authenticable.unexpired.where(allowed_procedure_ids: nil).lock.each do |token|
-        token.pin_procedures(own_procedure_ids)
-        token.save!
-      end
-    end
+    pin_api_tokens_before_granting(administrateur, procedures.ids)
 
     procedures.find_each do |procedure|
       AdministrateursProcedure.create_or_find_by!(administrateur:, procedure:)
     end
     GroupeInstructeur.where(id: groupe_instructeur_ids).find_each { it.add(user.instructeur) }
+  end
+
+  # A full access token would open the procedures its administrateur is about to receive.
+  def pin_api_tokens_before_granting(administrateur, procedure_ids)
+    own_procedure_ids = administrateur.procedures.with_discarded.ids
+    pin_full_access_api_tokens(administrateur.api_tokens, own_procedure_ids) if (procedure_ids - own_procedure_ids).any?
+  end
+
+  def pin_full_access_api_tokens(api_tokens, procedure_ids)
+    api_tokens.authenticable.unexpired.where(allowed_procedure_ids: nil).lock.each do |token|
+      token.pin_procedures(procedure_ids)
+      token.save!
+    end
   end
 
   def functional_mailbox?
@@ -161,12 +259,11 @@ class ProConnectMigration < ApplicationRecord
   def outcome_for(email)
     if domain(email) != domain(source_email)
       :domain_mismatch
-    elsif parent
-      :awaiting_code
-    elsif email == source_email
-      :same_email
-    elsif User.exists?(email:)
+    elsif User.find_by(email:)&.active_for_authentication? == false
+      # Unconfirmed, blocked or locked: it would receive the rights, then the sign in would fail.
       :existing_account
+    elsif parent.nil? && email == source_email
+      :same_email
     else
       :awaiting_code
     end
@@ -181,6 +278,14 @@ class ProConnectMigration < ApplicationRecord
 
   def browser_description(browser)
     "#{browser.name} #{browser.full_version} (#{browser.platform.name})" if browser.known?
+  end
+
+  # A transfer leaves none on the shared account: the ones it had then are recorded.
+  def account_api_tokens
+    origin = parent || self
+    api_tokens = APIToken.authenticable.unexpired.joins(:administrateur)
+
+    origin.granted? ? api_tokens.where(id: origin.api_token_ids) : api_tokens.where(administrateurs: { user_id: })
   end
 
   # The manager rows are the support accesses of super admins.
