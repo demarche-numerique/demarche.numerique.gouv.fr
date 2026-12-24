@@ -35,7 +35,7 @@ describe ChampSuggestion do
     end
 
     it 'discards a blank value, whatever the type' do
-      [ChampSuggestions::TextSuggestion, ChampSuggestions::EmailSuggestion, ChampSuggestions::PhoneSuggestion].each do |klass|
+      [ChampSuggestions::TextSuggestion, ChampSuggestions::EmailSuggestion, ChampSuggestions::PhoneSuggestion, ChampSuggestions::DateSuggestion].each do |klass|
         expect(value_from(klass, '  ', source: 'text', target: 'text')).to be_nil
       end
     end
@@ -56,6 +56,16 @@ describe ChampSuggestion do
       expect(value_from(ChampSuggestions::PhoneSuggestion, '+33 6 12 34 56 78')).to eq('06 12 34 56 78')
       expect(value_from(ChampSuggestions::PhoneSuggestion, '+44 20 7946 0958')).to eq('+44 20 7946 0958')
       expect(value_from(ChampSuggestions::PhoneSuggestion, '+590 690 12 34 56')).to eq('0690 12 34 56')
+    end
+
+    it 'converts a date to the target type, and never invents an hour' do
+      datetime = '2025-10-10T08:35:00+02:00'
+
+      expect(value_from(ChampSuggestions::DateSuggestion, '1985-03-12', source: 'date', target: 'date')).to eq('1985-03-12')
+      expect(value_from(ChampSuggestions::DateSuggestion, datetime, source: 'datetime', target: 'date')).to eq('2025-10-10')
+      expect(value_from(ChampSuggestions::DateSuggestion, datetime, source: 'datetime', target: 'datetime')).to eq(datetime)
+      expect(value_from(ChampSuggestions::DateSuggestion, '1985-03-12', source: 'date', target: 'datetime')).to be_nil
+      expect(value_from(ChampSuggestions::DateSuggestion, 'not a date', source: 'date', target: 'date')).to be_nil
     end
   end
 end
