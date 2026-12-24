@@ -833,6 +833,21 @@ describe Instructeur, type: :model do
       end
     end
 
+    context 'when the old instructeur has many notifications' do
+      let(:dossier) { dossiers.en_construction }
+
+      before do
+        create(:dossier_notification, instructeur: new_instructeur, dossier:, notification_type: :dossier_depose)
+        create(:dossier_notification, instructeur: new_instructeur, dossier: dossiers.en_instruction, notification_type: :message)
+        [:message, :avis_externe, :attente_reponse].each { create(:dossier_notification, instructeur: old_instructeur, dossier:, notification_type: it) }
+      end
+
+      it 'transfers in one query those of a type the new instructeur does not have on the dossier' do
+        expect(count_queries(matching: /\AUPDATE "dossier_notifications"/) { subject }).to eq(1)
+        expect(new_instructeur.dossier_notifications.where(dossier:).pluck(:notification_type)).to contain_exactly('dossier_depose', 'message', 'avis_externe', 'attente_reponse')
+      end
+    end
+
     context 'when the old instructeur has per-procedure settings' do
       let!(:instructeurs_procedure) { create(:instructeurs_procedure, instructeur: old_instructeur, daily_email_summary: true) }
 
