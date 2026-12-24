@@ -28,8 +28,18 @@ class ChampSuggestion < ApplicationRecord
 
   validates :position, inclusion: { in: 1..MAX_PER_CHAMP }, allow_nil: true
 
+  # The source must still be the brouillon owner's own: a change of owner, or a source now
+  # for someone else, never shows another person's values.
+  scope :displayable, -> {
+    where(outcome: nil, validation_errors: nil)
+      .joins(:source_dossier).merge(Dossier.visible_by_user).where(dossiers: { for_tiers: false })
+      .joins('INNER JOIN dossiers owner_dossiers ON owner_dossiers.id = champ_suggestions.dossier_id')
+      .where('owner_dossiers.user_id = dossiers.user_id')
+  }
+
   # After an owner change (transfer, account merge, recovery, a dossier now for someone else), as the
   # target and as the source: the copied values go, and a brouillon builds again for its new owner.
+  # What a build running meanwhile copies from them is hidden by `displayable`.
   def self.purge_for(dossier_ids)
     where(dossier_id: dossier_ids).or(where(source_dossier_id: dossier_ids)).delete_all
     Dossier.where(id: dossier_ids).update_all(champ_suggestions_built_at: nil)
@@ -62,4 +72,9 @@ class ChampSuggestion < ApplicationRecord
   def value = payload.fetch('value')
 
   def accepted? = accepted_at.present?
+
+  def label = value
+
+  # The type may have changed on a rebase since the suggestion was built.
+  def applicable_to?(type_de_champ) = type_champ == type_de_champ.type_champ
 end
