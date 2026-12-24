@@ -25,13 +25,15 @@ class TypesDeChamp::PhoneTypeDeChamp < TypesDeChamp::TextTypeDeChamp
   # See issue #6996.
   DEFAULT_COUNTRY_CODES = [:FR, :GP, :GF, :MQ, :RE, :YT, :NC, :PF].freeze
 
-  def typed_champ_value(champ)
-    if Phonelib.valid_for_countries?(champ.value, DEFAULT_COUNTRY_CODES)
-      Phonelib.parse_for_countries(champ.value, DEFAULT_COUNTRY_CODES).full_national
+  def typed_champ_value(champ) = self.class.displayed_value(champ.value)
+
+  def self.displayed_value(value)
+    if Phonelib.valid_for_countries?(value, DEFAULT_COUNTRY_CODES)
+      Phonelib.parse_for_countries(value, DEFAULT_COUNTRY_CODES).full_national
     else
       # When he phone number is possible for the default countries, but not strictly valid,
       # `full_national` could mess up the formatting. In this case just return the original.
-      champ.value
+      value
     end
   end
 end
