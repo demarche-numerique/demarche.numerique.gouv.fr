@@ -1341,6 +1341,57 @@ describe Users::DossiersController, type: :controller do
     end
   end
 
+  describe '#new with champ suggestions' do
+    let(:procedure) { procedures.individual }
+
+    before do
+      sign_in(user)
+      allow(Ami::CreateNotificationService).to receive(:call)
+    end
+
+    after { Flipper.disable(:champ_matching, ProcedureFlipperActor.new(procedure.id)) }
+
+    it 'does not enqueue the build without the flag' do
+      expect { get :new, params: { procedure_id: procedure.id } }.not_to have_enqueued_job(BuildChampSuggestionsJob)
+    end
+
+    it 'enqueues the build with the flag' do
+      Flipper.enable(:champ_matching, ProcedureFlipperActor.new(procedure.id))
+
+      expect { get :new, params: { procedure_id: procedure.id } }.to have_enqueued_job(BuildChampSuggestionsJob).with(an_instance_of(Dossier))
+    end
+  end
+
+  describe '#brouillon building champ suggestions' do
+    before_all { seed "cases/champ_suggestions" }
+
+    let(:dossier) { dossiers.suggestions_brouillon }
+
+    before do
+      sign_in(user)
+      enable_champ_matching(procedures.suggestions_source, procedures.suggestions_target)
+    end
+
+    it 'builds the suggestions not built yet, before the render' do
+      expect { get :brouillon, params: { id: dossier.id } }.to change { dossier.champ_suggestions.count }.from(0)
+    end
+
+    it 'builds nothing without the flag' do
+      Flipper.disable(:champ_matching, ProcedureFlipperActor.new(dossier.procedure.id))
+
+      expect { get :brouillon, params: { id: dossier.id } }.not_to change { dossier.champ_suggestions.count }
+    end
+
+    it 'shows the page without suggestions when building them fails, and reports it' do
+      allow_any_instance_of(Dossier).to receive(:champ_suggestions_to_insert).and_raise(ActiveRecord::StatementInvalid)
+      expect(Sentry).to receive(:capture_exception).with(ActiveRecord::StatementInvalid)
+
+      get :brouillon, params: { id: dossier.id }
+
+      expect(response).to have_http_status(:success)
+    end
+  end
+
   describe '#revert_prefill' do
     before { sign_in(user) }
 

@@ -547,6 +547,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_100100) do
     t.boolean "autorisation_donnees"
     t.bigint "batch_operation_id"
     t.datetime "brouillon_close_to_expiration_notice_sent_at", precision: nil
+    t.datetime "champ_suggestions_built_at"
     t.interval "conservation_extension", default: "PT0S"
     t.datetime "created_at", precision: nil
     t.datetime "declarative_triggered_at", precision: nil

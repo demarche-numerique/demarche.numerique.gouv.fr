@@ -25,7 +25,7 @@ module Users
     before_action :redirect_if_hidden_or_deleted_dossier, only: [:show]
     before_action :ensure_ownership_or_invitation!, only: ACTIONS_ALLOWED_TO_OWNER_OR_INVITE
     before_action :ensure_usager_can_extend_conservation, only: [:extend_conservation, :extend_conservation_and_restore]
-    before_action :ensure_dossier_can_be_updated, only: [:update_identite, :update_siret, :brouillon, :submit_brouillon, :submit_en_construction, :modifier, :update, :champ, :revert_prefill]
+    before_action :ensure_dossier_can_be_updated, only: [:update_identite, :update_siret, :brouillon, :submit_brouillon, :submit_en_construction, :modifier, :update, :champ, :revert_prefill, :accept_suggestion]
     before_action :ensure_dossier_can_be_filled, only: [:brouillon, :modifier, :submit_brouillon, :submit_en_construction, :update]
     before_action :ensure_dossier_can_be_viewed, only: [:show]
     before_action :ensure_pro_connect_for_procedure, only: [:brouillon, :modifier, :submit_brouillon, :submit_en_construction, :update]
@@ -266,6 +266,8 @@ module Users
       session.delete(:prefill_token)
       session.delete(:prefill_params)
       @dossier = dossier_with_champs
+      # Before the render: suggestions appearing later would have no live region to announce in.
+      @dossier.without_failing_on_champ_suggestions { @dossier.build_champ_suggestions! } if @dossier.procedure.feature_enabled?(:champ_matching)
       @dossier.validate(:champs_public_value)
     end
 
@@ -489,6 +491,7 @@ module Users
       )
       dossier.build_default_values
       dossier.save!
+      BuildChampSuggestionsJob.perform_later(dossier) if procedure.feature_enabled?(:champ_matching)
       DossierMailer.with(dossier:).notify_new_draft.deliver_later(wait: 1.hour)
       Ami::CreateNotificationService.call(dossier:)
 
