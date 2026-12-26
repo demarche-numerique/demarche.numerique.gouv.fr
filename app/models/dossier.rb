@@ -1100,12 +1100,12 @@ class Dossier < ApplicationRecord
     end
   end
 
-  def process_sva_svr!
+  def process_sva_svr!(initial_submission: false)
     return unless sva_svr_rule_applies?
     return if sva_svr_decision_triggered_at.present?
 
-    # set or recompute sva date, except for dossiers submitted before sva was enabled
-    if depose_at.today? || sva_svr_decision_on.present?
+    # A submission can cross midnight. Later calls must still skip older dossiers without a decision date.
+    if initial_submission || depose_at.today? || sva_svr_decision_on.present?
       self.sva_svr_decision_on = SVASVRDecisionDateCalculatorService.new(self, procedure).decision_date
     end
 
