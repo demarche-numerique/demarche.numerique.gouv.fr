@@ -34,22 +34,20 @@ export class BatchOperationController extends ApplicationController {
   declare readonly commentaireWarningTarget: HTMLElement;
   declare readonly commentaireFormContainerTarget: HTMLElement;
 
+  connect() {
+    this.updateCheckboxAll();
+  }
+
   onCheckOne() {
-    this.toggleSubmitButtonWhenNeeded();
-    this.updateCheckboxCount();
+    this.refreshSelection();
     deleteSelection();
   }
 
   onCheckAll(event: Event) {
     const target = event.target as HTMLInputElement;
 
-    this.inputTargets.forEach((e) => {
-      e.checked = target.checked;
-      e.dispatchEvent(new Event('change')); // dispatch change for dsfr checkbox behavior
-    });
-
-    this.toggleSubmitButtonWhenNeeded();
-    this.updateCheckboxCount();
+    this.checkInputs(target.checked);
+    this.refreshSelection();
 
     const pagination = document.querySelector(
       '.fr-table__footer .fr-pagination'
@@ -95,17 +93,49 @@ export class BatchOperationController extends ApplicationController {
 
   onDeleteSelection(event: { preventDefault: () => void }) {
     event.preventDefault();
-    emptyCheckboxes();
+    this.checkInputs(false);
     deleteSelection();
+    this.refreshSelection();
+  }
+
+  private checkInputs(checked: boolean) {
+    this.inputTargets.forEach((e) => {
+      e.checked = checked;
+      e.dispatchEvent(new Event('change')); // dispatch change for dsfr checkbox behavior
+    });
+  }
+
+  private refreshSelection() {
     this.toggleSubmitButtonWhenNeeded();
     this.updateCheckboxCount();
+    this.updateCheckboxAll();
+  }
+
+  private get checkedInputs() {
+    return this.inputTargets.filter((input) => input.checked);
+  }
+
+  private updateCheckboxAll() {
+    const checkboxAll = document.querySelector<HTMLInputElement>(
+      '#checkbox_all_batch_operation'
+    );
+    if (!checkboxAll || checkboxAll.disabled) return;
+
+    const checkedCount = this.checkedInputs.length;
+    const allChecked =
+      checkedCount > 0 && checkedCount == this.inputTargets.length;
+    const someChecked = checkedCount > 0 && !allChecked;
+
+    checkboxAll.checked = allChecked;
+    // indeterminate is exposed as "mixed" by browsers, no aria-checked needed
+    checkboxAll.indeterminate = someChecked;
   }
 
   toggleSubmitButtonWhenNeeded() {
     const buttons = [
       ...this.element.querySelectorAll<HTMLButtonElement>('[data-operation]')
     ];
-    const checked = this.inputTargets.filter((input) => input.checked);
+    const checked = this.checkedInputs;
     if (checked.length) {
       const available = buttons.filter((button) => {
         const operation = button.dataset.operation;
@@ -161,7 +191,7 @@ export class BatchOperationController extends ApplicationController {
       hiddenInput && hiddenInput.value.trim() !== ''
         ? hiddenInput.value.split(',').filter((id) => id.trim() !== '').length
         : // fallback to visible checked checkboxes
-          this.inputTargets.filter((input) => input.checked).length;
+          this.checkedInputs.length;
 
     const label = `${count} dossier${count > 1 ? 's' : ''} sélectionné${count > 1 ? 's' : ''}`;
     this.checkboxCountTarget.textContent = label;
@@ -355,11 +385,4 @@ function deleteSelection() {
   }
 
   hide(document.querySelector('#js_batch_select_more'));
-}
-
-function emptyCheckboxes() {
-  const inputs = document.querySelectorAll<HTMLInputElement>(
-    'div[data-controller="batch-operation"] input[type=checkbox]'
-  );
-  inputs.forEach((e) => (e.checked = false));
 }
