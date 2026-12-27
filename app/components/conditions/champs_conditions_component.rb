@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 class Conditions::ChampsConditionsComponent < Conditions::ConditionsComponent
-  def initialize(tdc:, upper_tdcs:, procedure:)
-    @tdc, @condition, @source_tdcs = tdc, tdc.condition, upper_tdcs
+  # `block`: the repeatable block holding the champ, if any
+  def initialize(tdc:, upper_tdcs:, procedure:, block: nil)
+    @tdc, @condition, @source_tdcs, @block = tdc, tdc.condition, upper_tdcs, block
     @procedure = procedure
     @champ_value_in_condition = procedure.champ_value_in_condition?
   end

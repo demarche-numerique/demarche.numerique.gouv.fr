@@ -30,3 +30,5 @@ fr:
       one: "Une des branches « Ou » de cette condition ne peut jamais être vraie : aucune valeur du champ « %{libelle} » n’y vérifie %{comparisons}, ses valeurs étant limitées %{limits}."
       other: "Une des branches « Ou » de cette condition ne peut jamais être vraie : aucune valeur du champ « %{libelle} » n’y vérifie à la fois %{comparisons}, ses valeurs étant limitées %{limits}."
     unreachable_branch: "Une des branches « Ou » de cette condition ne peut jamais être vraie : le champ « %{libelle} » n’est pas affiché dans ce cas."
+    hidden_block: "Cette condition ne peut jamais être vraie : le bloc répétable « %{libelle} » n’est pas affiché dans ce cas."
+    hidden_block_branch: "Une des branches « Ou » de cette condition ne peut jamais être vraie : le bloc répétable « %{libelle} » n’est pas affiché dans ce cas."

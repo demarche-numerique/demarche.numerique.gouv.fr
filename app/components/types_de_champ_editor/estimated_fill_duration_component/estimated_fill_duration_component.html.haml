@@ -1,6 +1,6 @@
 %span.fr-text--sm.fill-duration{ id: dom_id(@revision, :estimated_fill_duration) }
   - if show?
     = t('.estimated_fill_duration')
-    = link_to t('.estimated_fill_minutes', estimated_minutes: estimated_fill_duration_minutes),
+    = link_to t('.estimated_fill_minutes', estimated_minutes: estimated_fill_minutes_text),
       DOC_ESTIMATION_DUREE_URL,
-      **helpers.external_link_attributes(t('.estimated_fill_minutes', estimated_minutes: estimated_fill_duration_minutes))
+      **helpers.external_link_attributes(t('.estimated_fill_minutes', estimated_minutes: estimated_fill_minutes_text))

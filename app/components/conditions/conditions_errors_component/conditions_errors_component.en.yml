@@ -30,3 +30,5 @@ en:
       one: "One ‘Or’ branch of this condition can never be true: no value of the field ‘%{libelle}’ satisfies %{comparisons} there, as its values are limited %{limits}."
       other: "One ‘Or’ branch of this condition can never be true: no value of the field ‘%{libelle}’ satisfies %{comparisons} at once there, as its values are limited %{limits}."
     unreachable_branch: "One ‘Or’ branch of this condition can never be true: the field ‘%{libelle}’ is not displayed in that case."
+    hidden_block: "This condition can never be true: the repeatable block ‘%{libelle}’ is not displayed in that case."
+    hidden_block_branch: "One ‘Or’ branch of this condition can never be true: the repeatable block ‘%{libelle}’ is not displayed in that case."

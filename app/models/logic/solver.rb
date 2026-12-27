@@ -65,10 +65,15 @@
 # the branch leading to it in place of each enclosing `or`), is impossible —
 # which also catches a branch that holds on its own but not where it stands,
 # as `a == 0` in `a > 1 and (a == 0 or a == 5)`.
+#
+# A champ in a repeatable block is only displayed with its block, so its
+# condition is only ever read while the block's holds: given the `block`,
+# the condition is also checked together with the block's own condition.
 class Logic::Solver
-  def initialize(type_de_champs)
+  def initialize(type_de_champs, block: nil)
     @type_de_champs = type_de_champs
     @display_conditions = Logic::DisplayConditions.new(type_de_champs)
+    @block = block if block&.condition?
   end
 
   def errors(condition)
@@ -80,7 +85,7 @@ class Logic::Solver
   # Why the condition can never be true: its own contradictions, or else the
   # champs it targets that are never displayed when it holds.
   def impossibility(condition)
-    contradictions(condition).presence || unreachable(condition)
+    contradictions(condition).presence || unreachable(condition).presence || hidden_block(condition)
   end
 
   # Checked once the condition itself holds: an impossible condition makes
@@ -153,6 +158,23 @@ class Logic::Solver
     culprits.map { { type: :unreachable, stable_id: it.stable_id } }
   end
 
+  # The condition holds on its own but never while its block is displayed.
+  def hidden_block(condition)
+    return [] if @block.nil? || !block_displayable?
+
+    within_block = Logic::And.new([condition, @block.condition])
+    return [] if contradictions(within_block).empty? && unreachable(within_block).empty?
+
+    [{ type: :hidden_block, stable_id: @block.stable_id }]
+  end
+
+  # A block that is never displayed is the block's own error, not its children's
+  def block_displayable?
+    return @block_displayable if defined?(@block_displayable)
+
+    @block_displayable = contradictions(@block.condition).empty? && unreachable(@block.condition).empty?
+  end
+
   # Every comparison constrains exactly one champ, so the champs are
   # independent and can be looked at one at a time: take everything that champ
   # could hold, narrow it with each comparison on it, and if nothing is left
@@ -164,8 +186,12 @@ class Logic::Solver
   # [[source, comparisons, limits]] for every champ the alternative leaves
   # with no possible value
   def conflicting_sources(comparisons)
+    # Anything Logic::PossibleValues cannot interpret is left out, which can
+    # only make a condition look more possible than it is: the check then
+    # misses contradictions rather than inventing them, and never blocks a
+    # publication by mistake.
     comparisons
-      .filter { checkable?(it) }
+      .filter(&:checkable?)
       .group_by(&:left)
       .filter_map do |source, source_comparisons|
         values = possible_values(source)
@@ -190,16 +216,5 @@ class Logic::Solver
     return @possible_values[source] if @possible_values.key?(source)
 
     @possible_values[source] = source.possible_values(@type_de_champs)
-  end
-
-  # A comparison Logic::PossibleValues can interpret: `champ operator
-  # constant`. Anything else is left out, which can only make a condition look
-  # more possible than it is — the check then misses contradictions rather
-  # than inventing them, and never blocks a publication by mistake.
-  def checkable?(comparison)
-    comparison.is_a?(Logic::BinaryOperator) &&
-      !comparison.is_a?(Logic::EmptyOperator) &&
-      comparison.left.respond_to?(:possible_values) &&
-      comparison.right.is_a?(Logic::Constant)
   end
 end
