@@ -53,6 +53,7 @@ describe Administrateurs::ConditionsController, type: :controller do
         expect(response.body).to have_css("turbo-stream[action='update'][target='sticky-header']")
         expect(response.body).to have_css("turbo-stream[action='replace'][target='errors-summary']")
         expect(replaced_condition_block).to be_present
+        expect(response.body).to have_css("turbo-stream[action='replace'][target='#{dom_id(procedure.draft_revision, :estimated_fill_duration)}']")
       end
 
       context 'when procedure is published' do
@@ -200,13 +201,14 @@ describe Administrateurs::ConditionsController, type: :controller do
   context 'with a repetiton bloc' do
     let(:procedure) do
       create(:procedure, public_type_de_champs: [
-        { type: :integer_number, libelle: 'top_1' },
+        { type: :integer_number, libelle: 'top_1', stable_id: 1001 },
         {
           type: :repetition,
           libelle: 'repetition',
           children: [
             { type: :integer_number, libelle: 'child_1' },
             { type: :integer_number, libelle: 'child_2' },
+            { type: :integer_number, libelle: 'child_3', condition: less_than(champ_value(1001), constant(5)) },
           ],
         },
       ])
@@ -216,6 +218,7 @@ describe Administrateurs::ConditionsController, type: :controller do
     let(:repetition) { tdcs.find { _1.libelle == 'repetition' } }
     let(:child_1) { tdcs.find { _1.libelle == 'child_1' } }
     let(:child_2) { tdcs.find { _1.libelle == 'child_2' } }
+    let(:child_3) { tdcs.find { _1.libelle == 'child_3' } }
 
     let(:default_params) do
       {
@@ -232,6 +235,27 @@ describe Administrateurs::ConditionsController, type: :controller do
       it do
         expect(child_2.reload.condition).to eq(empty_operator(empty, empty))
         expect(assigns(:upper_tdcs)).to eq([child_1, top])
+      end
+    end
+
+    describe '#update on the repetition' do
+      render_views
+
+      let(:params) do
+        {
+          procedure_id: procedure.id,
+          stable_id: repetition.stable_id,
+          type_de_champ: { condition_form: { rows: [{ targeted_champ: champ_value(top.stable_id).to_json, operator_name: Logic::GreaterThan.name, value: '10' }] } },
+        }
+      end
+
+      before { post :update, params:, format: :turbo_stream }
+
+      it 'renders again the conditions of its children' do
+        child_condition = Nokogiri::HTML5.fragment(response.body).at_css("turbo-stream[action='replace'][target='#{dom_id(child_3, :condition)}']")
+
+        expect(child_condition.text).to include("le bloc répétable «\u00a0repetition\u00a0» n’est pas affiché")
+        expect(response.body).not_to have_css("turbo-stream[target='#{dom_id(child_2, :condition)}']")
       end
     end
   end

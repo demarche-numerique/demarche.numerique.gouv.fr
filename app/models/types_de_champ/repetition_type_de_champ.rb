@@ -20,17 +20,10 @@ class TypesDeChamp::RepetitionTypeDeChamp < TypeDeChamp
     ChampPresentations::RepetitionPresentation.new(libelle, champ.rows)
   end
 
-  def estimated_fill_duration
-    estimated_rows_in_repetition = 2.5
+  ESTIMATED_ROWS = 2.5
 
-    children = flat_children
-
-    estimated_row_duration = children.map(&:estimated_fill_duration).sum
-    estimated_children_read_duration = children.map(&:estimated_read_duration).sum
-
-    # Count only once children read time for all rows
-    estimated_row_duration * estimated_rows_in_repetition + estimated_children_read_duration
-  end
+  # A child is filled in every row, and read once
+  def estimated_child_duration(child) = child.estimated_fill_duration * ESTIMATED_ROWS + child.estimated_read_duration
 
   # We have to truncate the label here as spreadsheets have a (30 char) limit on length.
   def libelle_for_export

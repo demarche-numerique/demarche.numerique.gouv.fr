@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 class Conditions::ConditionsErrorsComponent < ApplicationComponent
-  def initialize(condition:, source_tdcs:)
-    @condition, @source_tdcs = condition, source_tdcs
+  def initialize(condition:, source_tdcs:, block: nil)
+    @condition, @source_tdcs, @block = condition, source_tdcs, block
   end
 
   private
@@ -11,7 +11,7 @@ class Conditions::ConditionsErrorsComponent < ApplicationComponent
 
   def messages
     @messages ||= begin
-      errors = @condition ? Logic.errors(@condition, @source_tdcs).uniq : []
+      errors = @condition ? Logic.errors(@condition, @source_tdcs, block: @block).uniq : []
 
       # if a tdc is not available (has been removed for example)
       # it causes a lot of errors (incompatible type for example)
@@ -98,6 +98,10 @@ class Conditions::ConditionsErrorsComponent < ApplicationComponent
     in { type: :unreachable, stable_id: stable_id }
       targeted_champ = source_tdc(stable_id)
       t('unreachable', scope: '.errors', libelle: targeted_champ.libelle)
+    in { type: :hidden_block, branch: true }
+      t('hidden_block_branch', scope: '.errors', libelle: @block.libelle)
+    in { type: :hidden_block }
+      t('hidden_block', scope: '.errors', libelle: @block.libelle)
     else
       nil
     end

@@ -17,7 +17,7 @@ class TypeDeChamps::ConditionValidator < ActiveModel::EachValidator
 
       upper_tdcs += tdcs.take(tdc_index)
 
-      errors = Logic.errors(tdc.condition, upper_tdcs)
+      errors = Logic.errors(tdc.condition, upper_tdcs, block: tdc.enclosing_repetition)
       next if errors.blank?
 
       procedure.errors.add(

@@ -99,6 +99,16 @@ describe Conditions::ChampsConditionsComponent, type: :component do
           end
         end
 
+        context 'when the condition never holds while its block is displayed' do
+          let(:block) { build(:type_de_champ_repetition, libelle: 'Bloc', condition: greater_than(target, constant(10))) }
+          let(:component) { described_class.new(tdc:, upper_tdcs:, procedure:, block:) }
+          let(:condition) { less_than(target, constant(5)) }
+
+          it 'names the block' do
+            expect(page).to have_selector('.errors-summary', text: "Cette condition ne peut jamais être vraie : le bloc répétable « Bloc » n’est pas affiché dans ce cas.")
+          end
+        end
+
         context 'when there are 3 conditions' do
           let(:condition) do
             ds_or([

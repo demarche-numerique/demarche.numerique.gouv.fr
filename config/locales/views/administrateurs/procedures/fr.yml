@@ -86,6 +86,10 @@ fr:
           more_information_html: Plus d’informations dans la %{link}, visible par les usagers.
           applicants_notified: Un email a été envoyé pour informer les usagers le %{date}
       preview_unavailable: Aperçu non disponible car la démarche est mal configurée
+      parcours:
+        title: Parcours possibles du formulaire
+        back: Champs du formulaire
+        intro: Selon les réponses de l’usager, les conditions affichent ou masquent des champs. Chaque bloc ci-dessous détaille, pour un groupe de champs liés, ce qui s’affiche selon les réponses.
       modifications:
         page_title: Modifications
         title: Historique des modifications du formulaire
@@ -218,6 +222,7 @@ fr:
         cancel: Annuler
         cancel_confirm: Êtes-vous sûr de vouloir annuler la création de cette démarche ?
       champs:
+        parcours: Voir les parcours possibles
         callout_personne_physique_html: 'Les informations suivantes concernant le demandeur sont déjà renseignées dans la première étape <i>Identité</i> du formulaire :'
         callout_personne_physique_gender_html: <li><b>Civilité</b> (Madame / Monsieur)</li>
         callout_personne_physique_names_html: <li><b>Prénom</b></li><li><b>Nom</b></li>

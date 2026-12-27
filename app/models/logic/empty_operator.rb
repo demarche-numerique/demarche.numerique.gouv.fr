@@ -7,6 +7,8 @@ class Logic::EmptyOperator < Logic::BinaryOperator
 
   def errors(_type_de_champs = []) = []
 
+  def checkable? = false
+
   def compute(_champs = [])
     true
   end
