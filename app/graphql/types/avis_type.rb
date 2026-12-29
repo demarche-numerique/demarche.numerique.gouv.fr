@@ -17,6 +17,9 @@ module Types
     field :attachments, [Types::File], null: false, extensions: [
       { Extensions::Attachment => { attachment: :piece_justificative_file, as: :multiple } },
     ]
+    field :question_attachments, [Types::File], null: false, description: "Pièces jointes de la demande d'avis.", extensions: [
+      { Extensions::Attachment => { attachment: :introduction_file, as: :multiple } },
+    ]
 
     field :instructeur, Types::ProfileType, null: false, method: :claimant, deprecation_reason: "Utilisez le champ `claimant` à la place."
     field :claimant, Types::ProfileType, null: true

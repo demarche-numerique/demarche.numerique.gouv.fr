@@ -461,6 +461,11 @@ type Avis {
   instructeur: Profile! @deprecated(reason: "Utilisez le champ `claimant` à la place.")
   question: String!
   questionAnswer: Boolean
+
+  """
+  Pièces jointes de la demande d'avis.
+  """
+  questionAttachments: [File!]!
   questionLabel: String
   reponse: String
 }

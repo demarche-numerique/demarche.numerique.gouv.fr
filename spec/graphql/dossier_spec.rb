@@ -17,6 +17,31 @@ RSpec.describe Types::DossierType, type: :graphql do
     it { expect(data[:dossier][:usager][:email]).to eq(dossier.user.email) }
   end
 
+  describe 'dossier with avis' do
+    let(:dossier) { create(:dossier, :en_construction) }
+    let(:query) { DOSSIER_WITH_AVIS_QUERY }
+    let(:variables) { { number: dossier.id } }
+
+    it 'exposes question and answer attachments separately' do
+      create(:avis, :with_introduction, :with_answer, dossier:,
+        piece_justificative_file: Rack::Test::UploadedFile.new('spec/fixtures/files/Contrat.pdf', 'application/pdf'))
+
+      expect(errors).to be_nil
+      avis = data[:dossier][:avis].sole
+
+      expect(avis[:questionAttachments].map { _1[:filename] }).to eq(['white.png'])
+      expect(avis[:questionAttachments].sole[:url]).not_to be_nil
+      expect(avis[:attachments].map { _1[:filename] }).to eq(['Contrat.pdf'])
+    end
+
+    it 'returns an empty list when the question has no attachment' do
+      create(:avis, :with_answer, :with_piece_justificative, dossier:)
+
+      expect(errors).to be_nil
+      expect(data[:dossier][:avis].sole[:questionAttachments]).to eq([])
+    end
+  end
+
   describe 'dossier with attestation' do
     context 'when dossier is accepted' do
       let(:dossier) { create(:dossier, :accepte, :with_attestation_acceptation) }
@@ -1273,6 +1298,17 @@ RSpec.describe Types::DossierType, type: :graphql do
         ... on TitreIdentiteChamp {
           filled
         }
+      }
+    }
+  }
+  GRAPHQL
+
+  DOSSIER_WITH_AVIS_QUERY = <<-GRAPHQL
+  query($number: Int!) {
+    dossier(number: $number) {
+      avis {
+        questionAttachments { filename url }
+        attachments { filename }
       }
     }
   }
