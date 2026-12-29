@@ -435,6 +435,20 @@ describe 'Instructing a dossier:', js: true do
       expect(page).to have_selector('button[aria-expanded="true"]', text: 'Imprimer')
       expect(page).to have_selector('[role="menuitem"]:focus', text: 'Tout le dossier')
     end
+
+    scenario 'Keyboard users close the label disclosure by tabbing out of it or with Escape' do
+      login_as(instructeur.user, scope: :user)
+      visit instructeur_dossier_path(procedure, dossier)
+
+      click_on 'Ajouter un label'
+      find('.dropdown-label a', text: 'administrateurs de la démarche').send_keys(:tab)
+      expect(page).to have_selector('button[aria-expanded="false"]', text: 'Ajouter un label')
+      expect(page).not_to have_selector('button:focus', text: 'Ajouter un label')
+
+      click_on 'Ajouter un label'
+      find_field('À relancer', visible: :all).send_keys(:escape)
+      expect(page).to have_selector('button[aria-expanded="false"]:focus', text: 'Ajouter un label')
+    end
   end
 
   context 'An instructeur can see original dossier' do

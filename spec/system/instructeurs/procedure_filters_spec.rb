@@ -51,6 +51,14 @@ describe "procedure filters" do
     end
   end
 
+  scenario "keeps the menu open while a column is picked in the combobox list", js: true do
+    click_on 'Personnaliser le tableau'
+    select_autocomplete('Colonne à afficher', 'Date de création')
+
+    expect(page).to have_selector('button[aria-expanded="true"]', text: 'Personnaliser le tableau')
+    expect(page).to have_button('Enregistrer')
+  end
+
   scenario "should be able to go back to the columns set by the administrator", js: true do
     other_instructeur = create(:instructeur, groupe_instructeurs: [procedure.defaut_groupe_instructeur])
     admin_presentation = other_instructeur.procedure_presentation_for_procedure_id(procedure.id)
