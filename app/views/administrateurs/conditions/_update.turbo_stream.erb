@@ -12,4 +12,11 @@
   <%= turbo_stream.remove dom_id(@tdc, :condition) %>
 <% end %>
 
+<%# the mode may have changed, and the targets with it %>
+<% if TypesDeChampEditor::ConditionTargetsTemplateComponent.fills_targets?(@procedure, is_annotation: @tdc.private?) %>
+  <%= turbo_stream.replace TypesDeChampEditor::ConditionTargetsTemplateComponent::ID do %>
+    <%= render TypesDeChampEditor::ConditionTargetsTemplateComponent.new(revision: @procedure.draft_revision) %>
+  <% end %>
+<% end %>
+
 <%= render AutosaveNoticeTurboStreamComponent.new %>

@@ -9,6 +9,34 @@ class Conditions::ChampsConditionsComponent < Conditions::ConditionsComponent
 
   private
 
+  # The list of targets of a public champ holds its chosen one only: the
+  # condition-targets-template controller fills it in when it gets used, from
+  # the list the editor renders once (TypesDeChampEditor::ConditionTargetsTemplateComponent).
+  # The private annotations a flag lets public champs cite keep the whole list.
+  def left_operand_tag(targeted_champ, row_index)
+    return super if !targets_from_template?
+
+    label = chosen_target_label(targeted_champ)
+    valid = !label.nil?
+    selected_target = valid ? targeted_champ : empty
+    options = [option_tag(t('.select'), empty, selected_target)]
+    options << option_tag(label, targeted_champ, selected_target) if valid
+
+    targeted_champ_select(safe_join(options), row_index, valid:,
+      data: { controller: 'condition-targets-template', condition_targets_template_stable_id_value: @tdc.stable_id })
+  end
+
+  def targets_from_template?
+    TypesDeChampEditor::ConditionTargetsTemplateComponent.fills_targets?(@procedure, is_annotation: @tdc.private?)
+  end
+
+  # read off the champ it cites alone, not off every champ above
+  def chosen_target_label(targeted_champ)
+    cited = @source_tdcs.find { targeted_champ.sources == [it.stable_id] }
+    label, _source = to_sources([cited].compact).find { |_label, source| source == targeted_champ }
+    label
+  end
+
   def logic_conditionnel_button
     html_class = 'fr-btn fr-btn--tertiary fr-btn--sm'
 

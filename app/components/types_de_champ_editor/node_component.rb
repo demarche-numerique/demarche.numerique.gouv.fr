@@ -33,6 +33,7 @@ class TypesDeChampEditor::NodeComponent < ApplicationComponent
         last: index == siblings.size - 1),
       data: {
         controller: 'type-de-champ-editor',
+        types_de_champ_positions_target: 'card',
         type_de_champ_editor_move_up_url_value: move_up_admin_procedure_type_de_champ_path(procedure, type_de_champ.stable_id),
         type_de_champ_editor_move_down_url_value: move_down_admin_procedure_type_de_champ_path(procedure, type_de_champ.stable_id),
       },

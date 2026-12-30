@@ -35,6 +35,8 @@ describe 'As an administrateur I can edit types de champ condition', js: true do
         click_on 'cliquer pour activer'
 
         within '.condition-table tbody tr:nth-child(1)' do
+          # the browser fills the list of targets in as it gets used
+          find('.target select').click
           expect(page).to have_select('type_de_champ[condition_form][rows][][targeted_champ]', options: ['Sélectionner', 'age'])
 
           within('.target') { select('age') }
@@ -105,7 +107,11 @@ describe 'As an administrateur I can edit types de champ condition', js: true do
           click_on 'Ajouter une condition'
 
           within '.condition-table tbody tr:nth-child(2)' do
-            within('.target') { select('age') }
+            # in champ_value mode the list holds its targets once used
+            within('.target') do
+              find('select').click
+              select('age')
+            end
             within('.operator') { select('Inférieur à') }
             within('.value') { fill_in with: 10 }
           end

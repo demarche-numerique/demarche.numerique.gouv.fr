@@ -17,6 +17,20 @@ describe TypesDeChampEditor::EditorComponent, type: :component do
         expect(subject).to have_selector("a", text: "public")
         expect(subject).to have_text("doit comporter au moins un champ répétable")
       end
+
+      it 'renders the template the lists of targets get filled in from' do
+        expect(subject).to have_selector('#condition-targets-template', visible: :all)
+      end
+
+      context 'when public champs may cite private annotations, their lists of targets listing them in full' do
+        before { Flipper.enable(:annotation_condition_champs_public, procedure) }
+        # the flags are cached beyond the transaction of the example
+        after { Flipper.disable(:annotation_condition_champs_public, procedure) }
+
+        it 'renders no template' do
+          expect(subject).not_to have_selector('#condition-targets-template', visible: :all)
+        end
+      end
     end
 
     context 'private_type_de_champs' do

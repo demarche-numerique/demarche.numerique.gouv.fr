@@ -3,8 +3,29 @@
 class Conditions::ConditionsComponent < ApplicationComponent
   include Logic
 
+  # a header section no other one holds: at the top of the form, of the
+  # annotations or of a repetition
+  def self.top_section?(tdc) = tdc.header_section? && !tdc.parent&.header_section?
+
+  SUPPORTED_TYPES = [:integer, :decimal, :enum, :enums, :boolean].freeze
+
+  # In column mode, the columns of a champ a row may compare
+  def self.target_columns(tdc, procedure_id:)
+    return [] if tdc.repetition?
+
+    tdc.columns(procedure_id:).filter { it.filterable && it.type.in?(SUPPORTED_TYPES) }
+  end
+
+  # Whether a condition may cite a champ: by its value, or in column mode by
+  # one of its columns
+  def self.source?(tdc, champ_value_mode:, procedure_id:)
+    champ_value_mode ? tdc.conditionable? : target_columns(tdc, procedure_id:).present?
+  end
+
+  # Whether a champ above may be cited, the first one found telling: building
+  # the columns of every champ above every card is what costs.
   def render?
-    @condition.present? || sources_by_visibility.values.any?(&:present?)
+    @condition.present? || @source_tdcs.any? { self.class.source?(it, champ_value_mode: !column_mode?, procedure_id: @procedure.id) }
   end
 
   private
@@ -52,12 +73,17 @@ class Conditions::ConditionsComponent < ApplicationComponent
 
     selected_target = current_target_valid ? targeted_champ : empty
 
+    targeted_champ_select(target_options_html(selected_target), row_index, valid: current_target_valid)
+  end
+
+  def targeted_champ_select(options_html, row_index, valid:, data: nil)
     select_tag(
       input_name_for('targeted_champ'),
-      target_options_html(selected_target),
+      options_html,
       onchange: "this.form.action = this.form.action + '/change_targeted_champ?row_index=#{row_index}'",
       id: input_id_for('targeted_champ', row_index),
-      class: { 'fr-select': true, alert: !current_target_valid }
+      class: { 'fr-select': true, alert: !valid },
+      data:
     )
   end
 
@@ -117,20 +143,15 @@ class Conditions::ConditionsComponent < ApplicationComponent
     end
   end
 
-  # a header section no other one holds: at the top of the form, of the
-  # annotations or of a repetition
-  def top_section?(tdc) = tdc.header_section? && !tdc.parent&.header_section?
+  def top_section?(tdc) = self.class.top_section?(tdc)
 
   def to_sources(tdcs) = column_mode? ? to_champ_column_values(tdcs) : to_champ_values(tdcs)
 
-  SUPPORTED_TYPES = [:integer, :decimal, :enum, :enums, :boolean].freeze
+  def target_columns(tdc) = self.class.target_columns(tdc, procedure_id: @procedure.id)
 
   def to_champ_column_values(tdcs)
     tdcs
-      .reject(&:repetition?)
-      .flat_map { it.columns(procedure_id: @procedure.id) }
-      .filter(&:filterable)
-      .filter { it.type.in?(SUPPORTED_TYPES) }
+      .flat_map { target_columns(it) }
       .map { |column| [column.label, champ_column_value(column)] }
   end
 
